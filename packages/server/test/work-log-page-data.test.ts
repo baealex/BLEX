@@ -91,7 +91,11 @@ test('work log pages list their data by hand and leave what the writer wrote in 
       (log.timeline as Array<{ id: number }>).map(({ id }) => id),
       [21, 22],
     );
-    assert.deepEqual(log.shares, [{ token: shareToken }], 'share links appear by the token their links show');
+    assert.deepEqual(
+      log.shares,
+      [{ token: shareToken, views: 0 }],
+      'share links appear by the token their links show, with their visits and no headline',
+    );
     assert.ok(detail.body.includes('entry_text_marker') && detail.body.includes('share_headline_marker'));
 
     const removal = pageData((await app.inject({ url: '/work-logs/7/entry/21/delete/', headers: writer })).body);

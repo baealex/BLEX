@@ -310,6 +310,11 @@ export function WorkLogDetailPage({ data, text }: { data: WorkLogDetailData; tex
                                             >
                                                 {text.shareHeadlines[index]}
                                             </a>
+                                            <span className="ms-auto whitespace-nowrap text-xs text-content-hint tabular-nums">
+                                                {ui('{value0, plural, one{# view} other{# views}}', {
+                                                    value0: share.views
+                                                })}
+                                            </span>
                                             <form
                                                 method="post"
                                                 action={`/work-logs/${logId}/share/${share.token}/revoke/`}

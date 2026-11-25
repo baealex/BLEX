@@ -1,7 +1,8 @@
 import { systemMessage } from '../../../platform/messages.js';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import type { WorkLogShareView } from '@blex/contracts/work-logs';
+import type { WorkLogShareStats, WorkLogShareView } from '@blex/contracts/work-logs';
+import { siteDayLabel, storedDay } from '../../../platform/site-day.js';
 import { type EntryRow, entrySelect, newestFirst, oldestFirst, toEntryRow } from './logs.js';
 import { PAGE_SIZE, arrayValue, pageFields } from '../shared.js';
 
@@ -45,7 +46,7 @@ export function countShares(db: PrismaClient, logId: number): Promise<number> {
   return db.workLogShare.count({ where: { logId } });
 }
 
-export async function readShares(db: PrismaClient, logId: number, page: number): Promise<WorkLogShareView[]> {
+export async function readShares(db: PrismaClient, logId: number, page: number): Promise<WorkLogShareStats[]> {
   const rows = await db.workLogShare.findMany({
     where: { logId },
     select: { id: true, token: true, headline: true, createdAt: true },
@@ -53,7 +54,28 @@ export async function readShares(db: PrismaClient, logId: number, page: number):
     take: PAGE_SIZE,
     skip: (page - 1) * PAGE_SIZE,
   });
-  return rows.map((row) => ({ ...row, token: publicShareToken(row.token), createdAt: row.createdAt.toISOString() }));
+  const views = await db.workLogShareDailyView.groupBy({
+    by: ['shareId'],
+    where: { shareId: { in: rows.map(({ id }) => id) } },
+    _sum: { views: true },
+  });
+  const viewTotals = new Map(views.map((row) => [row.shareId, row._sum.views ?? 0]));
+  return rows.map((row) => ({
+    ...row,
+    token: publicShareToken(row.token),
+    createdAt: row.createdAt.toISOString(),
+    views: viewTotals.get(row.id) ?? 0,
+  }));
+}
+
+/** Counts one reader's visit to the shared page on the site's calendar day. */
+export async function countShareView(db: PrismaClient, shareId: number): Promise<void> {
+  const day = storedDay(siteDayLabel());
+  await db.workLogShareDailyView.upsert({
+    where: { shareId_day: { shareId, day } },
+    create: { shareId, day, views: 1 },
+    update: { views: { increment: 1 } },
+  });
 }
 
 export async function readSnapshotEntries(db: PrismaClient, shareId: number, page: number): Promise<EntryRow[]> {

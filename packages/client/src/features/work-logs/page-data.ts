@@ -56,7 +56,7 @@ export interface WorkLogDetailData extends WorkLogPageBase {
     selector: Array<{ id: number; checked: boolean }>;
     savedSelection: string;
     selectedCount: number;
-    shares: Array<{ token: string }>;
+    shares: Array<{ token: string; views: number }>;
     timelineLinks: PagerView;
     shareLinks: PagerView;
     timelinePage: number;
@@ -201,7 +201,7 @@ export function createDetailData(props: WorkLogDetailProps): WorkLogDetailData {
             .sort((a, b) => a - b)
             .join(','),
         selectedCount: props.selectedIds.length,
-        shares: props.shares.map(({ token }) => ({ token })),
+        shares: props.shares.map(({ token, views }) => ({ token, views })),
         timelineLinks: pager(props.timelineLinks),
         shareLinks: pager(props.shareLinks),
         timelinePage: props.timelinePage,

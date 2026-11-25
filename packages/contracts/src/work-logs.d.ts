@@ -23,6 +23,11 @@ export interface WorkLogShareView {
     createdAt: string;
 }
 
+/** What the owner sees about a link: visits to its first page. */
+export interface WorkLogShareStats extends WorkLogShareView {
+    views: number;
+}
+
 export interface PagerView {
     previous?: string;
     next?: string;
@@ -50,7 +55,7 @@ export type WorkLogDetailProps = PageChrome & {
     timeline: WorkLogEntryView[];
     selector: WorkLogEntryView[];
     selectedIds: number[];
-    shares: WorkLogShareView[];
+    shares: WorkLogShareStats[];
     timelineLinks: PagerView;
     selectionLinks: PagerView;
     shareLinks: PagerView;

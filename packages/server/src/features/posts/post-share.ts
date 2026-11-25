@@ -10,6 +10,8 @@ import { createToken } from '../auth/session.js';
 import { publicPostWhere } from './data/visibility.js';
 import { publicPostPath } from './public-post.js';
 import { done, messageFailure as failure } from '../../platform/response.js';
+import { isPreviewRequest } from '../../platform/preview-request.js';
+import { siteDayLabel, storedDay } from '../../platform/site-day.js';
 
 interface ShareOptions {
   currentUser: (request: FastifyRequest) => Promise<{ id: number; username: string; hasEditorRole: boolean } | null>;
@@ -23,29 +25,12 @@ interface PostParameters {
   slug: string;
   linkId?: string;
 }
-const previewClients =
-  /facebookexternalhit|facebot|discordbot|slackbot|telegrambot|twitterbot|linkedinbot|kakaotalk-scrap|skypeuripreview|googlebot|bingbot|applebot|yeti/i;
 const alphabet = '23456789abcdefghjkmnpqrstvwxyz';
 const labelLimit = 100;
-
-function dayAt(date = new Date()) {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: process.env.TZ || 'Asia/Seoul',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return formatter.format(date);
-}
 
 function label(value: unknown) {
   const cleaned = typeof value === 'string' ? value.trim() : '';
   return cleaned && [...cleaned].length <= labelLimit ? cleaned : null;
-}
-
-/** Daily counts are keyed by the site's calendar day, stored as midnight UTC of that label. */
-function storedDay(label: string) {
-  return new Date(`${label}T00:00:00.000Z`);
 }
 
 async function managedPost(db: PrismaClient, userId: number, parameters: PostParameters) {
@@ -64,8 +49,8 @@ async function managedPost(db: PrismaClient, userId: number, parameters: PostPar
 }
 
 async function listLinks(db: PrismaClient, postId: number, siteUrl: URL) {
-  const today = storedDay(dayAt());
-  const weekAgo = storedDay(dayAt(new Date(Date.now() - 6 * 86_400_000)));
+  const today = storedDay(siteDayLabel());
+  const weekAgo = storedDay(siteDayLabel(new Date(Date.now() - 6 * 86_400_000)));
   const links = await db.postShareLink.findMany({
     where: { postId },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -138,12 +123,9 @@ export function registerPostShare(app: FastifyInstance, db: PrismaClient, option
       select: { id: true, post: { select: { slug: true, author: { select: { username: true } } } } },
     });
     if (!result) return reply.code(404).send('Not found');
-    const preview =
-      /prefetch/i.test(`${request.headers['sec-purpose']} ${request.headers.purpose}`) ||
-      previewClients.test(request.headers['user-agent'] ?? '');
-    if (options.writable && request.method === 'GET' && !preview) {
+    if (options.writable && request.method === 'GET' && !isPreviewRequest(request)) {
       try {
-        const day = storedDay(dayAt());
+        const day = storedDay(siteDayLabel());
         await db.postShareDailyCount.upsert({
           where: { linkId_day: { linkId: result.id, day } },
           create: { linkId: result.id, day, clicks: 1 },

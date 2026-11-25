@@ -787,8 +787,19 @@ model WorkLogShare {
   headline  String   @default("")
   createdAt DateTime @default(now())
 
-  log     WorkLog        @relation(fields: [logId], references: [id], onDelete: Cascade)
-  entries WorkLogEntry[]
+  log        WorkLog                 @relation(fields: [logId], references: [id], onDelete: Cascade)
+  entries    WorkLogEntry[]
+  dailyViews WorkLogShareDailyView[]
 
   @@index([logId])
+}
+
+model WorkLogShareDailyView {
+  shareId Int
+  day     DateTime
+  views   Int      @default(0)
+
+  share WorkLogShare @relation(fields: [shareId], references: [id], onDelete: Cascade)
+
+  @@id([shareId, day])
 }

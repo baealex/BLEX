@@ -144,7 +144,7 @@ export async function registerRoutes(
   registerPublicActivity(app, db, routeOptions);
   registerPostShare(app, db, { ...routeOptions, writable: Boolean(auth) });
   registerReaderActions(app, db, { ...routeOptions, cipherKey: auth?.cipherKey });
-  registerWorkLogs(app, db, routeOptions);
+  registerWorkLogs(app, db, { ...routeOptions, writable: Boolean(auth) });
   app.post('/v1/report/error', { bodyLimit: 64 * 1024, config: { bodyAccess: 'public' } }, async (request, reply) => {
     if (!routeOptions.validateCsrf(request)) return reply.code(403).send();
     return reply.code(200).send();

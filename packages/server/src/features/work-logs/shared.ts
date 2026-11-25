@@ -15,6 +15,8 @@ export interface WorkLogOptions {
   validateCsrf: (request: FastifyRequest) => boolean;
   mediaRoot?: string;
   siteUrl: URL;
+  /** A read-only site counts no visits. */
+  writable?: boolean;
 }
 
 export function html(reply: FastifyReply, content: string) {
