@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
+import { SiteIcon } from '../../appearance/icons.js';
 import { ui } from '../../i18n/public-ui.js';
+import { SubscriptionControl } from '../authors/profile-ui';
 import { pageFields } from './fields';
 import type { WorkLogSharedData, WorkLogSharedText } from './page-data';
 import { CsrfInput, Pager, pagerButton, primaryButton, textOf, WorkLogMain, WorkLogMedia } from './page-parts';
@@ -10,6 +12,76 @@ const logTitleSelector = `${article} > header > p`;
 const headlineSelector = `${article} > header > h1`;
 const coverTitleSelector = `${article} > figure > figcaption`;
 const entrySelector = `${article} > section > ol > li`;
+const authorSelector = `${article} > footer`;
+
+/** Who wrote the log and where to read more, for a reader who arrived by the link. */
+function AuthorFooter({
+    author,
+    username,
+    text
+}: {
+    author: NonNullable<WorkLogSharedData['author']>;
+    username: string;
+    text: WorkLogSharedText;
+}) {
+    const { subscription } = author;
+    return (
+        <footer className="mx-auto mt-10 max-w-3xl border-t border-line pt-7 sm:mt-14 sm:pt-9">
+            <div className="flex flex-wrap items-center gap-4">
+                <img src={author.avatar} alt="" className="size-14 shrink-0 rounded-full object-cover" />
+                <div className="min-w-0 flex-[1_1_14rem]">
+                    <a href={author.profileUrl} className="break-words text-lg font-semibold hover:underline">
+                        {`@${username}`}
+                    </a>
+                    {author.hasBio && (
+                        <p className="mt-1 break-words text-sm text-content-secondary">{text.authorBio}</p>
+                    )}
+                </div>
+                {subscription && (
+                    <SubscriptionControl
+                        username={username}
+                        state={{
+                            action: subscription.action,
+                            returnTo: subscription.returnTo,
+                            subscribed: subscription.subscribed,
+                            csrfToken: subscription.signedIn ? text.subscriptionToken : null
+                        }}
+                    />
+                )}
+            </div>
+            {author.posts.length > 0 && (
+                <>
+                    <h2 className="mt-8 text-sm font-semibold">{ui('Recent posts')}</h2>
+                    <ul className="mt-2 divide-y divide-line border-y border-line">
+                        {author.posts.map((post, index) => (
+                            <li key={post.url}>
+                                <a
+                                    href={post.url}
+                                    className="flex min-h-11 items-center justify-between gap-3 py-3 hover:underline"
+                                >
+                                    <span className="min-w-0 break-words">{text.postTitles[index]}</span>
+                                    <time
+                                        className="whitespace-nowrap text-xs text-content-secondary"
+                                        dateTime={post.date.iso}
+                                    >
+                                        {post.date.text}
+                                    </time>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+            <a
+                href={author.profileUrl}
+                className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-content-secondary hover:text-content"
+            >
+                {ui('View profile')}
+                <SiteIcon name="arrow-right" className="text-xs" />
+            </a>
+        </footer>
+    );
+}
 
 function NewLink({ url }: { url: string }) {
     const field = useRef<HTMLInputElement>(null);
@@ -125,10 +197,11 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
                     aria-labelledby="timeline-heading"
                     className="mx-auto mt-10 max-w-3xl border-t border-line pt-7 sm:mt-14 sm:pt-9"
                 >
-                    <h2 id="timeline-heading" className="text-2xl font-bold tracking-tight">
+                    {/* The dated timeline explains itself, and a fixed title would assume what the log is about. */}
+                    <h2 id="timeline-heading" className="sr-only">
                         {ui('How it was made')}
                     </h2>
-                    <ol className="ms-1.5 mt-7 border-s border-line">
+                    <ol className="ms-1.5 border-s border-line">
                         {data.entries.map((entry, index) => {
                             const { title, text: body } = text.entries[index];
                             return (
@@ -189,6 +262,7 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
                         <Pager links={data.timelineLinks} anchor="timeline-heading" />
                     )}
                 </section>
+                {data.author && <AuthorFooter author={data.author} username={data.ownerUsername} text={text} />}
             </article>
         </WorkLogMain>
     );
@@ -200,7 +274,18 @@ export function mountPage(data: WorkLogSharedData, content: Element) {
     const headline = content.querySelector(headlineSelector);
     const coverTitle = data.cover?.hasTitle ? content.querySelector(coverTitleSelector) : null;
     const rows = Array.from(content.querySelectorAll(entrySelector));
-    if (!logTitle || !headline || (data.cover?.hasTitle && !coverTitle) || rows.length !== data.entries.length)
+    const author = content.querySelector(authorSelector);
+    const authorBio = data.author?.hasBio ? author?.querySelector(':scope > div > div > p') : null;
+    const postTitles = Array.from(author?.querySelectorAll(':scope > ul > li > a > span') ?? [], textOf);
+    if (
+        !logTitle ||
+        !headline ||
+        (data.cover?.hasTitle && !coverTitle) ||
+        rows.length !== data.entries.length ||
+        Boolean(data.author) !== Boolean(author) ||
+        (data.author?.hasBio && !authorBio) ||
+        postTitles.length !== (data.author?.posts.length ?? 0)
+    )
         throw new Error('The shared work log is missing from the page.');
     return (
         <WorkLogSharedPage
@@ -212,7 +297,11 @@ export function mountPage(data: WorkLogSharedData, content: Element) {
                 entries: rows.map((row) => ({
                     title: textOf(row.querySelector(':scope > h3')),
                     text: textOf(row.querySelector(':scope > p'))
-                }))
+                })),
+                authorBio: textOf(authorBio),
+                postTitles,
+                subscriptionToken:
+                    author?.querySelector('input[name="csrfmiddlewaretoken"]')?.getAttribute('value') ?? ''
             }}
         />
     );

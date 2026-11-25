@@ -28,6 +28,16 @@ export interface WorkLogShareStats extends WorkLogShareView {
     views: number;
 }
 
+/** The writer under a shared log, with their newest public posts. */
+export interface WorkLogShareAuthor {
+    /** The stored path, or empty for the default picture. */
+    avatar: string;
+    bio: string;
+    /** Absent when the reader cannot subscribe: the writer is reading, or no longer publishes. */
+    subscription: { isSubscribed: boolean } | null;
+    posts: Array<{ slug: string; title: string; publishedAt: string }>;
+}
+
 export interface PagerView {
     previous?: string;
     next?: string;
@@ -79,6 +89,7 @@ export type WorkLogDeleteProps = PageChrome & {
 export type WorkLogSharedProps = PageChrome & {
     log: WorkLogView;
     ownerUsername: string;
+    author: WorkLogShareAuthor | null;
     headline: string;
     entries: WorkLogEntryView[];
     cover: WorkLogEntryView | null;

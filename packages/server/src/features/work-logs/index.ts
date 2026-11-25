@@ -6,6 +6,7 @@ import type { FastifyInstance } from 'fastify';
 import { renderPage } from '../../platform/views.js';
 import { isPreviewRequest } from '../../platform/preview-request.js';
 import { displayPage, pageChrome, pageLinks, renderDetailPage } from './detail-page.js';
+import { readShareAuthor } from './services/share-author.js';
 import {
   MAX_ATTACHMENT_SIZE,
   mediaResponse,
@@ -241,6 +242,7 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
               ...(await pageChrome(db, request, user)),
               log: { ...log, createdAt: toIsoDateTime(log.createdAt) },
               ownerUsername: user.username,
+              author: await readShareAuthor(db, user.username, user),
               headline,
               entries: entries.map((entry) => ({ ...entry, createdAt: toIsoDateTime(entry.createdAt) })),
               cover: [...selected].reverse().find((entry) => entry.attachment) ?? null,
@@ -418,6 +420,7 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
           sharedAt: toIsoDateTime(share.createdAt),
           log: { id: share.logId, title: share.logTitle, createdAt: toIsoDateTime(share.logCreatedAt) },
           ownerUsername: share.ownerUsername,
+          author: await readShareAuthor(db, share.ownerUsername, user),
           headline: share.headline,
           entries: entries.map((entry) => ({ ...entry, createdAt: toIsoDateTime(entry.createdAt) })),
           cover: cover ? { ...cover, createdAt: toIsoDateTime(cover.createdAt) } : null,

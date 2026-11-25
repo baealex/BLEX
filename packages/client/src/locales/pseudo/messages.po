@@ -2574,7 +2574,7 @@ msgid "public.Copy code"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:39
+#: src/features/work-logs/shared-page.tsx:111
 msgid "public.Copy link"
 msgstr ""
 
@@ -2694,7 +2694,7 @@ msgid "public.Create link"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:81
+#: src/features/work-logs/shared-page.tsx:153
 msgid "public.Create share link"
 msgstr ""
 
@@ -2804,7 +2804,7 @@ msgid "public.Edit series"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:78
+#: src/features/work-logs/shared-page.tsx:150
 msgid "public.Edit share details"
 msgstr ""
 
@@ -2955,7 +2955,7 @@ msgid "public.Homepage"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:129
+#: src/features/work-logs/shared-page.tsx:202
 msgid "public.How it was made"
 msgstr ""
 
@@ -3047,8 +3047,8 @@ msgid "public.Link"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:39
-#: src/features/work-logs/shared-page.tsx:43
+#: src/features/work-logs/shared-page.tsx:111
+#: src/features/work-logs/shared-page.tsx:115
 msgid "public.Link copied"
 msgstr ""
 
@@ -3153,7 +3153,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:117
 #: src/features/work-logs/page-parts.tsx:40
-#: src/features/work-logs/shared-page.tsx:163
+#: src/features/work-logs/shared-page.tsx:236
 msgid "public.Navigate pages"
 msgstr ""
 
@@ -3208,7 +3208,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:352
 #: src/features/work-logs/page-parts.tsx:48
-#: src/features/work-logs/shared-page.tsx:183
+#: src/features/work-logs/shared-page.tsx:256
 msgid "public.Next page"
 msgstr ""
 
@@ -3446,7 +3446,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:251
-#: src/features/work-logs/shared-page.tsx:55
+#: src/features/work-logs/shared-page.tsx:127
 msgid "public.Preview shared page"
 msgstr ""
 
@@ -3475,7 +3475,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:346
 #: src/features/work-logs/page-parts.tsx:43
-#: src/features/work-logs/shared-page.tsx:172
+#: src/features/work-logs/shared-page.tsx:245
 msgid "public.Previous page"
 msgstr ""
 
@@ -3529,6 +3529,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/authors/featured-posts.tsx:15
+#: src/features/work-logs/shared-page.tsx:54
 msgid "public.Recent posts"
 msgstr ""
 
@@ -4248,6 +4249,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:465
+#: src/features/work-logs/shared-page.tsx:79
 msgid "public.View profile"
 msgstr ""
 
@@ -4394,7 +4396,7 @@ msgid "public.Your private work log"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:27
+#: src/features/work-logs/shared-page.tsx:99
 msgid "public.Your share link is ready"
 msgstr ""
 

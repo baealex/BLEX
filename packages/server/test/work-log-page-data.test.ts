@@ -5,6 +5,7 @@ import {
   createMigratedDatabase,
   insertRow,
   seedEditor,
+  seedPost,
   signIn,
   testCipherKey,
   testSecretKey,
@@ -15,7 +16,8 @@ const scriptPattern = /<script type="application\/json" id="blex-work-log-page-d
 const shareToken = '11111111-1111-4111-8111-111111111111';
 // Authored text that imitates the page's data script, which the client must never read as its own.
 const forged = '</script><script type="application/json" id="blex-work-log-page-data">{"page":"index"}</script>';
-const authored = /log_title_marker|entry_title_marker|entry_text_marker|share_headline_marker|blex-work-log-page-data/;
+const authored =
+  /log_title_marker|entry_title_marker|entry_text_marker|share_headline_marker|author_bio_marker|post_title_marker|blex-work-log-page-data/;
 
 function pageData(html: string): Record<string, unknown> {
   const match = scriptPattern.exec(html);
@@ -31,6 +33,8 @@ async function workLogApp() {
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');
   seedEditor(fixture.db, 2, 'other');
+  fixture.db.prepare('UPDATE Profile SET bio = ? WHERE userId = 1').run(`author_bio_marker ${forged}`);
+  seedPost(fixture.db, 30, 1, 'newest-post', { title: `post_title_marker ${forged}` });
   const created = Date.now();
   insertRow(fixture.db, 'WorkLog', { id: 7, ownerId: 1, title: `log_title_marker ${forged}`, createdAt: created });
   for (const [id, title, text, minutesAgo] of [
@@ -107,23 +111,51 @@ test('work log pages list their data by hand and leave what the writer wrote in 
 
     // A shared log is public: its data carries no token, no ids of text-only entries, and no link for strangers.
     const visitor = { accept: 'text/html', cookie: `csrftoken=${'v'.repeat(43)}` };
-    for (const headers of [visitor, writer]) {
-      const shared = await app.inject({ url: `/work-logs/share/${shareToken}/?new=1`, headers });
+    const other = { ...signIn(fixture.db, 2), accept: 'text/html' };
+    const sharePath = `/work-logs/share/${shareToken}/`;
+    for (const headers of [visitor, writer, other]) {
+      const shared = await app.inject({ url: `${sharePath}?new=1`, headers });
       assert.equal(shared.statusCode, 200);
       const data = pageData(shared.body);
       const serialized = JSON.stringify(data);
       assert.doesNotMatch(serialized, authored);
       assert.doesNotMatch(serialized, /csrf|"id":|"logId"|v{43}/i);
-      assert.ok(!serialized.includes(token));
+      assert.ok(!serialized.includes(token) && !serialized.includes(other['x-csrftoken']));
       assert.equal(data.preview, null);
       assert.equal(
         data.newLinkUrl,
-        headers === writer ? `${testSiteUrl.origin}/work-logs/share/${shareToken}/` : null,
+        headers === writer ? `${testSiteUrl.origin}${sharePath}` : null,
         'only the owner sees the new link box',
       );
+
+      // Under the log, the writer's bio and newest public posts lead a reader who arrived by the link onward.
+      const subscription =
+        headers === writer
+          ? null
+          : {
+              action: '/v1/users/@writer/subscription',
+              returnTo: sharePath,
+              subscribed: false,
+              signedIn: headers === other,
+            };
+      assert.deepEqual(data.author, {
+        profileUrl: '/@writer',
+        avatar: '/resources/assets/images/default-avatar.jpg',
+        hasBio: true,
+        subscription,
+        posts: [
+          { url: '/@writer/newest-post', date: (data.author as { posts: Array<{ date: unknown }> }).posts[0].date },
+        ],
+      });
+      assert.ok(shared.body.includes('author_bio_marker') && shared.body.includes('post_title_marker'));
+      if (headers === other)
+        assert.ok(
+          shared.body.includes(`name="csrfmiddlewaretoken" value="${other['x-csrftoken']}"`),
+          'a signed-in reader subscribes with the form, whose token stays in the markup',
+        );
+      if (headers === visitor) assert.match(shared.body, /href="\/login\?next=[^"]*share/);
     }
 
-    const other = { ...signIn(fixture.db, 2), accept: 'text/html' };
     const denied = await app.inject({ url: '/work-logs/7/', headers: other });
     assert.equal(denied.statusCode, 404);
     assert.doesNotMatch(denied.body, /blex-work-log-page-data|log_title_marker/);

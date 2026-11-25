@@ -8,6 +8,8 @@ import type {
     WorkLogSharedProps
 } from '@blex/contracts/work-logs';
 import { koreanDate, koreanDateTime } from '../../lib/date-format';
+import { avatarUrl } from '../discovery/view-helpers';
+import { publicPostPath } from '../posts/paths';
 import { pageFields } from './fields';
 
 /**
@@ -93,6 +95,15 @@ export interface WorkLogSharedData extends WorkLogPageBase {
     } | null;
     /** Shown once to the owner right after the link is created. */
     newLinkUrl: string | null;
+    /** The writer under the log. Their bio and post titles come back from the markup. */
+    author: {
+        profileUrl: string;
+        avatar: string;
+        hasBio: boolean;
+        /** A signed-in reader's form takes its token from the markup. */
+        subscription: { action: string; returnTo: string; subscribed: boolean; signedIn: boolean } | null;
+        posts: Array<{ url: string; date: DateView }>;
+    } | null;
 }
 
 export type WorkLogPageData = WorkLogIndexData | WorkLogDetailData | WorkLogDeleteData | WorkLogSharedData;
@@ -129,6 +140,10 @@ export interface WorkLogSharedText {
     headline: string;
     coverTitle: string;
     entries: EntryText[];
+    authorBio: string;
+    postTitles: string[];
+    /** The token in a signed-in reader's subscribe form, which the page data leaves out. */
+    subscriptionToken: string;
 }
 
 function pageBase({ brand }: PageChrome): WorkLogPageBase {
@@ -281,7 +296,25 @@ export function createSharedData(props: WorkLogSharedProps): WorkLogSharedData {
                   nextPage: pageParameter(props.timelineLinks.next, 'page')
               }
             : null,
-        newLinkUrl: !props.preview && props.newLink ? props.shareUrl : null
+        newLinkUrl: !props.preview && props.newLink ? props.shareUrl : null,
+        author: props.author && {
+            profileUrl: `/@${encodeURIComponent(props.ownerUsername)}`,
+            avatar: avatarUrl(props.author.avatar),
+            hasBio: Boolean(props.author.bio),
+            subscription:
+                props.author.subscription && props.shareUrl
+                    ? {
+                          action: `/v1/users/@${encodeURIComponent(props.ownerUsername)}/subscription`,
+                          returnTo: new URL(props.shareUrl).pathname,
+                          subscribed: props.author.subscription.isSubscribed,
+                          signedIn: Boolean(props.viewer)
+                      }
+                    : null,
+            posts: props.author.posts.map((post) => ({
+                url: publicPostPath(props.ownerUsername, post.slug),
+                date: dateView(post.publishedAt)
+            }))
+        }
     };
 }
 
@@ -290,6 +323,9 @@ export function sharedText(props: WorkLogSharedProps): WorkLogSharedText {
         logTitle: props.log.title,
         headline: props.headline,
         coverTitle: props.cover?.title ?? '',
-        entries: props.entries.map(({ title, text }) => ({ title, text }))
+        entries: props.entries.map(({ title, text }) => ({ title, text })),
+        authorBio: props.author?.bio ?? '',
+        postTitles: props.author?.posts.map(({ title }) => title) ?? [],
+        subscriptionToken: (props.author?.subscription && props.viewer?.csrfToken) || ''
     };
 }
