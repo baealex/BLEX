@@ -165,9 +165,10 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
             )}
             {data.newLinkUrl && <NewLink url={data.newLinkUrl} />}
             <article>
-                <header className="mx-auto max-w-3xl pt-12 pb-8 sm:pt-16 sm:pb-10">
-                    <p className="mb-4 break-words text-sm font-semibold text-content-secondary">{text.logTitle}</p>
-                    <h1 className="text-balance break-words text-[clamp(2.1rem,5.4vw,4.6rem)] leading-[1.12] font-bold tracking-[-0.05em]">
+                {/* The heading sits where a post's does, so moving between them keeps the title in place. */}
+                <header className={`mx-auto max-w-3xl pt-6 ${cover ? 'pb-8 sm:pb-10' : 'pb-12 sm:pb-14'}`}>
+                    <p className="mb-3 break-words text-sm font-semibold text-content-secondary">{text.logTitle}</p>
+                    <h1 className="text-balance break-words break-keep text-[1.75rem] leading-tight font-bold tracking-tight text-content sm:text-4xl">
                         {text.headline}
                     </h1>
                     <div className="mt-6 flex items-center gap-3 sm:mt-7">
@@ -205,7 +206,7 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
                 )}
                 <section
                     aria-labelledby="timeline-heading"
-                    className="mx-auto mt-10 max-w-3xl border-t border-line pt-7 sm:mt-14 sm:pt-9"
+                    className={`mx-auto max-w-3xl border-t border-line pt-7 sm:pt-9 ${cover ? 'mt-10 sm:mt-14' : ''}`}
                 >
                     {/* The dated timeline explains itself, and a fixed title would assume what the log is about. */}
                     <h2 id="timeline-heading" className="sr-only">

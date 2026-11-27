@@ -2213,7 +2213,7 @@ msgid "public.{value0}'s comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:182
+#: src/features/authors/profile-ui.tsx:200
 #: src/features/engagement/ui/index.tsx:109
 msgid "public.{value0}'s cover"
 msgstr ""
@@ -2264,7 +2264,7 @@ msgid "public.Activities"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:138
+#: src/features/authors/profile-ui.tsx:156
 msgid "public.Add a social link"
 msgstr ""
 
@@ -2346,7 +2346,7 @@ msgid "public.Author filter:"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:276
+#: src/features/authors/profile-ui.tsx:294
 msgid "public.Author menu"
 msgstr ""
 
@@ -2574,7 +2574,7 @@ msgid "public.Copy code"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:111
+#: src/features/work-logs/shared-page.tsx:118
 msgid "public.Copy link"
 msgstr ""
 
@@ -2694,7 +2694,7 @@ msgid "public.Create link"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:153
+#: src/features/work-logs/shared-page.tsx:161
 msgid "public.Create share link"
 msgstr ""
 
@@ -2794,7 +2794,7 @@ msgid "public.Edit post"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:80
+#: src/features/authors/profile-ui.tsx:98
 msgid "public.Edit profile"
 msgstr ""
 
@@ -2804,7 +2804,7 @@ msgid "public.Edit series"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:150
+#: src/features/work-logs/shared-page.tsx:158
 msgid "public.Edit share details"
 msgstr ""
 
@@ -2955,7 +2955,7 @@ msgid "public.Homepage"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:202
+#: src/features/work-logs/shared-page.tsx:213
 msgid "public.How it was made"
 msgstr ""
 
@@ -3047,8 +3047,8 @@ msgid "public.Link"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:111
-#: src/features/work-logs/shared-page.tsx:115
+#: src/features/work-logs/shared-page.tsx:118
+#: src/features/work-logs/shared-page.tsx:122
 msgid "public.Link copied"
 msgstr ""
 
@@ -3114,8 +3114,8 @@ msgid "public.Manage posts"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:126
-#: src/features/authors/profile-ui.tsx:130
+#: src/features/authors/profile-ui.tsx:144
+#: src/features/authors/profile-ui.tsx:148
 msgid "public.Manage social links"
 msgstr ""
 
@@ -3153,7 +3153,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:117
 #: src/features/work-logs/page-parts.tsx:40
-#: src/features/work-logs/shared-page.tsx:236
+#: src/features/work-logs/shared-page.tsx:247
 msgid "public.Navigate pages"
 msgstr ""
 
@@ -3208,7 +3208,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:352
 #: src/features/work-logs/page-parts.tsx:48
-#: src/features/work-logs/shared-page.tsx:256
+#: src/features/work-logs/shared-page.tsx:267
 msgid "public.Next page"
 msgstr ""
 
@@ -3372,7 +3372,7 @@ msgid "public.or"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:256
+#: src/features/authors/profile-ui.tsx:274
 msgid "public.Overview"
 msgstr ""
 
@@ -3420,7 +3420,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/authors/author-posts-page.tsx:24
-#: src/features/authors/profile-ui.tsx:261
+#: src/features/authors/profile-ui.tsx:279
 msgid "public.Posts"
 msgstr ""
 
@@ -3446,7 +3446,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:251
-#: src/features/work-logs/shared-page.tsx:127
+#: src/features/work-logs/shared-page.tsx:135
 msgid "public.Preview shared page"
 msgstr ""
 
@@ -3475,7 +3475,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:346
 #: src/features/work-logs/page-parts.tsx:43
-#: src/features/work-logs/shared-page.tsx:245
+#: src/features/work-logs/shared-page.tsx:256
 msgid "public.Previous page"
 msgstr ""
 
@@ -3529,7 +3529,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/authors/featured-posts.tsx:15
-#: src/features/work-logs/shared-page.tsx:54
+#: src/features/work-logs/shared-page.tsx:74
 msgid "public.Recent posts"
 msgstr ""
 
@@ -3712,7 +3712,7 @@ msgstr ""
 #: src/features/authors/author-overview-page.tsx:127
 #: src/features/authors/author-series-detail-page.tsx:41
 #: src/features/authors/author-series-page.tsx:24
-#: src/features/authors/profile-ui.tsx:267
+#: src/features/authors/profile-ui.tsx:285
 #: src/features/discovery/post-list.tsx:58
 #: src/features/posts/post-page.tsx:264
 msgid "public.Series"
@@ -3966,8 +3966,8 @@ msgid "public.Stop sharing"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:49
-#: src/features/authors/profile-ui.tsx:65
+#: src/features/authors/profile-ui.tsx:67
+#: src/features/authors/profile-ui.tsx:83
 #: src/features/engagement/ui/index.tsx:88
 #: src/features/engagement/ui/index.tsx:98
 #: src/features/posts/post-page.tsx:385
@@ -3981,13 +3981,13 @@ msgid "public.Subscribe to {value0}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:39
+#: src/features/authors/profile-ui.tsx:51
 #: src/features/posts/post-page.tsx:375
 msgid "public.Subscribe to new posts by {value0}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:65
+#: src/features/authors/profile-ui.tsx:83
 #: src/features/engagement/ui/index.tsx:88
 #: src/features/engagement/ui/telegram-hint.tsx:86
 #: src/features/posts/post-page.tsx:404
@@ -4249,7 +4249,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:465
-#: src/features/work-logs/shared-page.tsx:79
+#: src/features/work-logs/shared-page.tsx:53
 msgid "public.View profile"
 msgstr ""
 
@@ -4396,7 +4396,7 @@ msgid "public.Your private work log"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:99
+#: src/features/work-logs/shared-page.tsx:106
 msgid "public.Your share link is ready"
 msgstr ""
 
