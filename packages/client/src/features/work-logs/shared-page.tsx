@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { SiteIcon } from '../../appearance/icons.js';
 import { ui } from '../../i18n/public-ui.js';
-import { SubscriptionControl } from '../authors/profile-ui';
+import { authorTextLink, SubscriptionControl } from '../authors/profile-ui';
+import { avatarUrl } from '../discovery/view-helpers';
+import { PostRows } from '../discovery/list-rows';
 import { pageFields } from './fields';
 import type { WorkLogSharedData, WorkLogSharedText } from './page-data';
 import { CsrfInput, Pager, pagerButton, primaryButton, textOf, WorkLogMain, WorkLogMedia } from './page-parts';
@@ -14,7 +16,10 @@ const coverTitleSelector = `${article} > figure > figcaption`;
 const entrySelector = `${article} > section > ol > li`;
 const authorSelector = `${article} > footer`;
 
-/** Who wrote the log and where to read more, for a reader who arrived by the link. */
+/**
+ * Who wrote the log and where to read more, for a reader who arrived by the link. It ends the page the way a
+ * post's colophon does, and lists posts with the site's shared row.
+ */
 function AuthorFooter({
     author,
     username,
@@ -26,59 +31,61 @@ function AuthorFooter({
 }) {
     const { subscription } = author;
     return (
-        <footer className="mx-auto mt-10 max-w-3xl border-t border-line pt-7 sm:mt-14 sm:pt-9">
-            <div className="flex flex-wrap items-center gap-4">
-                <img src={author.avatar} alt="" className="size-14 shrink-0 rounded-full object-cover" />
-                <div className="min-w-0 flex-[1_1_14rem]">
-                    <a href={author.profileUrl} className="break-words text-lg font-semibold hover:underline">
-                        {`@${username}`}
-                    </a>
-                    {author.hasBio && (
-                        <p className="mt-1 break-words text-sm text-content-secondary">{text.authorBio}</p>
+        <footer className="mx-auto mt-16 max-w-3xl sm:mt-20">
+            <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-4 border-y border-line border-t-content py-6 sm:grid-cols-[6rem_minmax(0,1fr)]">
+                <img
+                    src={author.avatar}
+                    alt=""
+                    className="size-14 rounded-full object-cover ring-1 ring-line"
+                    loading="lazy"
+                />
+                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                    <div className="min-w-0">
+                        <p className="break-words text-lg font-bold leading-snug tracking-tight text-content">
+                            {username}
+                        </p>
+                        {author.hasBio && (
+                            <p className="mt-0.5 text-sm leading-relaxed break-words break-keep text-content-secondary">
+                                {text.authorBio}
+                            </p>
+                        )}
+                        <a href={author.profileUrl} className={authorTextLink}>
+                            {ui('View profile')}
+                            <SiteIcon name="arrow-right" className="text-xs" />
+                        </a>
+                    </div>
+                    {subscription && (
+                        <SubscriptionControl
+                            quiet
+                            username={username}
+                            state={{
+                                action: subscription.action,
+                                returnTo: subscription.returnTo,
+                                subscribed: subscription.subscribed,
+                                csrfToken: subscription.signedIn ? text.subscriptionToken : null
+                            }}
+                        />
                     )}
                 </div>
-                {subscription && (
-                    <SubscriptionControl
-                        username={username}
-                        state={{
-                            action: subscription.action,
-                            returnTo: subscription.returnTo,
-                            subscribed: subscription.subscribed,
-                            csrfToken: subscription.signedIn ? text.subscriptionToken : null
-                        }}
-                    />
-                )}
             </div>
             {author.posts.length > 0 && (
-                <>
-                    <h2 className="mt-8 text-sm font-semibold">{ui('Recent posts')}</h2>
-                    <ul className="mt-2 divide-y divide-line border-y border-line">
-                        {author.posts.map((post, index) => (
-                            <li key={post.url}>
-                                <a
-                                    href={post.url}
-                                    className="flex min-h-11 items-center justify-between gap-3 py-3 hover:underline"
-                                >
-                                    <span className="min-w-0 break-words">{text.postTitles[index]}</span>
-                                    <time
-                                        className="whitespace-nowrap text-xs text-content-secondary"
-                                        dateTime={post.date.iso}
-                                    >
-                                        {post.date.text}
-                                    </time>
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </>
+                <section className="mt-16" aria-labelledby="author-posts-heading">
+                    <h2 id="author-posts-heading" className="text-xl font-bold tracking-tight text-content">
+                        {ui('Recent posts')}
+                    </h2>
+                    <PostRows
+                        className="mt-3"
+                        posts={author.posts.map((post, index) => ({
+                            href: post.url,
+                            title: text.posts[index].title,
+                            summary: text.posts[index].summary,
+                            image: post.image,
+                            date: post.date,
+                            readTime: post.readTime
+                        }))}
+                    />
+                </section>
             )}
-            <a
-                href={author.profileUrl}
-                className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-content-secondary hover:text-content"
-            >
-                {ui('View profile')}
-                <SiteIcon name="arrow-right" className="text-xs" />
-            </a>
         </footer>
     );
 }
@@ -120,6 +127,7 @@ function NewLink({ url }: { url: string }) {
 
 export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; text: WorkLogSharedText }) {
     const { preview, cover } = data;
+    const profileUrl = `/@${encodeURIComponent(data.ownerUsername)}`;
     return (
         <WorkLogMain data={data} className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
             {preview && (
@@ -162,25 +170,27 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
                     <h1 className="text-balance break-words text-[clamp(2.1rem,5.4vw,4.6rem)] leading-[1.12] font-bold tracking-[-0.05em]">
                         {text.headline}
                     </h1>
-                    <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-content-secondary sm:mt-6">
-                        <a
-                            href={`/@${encodeURIComponent(data.ownerUsername)}`}
-                            className="inline-flex min-h-11 items-center gap-2 font-semibold text-content hover:underline"
-                        >
-                            <span
-                                className="grid size-7 place-items-center rounded-full bg-surface-subtle text-xs"
-                                aria-hidden="true"
-                            >
-                                {data.ownerUsername.slice(0, 1).toUpperCase()}
-                            </span>
-                            {`@${data.ownerUsername}`}
+                    <div className="mt-6 flex items-center gap-3 sm:mt-7">
+                        <a href={profileUrl} className="group shrink-0">
+                            <img
+                                src={data.author?.avatar ?? avatarUrl(null)}
+                                alt={data.ownerUsername}
+                                className="size-10 rounded-full object-cover ring-1 ring-line transition-shadow duration-150 group-hover:ring-line-strong"
+                            />
                         </a>
-                        {data.sharedAt && (
-                            <>
-                                <span aria-hidden="true">·</span>
-                                <time dateTime={data.sharedAt.iso}>{data.sharedAt.text}</time>
-                            </>
-                        )}
+                        <div className="min-w-0">
+                            <a
+                                href={profileUrl}
+                                className="break-words text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary"
+                            >
+                                {data.ownerUsername}
+                            </a>
+                            {data.sharedAt && (
+                                <div className="text-[13px] leading-6 text-content-secondary">
+                                    <time dateTime={data.sharedAt.iso}>{data.sharedAt.text}</time>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </header>
                 {cover && (
@@ -275,8 +285,12 @@ export function mountPage(data: WorkLogSharedData, content: Element) {
     const coverTitle = data.cover?.hasTitle ? content.querySelector(coverTitleSelector) : null;
     const rows = Array.from(content.querySelectorAll(entrySelector));
     const author = content.querySelector(authorSelector);
-    const authorBio = data.author?.hasBio ? author?.querySelector(':scope > div > div > p') : null;
-    const postTitles = Array.from(author?.querySelectorAll(':scope > ul > li > a > span') ?? [], textOf);
+    const authorBio = data.author?.hasBio ? author?.querySelector(':scope > div > div > div > p + p') : null;
+    const postRows = Array.from(author?.querySelectorAll(':scope > section > ul > li > a > div') ?? []);
+    const posts = (data.author?.posts ?? []).map((post, index) => ({
+        title: postRows[index]?.querySelector(':scope > h3'),
+        summary: post.hasSummary ? postRows[index]?.querySelector(':scope > h3 + p') : undefined
+    }));
     if (
         !logTitle ||
         !headline ||
@@ -284,7 +298,8 @@ export function mountPage(data: WorkLogSharedData, content: Element) {
         rows.length !== data.entries.length ||
         Boolean(data.author) !== Boolean(author) ||
         (data.author?.hasBio && !authorBio) ||
-        postTitles.length !== (data.author?.posts.length ?? 0)
+        postRows.length !== posts.length ||
+        posts.some((post) => !post.title || post.summary === null)
     )
         throw new Error('The shared work log is missing from the page.');
     return (
@@ -299,7 +314,7 @@ export function mountPage(data: WorkLogSharedData, content: Element) {
                     text: textOf(row.querySelector(':scope > p'))
                 })),
                 authorBio: textOf(authorBio),
-                postTitles,
+                posts: posts.map((post) => ({ title: textOf(post.title), summary: textOf(post.summary) })),
                 subscriptionToken:
                     author?.querySelector('input[name="csrfmiddlewaretoken"]')?.getAttribute('value') ?? ''
             }}

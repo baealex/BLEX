@@ -20,7 +20,7 @@ export async function readShareAuthor(
       where: { AND: [publicPostWhere(), { authorId: author.id }] },
       orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
       take: RECENT_POST_COUNT,
-      select: { slug: true, title: true, publishedAt: true },
+      select: { slug: true, title: true, subtitle: true, image: true, readTime: true, publishedAt: true },
     }),
   ]);
   return {
@@ -30,6 +30,9 @@ export async function readShareAuthor(
     posts: posts.map((post) => ({
       slug: post.slug,
       title: post.title,
+      subtitle: post.subtitle,
+      image: post.image,
+      readTime: post.readTime,
       publishedAt: toIsoDateTime(post.publishedAt?.toISOString() ?? null),
     })),
   };

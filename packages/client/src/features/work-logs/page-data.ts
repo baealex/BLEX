@@ -8,7 +8,7 @@ import type {
     WorkLogSharedProps
 } from '@blex/contracts/work-logs';
 import { koreanDate, koreanDateTime } from '../../lib/date-format';
-import { avatarUrl } from '../discovery/view-helpers';
+import { avatarUrl, mediaUrl } from '../discovery/view-helpers';
 import { publicPostPath } from '../posts/paths';
 import { pageFields } from './fields';
 
@@ -95,14 +95,14 @@ export interface WorkLogSharedData extends WorkLogPageBase {
     } | null;
     /** Shown once to the owner right after the link is created. */
     newLinkUrl: string | null;
-    /** The writer under the log. Their bio and post titles come back from the markup. */
+    /** The writer under the log. Their bio and post titles and subtitles come back from the markup. */
     author: {
         profileUrl: string;
         avatar: string;
         hasBio: boolean;
         /** A signed-in reader's form takes its token from the markup. */
         subscription: { action: string; returnTo: string; subscribed: boolean; signedIn: boolean } | null;
-        posts: Array<{ url: string; date: DateView }>;
+        posts: Array<{ url: string; date: DateView; image: string | null; readTime: number; hasSummary: boolean }>;
     } | null;
 }
 
@@ -141,7 +141,7 @@ export interface WorkLogSharedText {
     coverTitle: string;
     entries: EntryText[];
     authorBio: string;
-    postTitles: string[];
+    posts: Array<{ title: string; summary: string }>;
     /** The token in a signed-in reader's subscribe form, which the page data leaves out. */
     subscriptionToken: string;
 }
@@ -312,7 +312,11 @@ export function createSharedData(props: WorkLogSharedProps): WorkLogSharedData {
                     : null,
             posts: props.author.posts.map((post) => ({
                 url: publicPostPath(props.ownerUsername, post.slug),
-                date: dateView(post.publishedAt)
+                date: dateView(post.publishedAt),
+                // Posts imported from BLEX 3 may keep the old empty values.
+                image: post.image === 'None' || post.image === 'null' ? null : mediaUrl(post.image),
+                readTime: post.readTime,
+                hasSummary: Boolean(post.subtitle)
             }))
         }
     };
@@ -325,7 +329,7 @@ export function sharedText(props: WorkLogSharedProps): WorkLogSharedText {
         coverTitle: props.cover?.title ?? '',
         entries: props.entries.map(({ title, text }) => ({ title, text })),
         authorBio: props.author?.bio ?? '',
-        postTitles: props.author?.posts.map(({ title }) => title) ?? [],
+        posts: props.author?.posts.map(({ title, subtitle }) => ({ title, summary: subtitle })) ?? [],
         subscriptionToken: (props.author?.subscription && props.viewer?.csrfToken) || ''
     };
 }

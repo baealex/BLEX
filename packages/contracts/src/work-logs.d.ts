@@ -35,7 +35,15 @@ export interface WorkLogShareAuthor {
     bio: string;
     /** Absent when the reader cannot subscribe: the writer is reading, or no longer publishes. */
     subscription: { isSubscribed: boolean } | null;
-    posts: Array<{ slug: string; title: string; publishedAt: string }>;
+    /** Each post as the author's own pages list it: `image` is the stored path, or empty without one. */
+    posts: Array<{
+        slug: string;
+        title: string;
+        subtitle: string;
+        image: string;
+        readTime: number;
+        publishedAt: string;
+    }>;
 }
 
 export interface PagerView {

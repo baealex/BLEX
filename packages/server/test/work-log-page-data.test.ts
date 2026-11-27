@@ -17,7 +17,7 @@ const shareToken = '11111111-1111-4111-8111-111111111111';
 // Authored text that imitates the page's data script, which the client must never read as its own.
 const forged = '</script><script type="application/json" id="blex-work-log-page-data">{"page":"index"}</script>';
 const authored =
-  /log_title_marker|entry_title_marker|entry_text_marker|share_headline_marker|author_bio_marker|post_title_marker|blex-work-log-page-data/;
+  /log_title_marker|entry_title_marker|entry_text_marker|share_headline_marker|author_bio_marker|post_title_marker|post_summary_marker|blex-work-log-page-data/;
 
 function pageData(html: string): Record<string, unknown> {
   const match = scriptPattern.exec(html);
@@ -34,7 +34,12 @@ async function workLogApp() {
   seedEditor(fixture.db, 1, 'writer');
   seedEditor(fixture.db, 2, 'other');
   fixture.db.prepare('UPDATE Profile SET bio = ? WHERE userId = 1').run(`author_bio_marker ${forged}`);
-  seedPost(fixture.db, 30, 1, 'newest-post', { title: `post_title_marker ${forged}` });
+  seedPost(fixture.db, 30, 1, 'newest-post', {
+    title: `post_title_marker ${forged}`,
+    subtitle: `post_summary_marker ${forged}`,
+    image: 'images/newest.png',
+    readTime: 4,
+  });
   const created = Date.now();
   insertRow(fixture.db, 'WorkLog', { id: 7, ownerId: 1, title: `log_title_marker ${forged}`, createdAt: created });
   for (const [id, title, text, minutesAgo] of [
@@ -144,10 +149,17 @@ test('work log pages list their data by hand and leave what the writer wrote in 
         hasBio: true,
         subscription,
         posts: [
-          { url: '/@writer/newest-post', date: (data.author as { posts: Array<{ date: unknown }> }).posts[0].date },
+          {
+            url: '/@writer/newest-post',
+            date: (data.author as { posts: Array<{ date: unknown }> }).posts[0].date,
+            image: '/resources/media/images/newest.png',
+            readTime: 4,
+            hasSummary: true,
+          },
         ],
       });
-      assert.ok(shared.body.includes('author_bio_marker') && shared.body.includes('post_title_marker'));
+      for (const marker of ['author_bio_marker', 'post_title_marker', 'post_summary_marker'])
+        assert.ok(shared.body.includes(marker), `${marker} stays in the markup`);
       if (headers === other)
         assert.ok(
           shared.body.includes(`name="csrfmiddlewaretoken" value="${other['x-csrftoken']}"`),

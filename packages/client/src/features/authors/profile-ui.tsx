@@ -35,15 +35,33 @@ export const authorSectionTitle = 'text-sm font-semibold text-content-secondary'
 export const authorTextLink =
     'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary';
 
-export function SubscriptionControl({ username, state }: { username: string; state: AuthorSubscriptionView }): ReactNode {
+/** Under a piece of writing the button steps back, outlined like the one at the end of a post. */
+const quietSubscribe =
+    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98] sm:w-auto';
+
+export function SubscriptionControl({
+    username,
+    state,
+    quiet = false
+}: {
+    username: string;
+    state: AuthorSubscriptionView;
+    quiet?: boolean;
+}): ReactNode {
     const subscribeLabel = ui('Subscribe to new posts by {value0}', { value0: username });
+    const subscribe = quiet
+        ? `${quietSubscribe} text-content ring-line hover:ring-line-strong`
+        : `${pill} bg-action text-content-inverted hover:bg-action-hover`;
+    const subscribed = quiet
+        ? `${quietSubscribe} text-content-secondary ring-line hover:text-content`
+        : `${pill} bg-surface text-content-secondary ring-1 ring-line hover:text-content hover:ring-line-strong`;
     if (state.csrfToken === null) {
         return (
             <LoginPromptLink
                 returnTo={state.returnTo}
                 action="subscribe"
                 aria-label={subscribeLabel}
-                className={`${pill} bg-action text-content-inverted hover:bg-action-hover active:scale-[0.98]`}
+                className={`${subscribe} ${quiet ? 'shrink-0' : 'active:scale-[0.98]'}`}
             >
                 <SiteIcon name="bell" className="text-xs" />
                 {ui('Subscribe')}
@@ -51,7 +69,7 @@ export function SubscriptionControl({ username, state }: { username: string; sta
         );
     }
     return (
-        <form className="mb-0" method="post" action={state.action}>
+        <form className={quiet ? 'mb-0 shrink-0' : 'mb-0'} method="post" action={state.action}>
             <input type="hidden" name="csrfmiddlewaretoken" value={state.csrfToken} />
             <input type="hidden" name="returnTo" value={state.returnTo} />
             {state.subscribed ? <input type="hidden" name="action" value="unsubscribe" /> : null}
@@ -59,7 +77,7 @@ export function SubscriptionControl({ username, state }: { username: string; sta
                 type="submit"
                 aria-pressed={state.subscribed}
                 aria-label={subscribeLabel}
-                className={`${pill} ${state.subscribed ? 'bg-surface text-content-secondary ring-1 ring-line hover:text-content hover:ring-line-strong' : 'bg-action text-content-inverted hover:bg-action-hover active:scale-95'}`}
+                className={state.subscribed ? subscribed : quiet ? subscribe : `${subscribe} active:scale-95`}
             >
                 <SiteIcon name={state.subscribed ? 'check' : 'bell'} className="text-xs" />
                 {state.subscribed ? ui('Subscribed') : ui('Subscribe')}
