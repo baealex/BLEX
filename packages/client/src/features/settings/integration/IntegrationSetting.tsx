@@ -70,7 +70,6 @@ const IntegrationSettings = () => {
                         message: 'Telegram disconnected.'
                     })
                 );
-                // The cached link carried the code that was just used, so issue a new one.
                 queryClient.removeQueries({ queryKey: TELEGRAM_CONNECT_LINK_QUERY_KEY });
                 refetch();
             } else if (data.errorCode === 'ALREADY_DISCONNECTED') {
@@ -102,7 +101,6 @@ const IntegrationSettings = () => {
         }
     };
 
-    // Poll only while waiting for the connection.
     useEffect(() => {
         if (!isConnected) {
             const interval = setInterval(() => {

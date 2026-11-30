@@ -10,7 +10,6 @@ import type { UtilityParameters } from './utilities.js';
 
 type ImageCleanupTarget = 'all' | 'content' | 'title' | 'avatar';
 
-// Each batch rechecks references and deletes inside one short transaction on the single database connection.
 const CLEANUP_BATCH_FILES = 25;
 
 interface ImageCleanupFile {
@@ -383,14 +382,11 @@ async function removeEmptyDirectories(directory: string): Promise<number> {
     try {
       await rmdir(child);
       removed += 1;
-    } catch {
-      /* It still holds files. */
-    }
+    } catch {}
   }
   return removed;
 }
 
-/** Hashes files without the database, then deletes in short batches after checking nothing started using them. */
 export async function executeImageCleanupPlan(
   db: PrismaClient,
   mediaRoot: string,

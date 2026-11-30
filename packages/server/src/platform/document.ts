@@ -2,14 +2,12 @@ import { youtubeFrameSources } from '../features/posts/post-html.js';
 
 declare module 'fastify' {
   interface FastifyContextConfig {
-    /** The route lets this site frame its page and sends that page's policy itself. */
     framedBySite?: boolean;
   }
 }
 
 const captchaSources = 'https://hcaptcha.com https://*.hcaptcha.com';
 const documentMarker = '<meta name="blex-application" content="1"/>';
-// The editor frames the saved draft preview; no other page of the site is framed.
 const draftPreviewPath = '/write/preview/';
 
 function documentPolicy(siteUrl: URL, frameAncestors: string): string {
@@ -28,12 +26,10 @@ function documentPolicy(siteUrl: URL, frameAncestors: string): string {
   ].join('; ');
 }
 
-// Client routing can visit any application page from any initial document.
 export function applicationContentSecurityPolicy(siteUrl: URL): string {
   return documentPolicy(siteUrl, "'none'");
 }
 
-// Only the site's own pages may frame a draft preview.
 export function draftPreviewContentSecurityPolicy(siteUrl: URL): string {
   return documentPolicy(siteUrl, "'self'");
 }

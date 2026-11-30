@@ -72,7 +72,6 @@ interface ApplicationDocument {
     url: string;
     head: PageHead;
     bodyAttributes: Array<[string, string]>;
-    /** Settings, search, sign-up, or the editor, which own some of their URL changes. */
     screen: boolean;
     treePage: TreePage | null;
 }
@@ -91,19 +90,13 @@ interface AuthFormPageModule {
     mountPage(value: unknown, content: Element): ReactNode;
 }
 
-/** A page that renders in the React tree from the data its server document carries. */
 interface TreePage {
     key: string;
     load: () => Promise<ReactNode>;
-    /** Leaves the live server markup in place when the first load fails, keeping typed text and drawn charts. */
     keepsServerMarkup: boolean;
-    /** Runs when the page's code failed and its server markup stays on screen. */
     onLoadFailed?: () => void;
-    /** The server sent only a placeholder, so the page renders on the client, however late its code arrives. */
     rendersOnClient: boolean;
-    /** Runs once the page's language is active, right before its content first shows. */
     beforeShow?: () => Promise<void>;
-    /** Counts the reader's view once they stay, even when the page's own code fails to load. */
     viewTicket?: ViewTicket | null;
 }
 
@@ -142,7 +135,6 @@ const shellHydrated = new Promise<void>((resolve, reject) => {
     markShellHydrated = resolve;
     failShellHydration = reject;
 });
-// Only pages that wait for the shell observe this; the startup error is reported where it happens.
 shellHydrated.catch(() => undefined);
 const treePageWaitMs = 3000;
 const stagedDocuments = new Map<string, ApplicationDocument>();
@@ -285,7 +277,6 @@ function createTreePage(
     }: Partial<Omit<TreePage, 'key' | 'load'>> = {}
 ): TreePage {
     let loading: Promise<ReactNode> | undefined;
-    // A page that renders on the client keeps waiting for the load a navigation started.
     return {
         key,
         load: () => (loading ??= load()),
@@ -299,15 +290,10 @@ function createTreePage(
 
 const loadScreenRuntime = () =>
     import('../screen-runtime').catch((error: unknown) => {
-        // A tab opened before a deploy asks for files that are gone, so it takes the reload a missing catalog starts.
         document.dispatchEvent(new Event('blex:catalog-failed'));
         throw error;
     });
 
-/**
- * Settings, search, sign-up, and the editor render on the client from their data, in place of a loading status.
- * The screen runtime checks that data, so a page whose data is broken shows the screen's error instead of loading.
- */
 function readScreenPage(source: Document, pageUrl: URL): TreePage | null {
     const element = source.querySelector(screenPageDataSelector);
     if (!element) return null;
@@ -319,7 +305,6 @@ function readScreenPage(source: Document, pageUrl: URL): TreePage | null {
         () => loadScreenRuntime().then(({ loadScreen }) => loadScreen(value, locale)),
         {
             rendersOnClient: true,
-            // The previous page can be in another language or none of the screen's settings, so they apply here.
             beforeShow: () => loadScreenRuntime().then(({ prepareScreen }) => prepareScreen(value, locale))
         }
     );
@@ -339,7 +324,6 @@ function readPostPage(source: Document, content: Element): TreePage | null {
             import('../features/posts/post-page').then(({ PostPage }) => (
                 <PostPage data={data} bodyHtml={bodyHtml} revision={revision} />
             )),
-        // Without its code, the server markup keeps a comment being typed and an open share menu.
         { keepsServerMarkup: true, viewTicket: data.viewTicket }
     );
 }
@@ -348,7 +332,6 @@ function readDiscoveryPage(source: Document, pageUrl: URL): TreePage | null {
     const value = parseElementJson(source.querySelector(discoveryPageDataSelector));
     if (!isRecord(value)) return null;
     const key = `discovery:${pageRequestKey(pageUrl)}`;
-    // Search renders here only without the search screen, so the home page does not carry its code.
     if (value.page === 'search') {
         const data = value as unknown as SearchPageData;
         return createTreePage(key, () =>
@@ -383,7 +366,6 @@ function readAuthorPage(source: Document, content: Element, pageUrl: URL): TreeP
         () => {
             if (editsAbout) draft = hydrating ? guardAboutDraft(content) : storedAboutDraft();
             const ready = async () => {
-                // Once the shell is live, a key press hydrates the editor before an IME can start composing.
                 if (hydrating) await shellHydrated;
                 await draft?.settled();
             };
@@ -415,11 +397,9 @@ function readWorkLogPage(source: Document, content: Element, pageUrl: URL): Tree
     if (!isRecord(value) || !Object.keys(workLogPageModules).includes(String(value.page))) return null;
     const data = value as unknown as WorkLogPageData;
     workLogRevision += 1;
-    // Each response mounts fresh, so a form that posts back to its own page starts over like a page load.
     return createTreePage(
         `work-log:${pageRequestKey(pageUrl)}:${workLogRevision}`,
         () => workLogPageModules[data.page]().then(({ mountPage }) => mountPage(data as never, content)),
-        // Without its code, the server forms keep what the writer typed and still submit.
         { keepsServerMarkup: true, viewTicket: data.page === 'shared' ? data.viewTicket : null }
     );
 }
@@ -440,14 +420,12 @@ function readContentPage(source: Document, content: Element, pageUrl: URL): Tree
     );
 }
 
-/** The sign-in module checks its own data, so a page it rejects keeps the server form. */
 function readLoginPage(source: Document, content: Element, pageUrl: URL): TreePage | null {
     const value = parseElementJson(source.querySelector(loginPageDataSelector));
     if (!isRecord(value)) return null;
     return createTreePage(
         `login:${pageRequestKey(pageUrl)}`,
         () => import('../features/auth/ui/login-page').then(({ mountPage }) => mountPage(value, content)),
-        // Without its code, the server form keeps the typed credentials and still submits.
         { keepsServerMarkup: true }
     );
 }
@@ -459,17 +437,14 @@ const authFormPageModules: Record<AuthFormPageData['page'], () => Promise<AuthFo
     'password-reset': () => import('../features/auth/ui/password-reset-page')
 };
 
-/** Each form module checks its own data, so a page it rejects keeps the server form. */
 function readAuthFormPage(source: Document, content: Element, pageUrl: URL): TreePage | null {
     const value = parseElementJson(source.querySelector(authFormPageDataSelector));
     if (!isRecord(value) || !Object.keys(authFormPageModules).includes(String(value.page))) return null;
     const page = value.page as AuthFormPageData['page'];
-    // A form's response at the same address starts a fresh form, as the server sent it.
     authFormRevision += 1;
     return createTreePage(
         `auth-form:${pageRequestKey(pageUrl)}:${authFormRevision}`,
         () => authFormPageModules[page]().then(({ mountPage }) => mountPage(value, content)),
-        // Without its code, the server form keeps what the visitor typed and still submits.
         { keepsServerMarkup: true }
     );
 }
@@ -485,11 +460,9 @@ function readPostManagementPage(source: Document, content: Element, pageUrl: URL
     if (!isRecord(value) || !Object.keys(postManagementPageModules).includes(String(value.page))) return null;
     const data = value as unknown as PostManagementPageData;
     postManagementRevision += 1;
-    // Each response mounts fresh, so a form that posts back to its own page starts over like a page load.
     return createTreePage(
         `post-management:${pageRequestKey(pageUrl)}:${postManagementRevision}`,
         () => postManagementPageModules[data.page]().then(({ mountPage }) => mountPage(data as never, content)),
-        // Without its code, the server forms keep what the author typed and still submit.
         { keepsServerMarkup: true }
     );
 }
@@ -498,17 +471,14 @@ function LoadingTreeRoute({ loading }: { loading: Promise<ReactNode> }) {
     return use(loading);
 }
 
-/** The first page hydrates whenever its code arrives, so the router and header never wait for it. */
 function hydrateTreePageWhenLoaded(page: ApplicationDocument): void {
     const { treePage } = page;
     if (!treePage) return;
     const request = treePage.load();
-    // The placeholder hydrates as it is, and the page replaces it once the shell commits.
     if (treePage.rendersOnClient) {
         request.catch(() => undefined);
         return;
     }
-    // A rejection must not reach React, which would discard the readable server markup.
     const loading = request.catch(() => new Promise<ReactNode>(() => {}));
     page.view = {
         ...page.view,
@@ -518,7 +488,6 @@ function hydrateTreePageWhenLoaded(page: ApplicationDocument): void {
         console.error('The page could not be loaded.', error);
         if (currentDocument && currentDocument !== page) return;
         if (treePage.keepsServerMarkup) {
-            // The boundary stays dehydrated, so React leaves the writer's text and any drawn chart alone.
             treePage.onLoadFailed?.();
         } else {
             page.view = {
@@ -530,17 +499,12 @@ function hydrateTreePageWhenLoaded(page: ApplicationDocument): void {
     });
 }
 
-/**
- * After a navigation, a page that cannot load in time stays as server markup and ignores its late code.
- * A page that renders on the client shows its placeholder instead, until the code arrives.
- */
 async function prepareTreeContent(page: ApplicationDocument): Promise<void> {
     const { treePage } = page;
     if (!treePage || page.view.content !== undefined) return;
     let timer: number | undefined;
     const content = await Promise.race([
         treePage.load().catch((error: unknown) => {
-            // A page that renders on the client reports its failure once it commits.
             if (!treePage.rendersOnClient) console.error('The page could not be loaded.', error);
             return null;
         }),
@@ -665,10 +629,8 @@ async function loadApplicationDocument({
     if (response.redirected && !sameRoute(finalUrl, requestUrl)) {
         const redirected = new URL(finalUrl.href);
         if (!redirected.hash) redirected.hash = requestUrl.hash;
-        // The address bar already shows the requested URL, so the redirect target takes over its history entry.
         stagedDocuments.set(pageRequestKey(redirected), page);
         abortController.abort();
-        // Any leave warning already allowed this move, and asking again would let the aborted load finish first.
         visit(redirected.pathname + redirected.search + redirected.hash, true, true);
         throw new DOMException('Navigation was redirected.', 'AbortError');
     }
@@ -688,7 +650,6 @@ function beginPageChange(to: string): void {
     disposeActivePage();
 }
 
-// History paths go in directly because a router destination would read a `$` segment as a route parameter.
 function visit(path: string, replace = false, ignoreBlocker = false): void {
     visitingFromApplication = true;
     try {
@@ -707,9 +668,6 @@ function screenScope(pathname: string): string | null {
     return null;
 }
 
-// Settings owns its own routes. Search and signup only own the URL changes they make themselves.
-// The editor owns only its history entry: it records a draft there, and its leave warning can keep back or forward there.
-// Visits wait for that warning, so they are told apart by the new entry each one makes.
 function staysInActiveScreen({ pathname, state }: HistoryLocation): boolean {
     if (!currentDocument?.screen) return false;
     const scope = screenScope(pathname);
@@ -768,7 +726,6 @@ function createHeadLink(link: HeadLink): HTMLLinkElement {
     return node;
 }
 
-// New styles finish loading before the page swaps, so a screen never appears unstyled.
 async function loadPageStylesheets(page: ApplicationDocument): Promise<void> {
     const present = new Set(
         Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"]')).map((link) => link.href)
@@ -905,18 +862,15 @@ function clickedLink(event: MouseEvent): HTMLAnchorElement | null {
     const target = event.target;
     if (!(target instanceof Element)) return null;
     const anchor = target.closest<HTMLAnchorElement>('a[href]');
-    // A click in editable text places the caret, and browsers do not follow links there.
     return anchor && !anchor.isContentEditable ? anchor : null;
 }
 
-// Runs in the capture phase because React stops clicks inside a page whose code has not arrived or failed to load.
 function handleLoginPromptClick(event: MouseEvent): void {
     const anchor = clickedLink(event);
     if (anchor && openLoginPromptFrom(anchor)) event.preventDefault();
 }
 
 function handleDocumentClick(event: MouseEvent): void {
-    // A screen that could not load offers a new page, and the server's copy of that button has no handler.
     if (event.target instanceof Element && event.target.closest('[data-blex-reload]')) {
         window.location.reload();
         return;
@@ -932,8 +886,6 @@ function handleDocumentClick(event: MouseEvent): void {
     }
     const current = new URL(window.location.href);
     if (sameRoute(destination, current) && destination.hash !== current.hash) {
-        // The browser gives a fragment it follows itself no history key, so back and forward could not return
-        // to it. Screens keep native fragments because the browser restores their scroll.
         if (!currentDocument || currentDocument.screen) return;
     } else if (!isInternalApplicationUrl(destination)) return;
     if (destination.href === current.href) return;
@@ -944,7 +896,6 @@ function handleDocumentClick(event: MouseEvent): void {
     visit(`${destination.pathname}${destination.search}${destination.hash}`);
 }
 
-/** True while a screen would ask before the page unloads, such as an editor with unsaved changes. */
 function warnsBeforeLeaving(): boolean {
     return (router?.history._getBlockers() ?? []).some(({ enableBeforeUnload = true }) =>
         typeof enableBeforeUnload === 'function' ? enableBeforeUnload() : enableBeforeUnload
@@ -963,7 +914,6 @@ function handleDocumentSubmit(event: SubmitEvent): void {
     const submitter = event.submitter;
     if ((submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement) && submitter.type === 'image')
         return;
-    // Named controls can shadow form properties such as action.
     const method = (submitter?.getAttribute('formmethod') ?? form.getAttribute('method') ?? 'get').toLowerCase();
     const enctype = (
         submitter?.getAttribute('formenctype') ??
@@ -982,7 +932,6 @@ function handleDocumentSubmit(event: SubmitEvent): void {
     if (!isInternalApplicationUrl(destination)) return;
 
     if (method === 'post') {
-        // A post takes effect before any page change a screen could block, so the browser's unload warning asks first.
         if (warnsBeforeLeaving()) return;
         if (enctype !== 'application/x-www-form-urlencoded' && enctype !== 'multipart/form-data') return;
         const data = formPostData(form, submitter);
@@ -1209,9 +1158,7 @@ function savePosition(key: string): void {
     };
     try {
         sessionStorage.setItem(`${scrollStoragePrefix}${key}`, JSON.stringify(value));
-    } catch {
-        /* Scroll restoration is optional when storage is unavailable. */
-    }
+    } catch {}
 }
 
 function saveCurrentPosition(): void {
@@ -1253,9 +1200,7 @@ function restorePagePosition(type: PageChangeDetail['navigationType'], locationK
         let id = hash.slice(1);
         try {
             id = decodeURIComponent(id);
-        } catch {
-            /* Use the original fragment when it is malformed. */
-        }
+        } catch {}
         const target = document.getElementById(id);
         if (target) {
             target.scrollIntoView({
@@ -1337,9 +1282,7 @@ async function mountHcaptcha(
         for (const { element, widgetId } of mounted.reverse()) {
             try {
                 api.remove(widgetId);
-            } catch {
-                /* The widget may already have been removed with its route. */
-            }
+            } catch {}
             delete element.dataset.hcaptchaWidgetId;
         }
     };
@@ -1366,13 +1309,11 @@ async function activateRouteFeatures(
     };
 }
 
-/** A page that renders on the client replaces its placeholder whenever its code arrives, or says it could not. */
 function showWhenLoaded(page: ApplicationDocument, treePage: TreePage): void {
     void treePage
         .load()
         .then(
             async (content) => {
-                // Only a screen whose messages failed to load fails here, and its content is then the error, which needs none.
                 await treePage.beforeShow?.().catch(() => undefined);
                 if (currentDocument !== page || page.view.content !== undefined) return;
                 page.view = {
@@ -1383,14 +1324,12 @@ function showWhenLoaded(page: ApplicationDocument, treePage: TreePage): void {
                 const routeContent = document.getElementById('blex-route-content');
                 const hadFocus = routeContent?.contains(document.activeElement) ?? false;
                 flushSync(() => showApplicationPage?.(page.view));
-                // The placeholder that held focus is gone, so the page heading takes it as after a move.
                 if (hadFocus && !document.getElementById('blex-route-content')?.contains(document.activeElement))
                     focusPageHeading();
             },
             (error: unknown) => {
                 if (currentDocument !== page) return;
                 console.error('The page could not be loaded.', error);
-                // Only screens render on the client. Their loading status holds the message for a runtime that failed.
                 const status = document.querySelector('#blex-route-content [data-screen-status="pending"]');
                 status?.setAttribute('data-screen-status', 'error');
                 status?.setAttribute('data-screen-error', 'bootstrap_error');
@@ -1412,7 +1351,6 @@ function commitApplicationPage(page: ApplicationDocument, hash: string): void {
     const navigated = !initial && key !== currentHistoryKey;
     if (!initial && page === currentDocument) {
         currentHistoryKey = key;
-        // The browser already scrolled to a fragment link it followed by itself.
         if (navigated && !(key === 'default' && hash)) restorePagePosition(navigationType, key, hash);
         return;
     }
@@ -1421,7 +1359,6 @@ function commitApplicationPage(page: ApplicationDocument, hash: string): void {
     const changeType = navigationType;
     currentDocument = page;
     currentHistoryKey = key;
-    // Screens fill in after they mount, so the browser restores their scroll within the same document.
     history.scrollRestoration = page.screen ? 'auto' : 'manual';
     applyDocumentState(page, initial);
     const content = document.getElementById('blex-route-content');
@@ -1454,7 +1391,6 @@ async function renderLoadedPage(activeRouter: ApplicationRouter): Promise<void> 
     const { matches } = activeRouter.state;
     const match = matches[matches.length - 1];
     if (match?.status === 'error') {
-        // The failed destination already owns the current history entry.
         window.location.replace(
             match.error instanceof NativeNavigationRequired ? match.error.url : window.location.href
         );
@@ -1473,7 +1409,6 @@ async function renderLoadedPage(activeRouter: ApplicationRouter): Promise<void> 
     if (!isCurrentPage()) return;
     const move = currentDocument ? authorAvatarMove(currentDocument.url, page.url) : null;
     showWithAuthorAvatar(move, () => {
-        // A view transition shows the page a frame later, when another navigation may have replaced it.
         if (!isCurrentPage()) return;
         if (page.head.lang) document.documentElement.lang = page.head.lang;
         flushSync(() => showApplicationPage?.(page.view));
@@ -1487,12 +1422,10 @@ function ApplicationRoute({ initialPage }: { initialPage: ApplicationDocument })
     useLayoutEffect(() => {
         showApplicationPage = setView;
         markShellHydrated();
-        // The page chunk may have failed while this first render was in progress.
         setView(initialPage.view);
         if (!hasCommittedInitialDocument) commitApplicationPage(initialPage, window.location.hash);
     }, [initialPage]);
 
-    // The prompts keep their own state, so opening one never re-renders a page that is still hydrating.
     return (
         <>
             <ApplicationFrame view={view} />
@@ -1506,7 +1439,6 @@ const applicationRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '$',
     loaderDeps: ({ search }) => search,
-    // A fragment change stays on the loaded page; saved forms still reload it through invalidate.
     shouldReload: ({ cause }) => cause !== 'stay',
     loader: loadApplicationDocument
 });
@@ -1516,7 +1448,6 @@ const createApplicationRouter = () =>
         routeTree: rootRoute.addChildren([applicationRoute]),
         history: applicationHistory(),
         trailingSlash: 'preserve',
-        // Server-rendered query strings stay byte-for-byte instead of being reparsed as JSON values.
         parseSearch: (search) => ({ raw: search }),
         stringifySearch: (search) => (typeof search.raw === 'string' ? search.raw : ''),
         defaultStaleReloadMode: 'blocking',
@@ -1531,7 +1462,6 @@ if (appRoot && initialDocument) {
     history.scrollRestoration = initialDocument.screen ? 'auto' : 'manual';
     const appRouter = createApplicationRouter();
     router = appRouter;
-    // The site script asks before reloading after a failed catalog, and unsaved screen edits keep the page.
     document.addEventListener('blex:before-reload', (event) => {
         if (warnsBeforeLeaving()) event.preventDefault();
     });
@@ -1539,13 +1469,11 @@ if (appRoot && initialDocument) {
     void activateDocumentLocale()
         .then(() => appRouter.load())
         .then(() => {
-            // Most page bodies are server HTML, so this router owns history and loading while React renders one stable frame.
             appRouter.history.subscribe(({ location, action }) => {
                 navigationType = action.type === 'PUSH' || action.type === 'REPLACE' ? action.type : 'POP';
                 if (!appRouter.state.isLoading && staysInActiveScreen(location)) {
                     saveCurrentPosition();
                     queueMicrotask(() => {
-                        // A blocked back or forward reports the entry it returns to before the browser gets there.
                         currentHistoryKey = location.state.__TSR_key ?? browserHistoryKey();
                     });
                     return;

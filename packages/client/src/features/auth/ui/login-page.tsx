@@ -4,7 +4,6 @@ import { type LoginPageData, readLoginPageData } from './login-page-data';
 import { serverFooter } from './server-footer';
 import './login.css';
 
-/** The server passes its site footer; the browser passes the copy it reads back from the server markup. */
 export function LoginPage({ data, footer }: { data: LoginPageData; footer: ReactNode }) {
     return (
         <>

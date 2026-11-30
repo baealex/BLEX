@@ -36,7 +36,6 @@ export const VideoNodeView = ({ node, selected, editor, getPos }: NodeViewProps)
         view.focus();
     };
 
-    // 프로그래밍적으로 video 속성 제어 (HTML 어트리뷰트만으로는 muted가 안 먹힘)
     useEffect(() => {
         const video = videoRef.current;
         if (!video) return;
@@ -46,9 +45,7 @@ export const VideoNodeView = ({ node, selected, editor, getPos }: NodeViewProps)
         video.playsInline = true;
 
         if (autoplay && playMode === 'gif') {
-            video.play().catch(() => {
-                // 브라우저 자동재생 정책에 의해 차단될 수 있음
-            });
+            video.play().catch(() => {});
         } else if (playMode === 'video') {
             video.pause();
         }
@@ -105,7 +102,6 @@ export const VideoNodeView = ({ node, selected, editor, getPos }: NodeViewProps)
                     >
                         <source src={src} type="video/mp4" />
                     </video>
-                    {/* biome-ignore lint/a11y/useSemanticElements: Tiptap ignores button mousedown events, so the drag handle stays a keyboard-accessible div. */}
                     <div
                         role="button"
                         tabIndex={0}

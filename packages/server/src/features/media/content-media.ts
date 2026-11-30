@@ -22,7 +22,6 @@ const supported = new Set(['jpg', 'jpeg', 'png', 'gif', 'mp4', 'webm']);
 const configuredLimit = Number(process.env.DEVELOPER_API_MAX_UPLOAD_MB ?? 20);
 export const contentUploadLimit =
   (Number.isSafeInteger(configuredLimit) && configuredLimit >= 1 ? configuredLimit : 20) * 1024 * 1024;
-// FFmpeg decodes each GIF frame at full size, so the canvas bounds the memory one upload can claim.
 const MAX_GIF_FRAME_PIXELS = 8_000_000;
 const MAX_GIF_OUTPUT_SIDE = 1920;
 let uploading = 0;
@@ -50,7 +49,6 @@ async function parseContentUpload(request: FastifyRequest): Promise<{ buffer: Bu
         selected = { buffer, filename: file.filename };
       } else {
         for await (const _chunk of file.file) {
-          /* Drain discarded file parts. */
         }
       }
     }
@@ -207,7 +205,6 @@ async function prepFiles(input: Buffer, extension: string, working: string) {
   return { output, extension: animated ? 'mp4' : extension };
 }
 
-/** Stores a cover image the editor already received with its form. */
 export function saveContentFile(
   db: PrismaClient,
   mediaRoot: string | undefined,
@@ -224,7 +221,6 @@ export async function saveContentUpload(
   request: FastifyRequest,
 ) {
   if (!mediaRoot) throw failed();
-  // The body arrives at the client's pace, so only the processing below takes a slot.
   return storeContent(db, mediaRoot, userId, await parseContentUpload(request));
 }
 

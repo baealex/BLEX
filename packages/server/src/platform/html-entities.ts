@@ -1,6 +1,5 @@
 const namedEntities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
-/** Decodes the character references post HTML uses, once. */
 export function decodeHtmlEntities(value: string): string {
   return value.replace(/&(#(?:x[\da-f]+|\d+)|amp|lt|gt|quot|apos|nbsp);/gi, (entity, name: string) => {
     if (name[0] === '#') {

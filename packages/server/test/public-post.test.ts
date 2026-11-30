@@ -88,7 +88,6 @@ test('serves the shared application entry in read-only mode', async () => {
 
 test('applies the reader theme before the stylesheet paints', async () => {
   const page = await app.inject('/@writer/public');
-  // A classic script ahead of the stylesheet runs before the first paint; the theme module runs after it.
   const { theme } = await readSiteStylesheets();
   assert.ok(
     page.body.includes(`<script src="/assets/blex/theme-init.js"></script><link rel="stylesheet" href="${theme}"`),
@@ -105,7 +104,6 @@ test('applies the reader theme before the stylesheet paints', async () => {
     });
     return [root.dataset.theme, root.style.colorScheme, root.dataset.themePreference];
   };
-  // The preference stays for the site script, which records it once it runs.
   assert.deepEqual(run('', true), ['dark', 'dark', undefined]);
   assert.deepEqual(run('', false), ['light', 'light', undefined]);
   assert.deepEqual(run('other=1; blex_theme=light', true), ['light', 'light', undefined]);
@@ -118,14 +116,11 @@ test('links the site stylesheets by the names each build gives them', async () =
   const stylesheets = await readSiteStylesheets();
   for (const [name, href] of Object.entries(stylesheets)) {
     assert.match(href, /^\/assets\/ui\/assets\/[^/]+-[\w-]{8}\.css$/, name);
-    // Moves inside the application keep head links marked data-blex-theme, so they stay for the whole visit.
     assert.ok(page.body.includes(`<link rel="stylesheet" href="${href}" data-blex-theme=""/>`), name);
     assert.ok(!page.body.includes(`/assets/blex/${name}.css`), name);
-    // A new build names new files, so a cache that keeps one for hours never pairs a page with older styles.
     const built = await app.inject(href);
     assert.equal(built.statusCode, 200, name);
     assert.match(String(built.headers['cache-control']), /immutable/, name);
-    // Documents from an earlier release named the fixed address, which serves the current file.
     const fixed = await app.inject(`/assets/blex/${name}.css`);
     assert.equal(fixed.statusCode, 200, name);
     assert.equal(fixed.headers['cache-control'], 'no-cache', name);
@@ -140,7 +135,6 @@ test('serves Pretendard as pieces that each page downloads for its own text', as
   const pieces = [...faces.body.matchAll(/url\((\/assets\/ui\/[^)]+\.woff2)\)/g)].map((match) => match[1]);
   assert.ok(pieces.length > 50);
   assert.equal(faces.body.match(/unicode-range:/g)?.length, pieces.length);
-  // Text shows in the system font at once and changes to Pretendard when its piece arrives.
   assert.equal(faces.body.match(/font-display:swap/g)?.length, pieces.length);
   const piece = await app.inject(pieces[0]);
   assert.equal(piece.statusCode, 200);
@@ -188,7 +182,6 @@ test('accepts long legacy slugs and renders stored image, video, and supported e
   assert.match(response.body, /<h2 id="section">Section<\/h2>/);
   assert.match(response.body, /<h3 id="같은-제목">같은 제목<\/h3><h3 id="같은-제목-1">같은 제목<\/h3>/);
   assert.match(response.body, /href="#section"[^>]*>Section<\/a>/);
-  // The contents sheet and the mobile menu are named by their headings for screen readers.
   assert.match(response.body, /<dialog id="post-toc" aria-labelledby="post-toc-title"/);
   assert.match(response.body, /<h2 id="post-toc-title"/);
   assert.match(response.body, /<dialog id="blex-mobile-menu" aria-labelledby="blex-mobile-menu-title"/);

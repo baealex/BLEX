@@ -116,10 +116,8 @@ export async function readEntry(
   return entry ? toEntryRow(entry) : null;
 }
 
-/** Sets a file part's body value; the multipart plugin reads `value` before the buffered bytes. */
 export async function readAttachmentPart(part: MultipartFile & { value?: Buffer | null }): Promise<void> {
   const data = await part.toBuffer();
-  // A file input left empty still sends a part with no filename and no bytes, which is not an attachment.
   part.value = part.filename || data.length ? data : null;
 }
 

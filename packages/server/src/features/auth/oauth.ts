@@ -164,7 +164,6 @@ async function createSocialAccount(
       .replace(/[^a-z0-9_.-]/g, '')
       .slice(0, 64) || 'member';
   return db.$transaction(async (tx) => {
-    // A write, so the checks below run under SQLite's write lock.
     const { count: enabled } = await tx.socialProvider.updateMany({
       where: { id: providerId, isEnabled: true },
       data: { isEnabled: true },
@@ -175,7 +174,6 @@ async function createSocialAccount(
       select: { id: true },
     });
     if (exists) return null;
-    // LIKE may return extra names, which only the exact lookup in `taken` ever reads.
     const usernames = await tx.user.findMany({ where: { username: { startsWith: base } }, select: { username: true } });
     const taken = new Set(usernames.map((user) => user.username));
     let username = base;
@@ -241,7 +239,6 @@ function linkedAccount({
   };
 }
 
-/** Takes one OAuth state exactly once, so a replayed or concurrent callback finds nothing. */
 async function claimOAuthFlow(db: PrismaClient, where: Prisma.OAuthFlowWhereInput) {
   return db.$transaction(async (tx) => {
     const flow = await tx.oAuthFlow.findFirst({

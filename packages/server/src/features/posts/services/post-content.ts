@@ -76,7 +76,6 @@ export function plainText(html: string): string {
     .trim();
 }
 
-/** Strips tags and keeps the first 50 words. */
 export function descriptionFromHtml(html: string): string {
   let text = '';
   const parser = new Parser(
@@ -107,7 +106,6 @@ export function slugify(value: string): string {
     .replace(/[\s-]+/g, '-');
 }
 
-/** Commas, underscores, and spaces separate tags. A hyphen belongs to the tag it sits inside. */
 export function normalizedTags(value: string): string[] {
   const tags = value
     .split(/[,_]/)

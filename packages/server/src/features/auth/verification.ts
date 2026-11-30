@@ -80,7 +80,6 @@ export function hasVerification(account: VerificationAccount, pendingFactor = fa
   );
 }
 
-/** The account as this proof saw it. Any change to its password, status, or factor voids the proof. */
 function unchangedAccount(account: VerificationAccount): Prisma.UserWhereInput {
   return {
     id: account.id,
@@ -107,7 +106,6 @@ export async function recordVerification(
         data: {
           tokenHash: storedToken,
           verifiedUntil: new Date(now.getTime() + verificationLifetime),
-          // Spending the key removes the factor, so this proof must describe an account without one.
           verifiedFactorId: spentRecoveryKey === undefined ? account.factorId : null,
           requiresFactor: requireFactor,
         },
@@ -125,7 +123,6 @@ export async function recordVerification(
 
 export async function acquireVerification(tx: Prisma.TransactionClient, account: VerificationAccount) {
   const now = new Date();
-  // A write, so the transaction holds SQLite's write lock from this check until it commits.
   const { count } = await tx.session.updateMany({
     where: {
       tokenHash: account.sessionHash,

@@ -42,8 +42,6 @@ export function QuickSearch() {
     const request = useRef<AbortController | undefined>(undefined);
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState(-1);
-    // The box is a combobox: arrows move through the list while focus stays in the box, so the box names the
-    // highlighted row for screen readers.
     const listId = useId();
     const headingId = useId();
     const optionId = (index: number) => `${listId}-${index}`;
@@ -105,7 +103,6 @@ export function QuickSearch() {
         }, suggestDelayMs);
     };
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: these listeners live as long as the header and only use refs and state setters.
     useEffect(() => {
         const closeOnOutsideClick = (event: MouseEvent) => {
             if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false);
@@ -115,13 +112,9 @@ export function QuickSearch() {
             setOpen(false);
         };
         document.addEventListener('click', closeOnOutsideClick);
-        // The site script answers Esc and Cmd/Ctrl+K in the box, before and after this code loads. It closes
-        // the panel during the key press, so a second Esc right after it sees the panel closed and clears the box.
         const closeNow = () => flushSync(close);
         document.addEventListener('blex:before-page-change', close);
         document.addEventListener('blex:quick-search-close', closeNow);
-        // The box can take focus before this code has loaded, and the site script cancels this event
-        // when Esc has already closed it.
         const open = document.dispatchEvent(new Event('blex:quick-search-ready', { cancelable: true }));
         if (open && document.activeElement === input.current) suggest();
         return () => {
@@ -215,7 +208,6 @@ export function QuickSearch() {
                         </a>
                     ))}
                 </div>
-                {/* Stays in the page so screen readers hear "Searching…" and the empty result as they change. */}
                 <p role="status" className="px-3 py-6 text-center text-sm text-content-secondary empty:hidden">
                     {view.rows.length === 0 ? view.emptyMessage : ''}
                 </p>

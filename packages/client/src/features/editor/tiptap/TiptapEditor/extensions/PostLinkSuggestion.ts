@@ -77,7 +77,6 @@ export const PostLinkSuggestion = Extension.create<PostLinkSuggestionOptions>({
                         range.to,
                         Math.min(range.to + 1, editor.state.doc.content.size)
                     );
-                    // Reuse an existing following space instead of leaving two spaces after the link.
                     const replaceRange =
                         nextText === ' '
                             ? {
@@ -98,7 +97,6 @@ export const PostLinkSuggestion = Extension.create<PostLinkSuggestionOptions>({
                         loading: boolean;
                         command: (item: PostLinkCandidate) => void;
                     }): PostLinkSuggestionListProps => {
-                        // Keep the previous results on screen while the next query loads to avoid flicker.
                         if (!props.loading) {
                             visibleItems = props.items;
                         }

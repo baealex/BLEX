@@ -7,7 +7,6 @@ interface PostLinkSearchOptions {
     currentPostUrl: string;
 }
 
-// Hidden posts return 404 to readers, so only public posts are offered as link targets.
 export const searchPostLinks = async (
     query: string,
     { signal, currentPostUrl }: PostLinkSearchOptions

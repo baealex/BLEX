@@ -1,7 +1,6 @@
 import ts from 'typescript';
 import { babelExtractor } from '@lingui/cli/api/extractors/babel';
 
-/** Public pages share the Lingui catalog while keeping the helper out of the macro transform. */
 export function extractPublicMessages(filename, code) {
     const source = ts.createSourceFile(filename, code, ts.ScriptTarget.Latest, true);
     const helpers = new Set();

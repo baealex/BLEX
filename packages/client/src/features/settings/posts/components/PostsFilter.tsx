@@ -200,7 +200,6 @@ const PostsFilter = ({
                 </Button>
             </div>
 
-            {/* Active filter badges */}
             {hasDetailFilters(filters) && (
                 <div className="flex flex-wrap items-center gap-2">
                     {filters.tag && (
@@ -271,14 +270,12 @@ const PostsFilter = ({
                 </div>
             )}
 
-            {/* Filter controls */}
             <div
                 id="posts-filter-controls"
                 hidden={!isExpanded}
                 className="rounded-2xl border border-line bg-surface-subtle p-6"
             >
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {/* Tag filter */}
                     <Dropdown
                         density="compact"
                         align="left"
@@ -318,7 +315,6 @@ const PostsFilter = ({
                         ]}
                     />
 
-                    {/* Series filter */}
                     <Dropdown
                         density="compact"
                         align="left"
@@ -359,7 +355,6 @@ const PostsFilter = ({
                         ]}
                     />
 
-                    {/* Visibility filter */}
                     <Dropdown
                         density="compact"
                         align="left"

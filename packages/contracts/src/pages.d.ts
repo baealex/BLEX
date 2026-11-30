@@ -92,7 +92,6 @@ export type RelatedPost = {
     avatar: string;
 };
 
-/** Everything the server passes to each server-rendered route. */
 export interface PageProps {
     'screen-host': {
         lang: string;
@@ -103,14 +102,12 @@ export interface PageProps {
         rssUrl?: string;
         brand: SiteBrand;
         documentStyleHref: string;
-        /** The viewer's time zone, or the site's. */
         timeZone: string;
         csrf: string;
         searchPage?: boolean;
         editorPage: boolean;
         viewer: HeaderViewer | null;
         contentClass?: string;
-        /** The screen the browser renders in place of the loading status, with props it validates. */
         screen: { name: string; props: Record<string, unknown> };
         loadingText: string;
         footer: boolean;
@@ -188,11 +185,9 @@ export interface PageProps {
         aboutHtml: string;
         isOwner: boolean;
         featured: { kind: 'recent' | 'featured'; posts: Array<PostRow> };
-        /** The first public series in the author's own order. Empty for authors who are not editors. */
         seriesPreview: Array<{ url: string; name: string; postCount: number }>;
         activity: {
             days: Record<string, number>;
-            /** The first and last calendar day (`YYYY-MM-DD`) of the past year in the site's time zone. */
             range: { start: string; end: string };
             recent: Array<{
                 type: 'post' | 'series' | 'comment' | 'like';
@@ -251,7 +246,6 @@ export interface PageProps {
         count: number;
         viewer: null | PublicPageViewer;
         posts: Array<PostRow>;
-        /** The series' first public post, where a reader starts, whatever order and page this view shows. */
         firstPostSlug: string | null;
         seriesPath: string;
         sortOrder: 'desc' | 'asc';
@@ -377,7 +371,6 @@ export interface PageProps {
         previewAuthor: undefined | { bio: string; homepage: string };
         related: Array<RelatedPost>;
         outline: { html: string; headings: Array<{ id: string; text: string; level: number }> };
-        /** Given to readers of a public post other than its author. */
         viewTicket: ViewTicket | null;
     };
 }

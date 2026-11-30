@@ -16,9 +16,6 @@ let routeGeneration = 0;
 let hydrated = !document.getElementById('blex-application');
 let clientBindingsInstalled = false;
 let signingOut = false;
-// This script answers Esc and Cmd/Ctrl+K in the header's search box, before and after the box hydrates.
-// Focusing the box opens its panel once it hydrates, so before that Esc treats the panel as open unless
-// Esc already closed it, and typing or focusing opens it again.
 let searchHydrated = false;
 let searchClosed = false;
 const searchInput = '[data-site-search] input';
@@ -164,7 +161,6 @@ async function copyLink(button: HTMLElement, generation: number) {
         copied = false;
     }
     try {
-        // The status is translated, and a click before the page hydrates can come before its translations.
         await activateDocumentLocale();
     } catch {
         return;
@@ -201,7 +197,6 @@ function handleGlobalClick(event: MouseEvent) {
     }
 
     const dialog = target instanceof HTMLDialogElement ? target : target.closest('dialog');
-    // A page with unsaved edits asks before a menu link leaves it, and the open menu would block that question.
     const leavesMenu = dialog?.id === 'blex-mobile-menu' && target.closest('a[href]');
     if (dialog instanceof HTMLDialogElement && (target === dialog || target.closest('a[href^="#"]') || leavesMenu))
         dialog.close();
@@ -218,7 +213,6 @@ function answerSearchKey(event: KeyboardEvent) {
     const input = document.querySelector<HTMLInputElement>(searchInput);
     if (!input) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        // Narrow screens hide the box and link to the search page instead.
         if (!input.getClientRects().length) return;
         event.preventDefault();
         input.focus();
@@ -230,7 +224,6 @@ function answerSearchKey(event: KeyboardEvent) {
         if (action !== 'none') event.preventDefault();
         if (action === 'close') searchClosed = true;
         if (action === 'clear') input.value = '';
-        // The box stops looking for results and closes its panel.
         if (action === 'close' || action === 'clear') document.dispatchEvent(new Event('blex:quick-search-close'));
     }
 }
@@ -240,7 +233,6 @@ function handleGlobalKeydown(event: KeyboardEvent) {
     if (event.key !== 'Escape') return;
     for (const details of document.querySelectorAll<HTMLDetailsElement>('[data-account-menu]')) {
         if (!details.open) continue;
-        // Closing hides the focused link, so focus goes back to the menu's own button.
         const hadFocus = details.contains(document.activeElement);
         details.open = false;
         if (hadFocus) details.querySelector('summary')?.focus();
@@ -261,22 +253,15 @@ function removeSignedInData() {
     removeSignedInDrafts();
 }
 
-/**
- * A viewer's screens keep their queries and unsaved edits in browser storage, so they go when the viewer signs out.
- * The sign-out form can post natively or through the application, and an open screen can still save them
- * until the page that follows replaces it, so they go again when that page shows or this document is left.
- */
 function signOut() {
     signingOut = true;
     removeSignedInData();
-    // Added now, this runs after the open screens' own pagehide listeners, which save unsaved edits.
     window.addEventListener('pagehide', removeSignedInData);
 }
 
 function handleSubmit(event: SubmitEvent) {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.matches('[data-site-logout]')) return;
-    // Public pages leave the token out of the form, so it comes from the cookie, also before the page hydrates.
     const field = form.elements.namedItem('csrfmiddlewaretoken');
     if (field instanceof HTMLInputElement) field.value ||= readCookie('csrftoken');
     if (field instanceof HTMLInputElement && !field.value) {
@@ -301,7 +286,6 @@ function handleBeforePageChange() {
 }
 
 function handlePageChange() {
-    // A page that still offers the sign-out form belongs to a viewer who has not signed out yet.
     if (signingOut && !document.querySelector('[data-site-logout]')) {
         signingOut = false;
         window.removeEventListener('pagehide', removeSignedInData);
@@ -312,7 +296,6 @@ function handlePageChange() {
         disposeRouteBindings();
         closeTransientUi();
     } else {
-        // Hydration keeps the page, so a menu or a copy status from before it stays.
         hydrated = true;
     }
     activateClientBindings();
@@ -328,13 +311,10 @@ function activateClientBindings() {
     bindRouteElements();
 }
 
-// These run before the application hydrates, and in the capture phase because React stops
-// events inside a page whose code has not arrived yet. The menu's close event does not bubble.
 document.addEventListener('click', handleGlobalClick, true);
 document.addEventListener('keydown', handleGlobalKeydown, true);
 document.addEventListener('close', handleDialogClose, true);
 document.addEventListener('submit', handleSubmit, true);
-// Deleting an account signs its viewer out as well.
 document.addEventListener('blex:sign-out', signOut);
 document.addEventListener('focusin', reopenSearch, true);
 document.addEventListener('input', reopenSearch, true);

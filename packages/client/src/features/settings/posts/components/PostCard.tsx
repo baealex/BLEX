@@ -159,7 +159,6 @@ const PostCard = ({
 
     return (
         <div className="bg-surface border border-line-light rounded-2xl hover:border-line transition-colors duration-200 overflow-hidden">
-            {/* Header */}
             <div className="flex items-stretch border-b border-line-light">
                 <a
                     href={`/@${username}/${post.url}`}
@@ -185,7 +184,6 @@ const PostCard = ({
                         )}
                     </div>
 
-                    {/* Title */}
                     <div className="flex-1 min-w-0 py-0.5">
                         <h3 className="text-base font-semibold text-content leading-snug line-clamp-2">
                             {displayTitle}
@@ -252,7 +250,6 @@ const PostCard = ({
                     </div>
                 </a>
 
-                {/* Actions */}
                 <div ref={actionsRef} className="flex flex-shrink-0 items-center pr-3 sm:pr-4">
                     <Dropdown
                         density="compact"
@@ -383,7 +380,6 @@ const PostCard = ({
 
             {isMetaEditorOpen && (
                 <div className="p-4 pt-3 space-y-3 bg-surface-subtle/40 border-t border-line-light">
-                    {/* Tags */}
                     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                         <div className={getSettingsIconClass('light')}>
                             <Tag aria-hidden className="h-4 w-4" />
@@ -422,7 +418,6 @@ const PostCard = ({
                         )}
                     </div>
 
-                    {/* Series */}
                     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                         <div className={getSettingsIconClass('light')}>
                             <BookOpen aria-hidden className="h-4 w-4" />

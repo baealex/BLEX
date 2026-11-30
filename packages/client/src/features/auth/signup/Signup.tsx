@@ -8,9 +8,7 @@ import { getBrowserTimeZone } from '~/i18n/locale';
 import { InlineIcon, AlertCircle, AlertTriangle, UserPlus, Loader2 } from '~/ui/icons';
 
 export interface SignupProps {
-    /** Empty when the site does not ask for a security check. */
     hcaptchaSiteKey?: string;
-    /** Where the new member goes after signing up; empty for the home page. */
     nextUrl?: string;
     inviteCode?: string;
 }
@@ -107,9 +105,7 @@ const Signup = ({ hcaptchaSiteKey, nextUrl = '', inviteCode }: SignupProps) => {
         if (widgetIdRef.current) {
             try {
                 window.hcaptcha.remove(widgetIdRef.current);
-            } catch {
-                // Ignore error
-            }
+            } catch {}
             widgetIdRef.current = null;
         }
 
@@ -123,9 +119,7 @@ const Signup = ({ hcaptchaSiteKey, nextUrl = '', inviteCode }: SignupProps) => {
                     setCaptchaToken(token);
                 }
             });
-        } catch {
-            // Ignore error
-        }
+        } catch {}
     }, [hcaptchaSiteKey, resolvedTheme]);
 
     useEffect(() => {
@@ -148,9 +142,7 @@ const Signup = ({ hcaptchaSiteKey, nextUrl = '', inviteCode }: SignupProps) => {
             if (widgetIdRef.current && window.hcaptcha) {
                 try {
                     window.hcaptcha.remove(widgetIdRef.current);
-                } catch {
-                    // Ignore error
-                }
+                } catch {}
             }
         };
     }, []);
@@ -324,7 +316,6 @@ const Signup = ({ hcaptchaSiteKey, nextUrl = '', inviteCode }: SignupProps) => {
         <div
             className={`w-[420px] max-w-[90vw] transition-all duration-700 ease-out transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
         >
-            {/* Logo & Title */}
             <div className="text-center mb-8">
                 <div className="mx-auto h-16 w-16 bg-action rounded-2xl flex items-center justify-center mb-6 shadow-floating ring-1 ring-line/20">
                     <UserPlus aria-hidden="true" className="w-8 h-8 text-content-inverted" />
@@ -345,13 +336,11 @@ const Signup = ({ hcaptchaSiteKey, nextUrl = '', inviteCode }: SignupProps) => {
                 </p>
             </div>
 
-            {/* Main Signup Card */}
             <div className="bg-surface/60 backdrop-blur-2xl rounded-[2rem] shadow-elevated border border-line/40 p-8 md:p-10 relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-b from-surface/40 to-transparent pointer-events-none" />
                 <div className="relative z-10">
                     {!isInviteSignup && <SocialLogin nextUrl={nextUrl} showPasswordDivider />}
 
-                    {/* Signup Form */}
                     <form className="space-y-5" noValidate onSubmit={handleSubmit}>
                         <input type="hidden" name="csrfmiddlewaretoken" value={getCsrfToken()} />
 
@@ -597,7 +586,6 @@ const Signup = ({ hcaptchaSiteKey, nextUrl = '', inviteCode }: SignupProps) => {
                             </div>
                         </div>
 
-                        {/* HCaptcha Widget */}
                         {hcaptchaSiteKey && (
                             <div className="flex justify-center py-2">
                                 <div ref={captchaRef} className="transform scale-100 origin-center" />
@@ -637,7 +625,6 @@ const Signup = ({ hcaptchaSiteKey, nextUrl = '', inviteCode }: SignupProps) => {
                         </button>
                     </form>
 
-                    {/* Footer Links */}
                     <div className="text-center pt-6 border-t border-line-light/50">
                         <p className="text-sm text-content-secondary font-medium">
                             <Trans id="auth.signup.already_have_account">Already have an account?</Trans>

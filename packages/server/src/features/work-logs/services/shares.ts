@@ -145,7 +145,6 @@ export function selectedEntryIds(
   return { ids };
 }
 
-/** Share tokens are stored as 32 hex characters and published as hyphenated UUIDs. */
 export function storedShareToken(value: string): string | null {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value)) return null;
   return value.replaceAll('-', '').toLowerCase();

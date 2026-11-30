@@ -40,7 +40,6 @@ const isFooterBrand = (value: unknown): value is FooterBrand =>
             (page: unknown) => isRecord(page) && typeof page.title === 'string' && typeof page.slug === 'string'
         ));
 
-/** Validate the page around a screen before rendering it. The screen's own props go through `parseScreen`. */
 export function parseScreenPage(value: unknown): ScreenPageData | null {
     if (!isRecord(value) || !isRecord(value.screen) || typeof value.screen.name !== 'string') return null;
     const { csrf, contentClass, footer, viewer, timeZone } = value;
@@ -65,7 +64,6 @@ export function parseScreenPage(value: unknown): ScreenPageData | null {
     };
 }
 
-/** Validate the JSON boundary before passing props to a lazy-loaded screen. */
 export function parseScreen(name: string, props: unknown): Screen | null {
     if (!isRecord(props)) return null;
 

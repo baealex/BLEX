@@ -42,7 +42,6 @@ async function saveAbout(url: string, content: string) {
     }
 }
 
-/** The inside of the owner's about section. `aboutHtml` is always the sanitized value from the server. */
 export function AboutEditor({
     aboutHtml,
     aboutMarkdown,
@@ -164,10 +163,6 @@ export function AboutEditor({
     );
 }
 
-/**
- * The inside of the dedicated edit page.
- * Hydration resets the textarea to its server text, so `draft` puts the writer's text back in the same commit.
- */
 export function AboutPageEditor({
     aboutMarkdown,
     saveUrl,

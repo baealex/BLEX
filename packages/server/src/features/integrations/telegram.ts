@@ -49,7 +49,6 @@ async function issueConnection(db: PrismaClient, userId: number, username: strin
       if (await tx.telegramConnection.findFirst({ where: { authToken: code }, select: { userId: true } })) continue;
       const now = Date.now();
       const authTokenExpiresAt = new Date(now + 86_400_000);
-      // Reissuing a code leaves telegramId alone, so a connected account stays connected until the new code is used.
       await tx.telegramConnection.upsert({
         where: { userId },
         create: { userId, authToken: code, authTokenExpiresAt, createdAt: new Date(now) },
@@ -97,7 +96,6 @@ async function handleBotLink(
       });
       const locale = resolveUiLocale(preference?.language);
       const isValid = Boolean(pending.authTokenExpiresAt && pending.authTokenExpiresAt > new Date());
-      // Matching the code again makes it single-use when the same code arrives twice.
       const { count } = await db.telegramConnection.updateMany({
         where: { userId: pending.userId, authToken: message.code },
         data: {
@@ -121,9 +119,7 @@ async function handleBotLink(
       signal: AbortSignal.timeout(5_000),
     });
     await response.body?.cancel();
-  } catch {
-    // The account link persists even when Telegram cannot deliver the confirmation.
-  }
+  } catch {}
 }
 
 export function registerTelegram(app: FastifyInstance, db: PrismaClient, options: TelegramOptions) {

@@ -46,7 +46,6 @@ export function registerManagementRoutes(routes: FastifyInstance, db: PrismaClie
       }),
       db.post.count({ where: { ...active, tags: { none: {} } } }),
     ]);
-    // A post without tags has always added one row with no name and a count of zero.
     const rows: Array<{ name: string | null; count: number }> = tags.map((tag) => ({
       name: tag.name,
       count: tag._count.posts,
@@ -54,7 +53,6 @@ export function registerManagementRoutes(routes: FastifyInstance, db: PrismaClie
     if (untagged) rows.unshift({ name: null, count: 0 });
     return done({
       username: account.username,
-      // Equal counts have always come back in reverse name order.
       tags: rows.sort(
         (left, right) =>
           right.count - left.count || Buffer.compare(Buffer.from(right.name ?? ''), Buffer.from(left.name ?? '')),

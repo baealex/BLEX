@@ -9,9 +9,7 @@ import {
 import { postTags } from './post-store.js';
 import { type AuthoringOptions, type StoredPost, type UserRow, bodyObject, booleanField, field } from '../shared.js';
 
-// The editor posts whole documents, accepted up to the proxy limit.
 export const editorBodyLimit = 13 * 1024 * 1024;
-// A multipart save carries the document, one cover image, and part headers.
 export const editorMultipartLimit = editorBodyLimit + contentUploadLimit + 64 * 1024;
 
 export interface EditorForm {
@@ -44,7 +42,6 @@ export async function readEditorForm(request: FastifyRequest): Promise<EditorFor
         uploadError = 'Send editor fields as plain text.';
         continue;
       }
-      // Multipart parsing skips the route's body limit. Over-limit fields are still read so the request can finish.
       fieldBytes += Buffer.byteLength(part.value);
       if (fieldBytes > editorBodyLimit) uploadError = 'The post is too large to save.';
       else body[part.fieldname] = part.value;
@@ -57,7 +54,6 @@ export async function readEditorForm(request: FastifyRequest): Promise<EditorFor
   return { body, image, isMultipart: true, uploadError };
 }
 
-/** Maps the editor's series id and cover file onto the fields the save path understands. */
 export async function prepareEditorFields(
   db: PrismaClient,
   options: AuthoringOptions,
@@ -72,7 +68,6 @@ export async function prepareEditorFields(
       const series = /^\d+$/.test(seriesId)
         ? await db.series.findFirst({ where: { id: Number(seriesId), ownerId: account.id }, select: { slug: true } })
         : null;
-      // Only an empty value clears the series. An id that no longer resolves changes nothing.
       if (series) body.series = series.slug;
       else delete body.series;
     }

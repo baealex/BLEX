@@ -6,11 +6,9 @@ import { ENTRANCE_DURATION, INTERACTION_DURATION } from '../../../ui/lib/designT
 
 const cookieName = 'blex_telegram_hint';
 const storagePrefix = 'blex:subscription-telegram-hint-shown:';
-// The one brand color on the card. It stays readable on both light and dark surfaces.
 const telegramBlue = '#007dbb';
 const pressable = `transition-colors ${INTERACTION_DURATION} active:scale-95`;
 
-/** The server leaves a short-lived note on the subscribe redirect. Reading it once also clears it. */
 function takeHintUsername(): string {
     const entry = document.cookie.split('; ').find((item) => item.startsWith(`${cookieName}=`));
     if (!entry) return '';
@@ -23,7 +21,6 @@ function takeHintUsername(): string {
     }
 }
 
-/** Reserves the single showing for this account, and stays quiet when the browser cannot remember it. */
 function claimShowing(username: string): boolean {
     if (!username) return false;
     const key = `${storagePrefix}${username}`;
@@ -41,7 +38,6 @@ export interface TelegramHintProps {
     onClose: () => void;
 }
 
-/** Reads the server's note and reserves its single showing. */
 export function claimTelegramHint(): boolean {
     return claimShowing(takeHintUsername());
 }

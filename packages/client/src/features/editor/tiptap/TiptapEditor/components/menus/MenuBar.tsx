@@ -44,7 +44,6 @@ const MenuBar = ({
 
     const handleYoutubeUpload = (id: string) => {
         if (id) {
-            // iframe 노드로 직접 삽입
             editor
                 .chain()
                 .focus()

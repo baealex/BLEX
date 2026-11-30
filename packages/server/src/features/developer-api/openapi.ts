@@ -34,7 +34,6 @@ export async function registerDeveloperOpenApi(app: FastifyInstance) {
     transformObject: (document) => {
       if (!('openapiObject' in document)) return document.swaggerObject;
       const { openapiObject } = document;
-      // The handler accepts an omitted body and supplies an empty object before validation.
       const publish = openapiObject.paths?.[`${developerApiRoot}/posts/{post_id}/publish`]?.post;
       if (publish?.requestBody && !('$ref' in publish.requestBody)) publish.requestBody.required = false;
       return openapiObject;

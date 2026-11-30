@@ -174,7 +174,6 @@ const SocialLinkItem = ({ social, index, onRemove, onChange }: SocialLinkItemPro
     return (
         <div ref={setNodeRef} style={style} className="mb-4">
             <div className="bg-surface border border-line rounded-2xl transition-all duration-300 group overflow-hidden">
-                {/* Mobile item header */}
                 <div className="flex items-center justify-between p-4 sm:hidden bg-surface-subtle border-b border-line/60">
                     <div className="flex items-center gap-3">
                         <button
@@ -204,9 +203,7 @@ const SocialLinkItem = ({ social, index, onRemove, onChange }: SocialLinkItemPro
                     </button>
                 </div>
 
-                {/* Item controls */}
                 <div className="p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3">
-                    {/* Desktop drag handle */}
                     <button
                         type="button"
                         className="hidden min-h-11 min-w-11 flex-shrink-0 cursor-grab items-center justify-center rounded-lg text-content-hint transition-colors hover:bg-surface-subtle hover:text-content-secondary group-hover:text-content-secondary active:cursor-grabbing sm:flex [@media(pointer:fine)]:min-h-9 [@media(pointer:fine)]:min-w-9"
@@ -218,7 +215,6 @@ const SocialLinkItem = ({ social, index, onRemove, onChange }: SocialLinkItemPro
                         <GripVertical aria-hidden="true" className="h-4 w-4" />
                     </button>
 
-                    {/* Desktop platform icon */}
                     <div className="hidden sm:flex w-10 h-10 items-center justify-center bg-gradient-to-br from-surface-subtle to-surface-subtle rounded-lg shadow-sm group-hover:from-surface-subtle group-hover:to-surface-subtle transition-all duration-200 flex-shrink-0">
                         <InlineIcon
                             icon={platformIcon}
@@ -226,7 +222,6 @@ const SocialLinkItem = ({ social, index, onRemove, onChange }: SocialLinkItemPro
                         />
                     </div>
 
-                    {/* Platform selector */}
                     <div className="w-full sm:w-44 flex-shrink-0">
                         <label
                             htmlFor={platformInputId}
@@ -258,7 +253,6 @@ const SocialLinkItem = ({ social, index, onRemove, onChange }: SocialLinkItemPro
                         />
                     </div>
 
-                    {/* Link URL */}
                     <div className="flex-1">
                         <label
                             htmlFor={linkInputId}
@@ -276,7 +270,6 @@ const SocialLinkItem = ({ social, index, onRemove, onChange }: SocialLinkItemPro
                         />
                     </div>
 
-                    {/* Desktop remove button */}
                     <button
                         type="button"
                         aria-label={removeLabel}
@@ -433,7 +426,6 @@ const SocialLinks = () => {
             const updateItems = socials.filter((social) => !social.prepare);
             const createItems = socials.filter((social) => social.prepare);
 
-            // Find persisted items that were removed locally.
             const deletedItems = originalSocials.filter(
                 (original) => !socials.some((current) => current.id === original.id)
             );

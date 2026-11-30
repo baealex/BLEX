@@ -114,7 +114,6 @@ const EMPTY_POST_SNAPSHOT = toDirtySnapshot({ formData: EMPTY_FORM_DATA, tags: [
 const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: NewPostEditorProps) => {
     const { i18n, t } = useLingui();
     const { confirm } = useConfirm();
-    // A new post has nothing to load, so the writer can start while the series list is still on its way.
     const [isLoadingDraft, setIsLoadingDraft] = useState(Boolean(draftUrl));
     const [seriesList, setSeriesList] = useState<Series[]>([]);
     const [isDraftsPanelOpen, setIsDraftsPanelOpen] = useState(false);
@@ -131,7 +130,6 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     const [formData, setFormData] = useState(EMPTY_FORM_DATA);
 
     const [tags, setTags] = useState<string[]>([]);
-    // A draft whose series could not be matched must keep it until the author picks another.
     const [hasEditedSeries, setHasEditedSeries] = useState(false);
     const [selectedSeries, setSelectedSeries] = useState<Series>({
         id: '',
@@ -139,7 +137,6 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         url: ''
     });
 
-    // What the server last had: the empty post, the loaded draft, or the last autosave. Never what was typed meanwhile.
     const initialDataRef = useRef<DirtySnapshot>(EMPTY_POST_SNAPSHOT);
     const isIntentionalSubmitRef = useRef(false);
     const firstPublishGuideButtonRef = useRef<HTMLButtonElement>(null);
@@ -196,8 +193,6 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 setCurrentDraftUrl(url);
             }
 
-            // Moving away keeps this screen until the next page arrives, and the address then belongs to that page.
-            // The kept history state tells the application this is still the editor's own entry.
             if (/^\/write\/?$/.test(window.location.pathname)) {
                 const newUrl = new URL(window.location.href);
                 newUrl.searchParams.set('draft', url);
@@ -213,9 +208,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         markImageSaved();
     };
 
-    const handleAutoSaveError = () => {
-        // Auto-save failure is not critical, no notification needed
-    };
+    const handleAutoSaveError = () => {};
 
     const sanitizedUrlForSubmit = normalizeUrlForSubmit(formData.url);
 
@@ -610,7 +603,6 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         await submitCurrentPost();
     };
 
-    // The loaded draft replaces every field, so the form waits for it rather than discard what was typed first.
     if (isLoadingDraft) {
         return (
             <PostEditorWrapper title={editorTitle}>

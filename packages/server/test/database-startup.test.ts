@@ -478,7 +478,6 @@ test('imports 3.14 notifications, webhook owners, and Telegram connection states
   try {
     const legacy = await createLegacyDatabase(source);
     for (const id of [7, 8, 9, 10]) insertRow(legacy, 'auth_user', { id, username: `user-${id}`, is_active: 1 });
-    // Profile ids deliberately collide with other accounts' user ids.
     insertRow(legacy, 'board_profile', { id: 70, user_id: 7, role: 'EDITOR' });
     insertRow(legacy, 'board_profile', { id: 7, user_id: 8, role: 'EDITOR' });
     insertRow(legacy, 'board_notify', {

@@ -3,7 +3,6 @@ import { ui } from '../../i18n/public-ui.js';
 
 const draftKey = () => `blex:about-draft:${location.pathname}`;
 
-/** Browser storage can be unavailable, and the editor must keep working without it. */
 function withStorage<T>(use: (storage: Storage) => T): T | undefined {
     try {
         return use(sessionStorage);
@@ -19,16 +18,12 @@ function restoreDraft(input: HTMLTextAreaElement): void {
     if (typeof draft === 'string') input.value = draft;
 }
 
-/** What the edit page's React editor takes over from the code that ran before it arrived. */
 export interface AboutDraft {
-    /** Resolves when hydrating the textarea can no longer break a composition. */
     settled(): Promise<void>;
-    /** Puts the writer's text on the mounted textarea. True when Save was pressed before the editor arrived. */
     handOff(input: HTMLTextAreaElement): boolean;
     release(): void;
 }
 
-/** A page opened by navigation mounts its editor directly, so only a saved draft needs restoring. */
 export function storedAboutDraft(): AboutDraft {
     return {
         settled: () => Promise.resolve(),
@@ -41,11 +36,6 @@ export function storedAboutDraft(): AboutDraft {
     };
 }
 
-/**
- * Protects the server-rendered editor until React takes it over.
- * Hydration rewrites the textarea, which would drop typed text and break a Hangul syllable being composed.
- * Nothing here may leave the markup changed once `settled` resolves, or hydration would not match it.
- */
 export function guardAboutDraft(content: Element): AboutDraft | undefined {
     const input = content.querySelector<HTMLTextAreaElement>('[data-about-page] > textarea');
     const save = content.querySelector<HTMLButtonElement>('[data-about-page] > [data-about-save]');
@@ -66,8 +56,6 @@ export function guardAboutDraft(content: Element): AboutDraft | undefined {
         save.disabled = false;
         save.textContent = saveLabel;
     };
-    // React stops these events at its root while the page is dehydrated, and a key press can make it hydrate
-    // during that event, so every listener runs on the window ahead of React.
     const watch = (type: string, listener: (event: Event) => void) =>
         window.addEventListener(type, listener, { capture: true, signal: guarding.signal });
     const record = (event: Event) => {
@@ -81,7 +69,6 @@ export function guardAboutDraft(content: Element): AboutDraft | undefined {
     watch('compositionend', (event) => {
         if (event.target !== input) return;
         composing = false;
-        // Fast typing ends one syllable and starts the next together.
         window.setTimeout(() => {
             if (composing || guarding.signal.aborted) return;
             afterComposition?.();
@@ -90,7 +77,6 @@ export function guardAboutDraft(content: Element): AboutDraft | undefined {
     });
     watch('click', (event) => {
         if (!(event.target instanceof Node) || !save.contains(event.target)) return;
-        // The editor sends this save when it mounts, so React must not also handle the click.
         event.stopPropagation();
         if (saveRequested) return;
         saveRequested = true;
@@ -133,10 +119,6 @@ export function guardAboutDraft(content: Element): AboutDraft | undefined {
     };
 }
 
-/**
- * An old chunk can disappear after a deploy, and only a reload finds the new one.
- * The reload happens only once the writer's text is safe in this tab.
- */
 export function showAboutLoadError(): void {
     const page = document.querySelector('[data-about-page]');
     const input = page?.querySelector('textarea');
@@ -155,7 +137,6 @@ export function showAboutLoadError(): void {
         retry.type = 'button';
         retry.className = 'ml-2 font-semibold underline';
         retry.textContent = ui('Try again');
-        // The page never hydrates, so React would stop a click inside it before the button saw it.
         const listener = (event: Event) => {
             if (!(event.target instanceof Node) || !retry.contains(event.target)) return;
             const unchanged = input.value === input.defaultValue;

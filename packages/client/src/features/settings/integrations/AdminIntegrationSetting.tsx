@@ -26,8 +26,6 @@ interface SavedIntegrationSettingsForm {
     telegramHasBotToken: boolean;
 }
 
-// The response carries live Telegram webhook status, so it is never restored from sessionStorage.
-// The key changed with that field, which keeps cached responses without it out of this screen.
 const INTEGRATION_SETTINGS_QUERY_KEY = ['integration-settings', 'telegram-connection'];
 
 const EMPTY_INTEGRATION_SETTINGS_FORM: IntegrationSettingsForm = {
@@ -331,7 +329,6 @@ const AdminIntegrationSetting = () => {
                     message: 'Telegram'
                 })}
             />
-            {/* The settings wait for a live check with Telegram, so the title shows with the tab instead of after it. */}
             <Suspense
                 fallback={
                     <LoadingState

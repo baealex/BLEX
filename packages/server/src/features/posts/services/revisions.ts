@@ -59,7 +59,6 @@ function storedRevision(row: Prisma.PostRevisionGetPayload<{ select: typeof revi
   };
 }
 
-/** Draft autosaves stay out of the history screens and are only used by the timelapse. */
 const visibleRevision = (postId: number) =>
   ({ postId, type: { not: 'draft' } }) satisfies Prisma.PostRevisionWhereInput;
 

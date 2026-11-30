@@ -7,7 +7,6 @@ import { publicPostWhere } from '../../posts/data/visibility.js';
 import { readDatabaseBytes } from '../data/database-size.js';
 import { type AdminSettingsOptions, type ApiResult, type Body, isRecord } from '../shared.js';
 
-/** Stored with each confirmation and signed into its token, so issued values stay valid. */
 export const utilityActions = {
   cleanTags: 'clean_tags',
   cleanSessions: 'clean_sessions',
@@ -28,7 +27,6 @@ interface UtilityConfirmationPayload {
   issuedAt: number;
 }
 
-/** How long a cleanup preview's confirmation stays valid, in milliseconds. */
 const confirmationLifetime = 5 * 60 * 1000;
 
 function utilitySessionFingerprint(request: FastifyRequest): string {
@@ -65,7 +63,6 @@ function utilityTokenSignature(value: string, secretKey: string): Buffer {
   return createHmac('sha256', secretKey).update('blex.utility-cleanup\0').update(value).digest();
 }
 
-/** Reads the signed preview hash from the token when the client submits no separate hash. */
 function signedPreviewHash(token: unknown): string {
   if (typeof token !== 'string') return '';
   try {
@@ -142,8 +139,6 @@ async function consumeUtilityConfirmation(
     JSON.stringify(payload.parameters) !== JSON.stringify(parameters) ||
     typeof payload.issuedAt !== 'number' ||
     Date.now() - payload.issuedAt > confirmationLifetime ||
-    // The server signed this time, so a value ahead of the clock means the clock was set back since. Only a step
-    // back within the lifetime passes, so a token issued while the clock ran far ahead does not outlive it.
     payload.issuedAt - Date.now() > confirmationLifetime ||
     typeof payload.nonce !== 'string' ||
     !payload.nonce
@@ -186,9 +181,7 @@ export async function readUtilityStats(db: PrismaClient): Promise<Record<string,
   try {
     const bytes = await readDatabaseBytes(db);
     if (bytes !== null) dbSize = `${Math.round((bytes / 1024 / 1024) * 100) / 100} MB`;
-  } catch {
-    // Some SQLite adapters disallow PRAGMA through prepared statements.
-  }
+  } catch {}
   return {
     totalPosts,
     publicPosts,

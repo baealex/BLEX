@@ -15,7 +15,6 @@ const MAX_DATABASE_INTEGER = 2_147_483_647;
 
 const activePosts = { posts: { where: { deletedAt: null } } } satisfies Prisma.SeriesCountOutputTypeSelect;
 
-/** Series dates have always been written at whole seconds, and public pages show them as stored. */
 function currentSecond(): Date {
   return new Date(Math.floor(Date.now() / 1000) * 1000);
 }
@@ -257,7 +256,6 @@ export async function saveSeries(
 }
 
 export async function deleteSeries(db: PrismaClient, ownerId: number, seriesId: number): Promise<boolean> {
-  // The schema detaches the series' posts without changing their updated date.
   const { count } = await db.series.deleteMany({ where: { id: seriesId, ownerId } });
   return count === 1;
 }
@@ -270,7 +268,6 @@ export async function updateSeriesOrder(
   if (!entries.length) throw { code: 'IP', message: 'Order information is required.' };
   await db.$transaction(async (tx: Prisma.TransactionClient) => {
     for (const [id, order] of entries) {
-      // Prisma cannot read an order wider than its 32-bit column back.
       if (!Number.isSafeInteger(id) || !Number.isSafeInteger(order) || Math.abs(order) > MAX_DATABASE_INTEGER) continue;
       await tx.series.updateMany({ where: { id, ownerId }, data: { order, updatedAt: currentSecond() } });
     }

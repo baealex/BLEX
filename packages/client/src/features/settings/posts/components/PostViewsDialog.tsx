@@ -11,7 +11,6 @@ interface PostViewsDialogProps {
     onClose: () => void;
 }
 
-/** A post's views. It opens from the post's own card, so its title is there only for screen readers. */
 export const PostViewsDialog = ({ username, postUrl, postTitle, onClose }: PostViewsDialogProps) => {
     const { t } = useLingui();
     const views = useQuery({

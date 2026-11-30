@@ -4,10 +4,6 @@ import { readSetupPageData, type SetupPageData } from './form-page-data';
 import { AuthPanel, authField, authInput, authSubmit } from './panel.js';
 import { serverFooter } from './server-footer';
 
-/**
- * `setupToken` is the token the server already accepted, or empty when the form asks for it.
- * The fields stay uncontrolled, so hydration keeps whatever the visitor typed before this code arrived.
- */
 export function SetupPage({
     data,
     setupToken,
@@ -112,7 +108,6 @@ export function SetupPage({
 export function mountPage(value: unknown, content: Element) {
     const data = readSetupPageData(value);
     if (!data) throw new Error('The setup form data is invalid, so the form stays as server HTML.');
-    // The setup token stays out of the page data, so the browser keeps the one in the server form.
     const setupToken =
         content.querySelector<HTMLInputElement>(':scope > main form input[type="hidden"][name="setupToken"]')?.value ??
         '';

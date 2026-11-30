@@ -106,7 +106,6 @@ export async function readPublicPosts(db: PrismaClient, options: PostQueryOption
   return rows.map(postCard);
 }
 
-/** A reader's liked public posts, most recently liked first. */
 export async function readLikedPosts(
   db: PrismaClient,
   userId: number,
@@ -133,7 +132,6 @@ export interface SearchMatch {
   relevance: number;
 }
 
-/** Ranks every match using ids and dates only, so a broad search never loads post bodies into memory. */
 export async function rankPublicSearch(db: PrismaClient, keywords: string[], username: string): Promise<SearchMatch[]> {
   const base: Prisma.PostWhereInput = { AND: [publicPostWhere(), username ? { author: { username } } : {}] };
   const title = await postIdsMatching(db, base, 'title', keywords);
@@ -172,7 +170,6 @@ export async function rankPublicSearch(db: PrismaClient, keywords: string[], use
   );
 }
 
-/** Search cards keep the name of a hidden series, as they always have. */
 export async function readSearchPage(
   db: PrismaClient,
   matches: SearchMatch[],

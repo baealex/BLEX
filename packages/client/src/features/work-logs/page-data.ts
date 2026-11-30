@@ -13,11 +13,6 @@ import { avatarUrl, mediaUrl } from '../discovery/view-helpers';
 import { publicPostPath } from '../posts/paths';
 import { pageFields } from './fields';
 
-/**
- * Everything the browser needs to hydrate a work log page. It is in the HTML, so each field is listed by hand.
- * What the writer wrote, such as log titles, entries, and share headlines, stays out: hydration reads it back
- * from the server markup. Ids appear only where the page already shows them in a link, form, or media address.
- */
 interface WorkLogPageBase {
     brand?: {
         siteName: string;
@@ -28,7 +23,6 @@ interface WorkLogPageBase {
     copyrightYear: number;
 }
 
-/** Dates are formatted once on the server, so the browser's time zone cannot change the text. */
 export interface DateView {
     iso: string;
     text: string;
@@ -83,7 +77,6 @@ export interface WorkLogSharedData extends WorkLogPageBase {
     cover: { media: MediaView; hasTitle: boolean } | null;
     entries: Array<{ key: string; date: DateView; media: MediaView | null }>;
     timelineLinks: PagerView;
-    /** The owner's preview before the link exists. */
     preview: {
         logId: number;
         csrfToken: string;
@@ -94,30 +87,24 @@ export interface WorkLogSharedData extends WorkLogPageBase {
         previousPage: string | null;
         nextPage: string | null;
     } | null;
-    /** Shown once to the owner right after the link is created. */
     newLinkUrl: string | null;
-    /** The writer under the log. Their bio and post titles and subtitles come back from the markup. */
     author: {
         profileUrl: string;
         avatar: string;
         hasBio: boolean;
-        /** A signed-in reader's form takes its token from the markup. */
         subscription: { action: string; returnTo: string; subscribed: boolean; signedIn: boolean } | null;
         posts: Array<{ url: string; date: DateView; image: string | null; readTime: number; hasSummary: boolean }>;
     } | null;
-    /** Sent back once the reader has stayed, so they count once that day. Absent for the owner. */
     viewTicket: ViewTicket | null;
 }
 
 export type WorkLogPageData = WorkLogIndexData | WorkLogDetailData | WorkLogDeleteData | WorkLogSharedData;
 
-/** What the writer wrote, in the order the page shows it. The server passes it, and the browser reads it back. */
 export interface EntryText {
     title: string;
     text: string;
 }
 
-/** Typed values are absent on a fresh form, which renders without a value attribute. */
 export interface WorkLogIndexText {
     titles: string[];
     typedTitle?: string;
@@ -145,7 +132,6 @@ export interface WorkLogSharedText {
     entries: EntryText[];
     authorBio: string;
     posts: Array<{ title: string; summary: string }>;
-    /** The token in a signed-in reader's subscribe form, which the page data leaves out. */
     subscriptionToken: string;
 }
 
@@ -280,7 +266,6 @@ export function createSharedData(props: WorkLogSharedProps): WorkLogSharedData {
                   hasTitle: Boolean(cover.title)
               }
             : null,
-        // Text-only entries show no id, so their keys are positions.
         entries: props.entries.map((entry, position) => ({
             key: `${entry.createdAt}:${position}`,
             date: dateView(entry.createdAt),
@@ -316,7 +301,6 @@ export function createSharedData(props: WorkLogSharedProps): WorkLogSharedData {
             posts: props.author.posts.map((post) => ({
                 url: publicPostPath(props.ownerUsername, post.slug),
                 date: dateView(post.publishedAt),
-                // Posts imported from BLEX 3 may keep the old empty values.
                 image: post.image === 'None' || post.image === 'null' ? null : mediaUrl(post.image),
                 readTime: post.readTime,
                 hasSummary: Boolean(post.subtitle)

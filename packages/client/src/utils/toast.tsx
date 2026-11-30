@@ -12,7 +12,6 @@ const DURATION = {
     warning: 4000
 } as const;
 
-// Sonner drops a toast sent before its toaster listens, so the first toasts wait for it, but not past this.
 const TOASTER_WAIT_MS = 1000;
 
 type ToastMessage = string | ReactNode;
@@ -30,10 +29,6 @@ const Mounted = ({ onMounted }: { onMounted: () => void }) => {
 let toasterMounted = false;
 let toasterReady: Promise<void> | null = null;
 
-/**
- * The toaster loads with the first toast and renders in the application, beside its prompts.
- * It shows over work in progress, so a toaster that fails to load or render only loses its toasts.
- */
 const mountToaster = () => {
     toasterReady ??= new Promise<void>((resolve) => {
         const ready = () => {

@@ -21,7 +21,6 @@ function pageData(html: string): Record<string, unknown> {
   return JSON.parse(match[1]) as Record<string, unknown>;
 }
 
-// Revision content imitates the page's own rows and data script, which the client must not mistake for its own.
 const forged =
   '<div class="forms">forged_forms_marker</div><div class="revision-body">revision_html_marker</div>' +
   '<script type="application/json" id="blex-post-management-page-data">{"page":"share-links"}</script>';
@@ -144,12 +143,10 @@ test('post management pages list their data by hand and leave revision content i
         serialized,
         /revision_html_marker|revision_excerpt_marker|draft_frame_marker|current_body_marker|writer-private|forged_forms_marker/,
       );
-      // The client reads only the script directly under <body>, which sits after the application root.
       assert.equal(body.match(/<script type="application\/json" id="blex-post-management-page-data">/g)?.length, 1);
       assert.match(body, /<\/div><\/div><script type="application\/json" id="blex-post-management-page-data">/);
     }
 
-    // Another author, a visitor, and a missing post never receive the pages or their data.
     const other = signIn(fixture.db, 2);
     for (const url of ['/@writer/kept/revisions', '/@writer/kept/timelapse', '/@writer/kept/share-links']) {
       const denied = await app.inject({ url, headers: other });

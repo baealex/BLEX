@@ -319,7 +319,6 @@ const AccountSettings = () => {
             const { data } = await deleteAccount();
 
             if (data.status === 'DONE') {
-                // Deleting the account signed this viewer out, and the site script removes their session caches.
                 document.dispatchEvent(new Event('blex:sign-out'));
                 toast.success(
                     t({
@@ -328,7 +327,6 @@ const AccountSettings = () => {
                     })
                 );
 
-                // Use configured redirect URL from site settings, or fallback to home page
                 const redirectUrl = accountData?.accountDeletionRedirectUrl || '/';
 
                 setTimeout(() => {
@@ -357,12 +355,10 @@ const AccountSettings = () => {
                 })}
             />
 
-            {/* Account Info */}
             <AccountInfoSection createdDate={accountData?.createdDate || ''} email={accountData?.email || ''} />
 
             <RegionalPreferencesSection preferences={accountData.regionalPreferences} />
 
-            {/* Basic Info */}
             <Card
                 title={t({
                     id: 'settings.account.basic_info.title',
@@ -385,10 +381,8 @@ const AccountSettings = () => {
                 </div>
             </Card>
 
-            {/* Password */}
             <PasswordSection isLoading={isPasswordLoading} onSubmit={handlePasswordSubmit} />
 
-            {/* Security */}
             <SecuritySection
                 has2fa={accountData?.has2fa || false}
                 recoveryKeyUsed={recoveryKeyUsed}
@@ -396,7 +390,6 @@ const AccountSettings = () => {
                 onDeleteAccount={handleDeleteAccount}
             />
 
-            {/* 2FA Modal */}
             <TwoFactorModal
                 isOpen={showQRModal}
                 qrCode={qrCode}

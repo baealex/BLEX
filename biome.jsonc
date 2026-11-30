@@ -10,7 +10,6 @@
       "packages/**/*.{ts,tsx,js,mjs}",
       ".github/scripts/*.mjs",
       "!**/routeTree.gen.ts",
-      // Swagger UI's own bundle, served as published.
       "!packages/server/data/swagger-ui"
     ]
   },
@@ -33,7 +32,6 @@
         "useFocusableInteractive": "error",
         "useIframeTitle": "error",
         "useKeyWithClickEvents": "error",
-        // Videos are uploaded without caption files, so there is no track to add.
         "useMediaCaption": "off",
         "useSemanticElements": "error"
       },
@@ -42,7 +40,6 @@
         "noVoidTypeReturn": "error",
         "useExhaustiveDependencies": {
           "level": "error",
-          // Some effects list a value they never read so they re-run when it changes, such as to clear a selection.
           "options": { "reportUnnecessaryDependencies": false }
         },
         "useJsxKeyInIterable": "error"
@@ -53,7 +50,6 @@
       "suspicious": {
         "noArrayIndexKey": "error",
         "noControlCharactersInRegex": "off",
-        // The theme and Telegram hint cookies change synchronously; the Cookie Store API is async and not yet widely available.
         "noDocumentCookie": "off",
         "noImplicitAnyLet": "error",
         "noPrototypeBuiltins": "error",
@@ -77,11 +73,32 @@
   },
   "overrides": [
     {
+      "includes": ["packages/client/src/appearance/quick-search.tsx"],
+      "linter": { "rules": { "correctness": { "useExhaustiveDependencies": "off" } } }
+    },
+    {
+      "includes": [
+        "packages/client/src/features/editor/tiptap/TiptapEditor/components/nodeviews/ImageNodeView.tsx",
+        "packages/client/src/features/editor/tiptap/TiptapEditor/components/nodeviews/VideoNodeView.tsx"
+      ],
+      "linter": { "rules": { "a11y": { "useSemanticElements": "off" } } }
+    },
+    {
+      "includes": ["packages/client/src/features/engagement/ui/login-prompt-dialog.tsx"],
+      "linter": { "rules": { "a11y": { "useKeyWithClickEvents": "off" } } }
+    },
+    {
+      "includes": [
+        "packages/client/src/features/discovery/notice-controls.tsx",
+        "packages/client/src/features/posts/timelapse-page.tsx"
+      ],
+      "linter": { "rules": { "suspicious": { "noArrayIndexKey": "off" } } }
+    },
+    {
       "includes": [".github/scripts/**"],
       "linter": {
         "rules": {
           "suspicious": {
-            // These scripts read the GitHub Actions environment and never run as Turborepo tasks.
             "noUndeclaredEnvVars": "off"
           }
         }

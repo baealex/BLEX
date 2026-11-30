@@ -1385,7 +1385,6 @@ test('a cleanup confirmation survives the clock stepping back and still expires 
   t.mock.timers.setTime(issuedAt + 5 * 60 * 1000 + 1);
   assert.equal(body(await execute(stale)).errorCode, 'error:RJ');
 
-  // Time synchronization can set the system clock back between the preview and the confirmation.
   const reissuedAt = Date.now();
   const confirmation = await preview();
   t.mock.timers.setTime(reissuedAt - 1_000);
@@ -1405,7 +1404,6 @@ test('a cleanup confirmation issued while the clock ran ahead passes only within
       payload: JSON.stringify({ dryRun: true }),
     });
     const { confirmationToken } = body(preview).body as { confirmationToken: string };
-    // Time synchronization brings the clock back to the real time before the confirmation.
     t.mock.timers.setTime(now);
     return body(
       await app.inject({

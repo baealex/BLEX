@@ -24,10 +24,6 @@ export interface RelatedPostView {
     username: string;
 }
 
-/**
- * Everything the browser needs to hydrate a post. It is public in the HTML, so each field is listed by hand.
- * The body stays out: hydration reads it back from the server-rendered DOM.
- */
 export interface PostPageData {
     username: string;
     slug: string;
@@ -69,7 +65,6 @@ export interface PostPageData {
     subscription: { username: string; isSubscribed: boolean } | null;
     comments: PostCommentsModel | null;
     related: RelatedPostView[];
-    /** Sent back once the reader has stayed, so they count once that day. Absent for the author. */
     viewTicket: ViewTicket | null;
 }
 
@@ -101,7 +96,6 @@ function isoDate(text: string): string | undefined {
     if (Number.isFinite(date.valueOf())) return date.toISOString();
 }
 
-// Dates are formatted once on the server, so a browser with different locale data cannot break hydration.
 function postDate(text: string): PostDate | undefined {
     const iso = isoDate(text);
     return iso ? { iso, text: publicationDate().format(new Date(iso)) } : undefined;
@@ -166,7 +160,6 @@ export function createPostPageData({
             : 'default';
     const author = reader?.author;
     const previewHomepage = previewAuthor?.homepage ?? '';
-    // Signed-out readers post nothing, so their copy of the page carries no token.
     const pageCsrfToken = viewer ? csrfToken : '';
     return {
         username: post.username,

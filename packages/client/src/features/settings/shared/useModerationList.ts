@@ -4,7 +4,6 @@ import type { ManagedUsersPagination } from '~/lib/api/settings';
 
 type SearchChanges = Record<string, string | number | undefined>;
 
-/** Keeps a moderation list's search, filter, and page in the URL so it survives reloads and back navigation. */
 export const useModerationSearch = () => {
     const navigate = useNavigate();
     const search = useRouterState({ select: (state) => state.location.search as Record<string, unknown> });
@@ -31,7 +30,6 @@ export const useModerationSearch = () => {
     };
 };
 
-/** Follows the page the server actually returned, and returns to the top of the list after a page change. */
 export const useModerationPaging = (
     page: number,
     updateSearch: (changes: SearchChanges, replace?: boolean) => void,

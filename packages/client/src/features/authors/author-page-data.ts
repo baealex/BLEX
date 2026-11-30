@@ -20,7 +20,6 @@ export interface AuthorSubscriptionView {
     action: string;
     returnTo: string;
     subscribed: boolean;
-    /** Null for signed-out readers, whose copy of the page carries no token. */
     csrfToken: string | null;
 }
 
@@ -41,7 +40,6 @@ export interface AuthorProfileView {
     socialLinks: Array<{ key: string; name: string; href: string }>;
     isOwner: boolean;
     subscription: AuthorSubscriptionView | null;
-    /** Only editors have public post and series tabs. */
     tabs: AuthorTabsView | null;
 }
 
@@ -49,7 +47,6 @@ export interface FeaturedPostsView {
     kind: 'featured' | 'recent';
     partialUrl: string;
     canManage: boolean;
-    /** The posts tab, for authors who have public posts. */
     allPosts: { href: string; count: number } | null;
     posts: PostRowView[];
 }
@@ -61,11 +58,8 @@ export interface AuthorNoticeView {
 }
 
 export interface AuthorActivityView {
-    /** Public posts, comments, and likes over the past year. */
     total: number;
-    /** Seven-day spans, oldest first; the newest one ends today. */
     weeks: Array<{ key: string; label: string; count: number }>;
-    /** Where each month starts among the weeks. */
     months: Array<{ index: number; label: string }>;
     recent: Array<{
         key: string;
@@ -76,11 +70,6 @@ export interface AuthorActivityView {
     }>;
 }
 
-/**
- * Everything the browser needs to hydrate an author page.
- * It is public in the HTML, so each field is listed by hand.
- * Authored HTML and the owner's Markdown stay out: hydration reads them back from the server markup.
- */
 interface AuthorPageBase {
     brand?: ReturnType<typeof publicBrand>;
     copyrightYear: number;
@@ -90,10 +79,8 @@ export interface AuthorOverviewData extends AuthorPageBase {
     page: 'overview';
     profile: AuthorProfileView;
     notices: AuthorNoticeView[];
-    /** `collapsible` starts a long introduction folded; the server decides it so the first paint does not move. */
     about: { editable: boolean; editPath: string; collapsible: boolean } | null;
     featured: FeaturedPostsView | null;
-    /** The first public series in the author's own order; null for authors who are not editors. */
     series: Array<{ href: string; name: string; postCount: number }> | null;
     activity: AuthorActivityView;
 }
@@ -119,7 +106,6 @@ export interface AuthorSeriesListData extends AuthorPageBase {
         summary: string;
         postCount: number;
         updated: { iso: string | null; text: string };
-        /** The first public post's image, or null when no post has one. */
         image: string | null;
     }>;
     pagination: DiscoveryPagination;
@@ -133,7 +119,6 @@ export interface AuthorSeriesData extends AuthorPageBase {
     count: number;
     updated: string;
     editHref: string | null;
-    /** The first public post, where a reader starts the series. */
     startHref: string | null;
     seriesPath: string;
     sortOrder: 'asc' | 'desc';
@@ -161,15 +146,12 @@ export type AuthorPageData =
     | AuthorSeriesData
     | AuthorAboutEditData;
 
-/** What the application client hands a route module when it takes over the page. */
 export interface AuthorMountContext {
     hydrating: boolean;
     draft?: AboutDraft;
-    /** Resolves when the editor may hydrate without disturbing the writer. */
     ready(): Promise<void>;
 }
 
-/** Sanitized authored HTML and the owner's Markdown, which the browser reads from the server markup. */
 export interface AuthorContent {
     html: string;
     markdown: string;
@@ -183,7 +165,6 @@ function isEditor(author: AuthorRow): boolean {
     return author.isActive && author.role === 'EDITOR';
 }
 
-/** React keys for rows that may repeat, without publishing their database ids. */
 function occurrenceKeys<T>(rows: T[], base: (row: T) => string): Array<{ key: string; row: T }> {
     const seen = new Map<string, number>();
     return rows.map((row) => {
@@ -291,10 +272,6 @@ const dayLength = 86_400_000;
 const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / dayLength;
 const dayKey = (day: number) => new Date(day * dayLength).toISOString().slice(0, 10);
 
-/**
- * Groups the year's days into seven-day spans that end on its last day, so the newest span is always whole.
- * The server names the days in the site's calendar, so the labels come from those days rather than a clock.
- */
 function activityWeeks(
     days: Record<string, number>,
     range: { start: string; end: string }

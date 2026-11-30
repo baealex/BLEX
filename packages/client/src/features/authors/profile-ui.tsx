@@ -18,7 +18,6 @@ const socialIcons: Record<string, SiteIconName> = {
     discord: 'brand-discord'
 };
 
-/** The site's own logo, so a self-hosted site stamps its card with its own mark. */
 interface SiteMark {
     logoUrl?: string | null;
     darkLogoUrl?: string | null;
@@ -27,15 +26,12 @@ interface SiteMark {
 const pill =
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-150';
 
-/** The card's avatar and the compact header's avatar share this name, so moving between tabs carries it across. */
 const avatarTransition = '[view-transition-name:blex-author-avatar]';
 
-/** Section titles on the overview stay quiet so the author's own content leads. */
 export const authorSectionTitle = 'text-sm font-semibold text-content-secondary';
 export const authorTextLink =
     'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary';
 
-/** Under a piece of writing the button steps back, outlined like the one at the end of a post. */
 const quietSubscribe =
     'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98] sm:w-auto';
 
@@ -86,7 +82,6 @@ export function SubscriptionControl({
     );
 }
 
-/** Owners get their settings in the place a reader would subscribe. */
 function ProfileAction({ profile }: { profile: AuthorProfileView }): ReactNode {
     if (profile.isOwner) {
         return (
@@ -172,10 +167,6 @@ function SiteSeal({ brand }: { brand?: SiteMark }): ReactNode {
     );
 }
 
-/**
- * The author's card on the overview: the cover is a print tucked behind it.
- * The card grows with its content, so long bios and many links never overflow.
- */
 export function ProfileHeader({
     profile,
     brand,
@@ -200,7 +191,6 @@ export function ProfileHeader({
                             alt={ui("{value0}'s cover", { value0: username })}
                         />
                     ) : (
-                        // Without a cover, the author's avatar spread out and blurred gives the card the same print in their own colors.
                         <img
                             className="h-full w-full scale-[1.4] object-cover opacity-85 blur-[28px] saturate-[1.15] [[data-theme=dark]_&]:brightness-75"
                             src={avatar}
@@ -231,13 +221,11 @@ export function ProfileHeader({
     );
 }
 
-/** A one-line header for the author's sub-pages, so their own content starts near the top. */
 export function ProfileStrip({ profile }: { profile: AuthorProfileView }): ReactNode {
     const { username, avatar, bio } = profile;
     const href = `/@${encodeURIComponent(username)}`;
     return (
         <div className="flex items-center gap-3 sm:gap-4">
-            {/* One link names the author, so the avatar is not a separate, unnamed stop. */}
             <a href={href} className="group flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
                 <img
                     className={`size-11 shrink-0 rounded-full object-cover ring-1 ring-line sm:size-12 ${avatarTransition}`}
@@ -287,8 +275,6 @@ export function AuthorTabs({
         }
     ];
     return (
-        // The rule is drawn inside the scroller and the active underline covers it, so nothing overflows downward.
-        // The scroller reaches 4px past the column so a tab's focus ring fits; the rule keeps to the column.
         <nav
             className="-mx-1 flex gap-5 overflow-x-auto bg-[linear-gradient(var(--color-line),var(--color-line))] bg-[length:calc(100%-0.5rem)_1px] bg-bottom bg-no-repeat [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label={ui('Author menu')}

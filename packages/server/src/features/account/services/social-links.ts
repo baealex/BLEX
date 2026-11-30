@@ -4,7 +4,6 @@ import { safeExternalUrl } from './profile.js';
 import { type Body, type UpdateResult, positiveId, stringValue } from '../shared.js';
 
 const MAX_LINK_ORDER = 2_147_483_647;
-/** A larger client id would push the shared AUTOINCREMENT counter past Prisma's Int range for every account. */
 const MAX_REUSED_LINK_ID = 1_073_741_823;
 
 type SocialLink = { id: number; name: string; value: string; order: number };

@@ -51,7 +51,6 @@ async function signupSettings(db: PrismaClient) {
     : undefined;
 }
 
-/** Requires a usable decrypted CAPTCHA secret. */
 function activeCaptcha(settings: SignupSettings | undefined, cipherKey: string) {
   if (!settings?.captchaEnabled) return null;
   const secret = decryptSecret(settings.secretKey, cipherKey);
@@ -138,7 +137,6 @@ async function createPasswordAccount(db: PrismaClient, request: FastifyRequest, 
   const passwordHash = await hashPassword(password);
   const { language, timeZone } = signupRegion(request, regularField(input, 'timeZone'));
   const userId = await db.$transaction(async (tx) => {
-    // Acquire the SQLite write lock before rechecking the username and invitation.
     await tx.user.updateMany({ where: { username }, data: { username } });
     if (await tx.user.findUnique({ where: { username }, select: { id: true } }))
       throw new InvalidSignup(systemMessage('This username is already in use.'));

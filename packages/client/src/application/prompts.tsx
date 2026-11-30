@@ -34,7 +34,6 @@ function closePrompts(): void {
     update(closed);
 }
 
-/** Opens the shared login modal when an anonymous reader activates a member-only control. */
 export function openLoginPromptFrom(anchor: HTMLAnchorElement): boolean {
     const action = anchor.getAttribute('data-blex-login-prompt');
     const next = anchor.getAttribute('data-blex-login-next');
@@ -45,18 +44,15 @@ export function openLoginPromptFrom(anchor: HTMLAnchorElement): boolean {
             if (request === loginRequest) update({ login: { Dialog: LoginPromptDialog, action, next } });
         },
         () => {
-            // The link is a real login URL, so a chunk that fails to load still gets the reader there.
             if (request === loginRequest) window.location.assign(anchor.href);
         }
     );
     return true;
 }
 
-/** Shows the Telegram notice the server leaves after a subscription, once per account. */
 export function offerTelegramHint(): void {
     if (!/(?:^|; )blex_telegram_hint=/.test(document.cookie)) return;
     const request = ++hintRequest;
-    // The notice is optional, and its cookie stays so the next page can try again.
     void import('../features/engagement/ui/telegram-hint.js').then(
         ({ TelegramHint, claimTelegramHint }) => {
             if (request === hintRequest && claimTelegramHint())
@@ -66,9 +62,7 @@ export function offerTelegramHint(): void {
     );
 }
 
-/** Renders the prompts that float over application pages, whether or not the page itself is in the tree. */
 export function ApplicationPrompts() {
-    // The server never renders a prompt, so hydration starts from none.
     const { login, hint } = useSyncExternalStore(
         subscribe,
         () => open,

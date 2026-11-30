@@ -174,7 +174,6 @@ test('HTML to Markdown stays fast on inputs built to backtrack', () => {
     tagSpaces: [(size) => `<a${' '.repeat(size)}x>t</a>`, 64_000],
     unclosedTags: [(size) => '<a'.repeat(size), 64_000],
     unclosedQuotes: [(size) => '<a "'.repeat(size), 32_000],
-    // Depth grows with the closers, because each closer once searched every open tag.
     closersUnderDepth: [(size) => `${'<div>'.repeat(size / 200)}${'</x>y'.repeat(size)}`, 200_000],
     paragraphNewlines: [(size) => `<p>a${'\n'.repeat(size)}b</p>`, 64_000],
     codeNewlines: [(size) => `<pre><code>a${'\n'.repeat(size)}b</code></pre>`, 64_000],
@@ -235,7 +234,6 @@ test('the server enforces the 10,000 character comment limit', async () => {
     assert.equal((await create('<'.repeat(10_001))).json().errorCode, 'error:VA');
     const exact = await create('a'.repeat(10_000));
     assert.equal(exact.json().status, 'DONE');
-    // Browsers submit each textarea line break as CRLF, which the field limit counts as one character.
     assert.equal((await create(`${'a\r\n'.repeat(4_000)}${'a'.repeat(2_000)}`)).json().status, 'DONE');
 
     const { id } = fixture.db.prepare('SELECT id FROM "Comment" ORDER BY id LIMIT 1').get() as { id: number };
@@ -250,7 +248,6 @@ test('the server enforces the 10,000 character comment limit', async () => {
       size: number;
     };
     assert.equal(stored.size, 10_000);
-    // The reply box limits the text, and the client then prefixes the mention it names.
     assert.equal((await create(`@writer ${'a'.repeat(10_000)}`)).json().status, 'DONE');
     assert.equal((await create(`@writer ${'a'.repeat(10_001)}`)).json().errorCode, 'error:VA');
   });
@@ -472,7 +469,6 @@ test('Developer API uploads share the per-account body budget', async () => {
           () => accept({ socket, status }),
         );
       });
-    // Only the upload over the limit is answered, whichever connection the server reads last.
     const uploads = await Promise.all([open(), open(), open()]);
     try {
       const unanswered = new Promise<number>((accept) => setTimeout(() => accept(0), 10_000).unref());

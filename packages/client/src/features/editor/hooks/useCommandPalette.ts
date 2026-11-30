@@ -20,7 +20,6 @@ export const useCommandPalette = (options: UseCommandPaletteOptions = {}) => {
         setIsOpen((prev) => !prev);
     }, []);
 
-    // Keyboard shortcut: Cmd/Ctrl + K (or custom)
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key === shortcut) {

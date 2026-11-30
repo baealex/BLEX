@@ -9,17 +9,12 @@ import { type AppLocale, setDocumentTimeZone } from './i18n/locale';
 import { activateScreenLocale, loadScreenCatalog } from './i18n/screen-catalog';
 import { createQueryClient, createSessionStoragePersister, shouldPersistQuery } from './lib/query-client';
 
-/**
- * Applies what a screen needs from its page right before it first shows: the page's language with the screen's
- * messages, and the viewer's time zone for its dates and its session cache.
- */
 export async function prepareScreen(value: unknown, locale: AppLocale): Promise<void> {
     const data = parseScreenPage(value);
     if (data) setDocumentTimeZone(data.timeZone);
     await activateScreenLocale(locale);
 }
 
-/** Loads a screen's module, so the screen renders in one pass when its page shows. */
 async function loadScreenElement(screen: Screen): Promise<ReactNode> {
     switch (screen.name) {
         case 'SearchPage': {
@@ -46,7 +41,6 @@ const MountNotifier = ({ onMounted }: { onMounted: () => void }) => {
     return null;
 };
 
-/** Keeps the screen's status on its element, and its errors inside it, so the rest of the page keeps working. */
 function ScreenHost({ name, children }: { name: string; children: ReactNode }) {
     const [status, setStatus] = useState<'loading' | 'mounted' | 'error'>('loading');
     return (
@@ -75,12 +69,6 @@ const ScreenFailure = ({ name }: { name: string }) => (
     </div>
 );
 
-/**
- * Builds a screen page's content once the screen's code and messages for the page's language are loaded.
- * The data the server sent is checked first, and a screen that cannot load shows its error in place.
- * A tab opened before a deploy asks for files that are gone, so a failed load also takes the reload a
- * missing catalog starts.
- */
 export async function loadScreen(value: unknown, locale: AppLocale): Promise<ReactNode> {
     const data = parseScreenPage(value);
     if (!data) {

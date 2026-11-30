@@ -15,23 +15,14 @@ export interface TelegramStatus {
     username?: string;
 }
 
-/**
- * Check Telegram connection status
- */
 export const getTelegramStatus = async () => {
     return http.get<Response<TelegramStatus>>('v1/setting/integration-telegram');
 };
 
-/**
- * Issue a one-time Telegram deep link, its QR code, and the code it carries
- */
 export const generateTelegramToken = async () => {
     return http.post<Response<TelegramConnectLink>>('v1/telegram/makeToken');
 };
 
-/**
- * Disconnect Telegram integration
- */
 export const disconnectTelegram = async () => {
     return http.post<Response<{ success: boolean }>>('v1/telegram/unsync');
 };

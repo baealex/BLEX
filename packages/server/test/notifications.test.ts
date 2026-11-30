@@ -121,7 +121,6 @@ const cipherKey = '0123456789abcdef0123456789abcdef';
 const botToken = '123:dummy-private-listener';
 const neverAborted = new AbortController().signal;
 
-/** Profile ids deliberately collide with other accounts' user ids, so an owner mix-up cannot pass. */
 async function deliveryFixture() {
   const fixture = await createMigratedDatabase();
   insertRow(fixture.db, 'User', { id: 7, username: 'writer', name: 'Writer', passwordHash: 'x', isActive: 1 });

@@ -37,7 +37,6 @@ export const IframeNodeView = ({ node }: NodeViewProps) => {
     return (
         <NodeViewWrapper>
             <figure style={getFigureStyle()}>
-                {/* iframe 컨테이너 - 클릭 이벤트 차단용 오버레이 포함 */}
                 <div
                     style={{
                         position: 'relative',
@@ -51,13 +50,12 @@ export const IframeNodeView = ({ node }: NodeViewProps) => {
                             width: '100%',
                             aspectRatio: aspectRatioCSS,
                             border: 0,
-                            pointerEvents: 'none' // iframe 자체의 이벤트 차단
+                            pointerEvents: 'none'
                         }}
                         frameBorder="0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                     />
-                    {/* 투명 오버레이 - 클릭 시 노드 선택되도록 */}
                     <div
                         style={{
                             position: 'absolute',

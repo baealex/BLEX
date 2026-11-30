@@ -200,7 +200,6 @@ function SearchPagination({
     );
 }
 
-/** The search page the server renders when the search screen is not installed. */
 export function SearchPage({ data }: { data: SearchPageData }) {
     const { searchText, username, count, results } = data;
     return (

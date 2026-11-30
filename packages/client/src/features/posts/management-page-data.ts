@@ -5,11 +5,6 @@ type RevisionsProps = PageProps['@{$username}/{$slug}/revisions'];
 type TimelapseProps = PageProps['@{$username}/{$slug}/timelapse'];
 type ShareLinksProps = PageProps['@{$username}/{$slug}/share-links'];
 
-/**
- * Everything the browser needs to hydrate a post's revision history, writing timeline, or share links.
- * Only the post's author receives these pages, and each field is listed by hand. Revision and frame
- * content stays out: hydration reads it back from the server markup, so the data only says whether it is there.
- */
 export interface RevisionsPageData {
     page: 'revisions';
     postPath: string;
@@ -60,7 +55,6 @@ export interface ShareLinksPageData {
 
 export type PostManagementPageData = RevisionsPageData | TimelapsePageData | ShareLinksPageData;
 
-/** A revision's authored text, which the server passes and the browser reads back from the page. */
 export interface RevisionBody {
     excerpt: string;
     html: string;

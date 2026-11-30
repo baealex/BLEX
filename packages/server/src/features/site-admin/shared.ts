@@ -44,7 +44,6 @@ export async function recordAudit(
   await db.adminLog.create({ data: { userId, target, objectId: '1', objectName, action: 2, message } });
 }
 
-/** Records who moderated what. Never pass a comment body, password, or reset link here. */
 export async function recordModeration(
   db: Prisma.TransactionClient,
   userId: number,
@@ -131,7 +130,6 @@ export function positiveInteger(value: string | null, fallback: number): number 
   return Number.isSafeInteger(number) ? number : fallback;
 }
 
-/** SQLite stores wider numbers, but Prisma then fails every later read of an Int column. */
 export function isDatabaseInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= -2_147_483_648 && value <= 2_147_483_647;
 }

@@ -22,13 +22,13 @@ BLEX uses Fastify, TypeScript, Prisma, and SQLite. `packages/server/src/main.ts`
 - Handlers write `/v1` request and response fields in camelCase; no layer renames them. The Developer API keeps its public snake_case contract through `features/developer-api/wire-format.ts`. Names defined outside BLEX stay as written: OAuth parameters, Telegram and webhook payloads, and persisted values such as cookie names, password hash prefixes, and notification `messageParams` keys.
 - Check authentication, role, ownership, and visibility on the server. Client-side checks help users navigate the interface; they do not enforce access control.
 - Validate CSRF tokens on state-changing browser requests. Follow the existing scoped-token checks for the Developer API.
-- Use explicit parameter and return types at module and API boundaries. Keep code and comments in English.
+- Use explicit parameter and return types at module and API boundaries. Use English names in code.
 - Keep initial page data in the SSR response. Render pages through `renderPage`, which calls the matching `*.page.tsx` in `packages/client`, for pages served by the shared React app.
 - Sanitize post HTML with the existing post renderer. Serve private media only through routes that check access permissions.
 
 ## Database changes
 
-- Use the Prisma model API for all database access. Raw SQL needs a documented reason: Prisma must be unable to express it, the query lives in the feature's `data/` directory, and one comment explains why. Today only SQLite `PRAGMA` statements qualify.
+- Use the Prisma model API for all database access. Raw SQL needs a documented reason: Prisma must be unable to express it, the query lives in the feature's `data/` directory, and the PR description explains why. Today only SQLite `PRAGMA` statements qualify.
 - When raw SQL is justified, bind values through Prisma's tagged templates. Never interpolate user input into SQL text.
 - Until 4.0 ships, `0001_init` is the single migration. Update `schema.prisma` and regenerate it from `packages/server`:
 

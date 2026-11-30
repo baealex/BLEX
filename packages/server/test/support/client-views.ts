@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import type { CommentPayload, ReaderPostView } from '@blex/contracts/engagement';
 
-// Tests reach into the client's server-rendering build for the few views they assert on directly.
 interface ClientViews {
   renderApplicationDocument(page: ReactElement, hydrateContent?: boolean): string;
   opensOutsideApplication(response: { ok: boolean; redirected: boolean }, isApplicationPage: boolean): boolean;

@@ -276,7 +276,6 @@ export function registerProfileRoutes(
     const count = await db.series.count({ where: seriesWhere });
     const checkedPage = validPublicPage(reply, page, count, 12);
     if (checkedPage === null) return reply;
-    // One author's series are few, and "most posts" counts only public posts, which Prisma cannot sort by.
     const authorSeries = await db.series.findMany({
       where: seriesWhere,
       select: {
@@ -301,7 +300,6 @@ export function registerProfileRoutes(
       custom: (left, right) => left.order - right.order || left.id - right.id,
     };
     const pageSeries = authorSeries.sort(seriesOrder[sort]).slice((checkedPage - 1) * 12, checkedPage * 12);
-    // Each series shows the image of its first public post that has one, like a book's cover.
     const covers = await db.post.findMany({
       where: { AND: [publicPost, { seriesId: { in: pageSeries.map((row) => row.id) }, image: { not: '' } }] },
       orderBy: [{ publishedAt: 'asc' }, { id: 'asc' }],

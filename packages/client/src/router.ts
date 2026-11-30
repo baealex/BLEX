@@ -13,7 +13,6 @@ export const createClientRouter = (context: SettingsRouterContext) => {
         context,
         history: applicationHistory(),
         defaultPreload: 'intent',
-        // A tab whose code fails to load, or that throws, says so in the page language without the error's details.
         defaultErrorComponent: ScreenFailureMessage,
         rewrite: {
             input: ({ url }) => {
@@ -24,7 +23,6 @@ export const createClientRouter = (context: SettingsRouterContext) => {
                         hash: url.hash
                     };
                 } else if (shownLocation) {
-                    // Another page is loading. This screen stays put until that page replaces it.
                     url.pathname = shownLocation.pathname;
                     url.search = shownLocation.search;
                     url.hash = shownLocation.hash;

@@ -13,7 +13,6 @@ type PublicPostRouteOptions = {
   siteUrl: URL;
   writable: boolean;
   currentUser: (request: FastifyRequest) => ReturnType<typeof readSession>;
-  /** Hands readers a ticket to count their view. A read-only site has none. */
   viewTickets?: ViewTickets | null;
 };
 
@@ -39,7 +38,6 @@ export function registerPublicPostRoute(
       publicArticle && presentation.tags.length ? relatedPosts(db, post.id, post.authorId) : [],
       canManage ? db.postRevision.findFirst({ where: { postId: post.id }, select: { id: true } }) : null,
     ]);
-    // Each reader's copy carries its own ticket, which a shared cache must not hand to the next reader.
     const viewTicket =
       publicArticle && viewTickets && viewer?.id !== post.authorId
         ? viewTickets.issue({ kind: 'post', username: post.username, slug: post.slug }, request.headers.referer)

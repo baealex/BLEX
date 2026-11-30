@@ -5,7 +5,6 @@ interface FloatingBottomBarProps {
     children: ReactNode;
 }
 
-/** The bar every editor keeps at the bottom of the window; the post page's dock wears the same surface. */
 const FloatingBottomBar = ({ children }: FloatingBottomBarProps) => (
     <div
         className="fixed left-0 right-0 z-30 flex justify-center pointer-events-none"
@@ -19,7 +18,6 @@ const FloatingBottomBar = ({ children }: FloatingBottomBarProps) => (
     </div>
 );
 
-/** Separates groups of actions inside the bar. */
 const FloatingBarDivider = () => <div aria-hidden="true" className="mx-1.5 h-5 w-px shrink-0 bg-line" />;
 
 export { FloatingBarDivider, FloatingBottomBar };

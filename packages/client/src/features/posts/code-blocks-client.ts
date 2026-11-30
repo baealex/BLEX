@@ -30,7 +30,6 @@ async function loadLanguage(language: string) {
     }
 }
 
-/** Wraps a block once. A page whose HTML did not change keeps its wrapper, so the header is reused. */
 function headerFor(code: HTMLElement): HTMLElement | null {
     const existing = decoratedHeaders.get(code);
     if (existing) return existing;
@@ -51,7 +50,6 @@ function headerFor(code: HTMLElement): HTMLElement | null {
     return header;
 }
 
-/** Highlights the blocks in `body` and returns the header each one needs its controls rendered into. */
 export async function decorateCodeBlocks(body: ParentNode, signal: AbortSignal): Promise<DecoratedCodeBlock[]> {
     const blocks = Array.from(body.querySelectorAll<HTMLElement>('pre > code[class*="language-"]'));
     const languages = new Set(blocks.map(languageOf).filter((language): language is string => language !== null));

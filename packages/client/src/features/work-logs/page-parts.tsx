@@ -9,7 +9,6 @@ export const primaryButton =
     'min-h-11 rounded-lg bg-action px-4 text-sm font-semibold text-content-inverted transition hover:bg-action-hover active:scale-95';
 const pagerLink = 'inline-flex min-h-11 items-center rounded-lg border border-line px-3 hover:bg-surface-subtle';
 
-/** The route content every work log page shares: its main column and the site footer. */
 export function WorkLogMain({
     data,
     className,
@@ -61,7 +60,6 @@ export function WorkLogMedia({ media, label, lazy = false }: { media: MediaView;
     );
 }
 
-/** Reads text the writer wrote back from the server markup. Work log text is plain text, so it cannot add elements. */
 export function textOf(element: Element | null | undefined): string {
     return element?.textContent ?? '';
 }

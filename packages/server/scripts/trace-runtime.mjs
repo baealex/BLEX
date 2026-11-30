@@ -9,7 +9,6 @@ if (!target || entries.length === 0) {
 }
 
 const base = resolve(import.meta.dirname, '../../..');
-// Prisma only loads TypeScript for a TypeScript config file, which BLEX does not have.
 const ignore = (path) => path.includes('/typescript@');
 const { fileList, warnings } = await nodeFileTrace(
   entries.map((entry) => resolve(entry)),

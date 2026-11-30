@@ -4,17 +4,10 @@ import { applicationHistory } from '~/application/history';
 import { useConfirm } from '~/hooks/useConfirm';
 
 interface LeaveWarningOptions {
-    /** True while leaving would lose edits. */
     warns: () => boolean;
-    /** Runs on every attempt to leave, as `beforeunload` does for a full page load. */
     beforeLeave?: () => void;
 }
 
-/**
- * Moves within the application keep the page loaded, so `beforeunload` never sees them.
- * The history the application shares with screens asks first instead, for links, form searches, and back or forward.
- * The application also reads `enableBeforeUnload` to send form posts natively, so the browser warns before they leave.
- */
 export const useLeaveWarning = ({ warns, beforeLeave }: LeaveWarningOptions) => {
     const { t } = useLingui();
     const { confirm } = useConfirm();

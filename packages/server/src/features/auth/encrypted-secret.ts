@@ -13,7 +13,6 @@ export function encryptSecret(plaintext: string, cipherKey: string): string {
   return Buffer.concat([message, signature]).toString('base64').replaceAll('+', '-').replaceAll('/', '_');
 }
 
-/** Reads a Fernet token with the original 32-byte BLEX CIPHER_KEY. */
 export function decryptSecret(encoded: string, cipherKey: string): string | null {
   const key = Buffer.from(cipherKey, 'utf8');
   if (key.length !== 32 || !/^[a-zA-Z0-9_-]+={0,2}$/.test(encoded)) return null;

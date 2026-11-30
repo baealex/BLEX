@@ -8,7 +8,6 @@ import { revokeAccountTokens } from '../../developer-api/services/token-auth.js'
 import type { AdminManagedUser, AdminUserList, AdminInvite } from '../types.js';
 import { type ApiResult, isoDate, positiveInteger, recordModeration } from '../shared.js';
 
-/** Posts in the trash do not count toward a member's post total. */
 const countedPosts = { deletedAt: null } satisfies Prisma.PostWhereInput;
 
 const managedUserSelect = {
@@ -35,10 +34,6 @@ export interface MemberActor {
   superuser: boolean;
 }
 
-/**
- * Staff can suspend members. Deleting an account, or handing out a way into one, takes a superuser,
- * and no one can use these on their own account or on another superuser.
- */
 function memberPermissions(row: ManagedUserRow, actor: MemberActor) {
   const administrator = row.isStaff || row.isSuperuser;
   const self = row.id === actor.id;
@@ -162,7 +157,6 @@ async function managedUserPage(
   pageSize: number,
   requestedPage: number,
 ): Promise<{ users: ManagedUserRow[]; stats: UserStats; page: number; totalPages: number }> {
-  // Prisma cannot sort by a filtered relation count, and `contains` is a LIKE that cannot escape % or _.
   if (ordering.field === 'postCount' || /[%_]/.test(query)) {
     const matches = (await db.user.findMany({ where, select: managedUserSelect })).filter(
       (user) => !query || [user.username, user.email, user.name].some((text) => containsLiteral(text, query)),

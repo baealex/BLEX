@@ -66,7 +66,6 @@ test('server product messages have English sources and complete Korean translati
 });
 
 test('Developer API text has Korean translations under developer IDs', async () => {
-  // Calls that name their English source.
   let count = 0;
   visitSources((node, path) => {
     if (!ts.isCallExpression(node) || calleeName(node) !== 'developerText') return;
@@ -77,7 +76,6 @@ test('Developer API text has Korean translations under developer IDs', async () 
   });
   assert.ok(count > 5);
 
-  // Error messages the API sends in English and translates when it responds; the site's API catalog covers the rest.
   visitSources((node, path) => {
     let message: ts.Node | undefined;
     if ((ts.isCallExpression(node) || ts.isNewExpression(node)) && node.arguments) {
@@ -95,7 +93,6 @@ test('Developer API text has Korean translations under developer IDs', async () 
     assertTranslated(`developer.${message.text}`, message.text, path);
   });
 
-  // The reference's titles, summaries, descriptions, and tags, read from the routes the API registers.
   const app = Fastify();
   await registerDeveloperOpenApi(app);
   registerDeveloperApi(app, {} as PrismaClient, { writable: true, mediaRoot: '/nonexistent', mutations: {} as never });
@@ -107,7 +104,6 @@ test('Developer API text has Korean translations under developer IDs', async () 
     if (!value || typeof value !== 'object') return;
     for (const [key, entry] of Object.entries(value)) {
       if (protectedKeys.has(key)) continue;
-      // Schema names such as PostDetail are identifiers, not prose.
       if (['title', 'summary', 'description'].includes(key) && typeof entry === 'string') {
         if (!/^[A-Z][A-Za-z0-9]*$/.test(entry) || key !== 'title') texts.add(entry);
       } else if (key === 'tags' && Array.isArray(entry)) {
@@ -144,7 +140,6 @@ function readWebCatalog(locale: string) {
   return messages;
 }
 
-// Entries whose screen needs other Korean wording for the same English, keyed by catalog ID.
 const intentionalVariants: Record<string, string> = {
   'public.Name': 'Tag sort option; Korean sort options end in 순 (이름순).',
   'settings.posts.order.recently_updated': 'Post sort option; Korean sort options end in 순 (최근 수정순).',

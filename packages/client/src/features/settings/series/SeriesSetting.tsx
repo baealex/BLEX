@@ -295,7 +295,6 @@ const SeriesSetting = () => {
                 action={series.length > 0 ? createAction : undefined}
             />
 
-            {/* Series list */}
             {series.length >= 1 ? (
                 <DndContext
                     sensors={sensors}

@@ -13,7 +13,6 @@ function MetaDot() {
     return <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-content-hint" />;
 }
 
-/** A series reads like a book's contents page: numbered titles running to their dates. */
 export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: AuthorSeriesData; descriptionHtml: string }) {
     const { author, sortOrder, seriesPath } = data;
     const action = data.editHref ? (
@@ -30,7 +29,6 @@ export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: Author
     return (
         <>
             <main>
-                {/* The post's own grid and heading spacing, so stepping from this contents page into a post keeps the title and byline in place. */}
                 <div className="post-detail-body px-4 md:px-6">
                     <div className="post-detail-layout">
                         <div className="post-detail-sidebar" aria-hidden="true" />
@@ -123,7 +121,6 @@ export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: Author
                                                         <span className="min-w-0 text-base font-semibold leading-normal tracking-tight break-words break-keep text-content transition-colors duration-150 group-hover:text-content-secondary sm:text-[17px]">
                                                             {post.title}
                                                         </span>
-                                                        {/* The dotted leader of a printed contents page. */}
                                                         <span
                                                             aria-hidden="true"
                                                             className="hidden min-w-6 flex-1 -translate-y-1 border-b border-dotted border-line-strong sm:block"

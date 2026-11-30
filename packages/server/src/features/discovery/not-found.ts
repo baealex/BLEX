@@ -2,7 +2,6 @@ import { renderPage } from '../../platform/views.js';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
 import { readPageChrome } from '../../platform/page-chrome.js';
-/** Only page navigations get the 403 and 404 screens; APIs, feeds, and files keep their plain answers. */
 export function wantsNotFoundPage(request: FastifyRequest): boolean {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   if (!String(request.headers.accept ?? '').includes('text/html')) return false;

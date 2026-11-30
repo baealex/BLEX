@@ -33,14 +33,9 @@ export type { CommentPayload };
 
 const deletedCommentText = () => systemMessage('<p>This comment has been deleted.</p>');
 
-// A percent-encoded Korean character takes nine bytes, so 10,000 characters need about 90 KiB.
 export const commentBodyLimit = 128 * 1024;
 export const MAX_COMMENT_LENGTH = 10_000;
 
-/**
- * Browsers submit each textarea line break as CRLF, which the field's maxLength counts as one character.
- * The reply form prefixes its target's mention after that limit applies.
- */
 export function commentTooLong(text: string): boolean {
   return text.replace(/\r\n/g, '\n').replace(/^@[^\s@]{1,64}\s/, '').length > MAX_COMMENT_LENGTH;
 }
@@ -85,7 +80,6 @@ function commentSelect(viewerId: number | null) {
 type SelectedComment = Prisma.CommentGetPayload<{ select: ReturnType<typeof commentSelect> }>;
 
 function commentRow(comment: SelectedComment, postPublic: boolean, postBlockComment: boolean): CommentRow {
-  // Storage keeps a deleted comment's author, but nothing past this point may act on that identity.
   const author = comment.deletedAt ? null : comment.author;
   return {
     id: comment.id,
@@ -139,7 +133,6 @@ export async function commentForViewer(
   };
 }
 
-// Comments load newest first in pages, so one busy post cannot make every view read all of its text.
 const COMMENT_PAGE_ROWS = 100;
 const COMMENT_PAGE_BYTES = 512 * 1024;
 const COMMENT_BATCH_ROWS = 20;
@@ -164,7 +157,6 @@ export async function publicComments(
   if (!post) return { canComment: false, comments: [], totalComments: 0, olderCommentsCursor: null };
 
   const blocked = post.commentsBlocked;
-  // Exclude stored replies whose parent is on another post or is itself a reply.
   const where: Prisma.CommentWhereInput = {
     postId: post.id,
     OR: [{ parentId: null }, { parent: { postId: post.id, parentId: null } }],

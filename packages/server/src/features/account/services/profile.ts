@@ -61,7 +61,6 @@ export function mediaUrl(siteUrl: URL, path: string): string {
   return new URL(`media/${path.replace(/^\/+/, '')}`, resourceBase).href;
 }
 
-/** Returns a site-relative upload path unless a separate resource host is configured. */
 export function uploadedMediaUrl(url: string): string {
   return process.env.RESOURCE_URL?.trim() ? url : new URL(url).pathname;
 }
@@ -150,7 +149,6 @@ export async function updateProfile(db: PrismaClient, userId: number, body: Body
     return { ok: false, message: systemMessage('Homepage URLs must be 100 characters or fewer.') };
   const homepageValidation = validateHomepage(homepage);
   if (!homepageValidation.ok) return homepageValidation;
-  // A missing profile stays absent; this operation only updates existing rows.
   await db.profile.updateMany({
     where: { userId },
     data: { bio, homepage: homepage ? safeExternalUrl(homepage) : '' },

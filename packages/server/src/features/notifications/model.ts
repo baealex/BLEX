@@ -113,7 +113,6 @@ export async function createNotification(
   });
   if (!user || user.username === input.actor) return false;
   if (input.preference) {
-    // An unset preference stays off until the recipient turns it on.
     const stored = await tx.userPreference.findUnique({
       where: { userId: input.recipientId },
       select: notificationPreferenceSelect,
@@ -146,7 +145,6 @@ export async function createNotification(
       select: { id: true },
     }));
   } catch (error) {
-    // The unique key is the deduplication rule, and SQLite keeps the transaction open after this conflict.
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return false;
     throw error;
   }
@@ -154,7 +152,6 @@ export async function createNotification(
   return true;
 }
 
-/** Notifies one page of subscribers in id order, and returns where the next page starts. */
 async function notifySubscriberPage(
   tx: Prisma.TransactionClient,
   postId: number,
@@ -216,7 +213,6 @@ export async function notifyPostSubscribers(tx: Prisma.TransactionClient, postId
   return (await notifySubscriberPage(tx, postId, 0)).delivered;
 }
 
-/** Keeps the publication queue current. Only a first publication may notify readers and webhooks. */
 export async function syncPostPublication(
   tx: Prisma.TransactionClient,
   postId: number,
@@ -241,7 +237,6 @@ export async function syncPostPublication(
   }
 }
 
-// A due post keeps its queue row until every subscriber is notified, so a restart resumes it without duplicates.
 const SUBSCRIBER_PAGE_SIZE = 200;
 const MAX_SUBSCRIBER_PAGES_PER_RUN = 10;
 const announcementProgress = new WeakMap<PrismaClient, Map<number, number>>();

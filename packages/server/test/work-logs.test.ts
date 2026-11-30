@@ -517,7 +517,6 @@ test('validates images before storing uploads and rolls back files when database
 });
 
 test('saves text entries when the form sends an unused file input as an empty part', async () => {
-  // Browsers send a file input left empty as a part with no filename and no bytes.
   const postEntry = (fields: Array<[string, string]>, file: Buffer, filename: string) => {
     const body = multipart([['csrfmiddlewaretoken', csrfToken], ...fields], file, filename);
     return app.inject({

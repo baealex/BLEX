@@ -17,10 +17,6 @@ export interface DiscoveryPagination {
     pages: number;
 }
 
-/**
- * Everything the browser needs to hydrate a discovery page.
- * It is public in the HTML, so each field is listed by hand.
- */
 interface DiscoveryPageBase {
     brand?: {
         siteName: string;
@@ -55,7 +51,6 @@ export interface TagPageData extends DiscoveryPageBase {
     likes?: PostCardLikes;
 }
 
-/** The signed-in reader's liked posts. Every card is one they liked. */
 export interface InterestsPageData extends DiscoveryPageBase {
     page: 'interests';
     posts: PostCardView[];
@@ -73,7 +68,6 @@ export interface SearchResultView {
     matched: Array<'title' | 'description' | 'tag' | 'content'>;
 }
 
-/** The search page the server renders when the search screen is not installed. It loads its own module. */
 export interface SearchPageData extends DiscoveryPageBase {
     page: 'search';
     searchText: string;
@@ -103,7 +97,6 @@ function pageBase(meta: PageMeta, pagination: DiscoveryPagination): DiscoveryPag
     };
 }
 
-// Signed-out readers post nothing, so their copy of the page carries no token.
 export function publicLikes(meta: PageMeta, likes: CardLikes | undefined): PostCardLikes | undefined {
     return likes && { csrfToken: meta.viewer ? likes.csrfToken : '', returnTo: likes.returnTo };
 }

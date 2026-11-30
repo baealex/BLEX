@@ -60,14 +60,12 @@ const NotifySetting = () => {
 
     return (
         <div className="space-y-6">
-            {/* 알림 */}
             <NotificationsSection
                 notifyList={notifyList}
                 showTelegramIntegration={canUseTelegramIntegration}
                 onOpenConfig={() => setIsOpenConfig(true)}
             />
 
-            {/* Settings Modal */}
             <NotifyConfigModal
                 isOpen={isOpenConfig}
                 onClose={() => setIsOpenConfig(false)}

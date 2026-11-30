@@ -142,7 +142,6 @@ function scheduledDate(input: string): { value: Date | null; error: string | nul
   return { value, error: null };
 }
 
-/** Replaces a post's tags. It never touches `updatedAt`, so callers decide whether the change counts as an edit. */
 export async function setPostTags(tx: Prisma.TransactionClient, postId: number, names: string[]): Promise<void> {
   const tags: Array<{ id: number }> = [];
   for (const name of names) {
@@ -187,7 +186,6 @@ export function comparableDate(value: DbDate): string | null {
   const epoch = Date.parse(`${match[1]}T${match[2]}${match[4] ?? 'Z'}`);
   if (Number.isNaN(epoch)) return raw;
   const second = new Date(epoch).toISOString().slice(0, 19).replace('T', ' ');
-  // Version comparisons use milliseconds even when an incoming timestamp has more precision.
   return `${second}.${(match[3] ?? '').padEnd(3, '0').slice(0, 3)}`;
 }
 

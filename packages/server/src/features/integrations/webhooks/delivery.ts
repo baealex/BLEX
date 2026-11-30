@@ -16,7 +16,6 @@ export async function queuePostWebhooks(tx: Prisma.TransactionClient, postId: nu
     select: { id: true },
   });
   const availableAt = new Date(Date.now() + 2_000);
-  // An existing row keeps its state, so a post that is published again is never delivered twice.
   for (const { id: channelId } of channels) {
     await tx.webhookDelivery.upsert({
       where: { postId_channelId: { postId, channelId } },
@@ -26,7 +25,6 @@ export async function queuePostWebhooks(tx: Prisma.TransactionClient, postId: nu
   }
 }
 
-/** Takes the oldest due job. The guarded update lets only one worker win, and a loser moves on to the next job. */
 async function claimDelivery(db: PrismaClient) {
   const now = new Date();
   for (;;) {
@@ -105,7 +103,6 @@ export async function deliverPostWebhook(
   if (signal.aborted) return true;
   await db.$transaction(async (tx) => {
     await tx.webhookDelivery.updateMany({ where: job, data: { isDone: true } });
-    // updateMany tolerates a channel that was removed while the request was in flight.
     if (row && sent) {
       await tx.webhookChannel.updateMany({
         where: { id: job.channelId },

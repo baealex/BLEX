@@ -23,7 +23,6 @@ export interface ContractToken {
   userId: number;
 }
 
-/** The scenario is replayed against whichever tables hold tokens, so its recording stays comparable. */
 export interface ContractTokenStore {
   insert(db: DatabaseSync, token: ContractToken): void;
   requests(db: DatabaseSync): unknown[];
@@ -34,7 +33,6 @@ export interface ContractExchange {
   name: string;
   method: string;
   url: string;
-  /** Set when Fastify, rather than the documented API, wrote the response. */
   framework?: boolean;
   status: number;
   headers: Record<string, string>;
@@ -63,7 +61,6 @@ const uploadedFile = /images\/content\/\d+\/\d+\/\d+\/\d+_[0-9a-f]{30}\.[a-z0-9]
 const generatedSlug = /untitled-[0-9a-f]{8}/g;
 const oneDay = 86_400_000;
 
-/** Only instants, upload names, and collision suffixes vary between runs. Seeded dates stay byte-exact. */
 function normalize(body: string, now: number) {
   return body
     .replace(isoInstant, (instant) => (Math.abs(Date.parse(instant) - now) < oneDay ? '<now>' : instant))
@@ -217,12 +214,10 @@ function multipart(field: string, filename: string, content: Buffer) {
   };
 }
 
-/** Sends every documented operation and failure, in a fixed order, to a real application. */
 export async function recordDeveloperApiContract(store: ContractTokenStore): Promise<ContractRecording> {
   const fixture = await createMigratedDatabase();
   try {
     seed(fixture.db, store);
-    // The scenario replays far more than a minute's allowance through one token.
     const app = await buildApp(
       fixture.path,
       testSiteUrl,
@@ -269,7 +264,6 @@ export async function recordDeveloperApiContract(store: ContractTokenStore): Pro
       return response;
     };
 
-    // Authentication.
     await send('me', 'GET', '/me', { token: writer });
     await send('me without any scope', 'GET', '/me', { token: rawToken('noscope00001') });
     await send('missing token', 'GET', '/me');
@@ -288,7 +282,6 @@ export async function recordDeveloperApiContract(store: ContractTokenStore): Pro
     await send('write scope required', 'POST', '/posts', { token: reader, json: { title: 'Denied' } });
     await send('read scope is separate from write', 'GET', '/posts', { token: rawToken('writeonly001') });
 
-    // Reads.
     await send('post list', 'GET', '/posts', { token: reader });
     await send('post list drafts paged', 'GET', '/posts?status=draft&page=2&limit=1', { token: reader });
     await send('post list published', 'GET', '/posts?status=published', { token: reader });
@@ -330,7 +323,6 @@ export async function recordDeveloperApiContract(store: ContractTokenStore): Pro
     await send('series', 'GET', '/series', { token: reader });
     await send('unknown route', 'GET', '/unknown', { token: reader, framework: true });
 
-    // Create.
     await send('create draft', 'POST', '/posts', {
       token: writer,
       json: {
@@ -510,7 +502,6 @@ export async function recordDeveloperApiContract(store: ContractTokenStore): Pro
       headers: { 'content-type': 'application/json' },
     });
 
-    // Update.
     const original = (await send('read before update', 'GET', '/posts/14', { token: writer })).json<{
       data: { updated_at: string };
     }>().data;
@@ -549,7 +540,6 @@ export async function recordDeveloperApiContract(store: ContractTokenStore): Pro
     await send('update bad id', 'PATCH', '/posts/abc', { token: writer, json: { title: 'x' } });
     await send('update without write scope', 'PATCH', '/posts/14', { token: reader, json: { title: 'x' } });
 
-    // Publish.
     await send('publish', 'POST', '/posts/12/publish', {
       token: writer,
       json: { title: 'Published_title', is_hidden: false, is_advertise: true },
@@ -563,7 +553,6 @@ export async function recordDeveloperApiContract(store: ContractTokenStore): Pro
     await send('publish bad id', 'POST', '/posts/abc/publish', { token: writer, json: {} });
     await send('publish invalid', 'POST', '/posts/1/publish', { token: writer, json: { published_at: 5 } });
 
-    // Delete.
     await send('delete dry run', 'DELETE', '/posts/7?dry_run=true', { token: writer });
     await send('delete dry run one', 'DELETE', '/posts/7?dry_run=1', { token: writer });
     await send('delete dry run repeated', 'DELETE', '/posts/7?dry_run=false&dry_run=YES', { token: writer });
@@ -578,7 +567,6 @@ export async function recordDeveloperApiContract(store: ContractTokenStore): Pro
     await send('delete bad id', 'DELETE', '/posts/abc', { token: writer });
     await send('delete without write scope', 'DELETE', '/posts/3', { token: reader });
 
-    // Image upload.
     const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#336699' } })
       .png()
       .toBuffer();

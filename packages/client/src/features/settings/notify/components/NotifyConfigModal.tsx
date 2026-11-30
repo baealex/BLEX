@@ -6,7 +6,6 @@ import { updateNotifyConfig } from '~/lib/api/settings';
 interface NotifyConfigModalProps {
     isOpen: boolean;
     onClose: () => void;
-    /** An unset preference is `null` and stays off until the user turns it on. */
     notifyConfig?: { name: string; value: boolean | null }[];
     isLoading: boolean;
     isError: boolean;
@@ -56,7 +55,6 @@ const NotifyConfigModal = ({ isOpen, onClose, notifyConfig, isLoading, isError, 
         });
 
         try {
-            // Convert array to NotifyConfig object
             const config: Record<string, boolean | null> = {};
             nextState.forEach((item) => {
                 config[item.name] = item.value;

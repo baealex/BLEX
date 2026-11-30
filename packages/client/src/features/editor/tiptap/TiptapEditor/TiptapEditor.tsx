@@ -62,7 +62,6 @@ const TiptapEditorContent = ({
     });
     const [isMenuUploading, setIsMenuUploading] = useState(false);
     const postLinkSearchRef = useRef(onSearchPostLinks);
-    // Extensions are fixed when the editor is created, so route searches through a ref to honor later prop changes.
     const [postLinkSearch] = useState(() => {
         if (!onSearchPostLinks) return undefined;
 
@@ -128,14 +127,11 @@ const TiptapEditorContent = ({
                     let isInsideColumn = false;
                     let isInsideColumns = false;
 
-                    // columns 구조 내에서 드롭 위치 확인
                     for (let d = $pos.depth; d >= 0; d--) {
-                        // column 안이면 ProseMirror가 정상 처리
                         if ($pos.node(d).type.name === 'column') {
                             isInsideColumn = true;
                             break;
                         }
-                        // columns 컨테이너 레벨이면 차단 (새 column 생성 방지)
                         if ($pos.node(d).type.name === 'columns') {
                             isInsideColumns = true;
                             break;

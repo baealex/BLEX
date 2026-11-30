@@ -42,9 +42,7 @@ function Command({ label, children }: { label: string; children: string }) {
     );
 }
 
-/** Translates a sentence and puts each element where its `{name}` placeholder lands. */
 function rich(message: MessageDescriptor, nodes: Record<string, ReactNode>) {
-    // Each placeholder translates to itself, so the sentence keeps it where the language puts it.
     const slots = Object.fromEntries(Object.keys(nodes).map((name) => [name, `{${name}}`]));
     const occurrences = new Map<string, number>();
     return i18n
@@ -390,7 +388,6 @@ export function DeveloperQuickstart({ siteOrigin, commands }: { siteOrigin: stri
                             message: 'Expand an example when you need it. Keep using the post number you saved above.'
                         })}
                     </p>
-                    {/* The browser can open these examples natively before the page's code arrives. */}
                     <details className="mt-4 border-b border-line pb-4" suppressHydrationWarning>
                         <summary className="min-h-11 cursor-pointer py-3 font-medium">
                             {t({ id: 'developer.quickstart.update.title', message: 'Change a post title' })}

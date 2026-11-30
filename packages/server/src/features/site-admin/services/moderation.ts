@@ -69,7 +69,6 @@ function moderatedPost(row: ModeratedPostRow): AdminModeratedPost {
   };
 }
 
-// Drafts and scheduled posts stay private to their authors.
 function postFilter(filter: PostFilter, now: Date): Prisma.PostWhereInput {
   const published = { publishedAt: { lte: now } };
   if (filter === 'trash') return { ...published, deletedAt: { not: null } };
@@ -90,7 +89,6 @@ export async function readModeratedPosts(db: PrismaClient, request: FastifyReque
   const orderBy: Prisma.PostOrderByWithRelationInput[] =
     filter === 'trash' ? [{ deletedAt: 'desc' }, { id: 'desc' }] : [{ publishedAt: 'desc' }, { id: 'desc' }];
 
-  // Prisma's `contains` cannot escape % or _, so those searches are confirmed here.
   if (likeWildcard.test(query)) {
     const matches = (await db.post.findMany({ where, orderBy, select: moderatedPostSelect })).filter(
       (row) => containsLiteral(row.title, query) || containsLiteral(row.author.username, query),
@@ -189,7 +187,6 @@ export async function readModeratedComments(db: PrismaClient, request: FastifyRe
   const search: Prisma.CommentWhereInput = query
     ? { OR: [{ markdown: { contains: query } }, { author: { username: { contains: query } } }] }
     : {};
-  // Comments on drafts cannot exist, and deleted comments stay out of the list.
   const where: Prisma.CommentWhereInput = { AND: [{ authorId: { not: null }, deletedAt: null }, search] };
   const orderBy: Prisma.CommentOrderByWithRelationInput[] = [{ createdAt: 'desc' }, { id: 'desc' }];
 

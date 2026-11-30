@@ -4,7 +4,6 @@ import { join, relative, sep } from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { verifyLegacyDatabase } from './legacy-database.js';
 
-// Settings, preference, and permission tables are read while copying the rows they describe.
 const discardedTables = new Set([
   'django_migrations',
   'django_session',
@@ -30,7 +29,6 @@ type ColumnMapping =
   | string
   | {
       to: string;
-      /** Reads a derived value instead of the source column of the same name. */
       sql?: string;
       convert?(value: SQLInputValue, source: string, id: SQLInputValue): SQLInputValue;
     };
@@ -38,12 +36,10 @@ type ColumnMapping =
 interface TableMapping {
   to: string;
   columns: Record<string, ColumnMapping>;
-  /** Reads from this expression instead of the table of the same name. */
   from?: string;
   where?: string;
 }
 
-/** 3.x stored naive UTC text, sometimes with an offset. Prisma stores SQLite dates as epoch milliseconds. */
 export function legacyDate(value: SQLInputValue): SQLInputValue {
   if (value === null) return null;
   const text = String(value).trim().replace(' ', 'T');
@@ -61,7 +57,6 @@ function rejectedValue(source: string, id: SQLInputValue, value: SQLInputValue, 
   );
 }
 
-/** Prisma fails every later read of a value outside its enum, so a hand-edited row stops the import here. */
 const choice = (to: string, allowed: readonly string[]): ColumnMapping => ({
   to,
   convert(value, source, id) {
@@ -70,7 +65,6 @@ const choice = (to: string, allowed: readonly string[]): ColumnMapping => ({
   },
 });
 
-/** Prisma also fails every later read of an Int column holding a wider number. */
 const int32 = (to: string): ColumnMapping => ({
   to,
   convert(value, source, id) {
@@ -79,7 +73,6 @@ const int32 = (to: string): ColumnMapping => ({
   },
 });
 
-/** 3.x never bounded a link's order, and clamping keeps the list sorted. */
 const clampedInt32 = (to: string): ColumnMapping => ({
   to,
   convert(value, source, id) {
@@ -88,20 +81,17 @@ const clampedInt32 = (to: string): ColumnMapping => ({
   },
 });
 
-/** 3.x let a client choose a link id. Nothing references it, so an oversized one gets the next free id. */
 const maxImportedLinkId = 1073741823n;
 const linkId: ColumnMapping = {
   to: 'id',
   convert: (value) => (typeof value === 'bigint' && value > maxImportedLinkId ? null : value),
 };
 
-/** Only EDITOR ever granted anything. Early 3.x also stored ADMIN, which every role check treated as a reader. */
 const profileRole: ColumnMapping = { to: 'role', convert: (value) => (value === 'EDITOR' ? 'EDITOR' : 'READER') };
 
 const contentScope = choice('scope', ['user', 'global']);
 const choiceColumn = (to: string, allowed: readonly string[]) => choice(to, allowed) as Exclude<ColumnMapping, string>;
 
-/** Readers treat anything but a JSON object as an empty manifest, and the JSONB column would coerce bare numbers. */
 const jsonObject = (to: string, fallback: string | null = null): ColumnMapping => ({
   to,
   convert(value) {
@@ -115,7 +105,6 @@ const jsonObject = (to: string, fallback: string | null = null): ColumnMapping =
   },
 });
 
-/** 3.x treated anything but a JSON array as empty and skipped non-string items, so the stored list says the same. */
 const stringList = (to: string): ColumnMapping => ({
   to,
   convert(value) {
@@ -128,10 +117,6 @@ const stringList = (to: string): ColumnMapping => ({
   },
 });
 
-/**
- * 3.14 only ever wrote id 1. Public branding reads the lowest id, while every other reader asks for id 1,
- * so a database without row 1 keeps the fields branding showed and the defaults everything else showed.
- */
 const unlessPrimary = (column: string, to: string, fallback: string): ColumnMapping => ({
   to,
   sql: `CASE WHEN id = 1 THEN ${quote(column)} ELSE ${fallback} END`,
@@ -140,7 +125,6 @@ const unlessPrimary = (column: string, to: string, fallback: string): ColumnMapp
 const postSetting = (column: string, fallback: string) =>
   `COALESCE((SELECT ${quote(column)} FROM board_postconfig WHERE post_id = board_post.id), ${fallback})`;
 
-/** Readers show an unreadable reservation as none, so it must not stop the import. */
 function reservationDate(value: SQLInputValue): SQLInputValue {
   try {
     return legacyDate(value);
@@ -152,7 +136,6 @@ function reservationDate(value: SQLInputValue): SQLInputValue {
 const grantsSiteSettings = `
   permission.codename = 'change_sitesetting' AND content_type.app_label = 'board' AND content_type.model = 'sitesetting'`;
 
-/** Django granted this directly or through a group. Superusers pass by rule and need neither. */
 const canManageSiteSettings = `
   EXISTS (
     SELECT 1 FROM auth_user_user_permissions AS direct
@@ -167,7 +150,6 @@ const canManageSiteSettings = `
     WHERE membership.user_id = auth_user.id AND ${grantsSiteSettings}
   )`;
 
-/** 3.x reads a preference's oldest row, and only the text "true" turns it on. No row stays unset. */
 const notifyPreference = (name: string, to: string): ColumnMapping => ({
   to,
   sql: `(SELECT value = 'true' FROM board_userconfigmeta WHERE user_id = preference.user_id AND name = '${name}' ORDER BY id LIMIT 1)`,
@@ -205,7 +187,6 @@ const tableMappings: Record<string, TableMapping> = {
   },
   board_config: {
     to: 'UserPreference',
-    // A 3.x account can have notification rows without a config row, and the reverse.
     from: '(SELECT user_id FROM board_config UNION SELECT user_id FROM board_userconfigmeta) AS preference',
     columns: {
       user_id: 'userId',
@@ -454,7 +435,6 @@ const tableMappings: Record<string, TableMapping> = {
     to: 'WebhookChannel',
     columns: {
       id: 'id',
-      // 3.x owned channels through the profile row. BLEX 4 owns them through the account.
       author_id: {
         to: 'ownerId',
         sql: '(SELECT profile.user_id FROM board_profile AS profile WHERE profile.id = board_webhooksubscription.author_id)',
@@ -474,7 +454,6 @@ const tableMappings: Record<string, TableMapping> = {
       user_id: 'userId',
       tid: 'telegramId',
       auth_token: 'authToken',
-      // 3.x kept a stale expiry on used codes because the column was NOT NULL. Only a waiting code has an expiry now.
       auth_token_exp: {
         to: 'authTokenExpiresAt',
         sql: `CASE WHEN auth_token <> '' THEN auth_token_exp END`,
@@ -707,21 +686,18 @@ function copyRows(sourcePath: string, targetPath: string) {
       rows += copyTable(source, target, table);
     }
 
-    // 3.x kept the RSS host in django_site, so it must survive even without a site settings row.
     const site = source.prepare('SELECT domain FROM django_site WHERE id = 1').get() as { domain: string } | undefined;
     if (site?.domain && !target.prepare('SELECT 1 FROM "SiteSetting"').get()) {
       target.prepare('INSERT INTO "SiteSetting" (id, domain, updatedAt) VALUES (1, ?, ?)').run(site.domain, Date.now());
       rows += 1;
     }
 
-    // Keep AUTOINCREMENT counters so the IDs of deleted rows are never handed out again.
     const sequences = source.prepare('SELECT name, seq FROM sqlite_sequence');
     sequences.setReadBigInts(true);
     target.exec('DELETE FROM sqlite_sequence');
     const sequence = target.prepare('INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)');
     for (const { name, seq } of sequences.iterate() as Iterable<{ name: string; seq: bigint }>) {
       const destination = tableMappings[name]?.to ?? name;
-      // A table keyed by another column (TelegramConnection by userId) has no counter worth carrying over.
       const keepsId = !tableMappings[name] || 'id' in tableMappings[name].columns;
       if (!keepsId || !targetTables.has(destination) || discardedTables.has(name) || destination.startsWith('_'))
         continue;
@@ -731,7 +707,6 @@ function copyRows(sourcePath: string, targetPath: string) {
       } else sequence.run(destination, seq);
     }
 
-    // 3.x published scheduled posts by date alone. BLEX 4 queues them explicitly.
     target
       .prepare(`
       INSERT INTO "ScheduledPublication" (postId, publishAt)
@@ -768,7 +743,6 @@ async function copyMedia(legacyRoot: string, mediaRoot: string) {
   } catch (error) {
     const { code, path } = error as NodeJS.ErrnoException;
     if (code !== 'EACCES' && code !== 'EPERM') throw error;
-    // 3.14 ran as root and kept work log attachments private, while BLEX 4 runs as uid 1000.
     const folder = path ? relative(source, path).split(sep)[0] : '';
     const hostPath = ['backend/src/resources/media', ...(folder && folder !== '..' ? [folder] : [])].join('/');
     throw new Error(
@@ -789,7 +763,6 @@ export interface LegacyImportOptions {
   createDatabase(path: string): Promise<void>;
 }
 
-/** Builds the BLEX 4 database beside its destination so a failed import never leaves a usable file. */
 export async function importLegacyInstallation({
   legacyRoot,
   databasePath,

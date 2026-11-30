@@ -39,7 +39,6 @@ function localParts(date: Date) {
   };
 }
 
-/** Formats a Prisma timestamp as timezone-free UTC text with optional six-digit fractions. */
 export function storedDateText(value: Date | number | bigint): string {
   const date = value instanceof Date ? value : new Date(Number(value));
   const milliseconds = date.getUTCMilliseconds();
@@ -47,7 +46,6 @@ export function storedDateText(value: Date | number | bigint): string {
   return milliseconds === 0 ? seconds : `${seconds}.${String(milliseconds).padStart(3, '0')}000`;
 }
 
-/** ISO 8601 in UTC with a `+00:00` offset, keeping microseconds when present. */
 export function isoWithOffset(value: StoredDate): string | null {
   const instant = parseInstant(value);
   if (!instant) return null;
@@ -55,7 +53,6 @@ export function isoWithOffset(value: StoredDate): string | null {
   return `${instant.date.toISOString().slice(0, 19)}${fraction}+00:00`;
 }
 
-/** ISO 8601 in UTC with millisecond precision and a `Z` suffix. */
 export function isoUtcMillis(value: StoredDate): string | null {
   const instant = parseInstant(value);
   if (!instant) return null;
@@ -63,7 +60,6 @@ export function isoUtcMillis(value: StoredDate): string | null {
   return `${instant.date.toISOString().slice(0, 19)}${fraction}Z`;
 }
 
-/** ISO 8601 in the display time zone with millisecond precision. */
 export function isoLocalMillis(value: StoredDate): string | null {
   const instant = parseInstant(value);
   if (!instant) return null;
@@ -99,7 +95,6 @@ export function localDateTimeText(value: StoredDate): string {
   return `${year}-${month}-${day} ${hour}:${minute}`;
 }
 
-/** Localized calendar date; retains the legacy Korean function name. */
 export function koreanDate(value: StoredDate): string {
   const instant = parseInstant(value);
   if (!instant) return '';
@@ -114,7 +109,6 @@ export function koreanDate(value: StoredDate): string {
   return `${year}년 ${Number(month)}월 ${Number(day)}일`;
 }
 
-/** Localized calendar date and time. */
 export function koreanDateTime(value: StoredDate): string {
   const instant = parseInstant(value);
   if (!instant) return '';
@@ -127,7 +121,6 @@ export function koreanDateTime(value: StoredDate): string {
   return `${koreanDate(value)} ${hours % 12 || 12}:${minute} ${hours < 12 ? '오전' : '오후'}`;
 }
 
-/** Uses a calendar date after a year; otherwise shows the largest elapsed unit. */
 export function timeSince(value: StoredDate, now = new Date()): string {
   const date = parseInstant(value)?.date;
   if (!date) return '';
@@ -143,7 +136,6 @@ export function timeSince(value: StoredDate, now = new Date()): string {
       [1, 'minute'],
     ];
     for (const [size, unit] of units) if (minutes >= size) return format.format(-Math.floor(minutes / size), unit);
-    // Negative zero keeps a moment ago in the past tense.
     return format.format(-0, 'minute');
   }
   if (now.valueOf() - date.valueOf() > 365 * 24 * 60 * 60 * 1000) {

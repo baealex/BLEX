@@ -34,10 +34,6 @@ page.on('response', (response) => {
 
 const open = (path) => page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
 
-/**
- * Removing the last route turns request interception off, and a request paused at that moment can stay
- * unfinished for Playwright, so the page would never reach network idle. The route goes once the page is idle.
- */
 const unrouteWhenIdle = async (pattern) => {
     try {
         await page.waitForLoadState('networkidle');
@@ -47,7 +43,6 @@ const unrouteWhenIdle = async (pattern) => {
 };
 
 const createFirstAdmin = async () => {
-    // The form is filled before its code arrives, and hydration has to keep every field.
     const setupModule = '**/assets/ui/assets/setup-page-*.js';
     const { promise: filled, resolve: release } = Promise.withResolvers();
     let continued;
@@ -101,7 +96,6 @@ const recoverFromFailedCatalog = async () => {
     await page.route(catalog, async (route) => {
         if (documents !== 1) return route.continue();
         const response = await route.fetch();
-        // The header's text module can share the file name, so only a module exporting a catalog fails.
         if (/\bas messages\}/.test(await response.text())) return route.abort();
         return route.fulfill({ response });
     });
@@ -141,8 +135,6 @@ const useSiteControlsBeforeHydration = async () => {
         });
         try {
             await page.goto(`${origin}${path}`, { waitUntil: 'commit' });
-            // The site script records the theme preference once its listeners are in place; the head script
-            // that paints the theme first sets only data-theme.
             await expect(page.locator('html')).toHaveAttribute('data-theme-preference', /.+/);
             await check();
         } finally {
@@ -170,17 +162,14 @@ const useSiteControlsBeforeHydration = async () => {
         await page.keyboard.press('ControlOrMeta+k');
         await expect(search).toBeFocused();
         await search.fill('before hydration');
-        // Focusing the box opens its panel once the header hydrates, so Esc closes that first and keeps the text.
         await search.press('Escape');
         await expect(search).toHaveValue('before hydration');
     });
-    // The site script titles the theme buttons once the header has hydrated.
     await expect(page.locator('[data-site-theme-toggle]').first()).toHaveAttribute('title', /.+/);
     await expect(page.locator('[data-site-search-panel]')).toBeHidden();
     await expect(search).toBeFocused();
     await search.press('Escape');
     await expect(search).toHaveValue('');
-    // After hydration, typing opens the panel, and two quick presses close it and then clear the box.
     await search.fill('after hydration');
     await expect(page.locator('[data-site-search-panel]')).toBeVisible();
     await search.press('Escape');
@@ -189,7 +178,6 @@ const useSiteControlsBeforeHydration = async () => {
     await expect(search).toHaveValue('');
     await page.context().clearCookies({ name: 'blex_theme' });
     await holding('**/assets/ui/assets/discovery-page-*.js', '/tags', async () => {
-        // The site script titles the theme buttons once the header has hydrated.
         await expect(page.locator('[data-site-theme-toggle]').first()).toHaveAttribute('title', /.+/);
         const sort = page.locator('main [data-account-menu]');
         await sort.locator('summary').click();
@@ -228,7 +216,6 @@ const keepPostMarkupWhenItsCodeFails = async () => {
             message.text().includes('The page could not be loaded.')
         );
         await page.goto(`${origin}${postPath}`, { waitUntil: 'commit' });
-        // The site script titles the theme buttons once the header has hydrated.
         await expect(page.locator('[data-site-theme-toggle]').first()).toHaveAttribute('title', /.+/);
         const comment = page.locator('textarea[name=commentMd]');
         const text = 'Typed before the page code failed';
@@ -248,7 +235,6 @@ const keepPostMarkupWhenItsCodeFails = async () => {
         await page.getByRole('button', { name: '댓글 작성', exact: true }).click();
         await expect(page.locator('#post-comments')).toContainText(text);
 
-        // A signed-out reader still gets the login prompt without the page code.
         await visitor.route(chunk, (route) => route.abort());
         await visitor.goto(`${origin}${postPath}`, { waitUntil: 'networkidle' });
         await visitor.locator('.post-action-dock [data-blex-login-prompt="like"]').click();
@@ -278,14 +264,12 @@ const keepRoutingPastAuthoredIds = async () => {
     ).json();
     expect(created.status).toBe('DONE');
     await open(`/@${account.username}/${created.body.url}`);
-    // The post keeps the id, so the document names the element when the application starts.
     expect(await page.evaluate(() => window.blexHistory instanceof HTMLElement)).toBe(true);
     await keepsApplicationWorking();
 };
 
 const toasterChunk = '**/assets/ui/assets/toaster-*.js';
 
-/** Fills a field, shows a toast whose code the route breaks, and checks that the page and the typed value stay. */
 const keepDocumentWhenToastBreaks = async (field, value, showToast) => {
     const toaster = page.waitForRequest((request) => /\/toaster-[^/]*\.js$/.test(new URL(request.url()).pathname));
     await page.evaluate(() => {
@@ -295,7 +279,6 @@ const keepDocumentWhenToastBreaks = async (field, value, showToast) => {
     await field.fill(value);
     await showToast();
     await toaster;
-    // The first toasts wait up to a second for the toaster before they are dropped.
     await page.waitForTimeout(1200);
     await expect(page.locator('[data-sonner-toaster]')).toHaveCount(0);
     expect(await page.evaluate(() => window.__smokeSameDocument)).toBe(true);
@@ -314,9 +297,7 @@ const saveProfileBio = async () => {
 
 const keepUnsavedWorkWhenToastCodeFails = async () => {
     const drafts = '**/v1/drafts';
-    // Failing saves keep the editor's edits unsaved while the toast code fails.
     await page.route(drafts, (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
-    // A tab opened before a deploy asks for a toaster file that is gone.
     await page.route(toasterChunk, (route) => route.abort());
     try {
         const profile = await saveProfileBio();
@@ -329,7 +310,6 @@ const keepUnsavedWorkWhenToastCodeFails = async () => {
         await keepDocumentWhenToastBreaks(title, 'Kept when a toast fails', () =>
             page.getByRole('button', { name: '임시 저장', exact: true }).click()
         );
-        // A missing catalog leaves the page too while its unsaved edits would warn before leaving.
         await page.evaluate(() => document.dispatchEvent(new Event('blex:catalog-failed')));
         await expect(page.locator('.ProseMirror')).toContainText('Body typed before a toast failed');
         expect(await page.evaluate(() => window.__smokeSameDocument)).toBe(true);
@@ -350,7 +330,6 @@ const isolateToasterRenderError = async () => {
         const profile = await saveProfileBio();
         await keepDocumentWhenToastBreaks(profile.bio, 'Typed before the toaster broke', profile.save);
         await expect(page.locator('[data-screen="SettingsApp"]')).toHaveAttribute('data-screen-status', 'mounted');
-        // The application still moves between pages.
         await page.locator('[data-site-header] a[href="/"]:visible').first().click();
         await expect(page).toHaveURL(`${origin}/`);
         expect(await page.evaluate(() => window.__smokeSameDocument)).toBe(true);
@@ -378,13 +357,11 @@ const warnBeforeLeavingEditor = async () => {
     const series = '**/v1/setting/series';
     const { promise: released, resolve: release } = Promise.withResolvers();
     const { promise: typed, resolve: answerSeries } = Promise.withResolvers();
-    // Holding the autosave keeps the title unsaved while the warning is checked.
     await page.route(drafts, async (route) => {
         if (route.request().method() !== 'POST') return route.continue();
         await released;
         return route.abort();
     });
-    // The series list arrives after the writer starts typing, and the typed title must stay unsaved.
     await page.route(series, async (route) => {
         await typed;
         return route.continue();
@@ -439,7 +416,6 @@ const reactRoots = () =>
 const visitInApplication = (to) =>
     page.evaluate((to) => document.dispatchEvent(new CustomEvent('blex:navigate', { detail: { to } })), to);
 
-/** The page still moves to another one in the same document. */
 const keepsApplicationWorking = async () => {
     await page.evaluate(() => {
         window.__smokeSameDocument = true;
@@ -450,7 +426,6 @@ const keepsApplicationWorking = async () => {
     expect(await reactRoots()).toBe(1);
 };
 
-/** A screen or tab that cannot load or render says so in the page language and offers a reload, without details. */
 const expectScreenFailure = async (scope) => {
     const alert = scope.getByRole('alert');
     await expect(alert).toContainText('이 페이지를 불러오지 못했습니다.');
@@ -478,7 +453,6 @@ const rejectInvalidScreenData = async () => {
         { name: 'Screen', edit: () => '{' }
     ];
     for (const { name, edit } of cases) {
-        // A server bug or a changed response sends data the screen cannot use.
         await page.route(screenPage, async (route) => {
             const response = await route.fetch();
             const body = (await response.text()).replace(screenDataScript, (_, start, json, end) => {
@@ -505,7 +479,6 @@ const rejectInvalidScreenData = async () => {
 };
 
 const isolateScreenRenderError = async () => {
-    // The search screen's own module, not the server's search page module.
     const searchChunk = /\/assets\/ui\/assets\/search-[\w-]{8}\.js$/;
     await page.route(searchChunk, (route) =>
         route.fulfill({
@@ -528,7 +501,6 @@ const isolateScreenRenderError = async () => {
 
 const showScreenLoadFailures = async () => {
     const path = '/settings/profile';
-    // A tab opened before a deploy asks for files that are gone: the screen runtime, a screen, or a settings tab.
     for (const chunk of [
         /\/assets\/ui\/assets\/screen-runtime-[\w-]{8}\.js$/,
         /\/assets\/ui\/assets\/settings-[\w-]{8}\.js$/
@@ -536,7 +508,6 @@ const showScreenLoadFailures = async () => {
         await page.route(chunk, (route) => route.abort());
         try {
             for (const arrive of [() => open(path), () => open('/').then(() => visitInApplication(path))]) {
-                // The automatic reload a missing file starts already ran in this tab.
                 await page.evaluate(() => sessionStorage.setItem('blex:catalog-reload', String(Date.now())));
                 await arrive();
                 await expect(page).toHaveURL(`${origin}${path}`);
@@ -548,7 +519,6 @@ const showScreenLoadFailures = async () => {
         } finally {
             await unrouteWhenIdle(chunk);
         }
-        // With the file back, the reload shows the screen.
         await page.getByRole('button', { name: '새로고침', exact: true }).click();
         await expect(page.locator('[data-screen="SettingsApp"]')).toHaveAttribute('data-screen-status', 'mounted');
         await expect(page.getByRole('button', { name: '기본 정보 저장', exact: true })).toBeVisible();
@@ -560,7 +530,6 @@ const showScreenLoadFailures = async () => {
         await open(path);
         const screen = page.locator('[data-screen="SettingsApp"]');
         await expectScreenFailure(screen);
-        // The rest of settings keeps working.
         await screen.locator('a[href="/settings/account"]:visible').first().click();
         await expect(page).toHaveURL(`${origin}/settings/account`);
         await expect(screen.getByRole('heading', { name: '계정', exact: true })).toBeVisible();
@@ -589,7 +558,6 @@ const renderScreensInApplicationRoot = async () => {
 };
 
 const keepSignupDestination = async () => {
-    // A visitor's sign-up screen takes where to go next and the invitation from its own data.
     const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     try {
         await visitor.goto(`${origin}/sign?next=/tags&invite=smoke-invite`, { waitUntil: 'networkidle' });
@@ -611,7 +579,6 @@ const returnFromHeaderSignIn = async () => {
         await visitor.evaluate(() => {
             window.__smokeSameDocument = true;
         });
-        // A move inside the application points the link at the new page.
         const author = `/@${account.username}`;
         await visitor.evaluate(
             (to) => document.dispatchEvent(new CustomEvent('blex:navigate', { detail: { to } })),
@@ -621,7 +588,6 @@ const returnFromHeaderSignIn = async () => {
         await expect(signIn).toHaveAttribute('href', `/login?next=${encodeURIComponent(author)}`);
         await signIn.click();
         await expect(visitor).toHaveURL(`${origin}/login?next=${encodeURIComponent(author)}`);
-        // The sign-in page does not send its own link back to itself.
         await expect(signIn).toHaveAttribute('href', '/login');
         expect(await visitor.evaluate(() => window.__smokeSameDocument)).toBe(true);
         await visitor.locator('#blex-login-username').fill(account.username);
@@ -635,8 +601,6 @@ const returnFromHeaderSignIn = async () => {
     }
 };
 
-// Stands in for hCaptcha's script: `window.hcaptcha` exists at once and the API finishes loading later.
-// Without `render=explicit`, it then draws into every `.h-captcha` element by itself, as the real script does.
 const fakeHcaptcha = `(() => {
     const params = new URL(document.currentScript.src).searchParams;
     const renders = (window.__smokeHcaptchaRenders ??= []);
@@ -689,7 +653,6 @@ const drawHcaptchaOnceReady = async () => {
         await visitor.goto(`${origin}/login`, { waitUntil: 'networkidle' });
         const token = (await visitor.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
         expect(token).toBeTruthy();
-        // A sign-up post the application did not send fails, and the server form arrives as a full page load.
         await visitor.evaluate((token) => {
             const form = document.createElement('form');
             form.method = 'post';
@@ -707,7 +670,6 @@ const drawHcaptchaOnceReady = async () => {
                 form.append(input);
             }
             document.body.append(form);
-            // A later task, so this evaluation returns before the page unloads.
             setTimeout(() => HTMLFormElement.prototype.submit.call(form));
         }, token);
         await visitor.waitForURL(`${origin}/sign`);
@@ -715,7 +677,6 @@ const drawHcaptchaOnceReady = async () => {
         await expect.poll(renders).toEqual(['explicit']);
         await expect(formWidgets).toHaveCount(1);
 
-        // The next failed post answers inside the application, and its new form gets one widget of its own.
         await visitor.evaluate(() => {
             window.__smokeSameDocument = true;
         });
@@ -730,7 +691,6 @@ const drawHcaptchaOnceReady = async () => {
         await expect(formWidgets).toHaveCount(1);
         expect(await visitor.evaluate(() => window.__smokeSameDocument)).toBe(true);
 
-        // The sign-up screen draws its widget through the same loader.
         await visitor.goto(`${origin}/sign`, { waitUntil: 'networkidle' });
         await expect(visitor.locator('[data-screen="Signup"]')).toHaveAttribute('data-screen-status', 'mounted');
         await expect.poll(renders).toEqual(['explicit']);
@@ -748,7 +708,6 @@ const keepSessionCacheAfterPublicPage = async () => {
                 (key) => key.startsWith('rq-cache-') && sessionStorage.getItem(key)?.includes('posts-setting')
             )
         );
-    // A cache in the previous key format is never restored, and the first screen of the next page removes it.
     const olderCache = `rq-cache-v3-${account.username}-ko-UTC`;
     await page.evaluate((older) => sessionStorage.setItem(older, '{"timestamp":0}'), olderCache);
     await open('/settings/posts');
@@ -756,7 +715,6 @@ const keepSessionCacheAfterPublicPage = async () => {
     const [key] = await cachedLists();
     expect(key).toContain(`-@${account.username}-`);
     expect(await page.evaluate((older) => sessionStorage.getItem(older), olderCache)).toBeNull();
-    // A fresh public page, then the first screen inside the application, which loads before that page commits.
     await open('/');
     const postsRequest = '**/v1/setting/posts*';
     const { promise: released, resolve: release } = Promise.withResolvers();
@@ -768,7 +726,6 @@ const keepSessionCacheAfterPublicPage = async () => {
     try {
         await visitInApplication('/settings/posts');
         await expect(page).toHaveURL(`${origin}/settings/posts`);
-        // The list comes from the viewer's session cache while its request is still on the way.
         await expect(page.getByRole('heading', { level: 1, name: /^포스트 \(\d+\)$/ })).toBeVisible();
         expect(await cachedLists()).toEqual([key]);
     } finally {
@@ -785,14 +742,12 @@ const signOutFromHeader = async () => {
     await expect(page.locator('[data-site-header] [data-account-menu]')).toHaveCount(0);
 };
 
-/** The unsaved edits that screens keep for the signed-in account. */
 const signedInDrafts = () =>
     page.evaluate(() => [
         ...Object.keys(localStorage).filter((key) => key.startsWith('blex:post-edit-recovery:')),
         ...Object.keys(sessionStorage).filter((key) => key === 'blex:settings-post-classification-drafts')
     ]);
 
-/** Unsaved edits that an earlier page of this account left in the browser. */
 const leaveDraftsBehind = () =>
     page.evaluate((username) => {
         localStorage.setItem(`blex:post-edit-recovery:v1:${username}:left-behind`, '{}');
@@ -803,10 +758,7 @@ const removeSessionCachesOnSignOut = async () => {
     const caches = () => page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith('rq-cache-')));
     const viewerCaches = async () => (await caches()).filter((key) => key.includes(`-@${account.username}-`));
 
-    // A signed-out visitor's screens keep their queries under this name. None of them uses a query yet,
-    // so the tab gets one by hand, as it would have before the viewer signed in.
     const visitorCache = 'rq-cache-v4-anonymous-ko-UTC';
-    // The previous format gave a signed-out visitor and an account named anonymous this same name.
     const olderCache = 'rq-cache-v3-anonymous-ko-UTC';
     await open('/settings/posts');
     await expect.poll(viewerCaches).toHaveLength(1);
@@ -820,19 +772,15 @@ const removeSessionCachesOnSignOut = async () => {
 
     await leaveDraftsBehind();
 
-    // Signing out from the header while the settings screen is open removes the viewer's and older caches,
-    // and the account's unsaved edits.
     await signOutFromHeader();
     expect(await page.evaluate(() => window.__smokeSameDocument)).toBe(true);
     await expect.poll(caches).toEqual([visitorCache]);
     expect(await signedInDrafts()).toEqual([]);
-    // Moving on as a signed-out visitor removes nothing.
     await visitInApplication('/tags');
     await expect(page).toHaveURL(`${origin}/tags`);
     await open('/');
     expect(await caches()).toEqual([visitorCache]);
 
-    // Before the page hydrates, the same form posts natively.
     await logIn();
     await open('/settings/posts');
     await expect.poll(viewerCaches).toHaveLength(1);
@@ -855,10 +803,7 @@ const removeSessionCachesOnSignOut = async () => {
         await menu.locator('summary').click();
         await menu.getByRole('button', { name: '로그아웃' }).click();
         release();
-        // The native post loads a new document, which has no marker. The checks need no idle network,
-        // since the next step loads another page.
         await page.waitForFunction(() => !('__smokeSameDocument' in window));
-        // The home page leaves the form's token to the site script, which takes it from the cookie.
         await expect(page).toHaveURL(`${origin}/`);
         await expect(page.locator('[data-site-header] [data-account-menu]')).toHaveCount(0);
         expect(await viewerCaches()).toEqual([]);
@@ -890,11 +835,8 @@ const removeUnsavedEditsOnSignOut = async () => {
     const title = page.getByPlaceholder('제목을 입력하세요');
     await expect(title).toHaveValue('Edits kept until sign-out');
     await title.fill('Unsaved when signing out');
-    // The editor keeps a local copy of the unsaved edits for this account.
     await expect.poll(signedInDrafts).toHaveLength(1);
-    // Recent searches hold public search terms that a signed-out visitor keeps too.
     await page.evaluate(() => localStorage.setItem('blex-recent-searches', '["kept search"]'));
-    // The unsaved edits send the form natively, and the editor saves its copy again as the page unloads.
     await signOutFromHeader();
     expect(await signedInDrafts()).toEqual([]);
     expect(await page.evaluate(() => localStorage.getItem('blex-recent-searches'))).toBe('["kept search"]');
@@ -1005,7 +947,6 @@ const keepNotificationTogglesOnSavedValues = async () => {
     await open('/settings/notify');
     await page.getByRole('button', { name: '설정', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '알림 설정' });
-    // A new account has never set this preference, so the server sends null and it stays off.
     const toggle = dialog.getByRole('checkbox', { name: '다른 사용자가 내 포스트를 추천할 때', exact: true });
     await expect(toggle).not.toBeChecked();
     const config = '**/v1/setting/notify-config';
@@ -1015,7 +956,6 @@ const keepNotificationTogglesOnSavedValues = async () => {
         await toggle.focus();
         await toggle.press('Space');
         await failed;
-        // A save that fails leaves the toggle on the value the server still has.
         await expect(toggle).not.toBeChecked();
     } finally {
         await page.unroute(config);
@@ -1029,8 +969,6 @@ const keepNotificationTogglesOnSavedValues = async () => {
 };
 
 const useSettingsListWithKeyboard = async () => {
-    // The series are created before the list first loads. A suspense query keeps a list cached under a second
-    // ago, so reloading right after it loaded would show it without them.
     await open('/');
     const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
     expect(csrf).toBeTruthy();
@@ -1061,7 +999,6 @@ const useSettingsListWithKeyboard = async () => {
     await handle.press('Space');
     await expect(handle).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[aria-live="assertive"]')).toContainText(`droppable area ${created[0].id}.`);
-    // The keyboard sensor installs its key listener in a later task after announcing the drag.
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await handle.press('ArrowUp');
     await expect(page.locator('[aria-live="assertive"]')).toContainText(`droppable area ${created[1].id}.`);
@@ -1132,7 +1069,6 @@ const keepSearchFocusWithUserAction = async () => {
 const showSettingsTabTitleWhileItLoads = async () => {
     await open('/admin-settings/site-settings');
     await expect(page.getByRole('heading', { name: '블로그 꾸미기', exact: true })).toBeVisible();
-    // The Telegram settings wait for a live check with Telegram, which can take a while.
     const settings = '**/v1/integration-settings';
     const { promise: released, resolve: release } = Promise.withResolvers();
     let held;
@@ -1237,7 +1173,6 @@ const drawPretendardFromItsPieces = async () => {
     try {
         await open('/tags');
         expect(await pretendardLoaded()).toBe(true);
-        // The list names 92 pieces, and a page downloads only those holding its characters.
         expect(pieces.size).toBeGreaterThan(0);
         expect(pieces.size).toBeLessThan(40);
         await page.evaluate(() => {
@@ -1246,7 +1181,6 @@ const drawPretendardFromItsPieces = async () => {
         await page.locator('[data-site-header] a[href="/"]:visible').first().click();
         await expect(page).toHaveURL(`${origin}/`);
         await page.waitForLoadState('networkidle');
-        // A move inside the application keeps the faces, so the text never falls back to the system font.
         expect(await page.evaluate(() => '__smokeSameDocument' in window)).toBe(true);
         await expect(page.locator('link[data-blex-theme][href*="/pretendardvariable-dynamic-subset-"]')).toHaveCount(1);
         expect(await pretendardLoaded()).toBe(true);
@@ -1259,7 +1193,6 @@ const returnToFragmentPositions = async () => {
     await open('/docs/developer-api/quickstart');
     const top = (id) => page.locator(`#${id}`).evaluate((section) => Math.round(section.getBoundingClientRect().top));
     const follow = async (id) => {
-        // A scripted click leaves the page where the previous fragment put it.
         await page
             .locator(`a[href="#${id}"]`)
             .first()
@@ -1298,7 +1231,6 @@ const translateCodeCopyButton = async () => {
     const { promise: released, resolve: release } = Promise.withResolvers();
     await page.route(catalog, async (route) => {
         const response = await route.fetch();
-        // The header's text module can share the file name, so only a module exporting a catalog waits.
         if (/\bas messages\}/.test(await response.text())) await released;
         return route.fulfill({ response });
     });
@@ -1310,7 +1242,6 @@ const translateCodeCopyButton = async () => {
         await page.evaluate(
             () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
         );
-        // The labels are translated, so the button waits for the page's catalog even when the page code is ready.
         const button = page.locator('.code-copy-button');
         await expect(button).toHaveCount(0);
         release();

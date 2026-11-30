@@ -40,7 +40,6 @@ function mediaUrl(value: string | undefined): string | undefined {
 }
 
 function renderMedia(tagName: string, attributes: sanitizeHtml.Attributes): sanitizeHtml.Tag {
-  // Older BLEX content stored the real source in data-src for its lazy loader.
   const { 'data-src': lazySource, ...attribs } = attributes;
   const source = mediaUrl(lazySource) ?? mediaUrl(attribs.src);
   if (source) attribs.src = source;
@@ -227,10 +226,6 @@ export function sanitizePostHtml(html: string): string {
   return sanitizeHtml(html, postHtmlOptions);
 }
 
-/**
- * Any member can write an about section, while posts need the editor role. Site classes and free-form styles would
- * let a member turn a link into a page-wide overlay, so this keeps only the markup the Markdown renderer writes.
- */
 const aboutHtmlOptions: sanitizeHtml.IOptions = {
   ...postHtmlOptions,
   allowedClasses: {
@@ -266,7 +261,6 @@ export function sanitizeAboutHtml(html: string): string {
   return sanitizeHtml(html, aboutHtmlOptions);
 }
 
-/** Normalizes author banner inline styles to a consistent declaration spacing. */
 export function sanitizeBannerHtml(html: string): string {
   return sanitizePostHtml(html)
     .trimStart()
@@ -359,7 +353,6 @@ const commentHtmlOptions: sanitizeHtml.IOptions = {
   allowedStyles: {},
 };
 
-/** Comments use a narrower allowlist that excludes post layout attributes. */
 export function sanitizeCommentHtml(html: string): string {
   return sanitizeHtml(html, commentHtmlOptions);
 }

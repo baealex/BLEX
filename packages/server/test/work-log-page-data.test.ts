@@ -14,7 +14,6 @@ import {
 
 const scriptPattern = /<script type="application\/json" id="blex-work-log-page-data">(.*?)<\/script>/s;
 const shareToken = '11111111-1111-4111-8111-111111111111';
-// Authored text that imitates the page's data script, which the client must never read as its own.
 const forged = '</script><script type="application/json" id="blex-work-log-page-data">{"page":"index"}</script>';
 const authored =
   /log_title_marker|entry_title_marker|entry_text_marker|share_headline_marker|author_bio_marker|post_title_marker|post_summary_marker|blex-work-log-page-data/;
@@ -24,7 +23,6 @@ function pageData(html: string): Record<string, unknown> {
   assert.ok(match, 'the page carries its client data');
   assert.doesNotMatch(match[1], /[<>]/, 'embedded JSON cannot close its script');
   assert.equal(html.match(/<script type="application\/json" id="blex-work-log-page-data">/g)?.length, 1);
-  // The client reads only the script directly under <body>, which sits after the application root.
   assert.match(html, /<\/div><\/div><script type="application\/json" id="blex-work-log-page-data">/);
   return JSON.parse(match[1]) as Record<string, unknown>;
 }
@@ -119,7 +117,6 @@ test('work log pages list their data by hand and leave what the writer wrote in 
       assert.doesNotMatch(scriptPattern.exec(body)?.[1] ?? '', authored);
     }
 
-    // A shared log is public: its data carries no token, no ids of text-only entries, and no link for strangers.
     const visitor = { accept: 'text/html', cookie: `csrftoken=${'v'.repeat(43)}` };
     const other = { ...signIn(fixture.db, 2), accept: 'text/html' };
     const sharePath = `/work-logs/share/${shareToken}/`;
@@ -138,7 +135,6 @@ test('work log pages list their data by hand and leave what the writer wrote in 
         'only the owner sees the new link box',
       );
 
-      // Under the log, the writer's bio and newest public posts lead a reader who arrived by the link onward.
       const subscription =
         headers === writer
           ? null

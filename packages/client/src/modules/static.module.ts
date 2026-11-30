@@ -1,4 +1,3 @@
-// The server serves these at fixed paths.
 const staticRoot = '/resources/';
 const mediaRoot = '/resources/media/';
 

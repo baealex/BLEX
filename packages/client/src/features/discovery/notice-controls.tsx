@@ -26,11 +26,9 @@ export function NoticeControls({
             >
                 <SiteIcon name="chevron-left" className="text-xs" />
             </button>
-            {/* Each dot is a 44px-tall button around a small mark; the arrows beside them do the same job. */}
             <div className="flex items-center">
                 {Array.from({ length: count }, (_, index) => (
                     <button
-                        // biome-ignore lint/suspicious/noArrayIndexKey: a dot is its position in a list that never reorders.
                         key={index}
                         type="button"
                         className="blex-notice-dot flex h-11 items-center px-[3px]"

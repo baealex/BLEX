@@ -22,7 +22,6 @@ const shareToken = '0123456789abcdef0123456789abcdef';
 const sharePath = '/work-logs/share/01234567-89ab-cdef-0123-456789abcdef/';
 
 async function withApp(context: TestContext, fixture: Fixture, run: (app: App, wait: () => void) => Promise<void>) {
-  // Tickets count only once a reader could have stayed, so the tests move the clock instead of waiting.
   let now = Date.now();
   context.mock.timers.enable({ apis: ['Date'], now });
   const wait = () => {
@@ -126,7 +125,6 @@ test('a post counts a reader once they stay, under where they came from, and nev
     assert.equal((await send(app, beforeHiding.ticket)).statusCode, 204);
     assert.equal(rows(fixture, 'PostDailyVisit').length, 3, 'a post hidden meanwhile counts no more views');
 
-    // The author's post list shows each post's views, and its stats keep them while the post is hidden.
     const list = JSON.parse((await app.inject({ url: '/v1/setting/posts', headers: author })).body);
     assert.deepEqual(
       list.body.posts.map(({ url, countViews }: { url: string; countViews: number }) => [url, countViews]),

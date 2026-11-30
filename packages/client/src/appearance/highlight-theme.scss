@@ -1,8 +1,5 @@
-// Light theme base
 @forward 'highlight.js/styles/github.css';
 
-// Dark theme overrides — scoped to [data-theme="dark"]
-// Source: highlight.js/styles/github-dark.css
 [data-theme="dark"] {
     .hljs {
         color: #c9d1d9;

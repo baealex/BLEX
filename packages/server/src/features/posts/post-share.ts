@@ -120,7 +120,6 @@ function sharePage(
   return renderPage('@{$username}/{$slug}/share-links', { title, postPath, error, create, action, csrf, links });
 }
 
-/** Counts a click under the site the reader came from, unless the author is trying their own link. */
 async function countClick(
   db: PrismaClient,
   linkId: number,

@@ -18,10 +18,6 @@ i18n.activate('ko');
 
 const pages = import.meta.glob<{ default: (props: never) => string }>('./routes/**/*.page.tsx', { eager: true });
 
-/**
- * Renders one server-rendered route. The id is its file path under `routes`, and `returnPath` is the page's own
- * path as the sign-in page accepts it for `next`.
- */
 export function renderPage(id: string, props: unknown, locale = 'ko', returnPath?: string): string {
     const page = pages[`./routes/${id}.page.tsx`];
     if (!page) throw new Error(`Unknown page: ${id}`);

@@ -91,9 +91,7 @@ const SlashCommandMenu = ({
                     const data = await response.json();
                     setForms(data.body?.forms || []);
                 }
-            } catch {
-                // Keep built-in commands available when templates cannot be loaded.
-            }
+            } catch {}
         };
 
         if (isVisible) {
@@ -133,9 +131,7 @@ const SlashCommandMenu = ({
             const html = htmlData.body?.html || '';
 
             editor.chain().focus().insertContent(html).run();
-        } catch {
-            // A failed template insertion leaves the current document in place.
-        }
+        } catch {}
     };
 
     const commandItems: CommandItem[] = [
@@ -358,7 +354,6 @@ const SlashCommandMenu = ({
             setSearchTerm('');
             const focusTimer = setTimeout(() => inputRef.current?.focus(), 10);
 
-            // Resolve coordinates on each measurement so the menu follows the caret.
             const anchor = {
                 getBoundingClientRect: () => {
                     try {

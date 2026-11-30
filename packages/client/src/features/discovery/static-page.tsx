@@ -1,10 +1,8 @@
 import { SiteFooter } from '../../appearance/shell.js';
 import type { StaticPageData } from './content-page-data';
 
-// The child chain starts at the route content, so the authored HTML inside it cannot match.
 const staticPageBodySelector = ':scope > main > article > div';
 
-/** `pageHtml` is the sanitized page with its stylesheets, which the server put ahead of it. */
 export function StaticPage({ data, pageHtml }: { data: StaticPageData; pageHtml: string }) {
     return (
         <>

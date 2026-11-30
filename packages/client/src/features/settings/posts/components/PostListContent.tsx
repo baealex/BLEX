@@ -67,7 +67,6 @@ export const PostListContent = ({
 
     return (
         <>
-            {/* Post list */}
             {posts.length >= 1 ? (
                 <div className="space-y-3">
                     {posts.map((post) => (

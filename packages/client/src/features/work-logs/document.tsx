@@ -16,7 +16,6 @@ interface DocumentHead {
     };
 }
 
-/** A work log page that hydrates in the application tree from its data script. */
 export function renderWorkLogDocument(
     head: DocumentHead,
     { brand, viewer }: PageChrome,

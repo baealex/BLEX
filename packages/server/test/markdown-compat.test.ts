@@ -16,7 +16,6 @@ const golden = JSON.parse(
   readFileSync(new URL('../../test/fixtures/markdown-3.14.golden.json', import.meta.url), 'utf8'),
 ) as { cases: GoldenCase[] };
 
-// Each entry is a deliberate difference from the recorded output.
 const knownDifferences: Record<string, string> = {
   'bold-italic': 'strong and em nest in the other order, with the same appearance',
   'fence-info': 'fence titles were a Pygments feature',
@@ -33,7 +32,6 @@ function codeText(node: HtmlNode): string {
   return node.type === 'text' ? (node.data ?? '') : (node.children ?? []).map(codeText).join('');
 }
 
-/** Compares document structure. Syntax highlight markup and whitespace between elements are not part of the contract. */
 function canonical(html: string): string {
   const walk = (node: HtmlNode): string[] => {
     if (node.name === 'pre' || (node.name === 'div' && node.attribs?.class === 'highlight')) {

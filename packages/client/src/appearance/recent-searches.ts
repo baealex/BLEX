@@ -16,7 +16,5 @@ export function rememberSearch(query: string): void {
             recentSearchesKey,
             JSON.stringify([query, ...recentSearches().filter((entry) => entry !== query)].slice(0, 6))
         );
-    } catch {
-        /* Search works without browser storage. */
-    }
+    } catch {}
 }

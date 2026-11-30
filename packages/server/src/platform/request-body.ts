@@ -3,16 +3,13 @@ import { failure } from './response.js';
 
 declare module 'fastify' {
   interface FastifyContextConfig {
-    /** Who may send a body above the default limit. Any signed-in account when unset. */
     bodyAccess?: 'author' | 'token' | 'public';
-    /** The largest multipart request, when the route accepts more than its `bodyLimit`. */
     multipartLimit?: number;
   }
 }
 
 export const DEFAULT_BODY_LIMIT = 8 * 1024;
 const DEFAULT_MULTIPART_LIMIT = 64 * 1024;
-// Bodies are buffered in memory, so these budgets bound what unfinished requests can claim.
 const MAX_BUFFERED_BYTES = 160 * 1024 * 1024;
 const MAX_BUFFERED_BYTES_PER_ACCOUNT = 40 * 1024 * 1024;
 const MAX_UPLOADS_PER_ACCOUNT = 2;
@@ -20,7 +17,6 @@ const BODYLESS_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 interface BodyGuardOptions {
   currentUser: (request: FastifyRequest) => Promise<{ id: number; hasEditorRole: boolean; isStaff: boolean } | null>;
-  /** Resolves a write token's account. On null, a sent reply ends the request; otherwise its handler answers. */
   tokenAccount: (request: FastifyRequest, reply: FastifyReply) => Promise<number | null>;
 }
 
@@ -32,7 +28,6 @@ function refuse(reply: FastifyReply, status: number, message: string) {
   return reply.code(status).header('Connection', 'close').send(failure('VA', message));
 }
 
-/** Checks who is sending a large body before Fastify reads it, as multipart CSRF tokens live inside that body. */
 export function registerBodyGuard(app: FastifyInstance, { currentUser, tokenAccount }: BodyGuardOptions) {
   const bufferedByAccount = new Map<number, number>();
   const uploadsByAccount = new Map<number, number>();
@@ -61,7 +56,6 @@ export function registerBodyGuard(app: FastifyInstance, { currentUser, tokenAcco
     if (request.headers['transfer-encoding'])
       return refuse(reply, 411, 'Send this request with a Content-Length header.');
     const size = Number(request.headers['content-length'] ?? 0);
-    // Fastify refuses an oversized declared length itself, before reading the body.
     if (!multipart && (size <= DEFAULT_BODY_LIMIT || size > bodyLimit)) return;
 
     let account: number;
@@ -89,7 +83,6 @@ export function registerBodyGuard(app: FastifyInstance, { currentUser, tokenAcco
     if (multipart && size > (config?.multipartLimit ?? Math.max(bodyLimit, DEFAULT_MULTIPART_LIMIT))) {
       return refuse(reply, 413, 'This request is too large.');
     }
-    // An idle server always accepts one request, so a configured upload limit above a budget still works.
     const accountBytes = bufferedByAccount.get(account) ?? 0;
     const accountUploads = uploadsByAccount.get(account) ?? 0;
     if (

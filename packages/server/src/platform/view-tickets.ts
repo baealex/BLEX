@@ -3,10 +3,8 @@ import type { ViewTicket } from '@blex/contracts/visits';
 import { siteDayLabel } from './site-day.js';
 import { referrerSource, siteSource } from './visits.js';
 
-/** What a ticket counts: a public post by its address, or a shared work log by its link. */
 export type ViewTarget = { kind: 'post'; username: string; slug: string } | { kind: 'share'; token: string };
 
-/** A view the reader stayed for, ready to count on the day and under the source its ticket carries. */
 export interface ReadView {
   target: ViewTarget;
   source: string;
@@ -18,11 +16,8 @@ interface TicketPayload extends ReadView {
   nonce: string;
 }
 
-/** The browser sends a ticket back once the page has been on screen this long, and the server checks it. */
 export const readingMs = 10_000;
-/** A page left open in a background tab can still count when the reader comes back to it within this time. */
 const ticketLifetimeMs = 12 * 3_600_000;
-/** The most spent tickets kept at once, so a flood of them cannot grow memory without end. */
 const spentLimit = 200_000;
 const ticketLimit = 1_024;
 
@@ -59,11 +54,6 @@ function isPayload(value: unknown): value is TicketPayload {
 
 export type ViewTickets = ReturnType<typeof createViewTickets>;
 
-/**
- * Signed tickets that let a page count one view without the server writing anything until the reader stays.
- * A ticket names its page, where the reader came from, and when it was issued, so none of it can be changed,
- * sent before the reader could have stayed, or sent twice. Spent tickets are remembered only in memory.
- */
 export function createViewTickets(secretKey: string, siteUrl: URL) {
   let spent = new Set<string>();
   let previouslySpent = new Set<string>();
@@ -85,7 +75,6 @@ export function createViewTickets(secretKey: string, siteUrl: URL) {
       return { ticket: `${encoded}.${sign(encoded).toString('base64url')}`, key: targetKey(target), day };
     },
 
-    /** The view a ticket counts, `'spent'` when it was already counted, or null when it cannot count. */
     redeem(ticket: unknown): ReadView | 'spent' | null {
       if (typeof ticket !== 'string' || ticket.length > ticketLimit) return null;
       const [encoded, signature, extra] = ticket.split('.');
@@ -103,14 +92,12 @@ export function createViewTickets(secretKey: string, siteUrl: URL) {
       const now = Date.now();
       const age = now - payload.issuedAt;
       if (age < readingMs || age > ticketLifetimeMs) return null;
-      // Each set of spent tickets spans one lifetime and is kept for one more, which outlasts any ticket in it.
       if (now - rotatedAt >= ticketLifetimeMs) {
         previouslySpent = spent;
         spent = new Set();
         rotatedAt = now;
       }
       if (spent.has(payload.nonce) || previouslySpent.has(payload.nonce)) return 'spent';
-      // A flood of tickets stops counting rather than growing memory, until the oldest are forgotten.
       if (spent.size >= spentLimit) return 'spent';
       spent.add(payload.nonce);
       return { target: payload.target, source: payload.source, day: payload.day };

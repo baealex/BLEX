@@ -1,6 +1,7 @@
 # Agent Guidelines
 
 AI Agents must read `docs/DEV_CONVENTION.md` before starting any development.
+Keep first-party source and tests free of comments. Run `pnpm check:comments` before handing off a change.
 
 ## Project Map
 

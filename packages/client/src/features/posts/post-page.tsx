@@ -174,7 +174,6 @@ function OutlineLinks({ headings }: { headings: PostPageData['headings'] }) {
     );
 }
 
-/** The heading the reader is in: the last one that has scrolled up under the sticky header. */
 function useCurrentHeading(headings: PostPageData['headings']): string | null {
     const [current, setCurrent] = useState<string | null>(null);
     useEffect(() => {
@@ -205,7 +204,6 @@ function useCurrentHeading(headings: PostPageData['headings']): string | null {
     return current;
 }
 
-/** The desktop outline stays quiet beside the text: one rule, with the reader's place marked on it. */
 function SideOutline({ headings }: { headings: PostPageData['headings'] }) {
     const current = useCurrentHeading(headings);
     const top = Math.min(...headings.map((heading) => heading.level));
@@ -409,7 +407,6 @@ function ColophonSubscription({ data }: { data: PostPageData }) {
 
 const colophonRow = 'grid gap-4 border-b border-line sm:grid-cols-[6rem_minmax(0,1fr)]';
 
-/** What a book prints on its last page: who wrote this post, when, and under which tags. */
 function PostColophon({ data }: { data: PostPageData }) {
     const { authorPath, published, updated, timelapsePath, tags } = data;
     const homepage = data.authorHomepage;
@@ -501,7 +498,6 @@ function PostColophon({ data }: { data: PostPageData }) {
                                     href={`/tag/${encodeURIComponent(tag)}`}
                                     className="inline-flex min-h-11 min-w-0 items-center text-[15px] leading-snug break-words text-content-secondary transition-colors duration-150 hover:text-content"
                                 >
-                                    {/* One text run, so a long tag wraps with its mark. */}
                                     <span className="min-w-0">
                                         <span className="text-content-hint">#</span>
                                         {tag}
@@ -519,7 +515,6 @@ function PostColophon({ data }: { data: PostPageData }) {
 const dockButton =
     'inline-flex h-11 min-w-11 items-center justify-center rounded-full text-content-secondary transition-all duration-200 hover:bg-surface-subtle/80 hover:text-content active:scale-95';
 
-/** Rows like the author's overview, so a list of posts reads the same everywhere. */
 function RelatedPosts({ posts, username }: { posts: RelatedPostView[]; username: string }) {
     if (!posts.length) return null;
     return (
@@ -693,7 +688,6 @@ function PostDock({ data }: { data: PostPageData }) {
                     )}
                     {data.visibility !== 'draft' && (
                         <>
-                            {/* The browser can open this menu natively before the page's code arrives. */}
                             <details className="blex-user-menu relative" data-account-menu suppressHydrationWarning>
                                 <summary
                                     className={`${dockButton} cursor-pointer`}
@@ -740,7 +734,6 @@ function PostDock({ data }: { data: PostPageData }) {
                                             </button>
                                         </>
                                     )}
-                                    {/* The site script writes the result, possibly before this page hydrates. */}
                                     <p
                                         className="px-3 text-xs text-content-hint"
                                         data-copy-status
@@ -760,7 +753,6 @@ function PostDock({ data }: { data: PostPageData }) {
                 </div>
             </div>
             {headings.length > 0 && (
-                // The site script can open this sheet before the page's code arrives.
                 <dialog
                     id="post-toc"
                     aria-labelledby="post-toc-title"
@@ -786,12 +778,10 @@ function PostDock({ data }: { data: PostPageData }) {
 
 const highlightedBlock = 'pre > code[class*="language-"]';
 
-/** The body is sanitized server HTML. Code block controls render into it through portals. */
 function PostBody({ html }: { html: string }) {
     const body = useRef<HTMLDivElement>(null);
     const [blocks, setBlocks] = useState<DecoratedCodeBlock[]>([]);
 
-    // New HTML replaces the blocks this effect decorated, so it runs again for each body.
     useEffect(() => {
         const element = body.current;
         if (!element?.querySelector(highlightedBlock)) return;
@@ -832,7 +822,6 @@ export function PostPage({
 }: {
     data: PostPageData;
     bodyHtml: string;
-    /** Changes with each server document, so state seeded from the previous one starts over. */
     revision?: number;
 }) {
     const { visibility, cover, banners: allBanners, headings, canManage } = data;

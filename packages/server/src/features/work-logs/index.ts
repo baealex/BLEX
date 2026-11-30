@@ -403,8 +403,6 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
         ? new URL(`/work-logs/share/${share.token}/media/${image.id}/`, options.siteUrl).href
         : null;
       const user = await options.currentUser(request);
-      // Readers other than the owner get a ticket, which counts once they stay. Paging keeps the same address,
-      // so the browser counts the log once a day however many of its pages the reader opens.
       const viewTicket =
         options.viewTickets && user?.id !== share.ownerId
           ? options.viewTickets.issue({ kind: 'share', token: shareToken }, request.headers.referer)

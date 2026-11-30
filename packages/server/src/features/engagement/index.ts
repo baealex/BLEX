@@ -41,7 +41,6 @@ export { ReaderAuthorHeader, ReaderPostLikeState, ReaderPostView, readReaderPost
 
 export { timeSince };
 
-/** Another request already wrote this row. SQLite keeps the transaction open after the conflict. */
 async function createUnlessPresent(create: () => Promise<unknown>): Promise<boolean> {
   try {
     await create();
@@ -52,7 +51,6 @@ async function createUnlessPresent(create: () => Promise<unknown>): Promise<bool
   }
 }
 
-/** A one-minute note for the page after the subscribe redirect, which offers Telegram once per account. */
 function telegramHintCookie(username: string, siteUrl?: URL): string {
   const secure = siteUrl?.protocol === 'https:' ? '; Secure' : '';
   return `blex_telegram_hint=${encodeURIComponent(username)}; Path=/; Max-Age=60; SameSite=Lax${secure}`;
@@ -67,7 +65,6 @@ export function registerReaderActions(app: FastifyInstance, db: PrismaClient, op
       try {
         doneParse(null, JSON.parse(body as string));
       } catch {
-        // Malformed JSON remains raw text for the form-field fallback.
         doneParse(null, body as string);
       }
     });

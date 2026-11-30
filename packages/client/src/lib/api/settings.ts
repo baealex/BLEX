@@ -118,7 +118,6 @@ export const deleteCover = async () => {
     return http.delete<Response<{ url: string | null }>>('v1/setting/cover');
 };
 
-/** An unset preference (`null`) stays off, and the server leaves it unset. */
 export const updateNotifyConfig = async (config: Record<string, boolean | null>) => {
     return http.put<Response<{ success: boolean }>>('v1/setting/notify-config', config, {
         headers: { 'Content-Type': 'application/json' }
@@ -280,7 +279,6 @@ export const deleteAccount = async () => {
     return http.delete<Response<{ success: boolean }>>('v1/sign');
 };
 
-// Banner API
 export interface BannerData {
     id: number;
     title: string;
@@ -341,7 +339,6 @@ export const updateBannerOrder = async (order: [number, number][]) => {
     );
 };
 
-// Pinned Posts API
 export interface PinnedPostData {
     id: number;
     order: number;
@@ -421,7 +418,6 @@ export const updatePinnedPostsOrder = async (postUrls: string[]) => {
     });
 };
 
-// Webhook Channel API
 export interface WebhookChannel {
     id: number;
     name: string;
@@ -467,7 +463,6 @@ export const testWebhook = async (webhookUrl: string) => {
     );
 };
 
-// Developer API Token API
 export type DeveloperTokenScope = 'posts:read' | 'posts:write';
 
 export interface DeveloperTokenData {
@@ -505,7 +500,6 @@ export const revokeDeveloperToken = async (tokenId: number) => {
     return http.delete<Response<DeveloperTokenData>>(`v1/developer-tokens/${tokenId}`);
 };
 
-// Static Page API
 export interface StaticPageData {
     id: number;
     title: string;
@@ -563,7 +557,6 @@ export const deleteStaticPage = async (id: number) => {
     return http.delete<Response<{ message: string }>>(`v1/static-pages/${id}`);
 };
 
-// Notice API (user notices)
 export interface NoticeData {
     id: number;
     title: string;
@@ -603,7 +596,6 @@ export const deleteNotice = async (id: number) => {
     return http.delete<Response<{ message: string }>>(`v1/notices/${id}`);
 };
 
-// Global Notice API
 export interface GlobalNoticeData {
     id: number;
     title: string;
@@ -645,7 +637,6 @@ export const deleteGlobalNotice = async (id: number) => {
     return http.delete<Response<{ message: string }>>(`v1/global-notices/${id}`);
 };
 
-// Global Banner API
 export interface GlobalBannerData {
     id: number;
     title: string;
@@ -709,7 +700,6 @@ export const updateGlobalBannerOrder = async (order: [number, number][]) => {
     );
 };
 
-// The server returns the HTML public pages show for this input, so previews never insert the raw source.
 export const previewBannerHtml = async (scope: 'user' | 'global', contentHtml: string) => {
     return http.post<Response<{ html: string }>>(
         scope === 'global' ? 'v1/global-banners/preview' : 'v1/banners/preview',
@@ -726,7 +716,6 @@ export const previewStaticPageHtml = async (content: string) => {
     );
 };
 
-// Site Setting API
 export interface SocialAuthProviderSetting {
     key: string;
     name: string;
@@ -873,7 +862,6 @@ export const deleteBrandAsset = async (assetType: BrandAssetType, theme: BrandAs
     });
 };
 
-// Utility API
 export interface UtilityStats {
     totalPosts: number;
     publicPosts: number;
@@ -1005,7 +993,6 @@ export const cleanImages = async (
     );
 };
 
-// Admin User Management API
 export type ManagedUserRole = 'READER' | 'EDITOR';
 export type ManagedUserRoleFilter = 'all' | 'reader' | 'editor' | 'admin';
 export type ManagedUserOrdering = 'username' | '-username' | 'postCount' | '-postCount' | 'dateJoined' | '-dateJoined';
@@ -1194,7 +1181,6 @@ export const deleteAuthorInvite = async (inviteId: number) => {
     return http.delete<Response<{ success?: boolean }>>(`v1/admin/author-invites/${inviteId}`);
 };
 
-// Author Subscription API
 export interface AuthorSubscription {
     username: string;
     name: string;

@@ -67,7 +67,6 @@ export const ImageNodeView = ({ node, selected, editor, getPos }: NodeViewProps)
                         width={width || undefined}
                         height={height || undefined}
                     />
-                    {/* biome-ignore lint/a11y/useSemanticElements: Tiptap ignores button mousedown events, so the drag handle stays a keyboard-accessible div. */}
                     <div
                         role="button"
                         tabIndex={0}

@@ -2,7 +2,6 @@ import { ui } from '../../i18n/public-ui.js';
 import type { WorkLogDeleteData, WorkLogDeleteText } from './page-data';
 import { CsrfInput, textOf, WorkLogMain } from './page-parts';
 
-// The child chains start at the route content.
 const logTitleSelector = ':scope > main > div > h1 + p';
 const excerptSelector = ':scope > main > div > time + p';
 
@@ -52,7 +51,6 @@ export function WorkLogDeletePage({ data, text }: { data: WorkLogDeleteData; tex
     );
 }
 
-/** The log's title and the entry's excerpt come back from the server markup. */
 export function mountPage(data: WorkLogDeleteData, content: Element) {
     const logTitle = content.querySelector(logTitleSelector);
     const excerpt = data.entry?.hasExcerpt ? content.querySelector(excerptSelector) : null;

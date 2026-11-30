@@ -10,7 +10,6 @@ const sourcesPerDay = 50;
 const shownSources = 5;
 const visitDays = 30;
 
-/** Link previews, crawlers, and browser prefetches, which visit a page without a reader opening it. */
 export function isPreviewRequest(request: FastifyRequest): boolean {
   return (
     /prefetch/i.test(`${request.headers['sec-purpose']} ${request.headers.purpose}`) ||
@@ -18,17 +17,12 @@ export function isPreviewRequest(request: FastifyRequest): boolean {
   );
 }
 
-/** The source of readers who came from another page of this site. It cannot be a host. */
 export const siteSource = '@site';
 
 function bareHost(hostname: string): string {
   return hostname.toLowerCase().replace(/^www\./, '');
 }
 
-/**
- * Where a reader came from: the referring host, such as `news.ycombinator.com`, `siteSource` for this site,
- * or empty without a usable referrer. Only the host is kept: the page itself may be private to whoever linked it.
- */
 export function referrerSource(referer: string | undefined, siteUrl: URL): string {
   const referrer = URL.parse(referer ?? '');
   if (!referrer || !sourceProtocols.has(referrer.protocol)) return '';
@@ -37,16 +31,11 @@ export function referrerSource(referer: string | undefined, siteUrl: URL): strin
   return host.length <= sourceLimit && /^[a-z0-9.-]+$/.test(host) ? host : '';
 }
 
-/**
- * The source a visit is counted under. Anyone can send any referrer, so once a target has counted `sourcesPerDay`
- * sources in a day, a new host counts as unknown that day, while the sources already counted keep their visits.
- */
 export function countedSource(source: string, sourcesToday: ReadonlySet<string>): string {
   if (!source || source === siteSource || sourcesToday.has(source)) return source;
   return sourcesToday.size < sourcesPerDay ? source : '';
 }
 
-/** A visit counted at once, under where it came from and the day's limit on sources. */
 export function visitSource(referer: string | undefined, sourcesToday: ReadonlySet<string>, siteUrl: URL): string {
   return countedSource(referrerSource(referer, siteUrl), sourcesToday);
 }
@@ -55,15 +44,10 @@ function dayBefore(label: string, days: number): string {
   return new Date(storedDay(label).getTime() - days * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** The first stored day the daily chart covers. */
 export function visitWindowStart(today = siteDayLabel()): Date {
   return storedDay(dayBefore(today, visitDays - 1));
 }
 
-/**
- * Each target's visits, in the order of `ids`, from its counts summed by source over all time and by day
- * within the chart's window. A target nobody has visited still gets an empty chart.
- */
 export function visitStatsFor(
   ids: number[],
   bySource: Array<{ id: number; source: string; count: number }>,

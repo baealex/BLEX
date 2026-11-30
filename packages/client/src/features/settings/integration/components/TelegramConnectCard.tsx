@@ -4,7 +4,6 @@ import { Link, Loader2, Send } from '~/ui/icons';
 import { Alert, Button, Card, INTERACTION_DURATION } from '~/components/shared';
 import { generateTelegramToken, TELEGRAM_CONNECT_LINK_QUERY_KEY } from '~/lib/api/telegram';
 
-// Reuse the link while the user moves between settings pages and Telegram, without restoring it after a reload.
 const CONNECT_LINK_REUSE_MS = 30 * 60 * 1000;
 
 interface TelegramConnectCardProps {
@@ -14,8 +13,6 @@ interface TelegramConnectCardProps {
 const TelegramConnectCard = ({ botUsername }: TelegramConnectCardProps) => {
     const { t } = useLingui();
 
-    // Each request issues a new code and invalidates the previous one, so never refetch in the background
-    // while the user is switching to Telegram, and never restore a used or expired code from sessionStorage.
     const connectLinkQuery = useQuery({
         queryKey: TELEGRAM_CONNECT_LINK_QUERY_KEY,
         queryFn: async () => {

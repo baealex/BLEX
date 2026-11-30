@@ -93,7 +93,6 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
     const draftUrlRef = useRef<string | undefined>(options.draftUrl);
     const pausedRef = useRef(false);
     const activeSavesRef = useRef(new Set<Promise<string | null>>());
-    // A timer cancelled by a pause or a finishing save still owes the author a save.
     const hasUnsavedEditsRef = useRef(false);
     const [resumeCount, setResumeCount] = useState(0);
     const getContentSignature = useCallback(
@@ -181,7 +180,6 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
             if (draftUrlRef.current) {
                 const response = await updateDraft(draftUrlRef.current, payload);
                 const body = ensureDraftSaved(response.data, fallbackErrorMessage);
-                // Update draftUrlRef if URL changed (e.g. customUrl was applied)
                 if (body.url) {
                     const newUrl = body.url;
                     if (newUrl !== draftUrlRef.current) {
@@ -202,7 +200,6 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
             setLastSaved(new Date());
             setHasSaveError(false);
             setHasPendingChanges(false);
-            // Update previous data to prevent auto-save from triggering immediately
             prevDataStringRef.current = getDataSignature(currentData);
             prevContentStringRef.current = getContentSignature(currentData);
             skipNextImageResetRef.current = true;
@@ -217,7 +214,6 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
         }
     }, [isSaving, getDataSignature, getContentSignature, t]);
 
-    // Manual save - returns the persisted draft URL on success
     const manualSave = useCallback(() => {
         const save = runSave();
         activeSavesRef.current.add(save);
@@ -225,7 +221,6 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
         return save;
     }, [runSave]);
 
-    /** Stops new saves and waits for running ones, so publishing cannot race a draft write. */
     const pauseAutoSave = useCallback(async () => {
         pausedRef.current = true;
         if (autoSaveRef.current) clearTimeout(autoSaveRef.current);
@@ -243,8 +238,6 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
     useEffect(() => {
         if (!options.enabled || pausedRef.current) return;
 
-        // Capture the hydrated editor state once autosave becomes available.
-        // This separates initial draft loading from the user's first change.
         if (isInitialLoadRef.current) {
             isInitialLoadRef.current = false;
             prevDataStringRef.current = currentDataString;

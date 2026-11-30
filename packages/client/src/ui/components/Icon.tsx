@@ -34,7 +34,6 @@ const Icon = ({ icon: Glyph, size = 'md', className }: IconProps) => {
 
 type InlineIconProps = Omit<ComponentProps<TablerIcon>, 'size'> & { icon: TablerIcon };
 
-/** Follows the surrounding font size, so `text-*` classes size it. */
 const InlineIcon = ({ icon: Glyph, className, ...props }: InlineIconProps) => (
     <Glyph
         aria-hidden="true"

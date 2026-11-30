@@ -5,19 +5,12 @@ import { QuickSearch } from './quick-search.js';
 export { SiteIcon };
 
 export interface SiteStylesheets {
-    /** The theme, prose, and syntax styles. */
     theme: string;
-    /** Pretendard's faces, each covering a set of characters, so a page downloads only the pieces its text uses. */
     fonts: string;
 }
 
-// The fixed addresses serve the current files. The server swaps in the files' hashed names when it starts.
 const siteStylesheets: SiteStylesheets = { theme: '/assets/blex/theme.css', fonts: '/assets/blex/fonts.css' };
 
-/**
- * Pages link the stylesheets by the hashed names the build gave them. A new build names new files, so no cache
- * between the reader and the server, such as a CDN that keeps files for hours, can pair a page with older styles.
- */
 export function setSiteStylesheets(hrefs: SiteStylesheets): void {
     Object.assign(siteStylesheets, hrefs);
 }
@@ -40,7 +33,6 @@ export interface HeaderViewer {
 export function SiteTheme() {
     return (
         <>
-            {/* Blocks parsing for a few lines so the first paint already has the reader's theme. */}
             <script src="/assets/blex/theme-init.js" />
             <link rel="stylesheet" href={siteStylesheets.theme} data-blex-theme="" />
             <link rel="stylesheet" href={siteStylesheets.fonts} data-blex-theme="" />
@@ -142,7 +134,6 @@ export interface SiteHeaderProps {
     searchPage?: boolean;
     editorPage?: boolean;
     hideAuthLinks?: boolean;
-    /** The page the sign-in links return to, which the server already checked as the sign-in page checks `next`. */
     returnPath?: string;
 }
 
@@ -175,7 +166,6 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                                         <SiteIcon name="pencil" className="size-3" /> {ui('New post')}
                                     </a>
                                 )}
-                                {/* The browser can open this menu natively before the header hydrates. */}
                                 <details className="blex-user-menu relative" data-account-menu suppressHydrationWarning>
                                     <summary
                                         className="relative flex cursor-pointer items-center gap-1.5 rounded-full py-1.5 pr-2 pl-1.5 transition-all duration-150 hover:bg-surface-subtle active:scale-95"
@@ -229,7 +219,6 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                             </a>
                         )}
                         <ThemeButton />
-                        {/* The site script can open the menu before the header hydrates. */}
                         <button
                             type="button"
                             className={iconButton}
@@ -295,14 +284,7 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
     );
 }
 
-export function SiteFooter({
-    brand,
-    year = new Date().getFullYear()
-}: {
-    brand?: Brand;
-    /** Set by pages that hydrate, so the browser's clock cannot change the server's text. */
-    year?: number;
-}) {
+export function SiteFooter({ brand, year = new Date().getFullYear() }: { brand?: Brand; year?: number }) {
     return (
         <footer className="mt-auto border-t border-line-light bg-surface">
             <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">

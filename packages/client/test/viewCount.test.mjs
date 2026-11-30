@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { countView, countedViewsKey, readingMs } from '../src/application/view-count.ts';
 
-/** A page whose time, visibility, storage, and server answers the test controls. */
 function fakePage({ visible = true, stored = null, accepts = true } = {}) {
     const page = {
         clock: 0,
@@ -20,7 +19,6 @@ function fakePage({ visible = true, stored = null, accepts = true } = {}) {
             page.visible = false;
             page.watchers?.hidden();
         },
-        /** Moves time forward, running a timer that comes due. */
         async wait(ms) {
             page.clock += ms;
             for (const [id, timer] of page.timers) {

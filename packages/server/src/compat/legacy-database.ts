@@ -16,8 +16,6 @@ function normalizeTableDefinition(sql: string): string {
   const close = sql.lastIndexOf(')');
   if (open === -1 || close <= open) return sql;
 
-  // Django upgrades may put the same columns in a different physical order.
-  // Split only top-level clauses, preserving expressions and quoted defaults.
   const body = sql.slice(open + 1, close);
   const clauses: string[] = [];
   let depth = 0;

@@ -749,7 +749,6 @@ test('supports schedule cancel and publish-now, and soft-deletes an owned post',
 test('exports ID-based PATCH persistence with preserved omissions and stale-write conflicts', async () => {
   await db.$executeRaw`INSERT INTO "_PostToTag" (A, B) VALUES (2, 1)`;
   await db.$executeRaw`UPDATE "Post" SET updatedAt = ${Date.UTC(2020, 0, 2, 3, 4, 5, 123)} WHERE id = 2`;
-  // A client that read the post from 3.x may still hold the six-digit version of this date.
   const expected = '2020-01-02T03:04:05.123456+00:00';
   const saved = await updateAuthorPost(
     db,

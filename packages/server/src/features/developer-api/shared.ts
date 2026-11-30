@@ -38,7 +38,6 @@ export function toIsoDateTime(value: string | Date | null): string | null {
   return `${match[1].replace(' ', 'T')}${normalizedFraction}${offset}`;
 }
 
-/** Compares version timestamps at the database's millisecond precision. */
 export function sameVersion(expected: string, actual: Date): boolean {
   const milliseconds = expected.replace(/(\.\d{3})\d{3}(?=Z|[+-]\d{2}:\d{2}$|$)/, '$1000');
   return toIsoDateTime(milliseconds) === toIsoDateTime(actual);
@@ -64,10 +63,6 @@ export function parsePostId(value: string): number | null {
 const dryRunEnabled = /^(true|on|yes|1|y|t)$/i;
 const dryRunDisabled = /^(false|off|no|0|n|f)$/i;
 
-/**
- * Any value asking for a dry run wins, and a value that cannot be read stops the request before it can delete.
- * So does a misspelled flag such as `dry-run`, because ignoring it would delete for a caller who asked only to check.
- */
 export function parseDryRun(query: QueryValue): {
   dryRun: boolean;
   invalid?: { field: string; value: string };

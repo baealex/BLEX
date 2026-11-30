@@ -5,11 +5,9 @@ import { ApplicationFrame } from './frame.js';
 
 type Element = ReactElement<{ children?: ReactNode }>;
 
-// Signing in from the sign-in, sign-up, first administrator, and password reset pages has nothing to return to.
 const pagesWithoutReturn = /^\/(?:login|sign|setup|password-reset)(?:[/?#]|$)/;
 let renderingReturnPath: string | undefined;
 
-/** Renders the documents of the page at `path`, which the header's sign-in link returns to. */
 export function withReturnPath<T>(path: string | undefined, render: () => T): T {
     const previous = renderingReturnPath;
     renderingReturnPath = path && path !== '/' && !pagesWithoutReturn.test(path) ? path : undefined;
@@ -24,18 +22,12 @@ export function scriptJson(value: unknown): string {
     return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 }
 
-/** The data a `tree` page hydrates from. Body scripts stay direct children of `<body>`, where the client reads them. */
 export function pageDataScript(id: string, data: unknown): ReactElement {
     return <script key="data" type="application/json" id={id} dangerouslySetInnerHTML={{ __html: scriptJson(data) }} />;
 }
 
-/**
- * How the browser takes over a page's content:
- * `static` keeps it as server markup, and `tree` hydrates all of it inside the application root.
- */
 export type ContentMode = 'static' | 'tree';
 
-// A page supplies its React head, header and content once, for direct visits and router loads.
 export function renderApplicationDocument(page: ReactElement, mode: ContentMode = 'static'): string {
     const siblings = Children.toArray((page as Element).props.children);
     const head = siblings.find((node): node is Element => isValidElement(node) && node.type === 'head');

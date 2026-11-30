@@ -31,7 +31,6 @@ const activityLabels: Record<AuthorActivityView['recent'][number]['type'], { lab
     }
 };
 
-/** The bars only draw the year's rhythm; the table under "View by week" carries the numbers. */
 function ActivityBars({ weeks, months }: Pick<AuthorActivityView, 'weeks' | 'months'>) {
     const max = Math.max(1, ...weeks.map((week) => week.count));
     return (

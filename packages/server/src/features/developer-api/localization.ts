@@ -37,7 +37,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-/** Translates a copy of presentation metadata, never schemas' keys, enums, defaults, or examples. */
 export function localizeDeveloperOpenApi<T>(document: T, locale: DeveloperLocale): T {
   const copy = structuredClone(document);
   const protectedKeys = new Set(['example', 'examples', 'enum', 'const', 'default']);
