@@ -2589,7 +2589,7 @@ msgid "public.Copy link"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1164
+#: src/application/client.tsx:1177
 msgid "public.Could not confirm the result. Check whether your changes were saved before trying again."
 msgstr ""
 
@@ -2604,7 +2604,7 @@ msgid "public.Could not delete the comment."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1131
+#: src/application/client.tsx:1144
 msgid "public.Could not display the response page. Refresh to check whether your changes were saved."
 msgstr ""
 
@@ -2634,7 +2634,7 @@ msgid "public.Could not load the editor. Your input is preserved."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1146
+#: src/application/client.tsx:1159
 msgid "public.Could not load the response page. Check whether your changes were saved."
 msgstr ""
 
@@ -2771,7 +2771,7 @@ msgid "public.Description"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:109
+#: src/features/posts/share-visits.tsx:114
 msgid "public.Direct or unknown"
 msgstr ""
 
@@ -2940,6 +2940,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/authors/author-series-detail-page.tsx:97
 msgid "public.From part 1"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:109
+msgid "public.From this site"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4100,7 +4105,7 @@ msgid "public.The previous content was not retained."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1119
+#: src/application/client.tsx:1132
 msgid "public.The response page does not belong to this site."
 msgstr ""
 

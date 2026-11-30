@@ -4,6 +4,7 @@ import { postOutline } from './post-html.js';
 import type { PostPresentation, PublicPost } from './public-post.js';
 import type { RelatedPost } from '../authors/public-activity.js';
 import type { ReaderPostView } from '../engagement/index.js';
+import type { ViewTicket } from '@blex/contracts/visits';
 
 export function renderPublicPostPage(
   post: PublicPost,
@@ -16,6 +17,7 @@ export function renderPublicPostPage(
   related: RelatedPost[] = [],
   previewAuthor?: { bio: string; homepage: string },
   hasTimelapse = false,
+  viewTicket: ViewTicket | null = null,
 ): string {
   return renderPage('@{$username}/{$slug}/index', {
     post,
@@ -29,5 +31,6 @@ export function renderPublicPostPage(
     previewAuthor,
     related,
     outline: postOutline(post.contentHtml),
+    viewTicket,
   });
 }

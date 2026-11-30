@@ -1,4 +1,4 @@
-import type { VisitStats } from './visits.js';
+import type { VisitStats, ViewTicket } from './visits.js';
 import type { HeaderViewer, SiteHeaderProps } from './views.js';
 
 export interface WorkLogView {
@@ -24,7 +24,7 @@ export interface WorkLogShareView {
     createdAt: string;
 }
 
-/** What the owner sees about a link: readers who opened its first page. */
+/** What the owner sees about a link: readers who stayed to read it, once a day each. */
 export interface WorkLogShareStats extends WorkLogShareView {
     visits: VisitStats;
 }
@@ -114,4 +114,6 @@ export type WorkLogSharedProps = PageChrome & {
     selectionPage?: number;
     linksPage?: number;
     mediaUrl: (entry: WorkLogEntryView) => string;
+    /** Given to readers of the link other than the log's owner. */
+    viewTicket?: ViewTicket | null;
 };

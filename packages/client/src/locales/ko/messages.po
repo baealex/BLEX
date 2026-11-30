@@ -2589,7 +2589,7 @@ msgid "public.Copy link"
 msgstr "링크 복사"
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1164
+#: src/application/client.tsx:1177
 msgid "public.Could not confirm the result. Check whether your changes were saved before trying again."
 msgstr "요청 결과를 확인하지 못했습니다. 저장 상태를 확인한 뒤 필요한 경우 다시 시도해 주세요."
 
@@ -2604,7 +2604,7 @@ msgid "public.Could not delete the comment."
 msgstr "댓글을 삭제하는 중 문제가 발생했습니다."
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1131
+#: src/application/client.tsx:1144
 msgid "public.Could not display the response page. Refresh to check whether your changes were saved."
 msgstr "서버 응답을 화면에 표시할 수 없습니다. 페이지를 새로고침해 저장 상태를 확인해 주세요."
 
@@ -2634,7 +2634,7 @@ msgid "public.Could not load the editor. Your input is preserved."
 msgstr "편집기를 불러오지 못했습니다. 입력한 내용은 그대로 있습니다."
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1146
+#: src/application/client.tsx:1159
 msgid "public.Could not load the response page. Check whether your changes were saved."
 msgstr "서버 응답 페이지를 불러오지 못했습니다. 저장 상태를 확인해 주세요."
 
@@ -2771,7 +2771,7 @@ msgid "public.Description"
 msgstr "설명"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:109
+#: src/features/posts/share-visits.tsx:114
 msgid "public.Direct or unknown"
 msgstr "직접 방문 또는 알 수 없음"
 
@@ -2941,6 +2941,11 @@ msgstr "최초 발행"
 #: src/features/authors/author-series-detail-page.tsx:97
 msgid "public.From part 1"
 msgstr "1편부터"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:109
+msgid "public.From this site"
+msgstr "이 사이트 안에서"
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/telegram-hint.tsx:87
@@ -4100,7 +4105,7 @@ msgid "public.The previous content was not retained."
 msgstr "이전 본문은 보관되지 않았습니다."
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1119
+#: src/application/client.tsx:1132
 msgid "public.The response page does not belong to this site."
 msgstr "응답 페이지가 사이트 주소와 일치하지 않습니다."
 

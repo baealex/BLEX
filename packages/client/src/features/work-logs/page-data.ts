@@ -7,7 +7,7 @@ import type {
     WorkLogIndexProps,
     WorkLogSharedProps
 } from '@blex/contracts/work-logs';
-import type { VisitStats } from '@blex/contracts/visits';
+import type { VisitStats, ViewTicket } from '@blex/contracts/visits';
 import { koreanDate, koreanDateTime } from '../../lib/date-format';
 import { avatarUrl, mediaUrl } from '../discovery/view-helpers';
 import { publicPostPath } from '../posts/paths';
@@ -105,6 +105,8 @@ export interface WorkLogSharedData extends WorkLogPageBase {
         subscription: { action: string; returnTo: string; subscribed: boolean; signedIn: boolean } | null;
         posts: Array<{ url: string; date: DateView; image: string | null; readTime: number; hasSummary: boolean }>;
     } | null;
+    /** Sent back once the reader has stayed, so they count once that day. Absent for the owner. */
+    viewTicket: ViewTicket | null;
 }
 
 export type WorkLogPageData = WorkLogIndexData | WorkLogDetailData | WorkLogDeleteData | WorkLogSharedData;
@@ -319,7 +321,8 @@ export function createSharedData(props: WorkLogSharedProps): WorkLogSharedData {
                 readTime: post.readTime,
                 hasSummary: Boolean(post.subtitle)
             }))
-        }
+        },
+        viewTicket: props.viewTicket ?? null
     };
 }
 

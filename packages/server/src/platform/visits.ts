@@ -18,18 +18,37 @@ export function isPreviewRequest(request: FastifyRequest): boolean {
   );
 }
 
+/** The source of readers who came from another page of this site. It cannot be a host. */
+export const siteSource = '@site';
+
+function bareHost(hostname: string): string {
+  return hostname.toLowerCase().replace(/^www\./, '');
+}
+
 /**
- * The host a reader followed the link from, such as `news.ycombinator.com`, or empty without a usable referrer.
- * Only the host is kept: the page itself may be private to whoever posted the link. Anyone can send any
- * referrer, so once a link has counted `sourcesPerDay` sources in a day, a new host counts as unknown that day,
- * while the hosts already counted keep their visits.
+ * Where a reader came from: the referring host, such as `news.ycombinator.com`, `siteSource` for this site,
+ * or empty without a usable referrer. Only the host is kept: the page itself may be private to whoever linked it.
  */
-export function visitSource(referer: string | undefined, sourcesToday: ReadonlySet<string>): string {
+export function referrerSource(referer: string | undefined, siteUrl: URL): string {
   const referrer = URL.parse(referer ?? '');
   if (!referrer || !sourceProtocols.has(referrer.protocol)) return '';
-  const host = referrer.hostname.toLowerCase().replace(/^www\./, '');
-  if (host.length > sourceLimit || !/^[a-z0-9.-]+$/.test(host)) return '';
-  return sourcesToday.has(host) || sourcesToday.size < sourcesPerDay ? host : '';
+  const host = bareHost(referrer.hostname);
+  if (host === bareHost(siteUrl.hostname)) return siteSource;
+  return host.length <= sourceLimit && /^[a-z0-9.-]+$/.test(host) ? host : '';
+}
+
+/**
+ * The source a visit is counted under. Anyone can send any referrer, so once a target has counted `sourcesPerDay`
+ * sources in a day, a new host counts as unknown that day, while the sources already counted keep their visits.
+ */
+export function countedSource(source: string, sourcesToday: ReadonlySet<string>): string {
+  if (!source || source === siteSource || sourcesToday.has(source)) return source;
+  return sourcesToday.size < sourcesPerDay ? source : '';
+}
+
+/** A visit counted at once, under where it came from and the day's limit on sources. */
+export function visitSource(referer: string | undefined, sourcesToday: ReadonlySet<string>, siteUrl: URL): string {
+  return countedSource(referrerSource(referer, siteUrl), sourcesToday);
 }
 
 function dayBefore(label: string, days: number): string {
@@ -42,8 +61,8 @@ export function visitWindowStart(today = siteDayLabel()): Date {
 }
 
 /**
- * Each link's visits, in the order of `ids`, from its counts summed by source over all time and by day
- * within the chart's window. A link nobody has opened still gets an empty chart.
+ * Each target's visits, in the order of `ids`, from its counts summed by source over all time and by day
+ * within the chart's window. A target nobody has visited still gets an empty chart.
  */
 export function visitStatsFor(
   ids: number[],
@@ -61,13 +80,15 @@ export function visitStatsFor(
     daily: labels.map((day) => ({ day, count: 0 })),
     sources: [],
     otherSources: { sites: 0, count: 0 },
+    internal: 0,
     direct: 0,
   }));
   for (const row of bySource) {
     const index = position.get(row.id);
     if (index === undefined || row.count <= 0) continue;
     stats[index].total += row.count;
-    if (row.source) sites[index].push({ source: row.source, count: row.count });
+    if (row.source === siteSource) stats[index].internal += row.count;
+    else if (row.source) sites[index].push({ source: row.source, count: row.count });
     else stats[index].direct += row.count;
   }
   for (const row of byDay) {

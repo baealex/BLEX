@@ -9,13 +9,17 @@ export function formInput(request: FastifyRequest): Record<string, unknown> {
   return body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
 }
 
-export function validCsrf(request: FastifyRequest, siteUrl: URL): boolean {
+/** Whether a request comes from the site's own pages, by its origin or else its referrer. */
+export function fromSameOrigin(request: FastifyRequest, siteUrl: URL): boolean {
   const source = request.headers.origin ?? request.headers.referer;
-  const sameOrigin = source ? URL.parse(source)?.origin === siteUrl.origin : siteUrl.protocol !== 'https:';
+  return source ? URL.parse(source)?.origin === siteUrl.origin : siteUrl.protocol !== 'https:';
+}
+
+export function validCsrf(request: FastifyRequest, siteUrl: URL): boolean {
   const stored = requestCookies(request)[csrfCookie];
   const provided = request.headers['x-csrftoken'] ?? formInput(request).csrfmiddlewaretoken;
   return (
-    sameOrigin &&
+    fromSameOrigin(request, siteUrl) &&
     typeof provided === 'string' &&
     typeof stored === 'string' &&
     csrfPattern.test(provided) &&

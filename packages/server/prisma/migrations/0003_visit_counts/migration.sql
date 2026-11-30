@@ -1,4 +1,15 @@
 -- CreateTable
+CREATE TABLE "PostDailyView" (
+    "postId" INTEGER NOT NULL,
+    "day" DATETIME NOT NULL,
+    "source" TEXT NOT NULL DEFAULT '',
+    "views" INTEGER NOT NULL DEFAULT 0,
+
+    PRIMARY KEY ("postId", "day", "source"),
+    CONSTRAINT "PostDailyView_postId_fkey" FOREIGN KEY ("postId") REFERENCES "Post" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
 CREATE TABLE "WorkLogShareDailyView" (
     "shareId" INTEGER NOT NULL,
     "day" DATETIME NOT NULL,

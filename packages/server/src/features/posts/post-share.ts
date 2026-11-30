@@ -10,7 +10,7 @@ import { createToken } from '../auth/session.js';
 import { publicPostWhere } from './data/visibility.js';
 import { publicPostPath } from './public-post.js';
 import { done, messageFailure as failure } from '../../platform/response.js';
-import { isPreviewRequest, visitSource, visitStatsFor, visitWindowStart } from '../../platform/share-visits.js';
+import { isPreviewRequest, visitSource, visitStatsFor, visitWindowStart } from '../../platform/visits.js';
 import { siteDayLabel, storedDay } from '../../platform/site-day.js';
 
 interface ShareOptions {
@@ -131,7 +131,7 @@ async function countClick(
   if ((await options.currentUser(request))?.id === authorId) return;
   const day = storedDay(siteDayLabel());
   const today = await db.postShareDailyCount.findMany({ where: { linkId, day }, select: { source: true } });
-  const source = visitSource(request.headers.referer, new Set(today.map((row) => row.source)));
+  const source = visitSource(request.headers.referer, new Set(today.map((row) => row.source)), options.siteUrl);
   await db.postShareDailyCount.upsert({
     where: { linkId_day_source: { linkId, day, source } },
     create: { linkId, day, source, clicks: 1 },

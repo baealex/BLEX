@@ -341,6 +341,7 @@ model Post {
   shareLinks           PostShareLink[]
   scheduledPublication ScheduledPublication?
   webhookDeliveries    WebhookDelivery[]
+  dailyViews           PostDailyView[]
 
   @@index([authorId, publishedAt])
   @@index([authorId, createdAt])
@@ -428,7 +429,20 @@ model PostShareLink {
   @@index([postId])
 }
 
-/// Clicks on a share link, by the site's calendar day and the referring host ("" when the reader came without one).
+/// Readers who stayed to read a post, once a day each, by the site's calendar day and where they came from:
+/// the referring host, "@site" from this site's own pages, or "" without a referrer.
+model PostDailyView {
+  postId Int
+  day    DateTime
+  source String   @default("")
+  views  Int      @default(0)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, day, source])
+}
+
+/// Clicks on a share link, by the site's calendar day and the referring host ("@site" from this site, "" without one).
 model PostShareDailyCount {
   linkId Int
   day    DateTime
@@ -796,7 +810,8 @@ model WorkLogShare {
   @@index([logId])
 }
 
-/// Readers opening a shared work log, by the site's calendar day and the referring host ("" when the reader came without one).
+/// Readers who stayed to read a shared work log, once a day each, by the site's calendar day and where they came from
+/// ("@site" from this site, "" without a referrer).
 model WorkLogShareDailyView {
   shareId Int
   day     DateTime

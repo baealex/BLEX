@@ -4,7 +4,6 @@ import multipart from '@fastify/multipart';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { renderPage } from '../../platform/views.js';
-import { isPreviewRequest } from '../../platform/share-visits.js';
 import { displayPage, pageChrome, pageLinks, renderDetailPage } from './detail-page.js';
 import { readShareAuthor } from './services/share-author.js';
 import {
@@ -27,7 +26,6 @@ import {
   readOwnedLogs,
 } from './services/logs.js';
 import {
-  countShareView,
   createShare,
   entryCountForShare,
   latestSharedEntry,
@@ -405,16 +403,12 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
         ? new URL(`/work-logs/share/${share.token}/media/${image.id}/`, options.siteUrl).href
         : null;
       const user = await options.currentUser(request);
-      // Like share link clicks, every opening of the link counts, except previews, prefetches, and the owner's.
-      // Paging through the timeline adds `page`, even back to the first page, so it does not count again.
-      const opened = query.page === undefined;
-      if (options.writable !== false && opened && user?.id !== share.ownerId && !isPreviewRequest(request)) {
-        try {
-          await countShareView(db, share.id, request.headers.referer);
-        } catch {
-          request.log.warn('Could not count a shared work log visit');
-        }
-      }
+      // Readers other than the owner get a ticket, which counts once they stay. Paging keeps the same address,
+      // so the browser counts the log once a day however many of its pages the reader opens.
+      const viewTicket =
+        options.viewTickets && user?.id !== share.ownerId
+          ? options.viewTickets.issue({ kind: 'share', token: shareToken }, request.headers.referer)
+          : null;
       return html(
         reply,
         renderPage('work-logs/share/$token', {
@@ -432,6 +426,7 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
           newLink: query.new === '1' && user?.id === share.ownerId,
           csrfToken: '',
           mediaUrl: (entry) => `/work-logs/share/${share.token}/media/${entry.id}/`,
+          viewTicket,
         }),
       );
     });

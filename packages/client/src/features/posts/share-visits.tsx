@@ -90,7 +90,7 @@ export function ShareVisits({ visits }: { visits: VisitStats }) {
                 <h3 className="text-xs font-medium text-content-secondary">
                     {ui('Where readers came from, all time')}
                 </h3>
-                {/* Readers without a referrer come last, apart from the sites, however many they are. */}
+                {/* Readers from this site and without a referrer come last, apart from other sites, however many. */}
                 <ul className="mt-2 space-y-1">
                     {visits.sources.map(({ source, count }) => (
                         <SourceRow key={source} count={count} total={visits.total}>
@@ -102,6 +102,11 @@ export function ShareVisits({ visits }: { visits: VisitStats }) {
                             {ui('{value0, plural, one{# other site} other{# other sites}}', {
                                 value0: visits.otherSources.sites
                             })}
+                        </SourceRow>
+                    )}
+                    {visits.internal > 0 && (
+                        <SourceRow count={visits.internal} total={visits.total} quiet>
+                            {ui('From this site')}
                         </SourceRow>
                     )}
                     {visits.direct > 0 && (
