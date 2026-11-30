@@ -1,7 +1,7 @@
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { SiteIcon } from '../../appearance/icons.js';
 import { ui } from '../../i18n/public-ui.js';
-import { ShareVisits } from '../posts/share-visits.js';
+import { VisitStatsPanel } from '../posts/visit-stats.js';
 import { pageFields } from './fields';
 import type { WorkLogDetailData, WorkLogDetailText } from './page-data';
 import { CsrfInput, Pager, pagerButton, primaryButton, textOf, WorkLogMain, WorkLogMedia } from './page-parts';
@@ -335,7 +335,10 @@ export function WorkLogDetailPage({ data, text }: { data: WorkLogDetailData; tex
                                                     />
                                                 </summary>
                                                 <div className="mt-2 rounded-xl border border-line p-4">
-                                                    <ShareVisits visits={share.visits} />
+                                                    <VisitStatsPanel
+                                                        visits={share.visits}
+                                                        emptyText={ui('No one has read this link yet.')}
+                                                    />
                                                 </div>
                                             </details>
                                         </li>

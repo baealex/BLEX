@@ -377,6 +377,7 @@ msgstr "더 보기"
 #: src/features/settings/layout/SettingsLayout.tsx:23
 #: src/features/settings/layout/SettingsRoot.tsx:27
 #: src/features/settings/posts/components/PostShareLinksDialog.tsx:157
+#: src/features/settings/posts/components/PostViewsDialog.tsx:42
 msgid "common.loading"
 msgstr "로딩 중"
 
@@ -462,6 +463,7 @@ msgstr "복원"
 #: src/features/editor/components/PostRevisionDialog.tsx:393
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:122
 #: src/features/settings/posts/components/PostShareLinksDialog.tsx:171
+#: src/features/settings/posts/components/PostViewsDialog.tsx:51
 msgid "common.retry"
 msgstr "다시 시도"
 
@@ -500,7 +502,7 @@ msgstr "검색어 지우기"
 
 #. js-lingui-explicit-id
 #: src/features/settings/posts/components/DraftPostListContent.tsx:118
-#: src/features/settings/posts/components/PostCard.tsx:126
+#: src/features/settings/posts/components/PostCard.tsx:129
 #: src/features/settings/posts/components/TrashPostListContent.tsx:140
 #: src/features/settings/posts/components/TrashPostListContent.tsx:215
 msgid "common.untitled"
@@ -2166,7 +2168,7 @@ msgid "public.{value0, plural, one{# notice} other{# notices}}"
 msgstr "{value0}개"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:102
+#: src/features/posts/visit-stats.tsx:102
 msgid "public.{value0, plural, one{# other site} other{# other sites}}"
 msgstr "그 외 {value0}곳"
 
@@ -2310,7 +2312,7 @@ msgid "public.All tags"
 msgstr "전체 태그"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:50
+#: src/features/posts/visit-stats.tsx:50
 msgid "public.All time"
 msgstr "전체"
 
@@ -2771,7 +2773,7 @@ msgid "public.Description"
 msgstr "설명"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:114
+#: src/features/posts/visit-stats.tsx:114
 msgid "public.Direct or unknown"
 msgstr "직접 방문 또는 알 수 없음"
 
@@ -2943,7 +2945,7 @@ msgid "public.From part 1"
 msgstr "1편부터"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:109
+#: src/features/posts/visit-stats.tsx:109
 msgid "public.From this site"
 msgstr "이 사이트 안에서"
 
@@ -3001,12 +3003,12 @@ msgid "public.items"
 msgstr "개"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:49
+#: src/features/posts/visit-stats.tsx:49
 msgid "public.Last 30 days"
 msgstr "최근 30일"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:48
+#: src/features/posts/visit-stats.tsx:48
 msgid "public.Last 7 days"
 msgstr "최근 7일"
 
@@ -3268,9 +3270,14 @@ msgid "public.No liked posts yet"
 msgstr "아직 관심 포스트가 없어요"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:44
+#: src/features/posts/share-links-page.tsx:36
 msgid "public.No one has opened this link yet."
 msgstr "아직 이 링크를 연 사람이 없어요."
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:338
+msgid "public.No one has read this link yet."
+msgstr "아직 이 링크로 읽은 사람이 없어요."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:171
@@ -3361,7 +3368,7 @@ msgid "public.No title history"
 msgstr "제목 기록 없음"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:71
+#: src/features/posts/visit-stats.tsx:71
 msgid "public.No visits in the last 30 days"
 msgstr "최근 30일 동안 방문이 없어요"
 
@@ -4170,7 +4177,7 @@ msgid "public.Title (optional)"
 msgstr "제목 (선택)"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:86
+#: src/features/posts/visit-stats.tsx:86
 msgid "public.Today"
 msgstr "오늘"
 
@@ -4299,7 +4306,7 @@ msgid "public.View profile"
 msgstr "프로필 보기"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:67
+#: src/features/posts/visit-stats.tsx:67
 msgid "public.Visits over the last 30 days, most on {day} with {count, number}"
 msgstr "최근 30일 방문 수, {day}에 {count, number}회로 가장 많아요"
 
@@ -4329,7 +4336,7 @@ msgid "public.What changed?"
 msgstr "무엇이 달라졌나요?"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:91
+#: src/features/posts/visit-stats.tsx:91
 msgid "public.Where readers came from, all time"
 msgstr "유입 경로 · 전체 기간"
 
@@ -6886,67 +6893,72 @@ msgid "settings.pinned_posts.view_trash"
 msgstr "휴지통 보기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:245
+#: src/features/settings/posts/components/PostCard.tsx:267
 msgid "settings.posts.card.edit"
 msgstr "포스트 수정"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:237
+#: src/features/settings/posts/components/PostCard.tsx:259
 msgid "settings.posts.card.open_menu"
 msgstr "{title} 포스트 메뉴 열기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:189
+#: src/features/settings/posts/components/PostCard.tsx:201
 msgid "settings.posts.card.read_time"
 msgstr "{minutes, plural, other {#분}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:205
+#: src/features/settings/posts/components/PostCard.tsx:227
 msgid "settings.posts.card.recently_updated"
 msgstr "최근 수정"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:154
+#: src/features/settings/posts/components/PostCard.tsx:166
 msgid "settings.posts.card.view_post"
 msgstr "{title} 포스트 보기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:300
+#: src/features/settings/posts/components/PostCard.tsx:210
+msgid "settings.posts.card.views"
+msgstr "{count, plural, other {조회 #}}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostCard.tsx:343
 msgid "settings.posts.classification.close"
 msgstr "태그 및 시리즈 편집 닫기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:314
+#: src/features/settings/posts/components/PostCard.tsx:357
 msgid "settings.posts.classification.label"
 msgstr "태그·시리즈"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:304
+#: src/features/settings/posts/components/PostCard.tsx:347
 msgid "settings.posts.classification.open"
 msgstr "태그 및 시리즈 편집 열기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:325
+#: src/features/settings/posts/components/PostCard.tsx:368
 msgid "settings.posts.classification.save_required"
 msgstr "{fields} 저장 필요"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:84
+#: src/features/settings/posts/components/PostCard.tsx:87
 msgid "settings.posts.classification.series"
 msgstr "시리즈"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:95
+#: src/features/settings/posts/components/PostCard.tsx:98
 msgid "settings.posts.classification.tag_count"
 msgstr "{count, plural, other {태그 #개}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:80
+#: src/features/settings/posts/components/PostCard.tsx:83
 msgid "settings.posts.classification.tags"
 msgstr "태그"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:75
+#: src/features/settings/posts/components/PostCard.tsx:78
 msgid "settings.posts.classification.tags_and_series"
 msgstr "태그·시리즈"
 
@@ -7216,18 +7228,18 @@ msgid "settings.posts.scheduled_for"
 msgstr "예약 {date}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:400
-#: src/features/settings/posts/components/PostCard.tsx:410
+#: src/features/settings/posts/components/PostCard.tsx:443
+#: src/features/settings/posts/components/PostCard.tsx:453
 msgid "settings.posts.series.none"
 msgstr "시리즈 선택 안 함"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:426
+#: src/features/settings/posts/components/PostCard.tsx:469
 msgid "settings.posts.series.save"
 msgstr "시리즈 저장"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:392
+#: src/features/settings/posts/components/PostCard.tsx:435
 msgid "settings.posts.series.select_aria"
 msgstr "{title} 시리즈 선택"
 
@@ -7248,7 +7260,7 @@ msgid "settings.posts.share_links.copied"
 msgstr "공유 링크를 복사했어요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:298
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:304
 msgid "settings.posts.share_links.copy"
 msgstr "링크 복사"
 
@@ -7293,7 +7305,12 @@ msgid "settings.posts.share_links.name_required"
 msgstr "링크 이름을 입력해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:325
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:288
+msgid "settings.posts.share_links.no_visits"
+msgstr "아직 이 링크를 연 사람이 없어요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:331
 msgid "settings.posts.share_links.pause"
 msgstr "일시 정지"
 
@@ -7313,12 +7330,12 @@ msgid "settings.posts.share_links.recent"
 msgstr "최근 7일"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:307
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:313
 msgid "settings.posts.share_links.rename"
 msgstr "이름 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:323
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:329
 msgid "settings.posts.share_links.resume"
 msgstr "다시 사용"
 
@@ -7329,7 +7346,7 @@ msgid "settings.posts.share_links.save_failed"
 msgstr "공유 링크를 저장하지 못했어요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:253
+#: src/features/settings/posts/components/PostCard.tsx:287
 #: src/features/settings/posts/components/PostShareLinksDialog.tsx:139
 msgid "settings.posts.share_links.title"
 msgstr "공유 링크"
@@ -7383,17 +7400,17 @@ msgid "settings.posts.tabs.trash"
 msgstr "휴지통"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:351
+#: src/features/settings/posts/components/PostCard.tsx:394
 msgid "settings.posts.tags.input_aria"
 msgstr "{title} 태그"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:356
+#: src/features/settings/posts/components/PostCard.tsx:399
 msgid "settings.posts.tags.placeholder"
 msgstr "태그를 입력하세요..."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:374
+#: src/features/settings/posts/components/PostCard.tsx:417
 msgid "settings.posts.tags.save"
 msgstr "태그 저장"
 
@@ -7458,7 +7475,7 @@ msgstr "휴지통을 불러오지 못했습니다."
 #. js-lingui-explicit-id
 #: src/features/settings/posts/components/DraftPostListContent.tsx:57
 #: src/features/settings/posts/components/DraftPostListContent.tsx:154
-#: src/features/settings/posts/components/PostCard.tsx:270
+#: src/features/settings/posts/components/PostCard.tsx:304
 #: src/features/settings/posts/hooks/usePostsActions.ts:92
 msgid "settings.posts.trash.move.confirm"
 msgstr "휴지통으로 이동"
@@ -7531,6 +7548,22 @@ msgid "settings.posts.trash.schedule_elapsed"
 msgstr "예약 시각 경과"
 
 #. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostViewsDialog.tsx:58
+msgid "settings.posts.views.empty"
+msgstr "아직 조회가 없어요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostViewsDialog.tsx:48
+msgid "settings.posts.views.load_failed"
+msgstr "조회 통계를 불러오지 못했어요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostCard.tsx:278
+#: src/features/settings/posts/components/PostViewsDialog.tsx:32
+msgid "settings.posts.views.title"
+msgstr "조회 통계"
+
+#. js-lingui-explicit-id
 #: src/features/settings/posts/hooks/usePostsActions.ts:54
 msgid "settings.posts.visibility.changed_private"
 msgstr "포스트가 비공개로 변경되었습니다."
@@ -7541,34 +7574,34 @@ msgid "settings.posts.visibility.changed_public"
 msgstr "포스트가 공개로 변경되었습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:120
+#: src/features/settings/posts/components/PostCard.tsx:123
 msgid "settings.posts.visibility.make_private"
 msgstr "비공개로 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:116
+#: src/features/settings/posts/components/PostCard.tsx:119
 msgid "settings.posts.visibility.make_private_after_publish"
 msgstr "발행 시 비공개로 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:111
+#: src/features/settings/posts/components/PostCard.tsx:114
 msgid "settings.posts.visibility.make_public"
 msgstr "공개로 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:107
+#: src/features/settings/posts/components/PostCard.tsx:110
 msgid "settings.posts.visibility.make_public_after_publish"
 msgstr "발행 시 공개로 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:223
+#: src/features/settings/posts/components/PostCard.tsx:245
 #: src/features/settings/posts/components/PostsFilter.tsx:80
 #: src/features/settings/posts/components/TrashPostListContent.tsx:291
 msgid "settings.posts.visibility.private"
 msgstr "비공개"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:219
+#: src/features/settings/posts/components/PostCard.tsx:241
 #: src/features/settings/posts/components/PostsFilter.tsx:76
 msgid "settings.posts.visibility.private_after_publish"
 msgstr "발행 후 비공개"

@@ -377,6 +377,7 @@ msgstr "Load more"
 #: src/features/settings/layout/SettingsLayout.tsx:23
 #: src/features/settings/layout/SettingsRoot.tsx:27
 #: src/features/settings/posts/components/PostShareLinksDialog.tsx:157
+#: src/features/settings/posts/components/PostViewsDialog.tsx:42
 msgid "common.loading"
 msgstr "Loading"
 
@@ -462,6 +463,7 @@ msgstr "Restore"
 #: src/features/editor/components/PostRevisionDialog.tsx:393
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:122
 #: src/features/settings/posts/components/PostShareLinksDialog.tsx:171
+#: src/features/settings/posts/components/PostViewsDialog.tsx:51
 msgid "common.retry"
 msgstr "Try again"
 
@@ -500,7 +502,7 @@ msgstr "Clear search"
 
 #. js-lingui-explicit-id
 #: src/features/settings/posts/components/DraftPostListContent.tsx:118
-#: src/features/settings/posts/components/PostCard.tsx:126
+#: src/features/settings/posts/components/PostCard.tsx:129
 #: src/features/settings/posts/components/TrashPostListContent.tsx:140
 #: src/features/settings/posts/components/TrashPostListContent.tsx:215
 msgid "common.untitled"
@@ -2166,7 +2168,7 @@ msgid "public.{value0, plural, one{# notice} other{# notices}}"
 msgstr "{value0, plural, one{# notice} other{# notices}}"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:102
+#: src/features/posts/visit-stats.tsx:102
 msgid "public.{value0, plural, one{# other site} other{# other sites}}"
 msgstr "{value0, plural, one{# other site} other{# other sites}}"
 
@@ -2310,7 +2312,7 @@ msgid "public.All tags"
 msgstr "All tags"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:50
+#: src/features/posts/visit-stats.tsx:50
 msgid "public.All time"
 msgstr "All time"
 
@@ -2771,7 +2773,7 @@ msgid "public.Description"
 msgstr "Description"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:114
+#: src/features/posts/visit-stats.tsx:114
 msgid "public.Direct or unknown"
 msgstr "Direct or unknown"
 
@@ -2943,7 +2945,7 @@ msgid "public.From part 1"
 msgstr "From part 1"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:109
+#: src/features/posts/visit-stats.tsx:109
 msgid "public.From this site"
 msgstr "From this site"
 
@@ -3001,12 +3003,12 @@ msgid "public.items"
 msgstr "items"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:49
+#: src/features/posts/visit-stats.tsx:49
 msgid "public.Last 30 days"
 msgstr "Last 30 days"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:48
+#: src/features/posts/visit-stats.tsx:48
 msgid "public.Last 7 days"
 msgstr "Last 7 days"
 
@@ -3268,9 +3270,14 @@ msgid "public.No liked posts yet"
 msgstr "No liked posts yet"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:44
+#: src/features/posts/share-links-page.tsx:36
 msgid "public.No one has opened this link yet."
 msgstr "No one has opened this link yet."
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:338
+msgid "public.No one has read this link yet."
+msgstr "No one has read this link yet."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:171
@@ -3361,7 +3368,7 @@ msgid "public.No title history"
 msgstr "No title history"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:71
+#: src/features/posts/visit-stats.tsx:71
 msgid "public.No visits in the last 30 days"
 msgstr "No visits in the last 30 days"
 
@@ -4170,7 +4177,7 @@ msgid "public.Title (optional)"
 msgstr "Title (optional)"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:86
+#: src/features/posts/visit-stats.tsx:86
 msgid "public.Today"
 msgstr "Today"
 
@@ -4299,7 +4306,7 @@ msgid "public.View profile"
 msgstr "View profile"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:67
+#: src/features/posts/visit-stats.tsx:67
 msgid "public.Visits over the last 30 days, most on {day} with {count, number}"
 msgstr "Visits over the last 30 days, most on {day} with {count, number}"
 
@@ -4329,7 +4336,7 @@ msgid "public.What changed?"
 msgstr "What changed?"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:91
+#: src/features/posts/visit-stats.tsx:91
 msgid "public.Where readers came from, all time"
 msgstr "Where readers came from, all time"
 
@@ -6886,67 +6893,72 @@ msgid "settings.pinned_posts.view_trash"
 msgstr "View trash"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:245
+#: src/features/settings/posts/components/PostCard.tsx:267
 msgid "settings.posts.card.edit"
 msgstr "Edit post"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:237
+#: src/features/settings/posts/components/PostCard.tsx:259
 msgid "settings.posts.card.open_menu"
 msgstr "Open post menu: {title}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:189
+#: src/features/settings/posts/components/PostCard.tsx:201
 msgid "settings.posts.card.read_time"
 msgstr "{minutes, plural, one {# min} other {# min}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:205
+#: src/features/settings/posts/components/PostCard.tsx:227
 msgid "settings.posts.card.recently_updated"
 msgstr "Recently updated"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:154
+#: src/features/settings/posts/components/PostCard.tsx:166
 msgid "settings.posts.card.view_post"
 msgstr "View post: {title}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:300
+#: src/features/settings/posts/components/PostCard.tsx:210
+msgid "settings.posts.card.views"
+msgstr "{count, plural, one {# view} other {# views}}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostCard.tsx:343
 msgid "settings.posts.classification.close"
 msgstr "Close tag and series editor"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:314
+#: src/features/settings/posts/components/PostCard.tsx:357
 msgid "settings.posts.classification.label"
 msgstr "Tags · Series"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:304
+#: src/features/settings/posts/components/PostCard.tsx:347
 msgid "settings.posts.classification.open"
 msgstr "Open tag and series editor"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:325
+#: src/features/settings/posts/components/PostCard.tsx:368
 msgid "settings.posts.classification.save_required"
 msgstr "{fields}: save required"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:84
+#: src/features/settings/posts/components/PostCard.tsx:87
 msgid "settings.posts.classification.series"
 msgstr "Series"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:95
+#: src/features/settings/posts/components/PostCard.tsx:98
 msgid "settings.posts.classification.tag_count"
 msgstr "{count, plural, one {# tag} other {# tags}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:80
+#: src/features/settings/posts/components/PostCard.tsx:83
 msgid "settings.posts.classification.tags"
 msgstr "Tags"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:75
+#: src/features/settings/posts/components/PostCard.tsx:78
 msgid "settings.posts.classification.tags_and_series"
 msgstr "Tags and series"
 
@@ -7216,18 +7228,18 @@ msgid "settings.posts.scheduled_for"
 msgstr "Scheduled for {date}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:400
-#: src/features/settings/posts/components/PostCard.tsx:410
+#: src/features/settings/posts/components/PostCard.tsx:443
+#: src/features/settings/posts/components/PostCard.tsx:453
 msgid "settings.posts.series.none"
 msgstr "No series"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:426
+#: src/features/settings/posts/components/PostCard.tsx:469
 msgid "settings.posts.series.save"
 msgstr "Save series"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:392
+#: src/features/settings/posts/components/PostCard.tsx:435
 msgid "settings.posts.series.select_aria"
 msgstr "Select series for {title}"
 
@@ -7248,7 +7260,7 @@ msgid "settings.posts.share_links.copied"
 msgstr "Share link copied."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:298
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:304
 msgid "settings.posts.share_links.copy"
 msgstr "Copy link"
 
@@ -7293,7 +7305,12 @@ msgid "settings.posts.share_links.name_required"
 msgstr "Enter a link name."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:325
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:288
+msgid "settings.posts.share_links.no_visits"
+msgstr "No one has opened this link yet."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:331
 msgid "settings.posts.share_links.pause"
 msgstr "Pause"
 
@@ -7313,12 +7330,12 @@ msgid "settings.posts.share_links.recent"
 msgstr "Last 7 days"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:307
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:313
 msgid "settings.posts.share_links.rename"
 msgstr "Rename"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:323
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:329
 msgid "settings.posts.share_links.resume"
 msgstr "Resume"
 
@@ -7329,7 +7346,7 @@ msgid "settings.posts.share_links.save_failed"
 msgstr "Could not save the share link."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:253
+#: src/features/settings/posts/components/PostCard.tsx:287
 #: src/features/settings/posts/components/PostShareLinksDialog.tsx:139
 msgid "settings.posts.share_links.title"
 msgstr "Share links"
@@ -7383,17 +7400,17 @@ msgid "settings.posts.tabs.trash"
 msgstr "Trash"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:351
+#: src/features/settings/posts/components/PostCard.tsx:394
 msgid "settings.posts.tags.input_aria"
 msgstr "Tags for {title}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:356
+#: src/features/settings/posts/components/PostCard.tsx:399
 msgid "settings.posts.tags.placeholder"
 msgstr "Enter tags..."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:374
+#: src/features/settings/posts/components/PostCard.tsx:417
 msgid "settings.posts.tags.save"
 msgstr "Save tags"
 
@@ -7458,7 +7475,7 @@ msgstr "Could not load the trash."
 #. js-lingui-explicit-id
 #: src/features/settings/posts/components/DraftPostListContent.tsx:57
 #: src/features/settings/posts/components/DraftPostListContent.tsx:154
-#: src/features/settings/posts/components/PostCard.tsx:270
+#: src/features/settings/posts/components/PostCard.tsx:304
 #: src/features/settings/posts/hooks/usePostsActions.ts:92
 msgid "settings.posts.trash.move.confirm"
 msgstr "Move to trash"
@@ -7531,6 +7548,22 @@ msgid "settings.posts.trash.schedule_elapsed"
 msgstr "Scheduled time passed"
 
 #. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostViewsDialog.tsx:58
+msgid "settings.posts.views.empty"
+msgstr "No views yet."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostViewsDialog.tsx:48
+msgid "settings.posts.views.load_failed"
+msgstr "Could not load views."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostCard.tsx:278
+#: src/features/settings/posts/components/PostViewsDialog.tsx:32
+msgid "settings.posts.views.title"
+msgstr "View stats"
+
+#. js-lingui-explicit-id
 #: src/features/settings/posts/hooks/usePostsActions.ts:54
 msgid "settings.posts.visibility.changed_private"
 msgstr "Post is now private."
@@ -7541,34 +7574,34 @@ msgid "settings.posts.visibility.changed_public"
 msgstr "Post is now public."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:120
+#: src/features/settings/posts/components/PostCard.tsx:123
 msgid "settings.posts.visibility.make_private"
 msgstr "Make private"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:116
+#: src/features/settings/posts/components/PostCard.tsx:119
 msgid "settings.posts.visibility.make_private_after_publish"
 msgstr "Make private after publishing"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:111
+#: src/features/settings/posts/components/PostCard.tsx:114
 msgid "settings.posts.visibility.make_public"
 msgstr "Make public"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:107
+#: src/features/settings/posts/components/PostCard.tsx:110
 msgid "settings.posts.visibility.make_public_after_publish"
 msgstr "Make public after publishing"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:223
+#: src/features/settings/posts/components/PostCard.tsx:245
 #: src/features/settings/posts/components/PostsFilter.tsx:80
 #: src/features/settings/posts/components/TrashPostListContent.tsx:291
 msgid "settings.posts.visibility.private"
 msgstr "Private"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:219
+#: src/features/settings/posts/components/PostCard.tsx:241
 #: src/features/settings/posts/components/PostsFilter.tsx:76
 msgid "settings.posts.visibility.private_after_publish"
 msgstr "Private after publishing"

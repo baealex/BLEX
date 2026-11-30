@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { ChevronDown, Copy } from '~/ui/icons';
-import { ShareVisits } from '~/features/posts/share-visits';
+import { VisitStatsPanel } from '~/features/posts/visit-stats';
 
 import { Button, Input, Modal } from '~/components/shared';
 import { createPostShareLink, getPostShareLinks, updatePostShareLink, type PostShareLink } from '~/lib/api/posts';
@@ -283,7 +283,13 @@ export const PostShareLinksDialog = ({ username, postUrl, postTitle, onClose }: 
                                                 </span>
                                             </summary>
                                             <div className="mt-3 border-t border-line pt-4">
-                                                <ShareVisits visits={link.visits} />
+                                                <VisitStatsPanel
+                                                    visits={link.visits}
+                                                    emptyText={t({
+                                                        id: 'settings.posts.share_links.no_visits',
+                                                        message: 'No one has opened this link yet.'
+                                                    })}
+                                                />
                                             </div>
                                         </details>
                                         <div className="flex flex-wrap gap-1">

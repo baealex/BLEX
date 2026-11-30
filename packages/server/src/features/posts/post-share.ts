@@ -56,21 +56,21 @@ async function listLinks(db: PrismaClient, postId: number, siteUrl: URL) {
   });
   const linkIds = links.map(({ id }) => id);
   const [bySource, byDay] = await Promise.all([
-    db.postShareDailyCount.groupBy({
+    db.postShareLinkDailyVisit.groupBy({
       by: ['linkId', 'source'],
       where: { linkId: { in: linkIds } },
-      _sum: { clicks: true },
+      _sum: { count: true },
     }),
-    db.postShareDailyCount.groupBy({
+    db.postShareLinkDailyVisit.groupBy({
       by: ['linkId', 'day'],
       where: { linkId: { in: linkIds }, day: { gte: visitWindowStart() } },
-      _sum: { clicks: true },
+      _sum: { count: true },
     }),
   ]);
   const visits = visitStatsFor(
     linkIds,
-    bySource.map((row) => ({ id: row.linkId, source: row.source, count: row._sum.clicks ?? 0 })),
-    byDay.map((row) => ({ id: row.linkId, day: row.day, count: row._sum.clicks ?? 0 })),
+    bySource.map((row) => ({ id: row.linkId, source: row.source, count: row._sum.count ?? 0 })),
+    byDay.map((row) => ({ id: row.linkId, day: row.day, count: row._sum.count ?? 0 })),
   );
   return links.map((link, index) => ({
     id: link.id,
@@ -130,12 +130,12 @@ async function countClick(
 ): Promise<void> {
   if ((await options.currentUser(request))?.id === authorId) return;
   const day = storedDay(siteDayLabel());
-  const today = await db.postShareDailyCount.findMany({ where: { linkId, day }, select: { source: true } });
+  const today = await db.postShareLinkDailyVisit.findMany({ where: { linkId, day }, select: { source: true } });
   const source = visitSource(request.headers.referer, new Set(today.map((row) => row.source)), options.siteUrl);
-  await db.postShareDailyCount.upsert({
+  await db.postShareLinkDailyVisit.upsert({
     where: { linkId_day_source: { linkId, day, source } },
-    create: { linkId, day, source, clicks: 1 },
-    update: { clicks: { increment: 1 } },
+    create: { linkId, day, source, count: 1 },
+    update: { count: { increment: 1 } },
   });
 }
 

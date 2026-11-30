@@ -341,7 +341,7 @@ model Post {
   shareLinks           PostShareLink[]
   scheduledPublication ScheduledPublication?
   webhookDeliveries    WebhookDelivery[]
-  dailyViews           PostDailyView[]
+  dailyVisits          PostDailyVisit[]
 
   @@index([authorId, publishedAt])
   @@index([authorId, createdAt])
@@ -424,30 +424,31 @@ model PostShareLink {
   createdAt DateTime @default(now())
 
   post        Post                  @relation(fields: [postId], references: [id], onDelete: Cascade)
-  dailyCounts PostShareDailyCount[]
+  dailyVisits PostShareLinkDailyVisit[]
 
   @@index([postId])
 }
 
-/// Readers who stayed to read a post, once a day each, by the site's calendar day and where they came from:
+/// Daily visits, each table for one kind of page or link, keyed by the site's calendar day and where readers came from:
 /// the referring host, "@site" from this site's own pages, or "" without a referrer.
-model PostDailyView {
+/// A post counts readers who stayed to read it, once a day each.
+model PostDailyVisit {
   postId Int
   day    DateTime
   source String   @default("")
-  views  Int      @default(0)
+  count  Int      @default(0)
 
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([postId, day, source])
 }
 
-/// Clicks on a share link, by the site's calendar day and the referring host ("@site" from this site, "" without one).
-model PostShareDailyCount {
+/// A post's share link counts every click.
+model PostShareLinkDailyVisit {
   linkId Int
   day    DateTime
   source String   @default("")
-  clicks Int      @default(0)
+  count  Int      @default(0)
 
   link PostShareLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
@@ -805,18 +806,17 @@ model WorkLogShare {
 
   log        WorkLog                 @relation(fields: [logId], references: [id], onDelete: Cascade)
   entries    WorkLogEntry[]
-  dailyViews WorkLogShareDailyView[]
+  dailyVisits WorkLogShareDailyVisit[]
 
   @@index([logId])
 }
 
-/// Readers who stayed to read a shared work log, once a day each, by the site's calendar day and where they came from
-/// ("@site" from this site, "" without a referrer).
-model WorkLogShareDailyView {
+/// A shared work log counts readers who stayed to read it, once a day each, like a post.
+model WorkLogShareDailyVisit {
   shareId Int
   day     DateTime
   source  String   @default("")
-  views   Int      @default(0)
+  count   Int      @default(0)
 
   share WorkLogShare @relation(fields: [shareId], references: [id], onDelete: Cascade)
 

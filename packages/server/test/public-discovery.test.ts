@@ -15,7 +15,7 @@ const fixture = new DatabaseSync(databasePath);
 createMigratedTables(fixture, 'StaticPage', 'SiteSetting');
 fixture.exec(`
   ${migratedTableSql(...accountTables)}
-${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareDailyCount', 'ScheduledPublication')}
+${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareLinkDailyVisit', 'PostDailyVisit', 'ScheduledPublication')}
 
 
 

@@ -56,21 +56,21 @@ export async function readShares(db: PrismaClient, logId: number, page: number):
   });
   const shareIds = rows.map(({ id }) => id);
   const [bySource, byDay] = await Promise.all([
-    db.workLogShareDailyView.groupBy({
+    db.workLogShareDailyVisit.groupBy({
       by: ['shareId', 'source'],
       where: { shareId: { in: shareIds } },
-      _sum: { views: true },
+      _sum: { count: true },
     }),
-    db.workLogShareDailyView.groupBy({
+    db.workLogShareDailyVisit.groupBy({
       by: ['shareId', 'day'],
       where: { shareId: { in: shareIds }, day: { gte: visitWindowStart() } },
-      _sum: { views: true },
+      _sum: { count: true },
     }),
   ]);
   const visits = visitStatsFor(
     shareIds,
-    bySource.map((row) => ({ id: row.shareId, source: row.source, count: row._sum.views ?? 0 })),
-    byDay.map((row) => ({ id: row.shareId, day: row.day, count: row._sum.views ?? 0 })),
+    bySource.map((row) => ({ id: row.shareId, source: row.source, count: row._sum.count ?? 0 })),
+    byDay.map((row) => ({ id: row.shareId, day: row.day, count: row._sum.count ?? 0 })),
   );
   return rows.map((row, index) => ({
     ...row,

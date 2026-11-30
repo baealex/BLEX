@@ -16,7 +16,7 @@ const database = new DatabaseSync(databasePath);
 createMigratedTables(database, 'StaticPage', 'SiteBanner', 'SiteSetting');
 database.exec(`
   ${migratedTableSql(...accountTables)}
-${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareDailyCount', 'ScheduledPublication')}
+${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareLinkDailyVisit', 'PostDailyVisit', 'ScheduledPublication')}
 
 
   ${migratedTableSql('Series')}

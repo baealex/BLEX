@@ -109,10 +109,7 @@ export function prismaDate(value: string): number {
   return Number(legacyDate(value));
 }
 
-/**
- * The real DDL and indexes for tables, for fixtures that still hand-write other domains in one script.
- * A table Prisma redefines is rebuilt the way the migration does it, through its `new_` copy.
- */
+/** The real DDL and indexes for tables, for fixtures that still hand-write other domains in one script. */
 export function migratedTableSql(...tables: string[]): string {
   const migrations = readdirSync(migrationsRoot)
     .filter((name) => /^\d/.test(name))
@@ -123,10 +120,8 @@ export function migratedTableSql(...tables: string[]): string {
     .split(/;\s*\n/)
     .filter((statement) => {
       const table =
-        /CREATE TABLE "(?:new_)?(\w+)"/.exec(statement)?.[1] ??
-        /ALTER TABLE "(?:new_)?(\w+)"/.exec(statement)?.[1] ??
-        /INSERT INTO "new_(\w+)"/.exec(statement)?.[1] ??
-        /DROP TABLE "(\w+)"/.exec(statement)?.[1] ??
+        /CREATE TABLE "(\w+)"/.exec(statement)?.[1] ??
+        /ALTER TABLE "(\w+)"/.exec(statement)?.[1] ??
         /CREATE (?:UNIQUE )?INDEX "\w+" ON "(\w+)"/.exec(statement)?.[1];
       return table !== undefined && tables.includes(table);
     })

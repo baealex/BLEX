@@ -1112,8 +1112,8 @@ test('imports the 3.14 post domain with merged settings, keys, and counters', as
       { id: 23, postId: 5, token: 'share-token', label: 'Link', isPaused: 1 },
     );
     assert.deepEqual(
-      { ...imported.prepare('SELECT * FROM PostShareDailyCount').get() },
-      { linkId: 23, day: Date.UTC(2024, 1, 4), source: '', clicks: 9 },
+      { ...imported.prepare('SELECT * FROM PostShareLinkDailyVisit').get() },
+      { linkId: 23, day: Date.UTC(2024, 1, 4), source: '', count: 9 },
     );
     for (const [table, seq] of [
       ['Post', 90],

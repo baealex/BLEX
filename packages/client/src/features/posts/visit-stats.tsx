@@ -36,12 +36,12 @@ function SourceRow({
 }
 
 /**
- * A share link's readers: totals by period, a bar for each of the last 30 days, and the sites they came from.
- * Post share links and shared work logs both count this way, so they show it the same way.
+ * Visits to a post or a share link: totals by period, a bar for each of the last 30 days, and where readers came
+ * from. Posts, their share links, and shared work logs all count by day and source, so they show it the same way.
  */
-export function ShareVisits({ visits }: { visits: VisitStats }) {
+export function VisitStatsPanel({ visits, emptyText }: { visits: VisitStats; emptyText: string }) {
     if (visits.total === 0) {
-        return <p className="text-sm text-content-hint">{ui('No one has opened this link yet.')}</p>;
+        return <p className="text-sm text-content-hint">{emptyText}</p>;
     }
     const busiest = visits.daily.reduce((top, day) => (day.count > top.count ? day : top), visits.daily[0]);
     const periods = [

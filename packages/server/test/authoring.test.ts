@@ -33,7 +33,7 @@ const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString().repl
 database.exec(`
   ${migratedTableSql(...accountTables)}
   ${migratedTableSql('Series')}
-${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareDailyCount', 'ScheduledPublication')}
+${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareLinkDailyVisit', 'PostDailyVisit', 'ScheduledPublication')}
 
 
 

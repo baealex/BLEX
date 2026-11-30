@@ -67,7 +67,7 @@ function send(app: App, ticket: ViewTicket | null, headers: Record<string, strin
 
 function rows(fixture: Fixture, table: string) {
   return fixture.db
-    .prepare(`SELECT source, views FROM "${table}" ORDER BY source`)
+    .prepare(`SELECT source, count FROM "${table}" ORDER BY source`)
     .all()
     .map((row) => ({ ...row }));
 }
@@ -95,14 +95,14 @@ test('a post counts a reader once they stay, under where they came from, and nev
       ['post:writer/first-post', siteDayLabel()],
       'the browser remembers the post by its address, for the day the ticket counts',
     );
-    assert.deepEqual(rows(fixture, 'PostDailyView'), [], 'opening the page writes nothing');
+    assert.deepEqual(rows(fixture, 'PostDailyVisit'), [], 'opening the page writes nothing');
 
     assert.equal((await send(app, fromNews.ticket)).statusCode, 400, 'a ticket sent at once is refused');
     wait();
     assert.equal((await send(app, fromNews.ticket, { origin: 'https://elsewhere.example' })).statusCode, 403);
     assert.equal((await send(app, fromNews.ticket)).statusCode, 204);
     assert.equal((await send(app, fromNews.ticket)).statusCode, 204, 'a ticket sent again is answered, not counted');
-    assert.deepEqual(rows(fixture, 'PostDailyView'), [{ source: 'news.example.com', views: 1 }]);
+    assert.deepEqual(rows(fixture, 'PostDailyVisit'), [{ source: 'news.example.com', count: 1 }]);
 
     const fromSite = await ticketFor(app, postPath, postData, { referer: `${testSiteUrl.origin}/@writer` });
     const signedIn = await ticketFor(app, postPath, postData, signIn(fixture.db, 2));
@@ -111,11 +111,11 @@ test('a post counts a reader once they stay, under where they came from, and nev
     for (const ticket of [fromSite.ticket, signedIn.ticket]) assert.equal((await send(app, ticket)).statusCode, 204);
     assert.equal((await send(app, authorLater.ticket, author)).statusCode, 204);
     assert.deepEqual(
-      rows(fixture, 'PostDailyView'),
+      rows(fixture, 'PostDailyVisit'),
       [
-        { source: '', views: 1 },
-        { source: '@site', views: 1 },
-        { source: 'news.example.com', views: 1 },
+        { source: '', count: 1 },
+        { source: '@site', count: 1 },
+        { source: 'news.example.com', count: 1 },
       ],
       'readers from the site count apart, and the author signed in before sending does not count',
     );
@@ -124,7 +124,24 @@ test('a post counts a reader once they stay, under where they came from, and nev
     fixture.db.prepare('UPDATE "Post" SET isHidden = 1 WHERE id = 10').run();
     wait();
     assert.equal((await send(app, beforeHiding.ticket)).statusCode, 204);
-    assert.equal(rows(fixture, 'PostDailyView').length, 3, 'a post hidden meanwhile counts no more views');
+    assert.equal(rows(fixture, 'PostDailyVisit').length, 3, 'a post hidden meanwhile counts no more views');
+
+    // The author's post list shows each post's views, and its stats keep them while the post is hidden.
+    const list = JSON.parse((await app.inject({ url: '/v1/setting/posts', headers: author })).body);
+    assert.deepEqual(
+      list.body.posts.map(({ url, countViews }: { url: string; countViews: number }) => [url, countViews]),
+      [['first-post', 3]],
+    );
+    const statsPath = '/v1/users/@writer/posts/first-post/views';
+    const stats = JSON.parse((await app.inject({ url: statsPath, headers: author })).body);
+    assert.deepEqual(
+      [stats.body.visits.total, stats.body.visits.internal, stats.body.visits.direct, stats.body.visits.sources],
+      [3, 1, 1, [{ source: 'news.example.com', count: 1 }]],
+    );
+    assert.equal(stats.body.visits.daily.at(-1).count, 3);
+    const stranger = await app.inject({ url: statsPath, headers: signIn(fixture.db, 2) });
+    assert.equal(stranger.statusCode, 404, "another writer cannot see someone else's views");
+    assert.equal(JSON.parse((await app.inject({ url: statsPath })).body).status, 'ERROR');
   });
 });
 
@@ -148,7 +165,7 @@ test('a shared work log counts readers once they stay, and pages through it as o
 
     wait();
     assert.equal((await send(app, opened.ticket)).statusCode, 204);
-    assert.deepEqual(rows(fixture, 'WorkLogShareDailyView'), [{ source: 'example.com', views: 1 }]);
+    assert.deepEqual(rows(fixture, 'WorkLogShareDailyVisit'), [{ source: 'example.com', count: 1 }]);
 
     const detail = await app.inject({ url: '/work-logs/1/', headers: owner });
     const [share] = pageData(detail.body, logData).shares as Array<{
@@ -162,16 +179,16 @@ test('a shared work log counts readers once they stay, and pages through it as o
 
     const today = storedDay(siteDayLabel()).getTime();
     for (let index = 0; index < 49; index += 1)
-      insertRow(fixture.db, 'WorkLogShareDailyView', { shareId: 1, day: today, source: `forged${index}.example` });
+      insertRow(fixture.db, 'WorkLogShareDailyVisit', { shareId: 1, day: today, source: `forged${index}.example` });
     const late = await ticketFor(app, sharePath, logData, { referer: 'https://late.example/' });
     wait();
     await send(app, late.ticket);
     assert.deepEqual(
       fixture.db
-        .prepare("SELECT source, views FROM WorkLogShareDailyView WHERE source IN ('', 'late.example')")
+        .prepare("SELECT source, count FROM WorkLogShareDailyVisit WHERE source IN ('', 'late.example')")
         .all()
         .map((row) => ({ ...row })),
-      [{ source: '', views: 1 }],
+      [{ source: '', count: 1 }],
       'past 50 sources in a day, a new host counts as unknown',
     );
   });

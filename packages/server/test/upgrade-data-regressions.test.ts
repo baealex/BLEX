@@ -72,7 +72,8 @@ test('permanently deletes a Django-era trashed post with the rows Django cascade
     insertRow(db, 'PostLike', { postId: 10, userId: 2 });
     insertRow(db, 'PinnedPost', { postId: 10, userId: 1 });
     insertRow(db, 'PostShareLink', { id: 1, postId: 10, token: 'a'.repeat(22) });
-    insertRow(db, 'PostShareDailyCount', { linkId: 1, day: '2026-01-01', clicks: 1 });
+    insertRow(db, 'PostShareLinkDailyVisit', { linkId: 1, day: '2026-01-01', count: 1 });
+    insertRow(db, 'PostDailyVisit', { postId: 10, day: '2026-01-01', count: 1 });
     insertRow(db, 'PostRevision', { id: 1, postId: 10, type: 'edit' });
     insertRow(db, 'PostRevision', { id: 2, postId: 10, type: 'restore', restoredFromId: 1 });
     insertRow(db, 'PostRevision', { id: 3, postId: 11, type: 'restore', restoredFromId: 2 });
@@ -96,7 +97,8 @@ test('permanently deletes a Django-era trashed post with the rows Django cascade
     }
     assert.equal(fixture.count('Comment', 'id IN (4, 5)'), 0);
     assert.equal(fixture.count('CommentLike', 'commentId IN (2, 5)'), 0);
-    assert.equal(fixture.count('PostShareDailyCount', 'linkId = 1'), 0);
+    assert.equal(fixture.count('PostShareLinkDailyVisit', 'linkId = 1'), 0);
+    assert.equal(fixture.count('PostDailyVisit', 'postId = 10'), 0);
     assert.equal(fixture.count('_PostToTag', 'A = 10'), 0);
     assert.equal(fixture.count('Comment', 'id = 3'), 1);
     assert.equal(fixture.count('CommentLike', 'commentId = 3'), 1);
