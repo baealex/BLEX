@@ -98,13 +98,17 @@ test('a shared work log counts reader visits for its owner, by the site they cam
       for (let index = 0; index < 47; index += 1)
         insertRow(fixture.db, 'WorkLogShareDailyView', { shareId: 1, day: today, source: `forged${index}.example` });
       await app.inject({ url: sharePath, headers: { referer: 'https://late.example/' } });
+      await app.inject({ url: sharePath, headers: { referer: 'https://example.com/' } });
       const late = fixture.db.prepare(
-        "SELECT source, views FROM WorkLogShareDailyView WHERE source IN ('', 'late.example')",
+        "SELECT source, views FROM WorkLogShareDailyView WHERE source IN ('', 'late.example', 'example.com') ORDER BY source",
       );
       assert.deepEqual(
         late.all().map((row) => ({ ...row })),
-        [{ source: '', views: 3 }],
-        'past 50 hosts in a day, a new host counts as unknown',
+        [
+          { source: '', views: 3 },
+          { source: 'example.com', views: 3 },
+        ],
+        'past 50 hosts in a day, a new host counts as unknown while a counted one keeps counting',
       );
     });
   } finally {

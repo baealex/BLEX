@@ -115,6 +115,8 @@ test('post management pages list their data by hand and leave revision content i
     assert.ok(timelapse.body.includes('draft_frame_marker'));
 
     await app.inject({ url: '/r/abc234', headers: { referer: 'https://news.example.com/item?id=1' } });
+    const ownClick = await app.inject({ url: '/r/abc234', headers: author });
+    assert.equal(ownClick.statusCode, 302, "the author's own click still opens the post, without counting");
     const shares = await app.inject({ url: '/@writer/kept/share-links', headers: author });
     assert.equal(shares.statusCode, 200);
     const links = pageData(shares.body);

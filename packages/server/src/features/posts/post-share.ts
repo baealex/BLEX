@@ -120,25 +120,37 @@ function sharePage(
   return renderPage('@{$username}/{$slug}/share-links', { title, postPath, error, create, action, csrf, links });
 }
 
+/** Counts a click under the site the reader came from, unless the author is trying their own link. */
+async function countClick(
+  db: PrismaClient,
+  linkId: number,
+  authorId: number,
+  request: FastifyRequest,
+  options: ShareOptions,
+): Promise<void> {
+  if ((await options.currentUser(request))?.id === authorId) return;
+  const day = storedDay(siteDayLabel());
+  const today = await db.postShareDailyCount.findMany({ where: { linkId, day }, select: { source: true } });
+  const source = visitSource(request.headers.referer, new Set(today.map((row) => row.source)));
+  await db.postShareDailyCount.upsert({
+    where: { linkId_day_source: { linkId, day, source } },
+    create: { linkId, day, source, clicks: 1 },
+    update: { clicks: { increment: 1 } },
+  });
+}
+
 export function registerPostShare(app: FastifyInstance, db: PrismaClient, options: ShareOptions) {
   app.get<{ Params: { token: string } }>('/r/:token', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store');
     if (!/^[\w-]{1,22}$/.test(request.params.token)) return reply.code(404).send('Not found');
     const result = await db.postShareLink.findFirst({
       where: { token: request.params.token, isPaused: false, post: publicPostWhere() },
-      select: { id: true, post: { select: { slug: true, author: { select: { username: true } } } } },
+      select: { id: true, post: { select: { slug: true, authorId: true, author: { select: { username: true } } } } },
     });
     if (!result) return reply.code(404).send('Not found');
     if (options.writable && request.method === 'GET' && !isPreviewRequest(request)) {
       try {
-        const day = storedDay(siteDayLabel());
-        const sourcesToday = await db.postShareDailyCount.count({ where: { linkId: result.id, day } });
-        const source = visitSource(request.headers.referer, sourcesToday);
-        await db.postShareDailyCount.upsert({
-          where: { linkId_day_source: { linkId: result.id, day, source } },
-          create: { linkId: result.id, day, source, clicks: 1 },
-          update: { clicks: { increment: 1 } },
-        });
+        await countClick(db, result.id, result.post.authorId, request, options);
       } catch {
         request.log.warn('Could not count a share link visit');
       }

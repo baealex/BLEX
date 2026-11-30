@@ -21,14 +21,15 @@ export function isPreviewRequest(request: FastifyRequest): boolean {
 /**
  * The host a reader followed the link from, such as `news.ycombinator.com`, or empty without a usable referrer.
  * Only the host is kept: the page itself may be private to whoever posted the link. Anyone can send any
- * referrer, so once a link has counted `sourcesPerDay` hosts in a day, its later visits that day count as unknown.
+ * referrer, so once a link has counted `sourcesPerDay` sources in a day, a new host counts as unknown that day,
+ * while the hosts already counted keep their visits.
  */
-export function visitSource(referer: string | undefined, sourcesToday: number): string {
-  if (sourcesToday >= sourcesPerDay) return '';
+export function visitSource(referer: string | undefined, sourcesToday: ReadonlySet<string>): string {
   const referrer = URL.parse(referer ?? '');
   if (!referrer || !sourceProtocols.has(referrer.protocol)) return '';
   const host = referrer.hostname.toLowerCase().replace(/^www\./, '');
-  return host.length <= sourceLimit && /^[a-z0-9.-]+$/.test(host) ? host : '';
+  if (host.length > sourceLimit || !/^[a-z0-9.-]+$/.test(host)) return '';
+  return sourcesToday.has(host) || sourcesToday.size < sourcesPerDay ? host : '';
 }
 
 function dayBefore(label: string, days: number): string {

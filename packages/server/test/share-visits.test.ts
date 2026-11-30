@@ -5,15 +5,23 @@ import { visitSource, visitStatsFor, visitWindowStart } from '../src/platform/sh
 const day = (label: string) => new Date(`${label}T00:00:00.000Z`);
 
 test('a visit keeps only the host it came from, up to a daily limit of hosts per link', () => {
-  assert.equal(visitSource('https://www.News.example.com/item?id=1', 0), 'news.example.com');
-  assert.equal(visitSource('android-app://com.google.android.gm/', 0), 'com.google.android.gm');
-  assert.equal(visitSource(undefined, 0), '');
-  assert.equal(visitSource('not a url', 0), '');
-  assert.equal(visitSource('file:///home/reader/notes.html', 0), '');
-  assert.equal(visitSource('http://[::1]:8080/', 0), '');
-  assert.equal(visitSource(`https://${'a'.repeat(120)}.example.com/`, 0), '');
-  assert.equal(visitSource('https://forged.example/', 49), 'forged.example');
-  assert.equal(visitSource('https://forged.example/', 50), '', 'forged referrers cannot add rows without end');
+  const none = new Set<string>();
+  assert.equal(visitSource('https://www.News.example.com/item?id=1', none), 'news.example.com');
+  assert.equal(visitSource('android-app://com.google.android.gm/', none), 'com.google.android.gm');
+  assert.equal(visitSource(undefined, none), '');
+  assert.equal(visitSource('not a url', none), '');
+  assert.equal(visitSource('file:///home/reader/notes.html', none), '');
+  assert.equal(visitSource('http://[::1]:8080/', none), '');
+  assert.equal(visitSource(`https://${'a'.repeat(120)}.example.com/`, none), '');
+
+  const hosts = (count: number) => new Set(Array.from({ length: count }, (_, index) => `forged${index}.example`));
+  assert.equal(visitSource('https://forged.example/', hosts(49)), 'forged.example');
+  assert.equal(visitSource('https://forged.example/', hosts(50)), '', 'forged referrers cannot add rows without end');
+  assert.equal(
+    visitSource('https://forged7.example/', hosts(50)),
+    'forged7.example',
+    'a host already counted keeps counting',
+  );
 });
 
 test('visits are summed by period and source for each link, in the order asked', () => {

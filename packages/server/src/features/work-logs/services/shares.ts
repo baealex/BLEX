@@ -84,8 +84,8 @@ export async function readShares(db: PrismaClient, logId: number, page: number):
 /** Counts one reader's visit to the shared page on the site's calendar day, under the host they came from. */
 export async function countShareView(db: PrismaClient, shareId: number, referer: string | undefined): Promise<void> {
   const day = storedDay(siteDayLabel());
-  const sourcesToday = await db.workLogShareDailyView.count({ where: { shareId, day } });
-  const source = visitSource(referer, sourcesToday);
+  const today = await db.workLogShareDailyView.findMany({ where: { shareId, day }, select: { source: true } });
+  const source = visitSource(referer, new Set(today.map((row) => row.source)));
   await db.workLogShareDailyView.upsert({
     where: { shareId_day_source: { shareId, day, source } },
     create: { shareId, day, source, views: 1 },
