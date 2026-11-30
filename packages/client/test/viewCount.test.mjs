@@ -51,7 +51,11 @@ function fakePage({ visible = true, stored = null, accepts = true } = {}) {
                 page.watchers = null;
             };
         },
-        storage: { getItem: (key) => page.store.get(key) ?? null, setItem: (key, value) => page.store.set(key, value) },
+        storage: {
+            getItem: (key) => page.store.get(key) ?? null,
+            setItem: (key, value) => page.store.set(key, value),
+            removeItem: (key) => page.store.delete(key)
+        },
         async send(ticket) {
             page.sent.push(ticket);
             return accepts;
@@ -129,4 +133,24 @@ test('a broken record in storage counts as nothing counted', async () => {
     await page.wait(readingMs);
     assert.deepEqual(page.sent, ['ticket-for-post:writer/broken']);
     assert.deepEqual(page.counted('2026-12-01'), ['post:writer/broken']);
+});
+
+test("an earlier day's record is dropped as soon as a page opens, even one the reader leaves at once", () => {
+    const page = fakePage({ stored: { day: '2026-11-30', keys: ['post:writer/old'] } });
+    const stop = countView(view('post:writer/new-day', '2026-12-01'), page.environment);
+    stop();
+    assert.equal(page.store.has(countedViewsKey), false);
+
+    const yesterdayTab = fakePage({ stored: { day: '2026-12-02', keys: ['post:writer/today'] } });
+    countView(view('post:writer/yesterday-tab', '2026-12-01'), yesterdayTab.environment)();
+    assert.deepEqual(
+        yesterdayTab.counted('2026-12-02'),
+        ['post:writer/today'],
+        "a tab left open since yesterday keeps today's record"
+    );
+
+    const broken = fakePage();
+    broken.store.set(countedViewsKey, '{not json');
+    countView(view('post:writer/broken-record'), broken.environment)();
+    assert.equal(broken.store.has(countedViewsKey), false);
 });

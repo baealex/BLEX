@@ -2,7 +2,7 @@ import type { ViewTicket } from '@blex/contracts/visits';
 
 /** How long a page must be on screen, in total, before it counts. The server holds the ticket to the same time. */
 export const readingMs = 10_000;
-/** The only thing kept in the browser: which pages counted today, cleared when the day changes. */
+/** The only thing kept in the browser: which pages counted today, dropped once a page opens on a later day. */
 export const countedViewsKey = 'blex-counted-views';
 const keptKeys = 500;
 
@@ -14,7 +14,7 @@ export interface ViewCountEnvironment {
     clearTimer: (id: number) => void;
     /** Calls `shown` and `hidden` as the page comes on and off screen, until the returned function is called. */
     watch: (shown: () => void, hidden: () => void) => () => void;
-    storage: Pick<Storage, 'getItem' | 'setItem'> | null;
+    storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
     /** Whether the server took the ticket. */
     send: (ticket: string) => Promise<boolean>;
 }
@@ -31,6 +31,24 @@ function countedToday(storage: ViewCountEnvironment['storage'], day: string): st
         return record.keys.filter((key): key is string => typeof key === 'string');
     } catch {
         return [];
+    }
+}
+
+/** Drops an earlier day's record, or one this code cannot read, as soon as a page opens on a later day. */
+function forgetEarlierDays(storage: ViewCountEnvironment['storage'], day: string): void {
+    try {
+        const stored = storage?.getItem(countedViewsKey);
+        if (stored === null || stored === undefined) return;
+        let recordDay: unknown;
+        try {
+            recordDay = (JSON.parse(stored) as { day?: unknown } | null)?.day;
+        } catch {
+            recordDay = undefined;
+        }
+        // A tab left open since yesterday keeps today's record.
+        if (typeof recordDay !== 'string' || recordDay < day) storage?.removeItem(countedViewsKey);
+    } catch {
+        // Blocked storage keeps nothing to drop.
     }
 }
 
@@ -93,6 +111,7 @@ function browserEnvironment(): ViewCountEnvironment {
 export function countView(view: ViewTicket, environment: ViewCountEnvironment = browserEnvironment()): () => void {
     const { storage } = environment;
     const here = `${view.day}|${view.key}`;
+    forgetEarlierDays(storage, view.day);
     if (countedHere.has(here) || countedToday(storage, view.day).includes(view.key)) return () => undefined;
 
     let shownFor = 0;
