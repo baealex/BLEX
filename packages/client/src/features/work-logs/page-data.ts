@@ -7,6 +7,7 @@ import type {
     WorkLogIndexProps,
     WorkLogSharedProps
 } from '@blex/contracts/work-logs';
+import type { VisitStats } from '@blex/contracts/visits';
 import { koreanDate, koreanDateTime } from '../../lib/date-format';
 import { avatarUrl, mediaUrl } from '../discovery/view-helpers';
 import { publicPostPath } from '../posts/paths';
@@ -58,7 +59,7 @@ export interface WorkLogDetailData extends WorkLogPageBase {
     selector: Array<{ id: number; checked: boolean }>;
     savedSelection: string;
     selectedCount: number;
-    shares: Array<{ token: string; views: number }>;
+    shares: Array<{ token: string; visits: VisitStats }>;
     timelineLinks: PagerView;
     shareLinks: PagerView;
     timelinePage: number;
@@ -216,7 +217,7 @@ export function createDetailData(props: WorkLogDetailProps): WorkLogDetailData {
             .sort((a, b) => a - b)
             .join(','),
         selectedCount: props.selectedIds.length,
-        shares: props.shares.map(({ token, views }) => ({ token, views })),
+        shares: props.shares.map(({ token, visits }) => ({ token, visits })),
         timelineLinks: pager(props.timelineLinks),
         shareLinks: pager(props.shareLinks),
         timelinePage: props.timelinePage,

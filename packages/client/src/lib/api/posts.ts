@@ -1,3 +1,4 @@
+import type { VisitStats } from '@blex/contracts/visits';
 import { http, type Response } from '../http.module';
 
 export interface Post {
@@ -72,6 +73,7 @@ export interface PostShareLink {
     isPaused: boolean;
     recentClicks: number;
     totalClicks: number;
+    visits: VisitStats;
 }
 
 interface PostShareLinksResponse {

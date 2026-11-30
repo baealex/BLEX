@@ -1,3 +1,4 @@
+import type { VisitStats } from './visits.js';
 import type { HeaderViewer, SiteHeaderProps } from './views.js';
 
 export interface WorkLogView {
@@ -23,9 +24,9 @@ export interface WorkLogShareView {
     createdAt: string;
 }
 
-/** What the owner sees about a link: visits to its first page. */
+/** What the owner sees about a link: readers who opened its first page. */
 export interface WorkLogShareStats extends WorkLogShareView {
-    views: number;
+    visits: VisitStats;
 }
 
 /** The writer under a shared log, with their newest public posts. */

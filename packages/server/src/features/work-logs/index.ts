@@ -4,7 +4,7 @@ import multipart from '@fastify/multipart';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { renderPage } from '../../platform/views.js';
-import { isPreviewRequest } from '../../platform/preview-request.js';
+import { isPreviewRequest, visitSource } from '../../platform/share-visits.js';
 import { displayPage, pageChrome, pageLinks, renderDetailPage } from './detail-page.js';
 import { readShareAuthor } from './services/share-author.js';
 import {
@@ -408,7 +408,7 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
       // Like share link clicks, every visit to the first page counts, except previews, prefetches, and the owner's.
       if (options.writable !== false && page === 1 && user?.id !== share.ownerId && !isPreviewRequest(request)) {
         try {
-          await countShareView(db, share.id);
+          await countShareView(db, share.id, visitSource(request));
         } catch {
           request.log.warn('Could not count a shared work log visit');
         }

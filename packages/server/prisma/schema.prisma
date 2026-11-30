@@ -428,14 +428,16 @@ model PostShareLink {
   @@index([postId])
 }
 
+/// Clicks on a share link, by the site's calendar day and the referring host ("" when the reader came without one).
 model PostShareDailyCount {
   linkId Int
   day    DateTime
+  source String   @default("")
   clicks Int      @default(0)
 
   link PostShareLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
-  @@id([linkId, day])
+  @@id([linkId, day, source])
 }
 
 model ScheduledPublication {
@@ -794,12 +796,14 @@ model WorkLogShare {
   @@index([logId])
 }
 
+/// Readers opening a shared work log, by the site's calendar day and the referring host ("" when the reader came without one).
 model WorkLogShareDailyView {
   shareId Int
   day     DateTime
+  source  String   @default("")
   views   Int      @default(0)
 
   share WorkLogShare @relation(fields: [shareId], references: [id], onDelete: Cascade)
 
-  @@id([shareId, day])
+  @@id([shareId, day, source])
 }

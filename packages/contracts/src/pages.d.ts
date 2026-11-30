@@ -1,6 +1,7 @@
 import type { DeveloperCommands } from './developer-api.js';
 import type { CommentPayload, ReaderAuthorHeader, ReaderPostLikeState, ReaderPostView } from './engagement.js';
 import type { HeaderViewer, LoginModel } from './views.js';
+import type { VisitStats } from './visits.js';
 import type { WorkLogDeleteProps, WorkLogDetailProps, WorkLogIndexProps, WorkLogSharedProps } from './work-logs.js';
 import type {
     AuthorRow,
@@ -355,6 +356,7 @@ export interface PageProps {
             isPaused: boolean;
             recentClicks: number;
             totalClicks: number;
+            visits: VisitStats;
         }>;
     };
     '@{$username}/{$slug}/index': {

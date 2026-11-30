@@ -100,10 +100,15 @@ test('work log pages list their data by hand and leave what the writer wrote in 
       (log.timeline as Array<{ id: number }>).map(({ id }) => id),
       [21, 22],
     );
+    const shares = log.shares as Array<{ token: string; visits: { total: number; daily: unknown[] } }>;
     assert.deepEqual(
-      log.shares,
-      [{ token: shareToken, views: 0 }],
+      shares.map((share) => Object.keys(share)),
+      [['token', 'visits']],
       'share links appear by the token their links show, with their visits and no headline',
+    );
+    assert.deepEqual(
+      shares.map(({ token, visits }) => [token, visits.total, visits.daily.length]),
+      [[shareToken, 0, 30]],
     );
     assert.ok(detail.body.includes('entry_text_marker') && detail.body.includes('share_headline_marker'));
 

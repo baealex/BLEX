@@ -1,4 +1,5 @@
 import type { PageProps } from '@blex/contracts/pages';
+import type { VisitStats } from '@blex/contracts/visits';
 
 type RevisionsProps = PageProps['@{$username}/{$slug}/revisions'];
 type TimelapseProps = PageProps['@{$username}/{$slug}/timelapse'];
@@ -53,6 +54,7 @@ export interface ShareLinksPageData {
         isPaused: boolean;
         recentClicks: number;
         totalClicks: number;
+        visits: VisitStats;
     }>;
 }
 
@@ -124,13 +126,14 @@ export function createShareLinksPageData(model: ShareLinksProps): ShareLinksPage
         create: model.create,
         action: model.action,
         csrfToken: model.csrf,
-        links: model.links.map(({ id, label, url, isPaused, recentClicks, totalClicks }) => ({
+        links: model.links.map(({ id, label, url, isPaused, recentClicks, totalClicks, visits }) => ({
             id,
             label,
             url,
             isPaused,
             recentClicks,
-            totalClicks
+            totalClicks,
+            visits
         }))
     };
 }

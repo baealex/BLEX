@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { Copy } from '~/ui/icons';
+import { ChevronDown, Copy } from '~/ui/icons';
+import { ShareVisits } from '~/features/posts/share-visits';
 
 import { Button, Input, Modal } from '~/components/shared';
 import { createPostShareLink, getPostShareLinks, updatePostShareLink, type PostShareLink } from '~/lib/api/posts';
@@ -254,26 +255,37 @@ export const PostShareLinksDialog = ({ username, postUrl, postTitle, onClose }: 
                                         <p dir="ltr" className="select-all break-all text-xs text-content-secondary">
                                             {link.url}
                                         </p>
-                                        <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums">
-                                            <div className="flex gap-2">
-                                                <dt className="text-content-secondary">
-                                                    <Trans id="settings.posts.share_links.recent">Last 7 days</Trans>
-                                                </dt>
-                                                <dd className="font-medium text-content">
-                                                    {i18n.number(link.recentClicks)}
-                                                </dd>
+                                        <details className="group">
+                                            <summary className="flex min-h-9 cursor-pointer list-none flex-wrap items-center gap-x-6 gap-y-1 text-sm tabular-nums">
+                                                <span className="flex gap-2">
+                                                    <span className="text-content-secondary">
+                                                        <Trans id="settings.posts.share_links.recent">
+                                                            Last 7 days
+                                                        </Trans>
+                                                    </span>
+                                                    <span className="font-medium text-content">
+                                                        {i18n.number(link.recentClicks)}
+                                                    </span>
+                                                </span>
+                                                <span className="flex items-center gap-2">
+                                                    <span className="text-content-secondary">
+                                                        <Trans id="settings.posts.share_links.total">
+                                                            Total estimated clicks
+                                                        </Trans>
+                                                    </span>
+                                                    <span className="font-medium text-content">
+                                                        {i18n.number(link.totalClicks)}
+                                                    </span>
+                                                    <ChevronDown
+                                                        aria-hidden
+                                                        className="h-3.5 w-3.5 text-content-hint transition-transform group-open:rotate-180"
+                                                    />
+                                                </span>
+                                            </summary>
+                                            <div className="mt-3 border-t border-line pt-4">
+                                                <ShareVisits visits={link.visits} />
                                             </div>
-                                            <div className="flex gap-2">
-                                                <dt className="text-content-secondary">
-                                                    <Trans id="settings.posts.share_links.total">
-                                                        Total estimated clicks
-                                                    </Trans>
-                                                </dt>
-                                                <dd className="font-medium text-content">
-                                                    {i18n.number(link.totalClicks)}
-                                                </dd>
-                                            </div>
-                                        </dl>
+                                        </details>
                                         <div className="flex flex-wrap gap-1">
                                             <Button
                                                 size="sm"

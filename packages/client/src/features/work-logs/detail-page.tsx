@@ -1,6 +1,7 @@
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { SiteIcon } from '../../appearance/icons.js';
 import { ui } from '../../i18n/public-ui.js';
+import { ShareVisits } from '../posts/share-visits.js';
 import { pageFields } from './fields';
 import type { WorkLogDetailData, WorkLogDetailText } from './page-data';
 import { CsrfInput, Pager, pagerButton, primaryButton, textOf, WorkLogMain, WorkLogMedia } from './page-parts';
@@ -303,18 +304,13 @@ export function WorkLogDetailPage({ data, text }: { data: WorkLogDetailData; tex
                                 </h2>
                                 <ul className="mt-3 divide-y divide-line border-y border-line">
                                     {data.shares.map((share, index) => (
-                                        <li key={share.token} className="flex items-center justify-between gap-2">
+                                        <li key={share.token} className="flex flex-wrap items-center gap-x-2">
                                             <a
                                                 href={`/work-logs/share/${share.token}/`}
-                                                className="min-w-0 break-words py-3 text-sm hover:underline"
+                                                className="min-w-0 flex-1 break-words pt-3 text-sm hover:underline"
                                             >
                                                 {text.shareHeadlines[index]}
                                             </a>
-                                            <span className="ms-auto whitespace-nowrap text-xs text-content-hint tabular-nums">
-                                                {ui('{value0, plural, one{# view} other{# views}}', {
-                                                    value0: share.views
-                                                })}
-                                            </span>
                                             <form
                                                 method="post"
                                                 action={`/work-logs/${logId}/share/${share.token}/revoke/`}
@@ -327,6 +323,21 @@ export function WorkLogDetailPage({ data, text }: { data: WorkLogDetailData; tex
                                                     {ui('Stop sharing')}
                                                 </button>
                                             </form>
+                                            <details className="group w-full pb-3">
+                                                <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-xs text-content-hint tabular-nums transition-colors hover:text-content">
+                                                    {ui(
+                                                        '{total, plural, one{# view} other{# views}} · {recent} in the last 7 days',
+                                                        { total: share.visits.total, recent: share.visits.last7Days }
+                                                    )}
+                                                    <SiteIcon
+                                                        name="chevron-down"
+                                                        className="size-3.5 transition-transform group-open:rotate-180"
+                                                    />
+                                                </summary>
+                                                <div className="mt-2 rounded-xl border border-line p-4">
+                                                    <ShareVisits visits={share.visits} />
+                                                </div>
+                                            </details>
                                         </li>
                                     ))}
                                 </ul>

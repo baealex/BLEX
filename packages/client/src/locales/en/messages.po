@@ -231,7 +231,7 @@ msgstr "Apply"
 #: src/features/settings/forms/FormsSetting.tsx:320
 #: src/features/settings/layout/WebhookChannelManager.tsx:502
 #: src/features/settings/pinned-posts/components/AddPinnedPostModal.tsx:221
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:230
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:231
 #: src/features/settings/shared/NoticeSettingBase.tsx:409
 #: src/features/settings/users/MemberActions.tsx:309
 msgid "common.cancel"
@@ -376,7 +376,7 @@ msgstr "Load more"
 #: src/features/settings/integrations/AdminIntegrationSetting.tsx:339
 #: src/features/settings/layout/SettingsLayout.tsx:23
 #: src/features/settings/layout/SettingsRoot.tsx:27
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:156
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:157
 msgid "common.loading"
 msgstr "Loading"
 
@@ -461,13 +461,13 @@ msgstr "Restore"
 #: src/features/editor/components/DraftsPanel.tsx:148
 #: src/features/editor/components/PostRevisionDialog.tsx:393
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:122
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:170
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:171
 msgid "common.retry"
 msgstr "Try again"
 
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/RegionalPreferencesSection.tsx:115
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:217
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:218
 msgid "common.save"
 msgstr "Save"
 
@@ -2140,13 +2140,18 @@ msgid "public.{minutes} min read"
 msgstr "{minutes} min read"
 
 #. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:328
+msgid "public.{total, plural, one{# view} other{# views}} · {recent} in the last 7 days"
+msgstr "{total, plural, one{# view} other{# views}} · {recent} in the last 7 days"
+
+#. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:184
 #: src/features/engagement/ui/comments.tsx:894
 msgid "public.{value0, plural, one{# comment} other{# comments}}"
 msgstr "{value0, plural, one{# comment} other{# comments}}"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:282
+#: src/features/work-logs/detail-page.tsx:283
 msgid "public.{value0, plural, one{# entry selected} other{# entries selected}}"
 msgstr "{value0, plural, one{# entry selected} other{# entries selected}}"
 
@@ -2159,6 +2164,11 @@ msgstr "{value0, plural, one{# entry} other{# entries}}"
 #: src/features/authors/author-overview-page.tsx:101
 msgid "public.{value0, plural, one{# notice} other{# notices}}"
 msgstr "{value0, plural, one{# notice} other{# notices}}"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:106
+msgid "public.{value0, plural, one{# other site} other{# other sites}}"
+msgstr "{value0, plural, one{# other site} other{# other sites}}"
 
 #. js-lingui-explicit-id
 #: src/features/authors/author-series-page.tsx:67
@@ -2175,11 +2185,6 @@ msgstr "{value0, plural, one{# person liked this post.} other{# people liked thi
 #: src/features/authors/author-series-detail-page.tsx:70
 msgid "public.{value0, plural, one{# post} other{# posts}}"
 msgstr "{value0, plural, one{# post} other{# posts}}"
-
-#. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:314
-msgid "public.{value0, plural, one{# view} other{# views}}"
-msgstr "{value0, plural, one{# view} other{# views}}"
 
 #. js-lingui-explicit-id
 #: src/features/posts/timelapse-page.tsx:22
@@ -2254,7 +2259,7 @@ msgid "public.Account"
 msgstr "Account"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:152
+#: src/appearance/shell.tsx:166
 msgid "public.Account menu"
 msgstr "Account menu"
 
@@ -2269,12 +2274,12 @@ msgid "public.Add a social link"
 msgstr "Add a social link"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:293
+#: src/features/work-logs/detail-page.tsx:294
 msgid "public.Add an entry before creating a share link."
 msgstr "Add an entry before creating a share link."
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:82
+#: src/features/work-logs/detail-page.tsx:83
 msgid "public.Add entry"
 msgstr "Add entry"
 
@@ -2305,6 +2310,11 @@ msgid "public.All tags"
 msgstr "All tags"
 
 #. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:57
+msgid "public.All time"
+msgstr "All time"
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/signup-page.tsx:130
 msgid "public.Already have an account?"
 msgstr "Already have an account?"
@@ -2315,12 +2325,12 @@ msgid "public.Annual activity"
 msgstr "Annual activity"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:243
+#: src/features/work-logs/detail-page.tsx:244
 msgid "public.Anyone with the link can view the selected entries."
 msgstr "Anyone with the link can view the selected entries."
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:231
+#: src/features/work-logs/detail-page.tsx:232
 msgid "public.Attachments"
 msgstr "Attachments"
 
@@ -2371,7 +2381,7 @@ msgid "public.Back to home"
 msgstr "Back to home"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:10
+#: src/features/posts/share-links-page.tsx:11
 #: src/routes/@{$username}/{$slug}/related.page.tsx:26
 msgid "public.Back to post"
 msgstr "Back to post"
@@ -2445,7 +2455,7 @@ msgid "public.Checking…"
 msgstr "Checking…"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:42
+#: src/features/work-logs/detail-page.tsx:43
 msgid "public.Choose file"
 msgstr "Choose file"
 
@@ -2460,7 +2470,7 @@ msgid "public.Clear search"
 msgstr "Clear search"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:245
+#: src/appearance/shell.tsx:259
 #: src/features/engagement/ui/telegram-hint.tsx:72
 msgid "public.Close"
 msgstr "Close"
@@ -2689,7 +2699,7 @@ msgid "public.Create an account on {value0}"
 msgstr "Create an account on {value0}"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:20
+#: src/features/posts/share-links-page.tsx:21
 msgid "public.Create link"
 msgstr "Create link"
 
@@ -2732,7 +2742,7 @@ msgstr "Delete comment"
 #. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:104
 #: src/features/work-logs/delete-page.tsx:12
-#: src/features/work-logs/detail-page.tsx:146
+#: src/features/work-logs/detail-page.tsx:147
 #: src/routes/work-logs/$id/delete.page.tsx:9
 msgid "public.Delete entry"
 msgstr "Delete entry"
@@ -2744,7 +2754,7 @@ msgstr "Delete this comment?"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/delete-page.tsx:12
-#: src/features/work-logs/detail-page.tsx:73
+#: src/features/work-logs/detail-page.tsx:74
 #: src/routes/work-logs/$id/delete.page.tsx:9
 msgid "public.Delete work log"
 msgstr "Delete work log"
@@ -2759,6 +2769,11 @@ msgstr "Deleted user"
 #: src/features/discovery/search-page.tsx:75
 msgid "public.Description"
 msgstr "Description"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:111
+msgid "public.Direct or unknown"
+msgstr "Direct or unknown"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/setup-page.tsx:60
@@ -2882,23 +2897,23 @@ msgid "public.Enter your username"
 msgstr "Enter your username"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:130
+#: src/features/work-logs/detail-page.tsx:131
 msgid "public.Entries"
 msgstr "Entries"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:215
-#: src/features/work-logs/detail-page.tsx:256
+#: src/features/work-logs/detail-page.tsx:216
+#: src/features/work-logs/detail-page.tsx:257
 msgid "public.Entries to share"
 msgstr "Entries to share"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:103
+#: src/features/work-logs/detail-page.tsx:104
 msgid "public.Entry content"
 msgstr "Entry content"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:92
+#: src/features/work-logs/detail-page.tsx:93
 msgid "public.Entry title"
 msgstr "Entry title"
 
@@ -2960,7 +2975,7 @@ msgid "public.How it was made"
 msgstr "How it was made"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:115
+#: src/features/work-logs/detail-page.tsx:116
 msgid "public.Image or video (up to 12 MB)"
 msgstr "Image or video (up to 12 MB)"
 
@@ -2981,7 +2996,17 @@ msgid "public.items"
 msgstr "items"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:29
+#: src/features/posts/share-visits.tsx:56
+msgid "public.Last 30 days"
+msgstr "Last 30 days"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:55
+msgid "public.Last 7 days"
+msgstr "Last 7 days"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-links-page.tsx:31
 msgid "public.Last 7 days: {recent, plural, one{# click} other{# clicks}} · Total: {total, plural, one{# click} other{# clicks}}"
 msgstr "Last 7 days: {recent, plural, one{# click} other{# clicks}} · Total: {total, plural, one{# click} other{# clicks}}"
 
@@ -3063,8 +3088,8 @@ msgid "public.Link for agents"
 msgstr "Link for agents"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:18
-#: src/features/posts/share-links-page.tsx:38
+#: src/features/posts/share-links-page.tsx:19
+#: src/features/posts/share-links-page.tsx:42
 msgid "public.Link name"
 msgstr "Link name"
 
@@ -3089,8 +3114,8 @@ msgid "public.Loading…"
 msgstr "Loading…"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:194
-#: src/appearance/shell.tsx:268
+#: src/appearance/shell.tsx:208
+#: src/appearance/shell.tsx:282
 #: src/features/auth/ui/login-form.tsx:155
 #: src/features/auth/ui/login-form.tsx:307
 #: src/features/auth/ui/signup-page.tsx:135
@@ -3098,7 +3123,7 @@ msgid "public.Log in"
 msgstr "Log in"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:118
+#: src/appearance/shell.tsx:132
 msgid "public.Log out"
 msgstr "Log out"
 
@@ -3125,13 +3150,13 @@ msgid "public.Markdown reference URL"
 msgstr "Markdown reference URL"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:223
-#: src/appearance/shell.tsx:242
+#: src/appearance/shell.tsx:237
+#: src/appearance/shell.tsx:256
 msgid "public.Menu"
 msgstr "Menu"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:206
+#: src/appearance/shell.tsx:220
 msgid "public.Mobile menu"
 msgstr "Mobile menu"
 
@@ -3168,8 +3193,8 @@ msgid "public.New password"
 msgstr "New password"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:97
-#: src/appearance/shell.tsx:161
+#: src/appearance/shell.tsx:111
+#: src/appearance/shell.tsx:175
 msgid "public.New post"
 msgstr "New post"
 
@@ -3236,6 +3261,11 @@ msgstr "No introduction yet"
 #: src/features/discovery/discovery-page.tsx:209
 msgid "public.No liked posts yet"
 msgstr "No liked posts yet"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:46
+msgid "public.No one has opened this link yet."
+msgstr "No one has opened this link yet."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:171
@@ -3326,6 +3356,11 @@ msgid "public.No title history"
 msgstr "No title history"
 
 #. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:78
+msgid "public.No visits in the last 30 days"
+msgstr "No visits in the last 30 days"
+
+#. js-lingui-explicit-id
 #: src/features/work-logs/index-page.tsx:75
 msgid "public.No work logs yet."
 msgstr "No work logs yet."
@@ -3341,7 +3376,7 @@ msgid "public.Notices"
 msgstr "Notices"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:213
+#: src/appearance/shell.tsx:227
 msgid "public.Notifications"
 msgstr "Notifications"
 
@@ -3399,7 +3434,7 @@ msgid "public.Password"
 msgstr "Password"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:48
+#: src/features/posts/share-links-page.tsx:52
 msgid "public.Pause"
 msgstr "Pause"
 
@@ -3445,7 +3480,7 @@ msgid "public.Preview"
 msgstr "Preview"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:251
+#: src/features/work-logs/detail-page.tsx:252
 #: src/features/work-logs/shared-page.tsx:135
 msgid "public.Preview shared page"
 msgstr "Preview shared page"
@@ -3463,7 +3498,7 @@ msgstr "Previous"
 
 #. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:11
-#: src/features/work-logs/detail-page.tsx:277
+#: src/features/work-logs/detail-page.tsx:278
 msgid "public.Previous entry"
 msgstr "Previous entry"
 
@@ -3485,7 +3520,7 @@ msgid "public.Previous post"
 msgstr "Previous post"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:86
+#: src/appearance/shell.tsx:100
 msgid "public.Profile"
 msgstr "Profile"
 
@@ -3523,7 +3558,7 @@ msgid "public.Reading time:"
 msgstr "Reading time:"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:266
+#: src/features/work-logs/detail-page.tsx:267
 msgid "public.Recent entries"
 msgstr "Recent entries"
 
@@ -3545,7 +3580,7 @@ msgid "public.Recommended posts"
 msgstr "Recommended posts"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:110
+#: src/features/work-logs/detail-page.tsx:111
 msgid "public.Record what you tried or learned today."
 msgstr "Record what you tried or learned today."
 
@@ -3621,7 +3656,7 @@ msgstr "Revisions"
 #: src/features/authors/about-editor.tsx:159
 #: src/features/authors/about-editor.tsx:218
 #: src/features/engagement/ui/comments.tsx:330
-#: src/features/posts/share-links-page.tsx:50
+#: src/features/posts/share-links-page.tsx:54
 msgid "public.Save"
 msgstr "Save"
 
@@ -3636,7 +3671,7 @@ msgid "public.Save draft"
 msgstr "Save draft"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:124
+#: src/features/work-logs/detail-page.tsx:125
 msgid "public.Save entry"
 msgstr "Save entry"
 
@@ -3651,7 +3686,7 @@ msgstr "Saving..."
 #. js-lingui-explicit-id
 #: src/appearance/quick-search.tsx:162
 #: src/appearance/quick-search.tsx:163
-#: src/appearance/shell.tsx:208
+#: src/appearance/shell.tsx:222
 #: src/features/authors/author-posts-page.tsx:28
 #: src/features/authors/author-series-page.tsx:28
 #: src/features/discovery/not-found-page.tsx:39
@@ -3704,7 +3739,7 @@ msgid "public.See how it was written"
 msgstr "See how it was written"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:176
+#: src/features/work-logs/detail-page.tsx:177
 msgid "public.Select entries to share"
 msgstr "Select entries to share"
 
@@ -3729,7 +3764,7 @@ msgid "public.Set up BLEX"
 msgstr "Set up BLEX"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:87
+#: src/appearance/shell.tsx:101
 #: src/features/settings/layout/SettingsRoot.tsx:12
 msgid "public.Settings"
 msgstr "Settings"
@@ -3750,8 +3785,8 @@ msgid "public.Share in a feed or message"
 msgstr "Share in a feed or message"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:11
-#: src/features/work-logs/detail-page.tsx:302
+#: src/features/posts/share-links-page.tsx:12
+#: src/features/work-logs/detail-page.tsx:303
 msgid "public.Share links"
 msgstr "Share links"
 
@@ -3893,8 +3928,8 @@ msgid "public.Sign in with a social account"
 msgstr "Sign in with a social account"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:200
-#: src/appearance/shell.tsx:272
+#: src/appearance/shell.tsx:214
+#: src/appearance/shell.tsx:286
 #: src/features/auth/ui/login-form.tsx:326
 #: src/features/auth/ui/signup-page.tsx:18
 msgid "public.Sign up"
@@ -3916,17 +3951,17 @@ msgid "public.Sign-in failed. (HTTP {value0})"
 msgstr "Sign-in failed. (HTTP {value0})"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:180
+#: src/appearance/shell.tsx:194
 msgid "public.Signed in as"
 msgstr "Signed in as"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:296
+#: src/appearance/shell.tsx:310
 msgid "public.Site information"
 msgstr "Site information"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:250
+#: src/appearance/shell.tsx:264
 msgid "public.Site menu"
 msgstr "Site menu"
 
@@ -3961,7 +3996,7 @@ msgid "public.Start from part 1"
 msgstr "Start from part 1"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:327
+#: src/features/work-logs/detail-page.tsx:323
 msgid "public.Stop sharing"
 msgstr "Stop sharing"
 
@@ -3995,7 +4030,7 @@ msgid "public.Subscribed"
 msgstr "Subscribed"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:72
+#: src/appearance/shell.tsx:86
 #: src/appearance/site-client.ts:45
 msgid "public.Switch to dark mode"
 msgstr "Switch to dark mode"
@@ -4125,9 +4160,14 @@ msgid "public.Title"
 msgstr "Title"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:98
+#: src/features/work-logs/detail-page.tsx:99
 msgid "public.Title (optional)"
 msgstr "Title (optional)"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:93
+msgid "public.Today"
+msgstr "Today"
 
 #. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:244
@@ -4186,7 +4226,7 @@ msgid "public.Use a code from your authenticator app or a recovery code. A recov
 msgstr "Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used."
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:168
+#: src/appearance/shell.tsx:182
 msgid "public.User menu"
 msgstr "User menu"
 
@@ -4254,6 +4294,11 @@ msgid "public.View profile"
 msgstr "View profile"
 
 #. js-lingui-explicit-id
+#: src/features/posts/share-visits.tsx:74
+msgid "public.Visits over the last 30 days, most on {day} with {count}"
+msgstr "Visits over the last 30 days, most on {day} with {count}"
+
+#. js-lingui-explicit-id
 #: src/features/authors/activity-ui.tsx:97
 msgid "public.Week"
 msgstr "Week"
@@ -4274,13 +4319,18 @@ msgid "public.What are you working on?"
 msgstr "What are you working on?"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:203
+#: src/features/work-logs/detail-page.tsx:204
 msgid "public.What changed?"
 msgstr "What changed?"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:85
-#: src/features/work-logs/detail-page.tsx:59
+#: src/features/posts/share-visits.tsx:97
+msgid "public.Where readers came from"
+msgstr "Where readers came from"
+
+#. js-lingui-explicit-id
+#: src/appearance/shell.tsx:99
+#: src/features/work-logs/detail-page.tsx:60
 #: src/features/work-logs/index-page.tsx:12
 msgid "public.Work logs"
 msgstr "Work logs"
@@ -4376,7 +4426,7 @@ msgid "public.You do not have permission to access this page."
 msgstr "You do not have permission to access this page."
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:165
+#: src/features/work-logs/detail-page.tsx:166
 msgid "public.Your entries will appear here."
 msgstr "Your entries will appear here."
 
@@ -4391,7 +4441,7 @@ msgid "public.Your new password has been saved. Sign in again."
 msgstr "Your new password has been saved. Sign in again."
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:67
+#: src/features/work-logs/detail-page.tsx:68
 msgid "public.Your private work log"
 msgstr "Your private work log"
 
@@ -7188,99 +7238,99 @@ msgid "settings.posts.series.update_success"
 msgstr "Series updated."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:104
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:105
 msgid "settings.posts.share_links.copied"
 msgstr "Share link copied."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:286
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:298
 msgid "settings.posts.share_links.copy"
 msgstr "Copy link"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:111
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:112
 msgid "settings.posts.share_links.copy_failed"
 msgstr "Could not copy the link. Select the address to copy it."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:215
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:216
 msgid "settings.posts.share_links.create"
 msgstr "Create link"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:148
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:149
 msgid "settings.posts.share_links.description"
 msgstr "Create a link for each place you share this post. Click counts are estimates."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:237
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:238
 msgid "settings.posts.share_links.empty"
 msgstr "No share links yet."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:162
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:163
 msgid "settings.posts.share_links.load_failed"
 msgstr "Could not load share links."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:187
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:188
 msgid "settings.posts.share_links.name"
 msgstr "Link name"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:191
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:192
 msgid "settings.posts.share_links.name_placeholder"
 msgstr "e.g. November newsletter"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:201
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:202
 msgid "settings.posts.share_links.name_required"
 msgstr "Enter a link name."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:313
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:325
 msgid "settings.posts.share_links.pause"
 msgstr "Pause"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:250
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:251
 msgid "settings.posts.share_links.paused"
 msgstr "Paused"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:178
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:179
 msgid "settings.posts.share_links.public_post_required"
 msgstr "Publish this post publicly to create links or open existing ones."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:260
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:262
 msgid "settings.posts.share_links.recent"
 msgstr "Last 7 days"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:295
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:307
 msgid "settings.posts.share_links.rename"
 msgstr "Rename"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:311
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:323
 msgid "settings.posts.share_links.resume"
 msgstr "Resume"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:66
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:81
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:67
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:82
 msgid "settings.posts.share_links.save_failed"
 msgstr "Could not save the share link."
 
 #. js-lingui-explicit-id
 #: src/features/settings/posts/components/PostCard.tsx:253
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:138
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:139
 msgid "settings.posts.share_links.title"
 msgstr "Share links"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:268
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:272
 msgid "settings.posts.share_links.total"
 msgstr "Total estimated clicks"
 

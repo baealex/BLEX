@@ -43,7 +43,7 @@ function seedShare(fixture: Fixture) {
   insertRow(fixture.db, '_WorkLogEntryToWorkLogShare', { A: 1, B: 1 });
 }
 
-test('a shared work log counts reader visits for its owner', async () => {
+test('a shared work log counts reader visits for its owner, by the site they came from', async () => {
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');
   seedShare(fixture);
@@ -62,10 +62,35 @@ test('a shared work log counts reader visits for its owner', async () => {
       await app.inject({ url: sharePath, headers: owner });
       assert.equal(views(), 1, 'previews, prefetches, and the owner are not counted');
 
+      await app.inject({ url: sharePath, headers: { referer: 'https://www.Example.com/team/private-board?id=7' } });
+      await app.inject({ url: sharePath, headers: { referer: 'https://example.com/' } });
+      await app.inject({ url: sharePath, headers: { referer: 'android-app://com.kakao.talk/' } });
+      await app.inject({ url: sharePath, headers: { referer: 'javascript:alert(1)' } });
+      assert.deepEqual(
+        fixture.db
+          .prepare('SELECT source, views FROM WorkLogShareDailyView ORDER BY source')
+          .all()
+          .map((row) => ({ ...row })),
+        [
+          { source: '', views: 2 },
+          { source: 'com.kakao.talk', views: 1 },
+          { source: 'example.com', views: 2 },
+        ],
+        'only the referring host is kept, without its path',
+      );
+
       const detail = await app.inject({ url: '/work-logs/1/', headers: owner });
       assert.equal(detail.statusCode, 200);
-      const shares = pageData(detail.body, 'blex-work-log-page-data').shares;
-      assert.deepEqual(shares, [{ token: '01234567-89ab-cdef-0123-456789abcdef', views: 1 }]);
+      const [share] = pageData(detail.body, 'blex-work-log-page-data').shares as Array<{
+        token: string;
+        visits: { total: number; last7Days: number; last30Days: number; daily: Array<{ count: number }> };
+      }>;
+      assert.equal(share.token, '01234567-89ab-cdef-0123-456789abcdef');
+      assert.deepEqual(
+        [share.visits.total, share.visits.last7Days, share.visits.last30Days, share.visits.daily.at(-1)?.count],
+        [5, 5, 5, 5],
+        "today's visits fill every period and the chart's last day",
+      );
     });
   } finally {
     await fixture.cleanup();

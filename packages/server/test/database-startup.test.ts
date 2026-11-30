@@ -1113,7 +1113,7 @@ test('imports the 3.14 post domain with merged settings, keys, and counters', as
     );
     assert.deepEqual(
       { ...imported.prepare('SELECT * FROM PostShareDailyCount').get() },
-      { linkId: 23, day: Date.UTC(2024, 1, 4), clicks: 9 },
+      { linkId: 23, day: Date.UTC(2024, 1, 4), source: '', clicks: 9 },
     );
     for (const [table, seq] of [
       ['Post', 90],

@@ -10,7 +10,7 @@ import { createToken } from '../auth/session.js';
 import { publicPostWhere } from './data/visibility.js';
 import { publicPostPath } from './public-post.js';
 import { done, messageFailure as failure } from '../../platform/response.js';
-import { isPreviewRequest } from '../../platform/preview-request.js';
+import { isPreviewRequest, visitSource, visitStatsFor, visitWindowStart } from '../../platform/share-visits.js';
 import { siteDayLabel, storedDay } from '../../platform/site-day.js';
 
 interface ShareOptions {
@@ -49,31 +49,37 @@ async function managedPost(db: PrismaClient, userId: number, parameters: PostPar
 }
 
 async function listLinks(db: PrismaClient, postId: number, siteUrl: URL) {
-  const today = storedDay(siteDayLabel());
-  const weekAgo = storedDay(siteDayLabel(new Date(Date.now() - 6 * 86_400_000)));
   const links = await db.postShareLink.findMany({
     where: { postId },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     select: { id: true, label: true, token: true, isPaused: true },
   });
   const linkIds = links.map(({ id }) => id);
-  const [totals, recents] = await Promise.all([
-    db.postShareDailyCount.groupBy({ by: ['linkId'], where: { linkId: { in: linkIds } }, _sum: { clicks: true } }),
+  const [bySource, byDay] = await Promise.all([
     db.postShareDailyCount.groupBy({
-      by: ['linkId'],
-      where: { linkId: { in: linkIds }, day: { gte: weekAgo, lte: today } },
+      by: ['linkId', 'source'],
+      where: { linkId: { in: linkIds } },
+      _sum: { clicks: true },
+    }),
+    db.postShareDailyCount.groupBy({
+      by: ['linkId', 'day'],
+      where: { linkId: { in: linkIds }, day: { gte: visitWindowStart() } },
       _sum: { clicks: true },
     }),
   ]);
-  const clicks = (rows: typeof totals) => new Map(rows.map((row) => [row.linkId, row._sum.clicks ?? 0]));
-  const [total, recent] = [clicks(totals), clicks(recents)];
-  return links.map((link) => ({
+  const visits = visitStatsFor(
+    linkIds,
+    bySource.map((row) => ({ id: row.linkId, source: row.source, count: row._sum.clicks ?? 0 })),
+    byDay.map((row) => ({ id: row.linkId, day: row.day, count: row._sum.clicks ?? 0 })),
+  );
+  return links.map((link, index) => ({
     id: link.id,
     label: link.label,
     url: new URL(`/r/${encodeURIComponent(link.token)}`, siteUrl).href,
     isPaused: link.isPaused,
-    recentClicks: recent.get(link.id) ?? 0,
-    totalClicks: total.get(link.id) ?? 0,
+    recentClicks: visits[index].last7Days,
+    totalClicks: visits[index].total,
+    visits: visits[index],
   }));
 }
 
@@ -126,9 +132,10 @@ export function registerPostShare(app: FastifyInstance, db: PrismaClient, option
     if (options.writable && request.method === 'GET' && !isPreviewRequest(request)) {
       try {
         const day = storedDay(siteDayLabel());
+        const source = visitSource(request);
         await db.postShareDailyCount.upsert({
-          where: { linkId_day: { linkId: result.id, day } },
-          create: { linkId: result.id, day, clicks: 1 },
+          where: { linkId_day_source: { linkId: result.id, day, source } },
+          create: { linkId: result.id, day, source, clicks: 1 },
           update: { clicks: { increment: 1 } },
         });
       } catch {
