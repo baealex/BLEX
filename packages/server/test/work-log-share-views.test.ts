@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildApp } from '../src/app.js';
+import { siteDayLabel, storedDay } from '../src/platform/site-day.js';
 import {
   createMigratedDatabase,
   insertRow,
@@ -60,7 +61,8 @@ test('a shared work log counts reader visits for its owner, by the site they cam
       await app.inject({ url: sharePath, headers: { 'sec-purpose': 'prefetch' } });
       const owner = signIn(fixture.db, 1);
       await app.inject({ url: sharePath, headers: owner });
-      assert.equal(views(), 1, 'previews, prefetches, and the owner are not counted');
+      await app.inject({ url: `${sharePath}?page=1`, headers: { referer: testSiteUrl.origin } });
+      assert.equal(views(), 1, 'previews, prefetches, the owner, and paging back to the start are not counted');
 
       await app.inject({ url: sharePath, headers: { referer: 'https://www.Example.com/team/private-board?id=7' } });
       await app.inject({ url: sharePath, headers: { referer: 'https://example.com/' } });
@@ -90,6 +92,19 @@ test('a shared work log counts reader visits for its owner, by the site they cam
         [share.visits.total, share.visits.last7Days, share.visits.last30Days, share.visits.daily.at(-1)?.count],
         [5, 5, 5, 5],
         "today's visits fill every period and the chart's last day",
+      );
+
+      const today = storedDay(siteDayLabel()).getTime();
+      for (let index = 0; index < 47; index += 1)
+        insertRow(fixture.db, 'WorkLogShareDailyView', { shareId: 1, day: today, source: `forged${index}.example` });
+      await app.inject({ url: sharePath, headers: { referer: 'https://late.example/' } });
+      const late = fixture.db.prepare(
+        "SELECT source, views FROM WorkLogShareDailyView WHERE source IN ('', 'late.example')",
+      );
+      assert.deepEqual(
+        late.all().map((row) => ({ ...row })),
+        [{ source: '', views: 3 }],
+        'past 50 hosts in a day, a new host counts as unknown',
       );
     });
   } finally {

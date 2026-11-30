@@ -2141,8 +2141,8 @@ msgstr "{minutes}분 소요"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:328
-msgid "public.{total, plural, one{# view} other{# views}} · {recent} in the last 7 days"
-msgstr "조회 {total} · 최근 7일 {recent}"
+msgid "public.{total, plural, one{# view} other{# views}} · {recent, number} in the last 7 days"
+msgstr "조회 {total, number} · 최근 7일 {recent, number}"
 
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:184
@@ -2166,7 +2166,7 @@ msgid "public.{value0, plural, one{# notice} other{# notices}}"
 msgstr "{value0}개"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:106
+#: src/features/posts/share-visits.tsx:102
 msgid "public.{value0, plural, one{# other site} other{# other sites}}"
 msgstr "그 외 {value0}곳"
 
@@ -2310,7 +2310,7 @@ msgid "public.All tags"
 msgstr "전체 태그"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:57
+#: src/features/posts/share-visits.tsx:50
 msgid "public.All time"
 msgstr "전체"
 
@@ -2771,7 +2771,7 @@ msgid "public.Description"
 msgstr "설명"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:111
+#: src/features/posts/share-visits.tsx:109
 msgid "public.Direct or unknown"
 msgstr "직접 방문 또는 알 수 없음"
 
@@ -2996,12 +2996,12 @@ msgid "public.items"
 msgstr "개"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:56
+#: src/features/posts/share-visits.tsx:49
 msgid "public.Last 30 days"
 msgstr "최근 30일"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:55
+#: src/features/posts/share-visits.tsx:48
 msgid "public.Last 7 days"
 msgstr "최근 7일"
 
@@ -3263,7 +3263,7 @@ msgid "public.No liked posts yet"
 msgstr "아직 관심 포스트가 없어요"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:46
+#: src/features/posts/share-visits.tsx:44
 msgid "public.No one has opened this link yet."
 msgstr "아직 이 링크를 연 사람이 없어요."
 
@@ -3356,7 +3356,7 @@ msgid "public.No title history"
 msgstr "제목 기록 없음"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:78
+#: src/features/posts/share-visits.tsx:71
 msgid "public.No visits in the last 30 days"
 msgstr "최근 30일 동안 방문이 없어요"
 
@@ -4165,7 +4165,7 @@ msgid "public.Title (optional)"
 msgstr "제목 (선택)"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:93
+#: src/features/posts/share-visits.tsx:86
 msgid "public.Today"
 msgstr "오늘"
 
@@ -4294,9 +4294,9 @@ msgid "public.View profile"
 msgstr "프로필 보기"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:74
-msgid "public.Visits over the last 30 days, most on {day} with {count}"
-msgstr "최근 30일 방문 수, {day}에 {count}회로 가장 많아요"
+#: src/features/posts/share-visits.tsx:67
+msgid "public.Visits over the last 30 days, most on {day} with {count, number}"
+msgstr "최근 30일 방문 수, {day}에 {count, number}회로 가장 많아요"
 
 #. js-lingui-explicit-id
 #: src/features/authors/activity-ui.tsx:97
@@ -4324,9 +4324,9 @@ msgid "public.What changed?"
 msgstr "무엇이 달라졌나요?"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:97
-msgid "public.Where readers came from"
-msgstr "유입 경로"
+#: src/features/posts/share-visits.tsx:91
+msgid "public.Where readers came from, all time"
+msgstr "유입 경로 · 전체 기간"
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:99

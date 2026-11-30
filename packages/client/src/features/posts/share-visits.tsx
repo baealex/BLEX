@@ -3,8 +3,6 @@ import { i18n } from '@lingui/core';
 import type { VisitStats } from '@blex/contracts/visits';
 import { ui } from '../../i18n/public-ui.js';
 
-const shownSources = 5;
-
 /** Days arrive as site calendar labels, so they are read and written in UTC to keep the label's date. */
 function dayText(day: string): string {
     return i18n.date(new Date(`${day}T00:00:00.000Z`), { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -46,11 +44,6 @@ export function ShareVisits({ visits }: { visits: VisitStats }) {
         return <p className="text-sm text-content-hint">{ui('No one has opened this link yet.')}</p>;
     }
     const busiest = visits.daily.reduce((top, day) => (day.count > top.count ? day : top), visits.daily[0]);
-    // Readers without a referrer are listed last, apart from the sites, however many there are.
-    const sites = visits.sources.filter(({ source }) => source);
-    const shown = sites.slice(0, shownSources);
-    const others = sites.slice(shownSources);
-    const direct = visits.total - sites.reduce((sum, { count }) => sum + count, 0);
     const periods = [
         [ui('Last 7 days'), visits.last7Days],
         [ui('Last 30 days'), visits.last30Days],
@@ -71,7 +64,7 @@ export function ShareVisits({ visits }: { visits: VisitStats }) {
                     role="img"
                     aria-label={
                         busiest.count > 0
-                            ? ui('Visits over the last 30 days, most on {day} with {count}', {
+                            ? ui('Visits over the last 30 days, most on {day} with {count, number}', {
                                   day: dayText(busiest.day),
                                   count: busiest.count
                               })
@@ -94,20 +87,25 @@ export function ShareVisits({ visits }: { visits: VisitStats }) {
                 </figcaption>
             </figure>
             <section>
-                <h3 className="text-xs font-medium text-content-secondary">{ui('Where readers came from')}</h3>
+                <h3 className="text-xs font-medium text-content-secondary">
+                    {ui('Where readers came from, all time')}
+                </h3>
+                {/* Readers without a referrer come last, apart from the sites, however many they are. */}
                 <ul className="mt-2 space-y-1">
-                    {shown.map(({ source, count }) => (
+                    {visits.sources.map(({ source, count }) => (
                         <SourceRow key={source} count={count} total={visits.total}>
                             <span dir="ltr">{source}</span>
                         </SourceRow>
                     ))}
-                    {others.length > 0 && (
-                        <SourceRow count={others.reduce((sum, { count }) => sum + count, 0)} total={visits.total} quiet>
-                            {ui('{value0, plural, one{# other site} other{# other sites}}', { value0: others.length })}
+                    {visits.otherSources.sites > 0 && (
+                        <SourceRow count={visits.otherSources.count} total={visits.total} quiet>
+                            {ui('{value0, plural, one{# other site} other{# other sites}}', {
+                                value0: visits.otherSources.sites
+                            })}
                         </SourceRow>
                     )}
-                    {direct > 0 && (
-                        <SourceRow count={direct} total={visits.total} quiet>
+                    {visits.direct > 0 && (
+                        <SourceRow count={visits.direct} total={visits.total} quiet>
                             {ui('Direct or unknown')}
                         </SourceRow>
                     )}

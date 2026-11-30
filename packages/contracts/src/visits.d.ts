@@ -5,6 +5,10 @@ export interface VisitStats {
     last30Days: number;
     /** The last 30 days on the site's calendar, oldest first, each labelled like `2026-11-25`. */
     daily: Array<{ day: string; count: number }>;
-    /** Referring hosts, most visits first. An empty source counts readers who arrived without a referrer. */
+    /** The referring hosts with the most visits over all time, up to five, most visits first. */
     sources: Array<{ source: string; count: number }>;
+    /** Every other referring host, counted together. */
+    otherSources: { sites: number; count: number };
+    /** Readers who arrived without a referrer, or after the day's limit on distinct hosts. */
+    direct: number;
 }

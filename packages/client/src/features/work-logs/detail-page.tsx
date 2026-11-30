@@ -326,7 +326,7 @@ export function WorkLogDetailPage({ data, text }: { data: WorkLogDetailData; tex
                                             <details className="group w-full pb-3">
                                                 <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-xs text-content-hint tabular-nums transition-colors hover:text-content">
                                                     {ui(
-                                                        '{total, plural, one{# view} other{# views}} · {recent} in the last 7 days',
+                                                        '{total, plural, one{# view} other{# views}} · {recent, number} in the last 7 days',
                                                         { total: share.visits.total, recent: share.visits.last7Days }
                                                     )}
                                                     <SiteIcon

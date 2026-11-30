@@ -6,6 +6,8 @@ const previewClients =
   /facebookexternalhit|facebot|discordbot|slackbot|telegrambot|twitterbot|linkedinbot|kakaotalk-scrap|skypeuripreview|googlebot|bingbot|applebot|yeti/i;
 const sourceProtocols = new Set(['http:', 'https:', 'android-app:']);
 const sourceLimit = 100;
+const sourcesPerDay = 50;
+const shownSources = 5;
 const visitDays = 30;
 
 /** Link previews, crawlers, and browser prefetches, which visit a page without a reader opening it. */
@@ -18,10 +20,12 @@ export function isPreviewRequest(request: FastifyRequest): boolean {
 
 /**
  * The host a reader followed the link from, such as `news.ycombinator.com`, or empty without a usable referrer.
- * Only the host is kept: the page itself may be private to whoever posted the link.
+ * Only the host is kept: the page itself may be private to whoever posted the link. Anyone can send any
+ * referrer, so once a link has counted `sourcesPerDay` hosts in a day, its later visits that day count as unknown.
  */
-export function visitSource(request: FastifyRequest): string {
-  const referrer = URL.parse(request.headers.referer ?? '');
+export function visitSource(referer: string | undefined, sourcesToday: number): string {
+  if (sourcesToday >= sourcesPerDay) return '';
+  const referrer = URL.parse(referer ?? '');
   if (!referrer || !sourceProtocols.has(referrer.protocol)) return '';
   const host = referrer.hostname.toLowerCase().replace(/^www\./, '');
   return host.length <= sourceLimit && /^[a-z0-9.-]+$/.test(host) ? host : '';
@@ -47,32 +51,37 @@ export function visitStatsFor(
   today = siteDayLabel(),
 ): VisitStats[] {
   const labels = Array.from({ length: visitDays }, (_, index) => dayBefore(today, visitDays - 1 - index));
+  const position = new Map(ids.map((id, index) => [id, index]));
+  const sites = ids.map(() => [] as Array<{ source: string; count: number }>);
   const stats: VisitStats[] = ids.map(() => ({
     total: 0,
     last7Days: 0,
     last30Days: 0,
     daily: labels.map((day) => ({ day, count: 0 })),
     sources: [],
+    otherSources: { sites: 0, count: 0 },
+    direct: 0,
   }));
-  const position = new Map(ids.map((id, index) => [id, index]));
-  const statsOf = (id: number) => {
-    const index = position.get(id);
-    return index === undefined ? undefined : stats[index];
-  };
   for (const row of bySource) {
-    const link = statsOf(row.id);
-    if (!link || row.count <= 0) continue;
-    link.total += row.count;
-    link.sources.push({ source: row.source, count: row.count });
+    const index = position.get(row.id);
+    if (index === undefined || row.count <= 0) continue;
+    stats[index].total += row.count;
+    if (row.source) sites[index].push({ source: row.source, count: row.count });
+    else stats[index].direct += row.count;
   }
   for (const row of byDay) {
-    const link = statsOf(row.id);
-    const index = labels.indexOf(row.day.toISOString().slice(0, 10));
-    if (!link || index < 0) continue;
-    link.daily[index].count += row.count;
-    link.last30Days += row.count;
-    if (index >= visitDays - 7) link.last7Days += row.count;
+    const index = position.get(row.id);
+    const day = labels.indexOf(row.day.toISOString().slice(0, 10));
+    if (index === undefined || day < 0) continue;
+    stats[index].daily[day].count += row.count;
+    stats[index].last30Days += row.count;
+    if (day >= visitDays - 7) stats[index].last7Days += row.count;
   }
-  for (const link of stats) link.sources.sort((a, b) => b.count - a.count || a.source.localeCompare(b.source));
+  stats.forEach((link, index) => {
+    const ranked = sites[index].sort((a, b) => b.count - a.count || a.source.localeCompare(b.source));
+    const others = ranked.slice(shownSources);
+    link.sources = ranked.slice(0, shownSources);
+    link.otherSources = { sites: others.length, count: others.reduce((sum, { count }) => sum + count, 0) };
+  });
   return stats;
 }

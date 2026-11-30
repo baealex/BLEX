@@ -132,7 +132,8 @@ export function registerPostShare(app: FastifyInstance, db: PrismaClient, option
     if (options.writable && request.method === 'GET' && !isPreviewRequest(request)) {
       try {
         const day = storedDay(siteDayLabel());
-        const source = visitSource(request);
+        const sourcesToday = await db.postShareDailyCount.count({ where: { linkId: result.id, day } });
+        const source = visitSource(request.headers.referer, sourcesToday);
         await db.postShareDailyCount.upsert({
           where: { linkId_day_source: { linkId: result.id, day, source } },
           create: { linkId: result.id, day, source, clicks: 1 },

@@ -2,7 +2,7 @@ import { systemMessage } from '../../../platform/messages.js';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import type { WorkLogShareStats, WorkLogShareView } from '@blex/contracts/work-logs';
-import { visitStatsFor, visitWindowStart } from '../../../platform/share-visits.js';
+import { visitSource, visitStatsFor, visitWindowStart } from '../../../platform/share-visits.js';
 import { siteDayLabel, storedDay } from '../../../platform/site-day.js';
 import { type EntryRow, entrySelect, newestFirst, oldestFirst, toEntryRow } from './logs.js';
 import { PAGE_SIZE, arrayValue, pageFields } from '../shared.js';
@@ -82,8 +82,10 @@ export async function readShares(db: PrismaClient, logId: number, page: number):
 }
 
 /** Counts one reader's visit to the shared page on the site's calendar day, under the host they came from. */
-export async function countShareView(db: PrismaClient, shareId: number, source: string): Promise<void> {
+export async function countShareView(db: PrismaClient, shareId: number, referer: string | undefined): Promise<void> {
   const day = storedDay(siteDayLabel());
+  const sourcesToday = await db.workLogShareDailyView.count({ where: { shareId, day } });
+  const source = visitSource(referer, sourcesToday);
   await db.workLogShareDailyView.upsert({
     where: { shareId_day_source: { shareId, day, source } },
     create: { shareId, day, source, views: 1 },

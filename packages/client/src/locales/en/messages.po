@@ -2141,8 +2141,8 @@ msgstr "{minutes} min read"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:328
-msgid "public.{total, plural, one{# view} other{# views}} · {recent} in the last 7 days"
-msgstr "{total, plural, one{# view} other{# views}} · {recent} in the last 7 days"
+msgid "public.{total, plural, one{# view} other{# views}} · {recent, number} in the last 7 days"
+msgstr "{total, plural, one{# view} other{# views}} · {recent, number} in the last 7 days"
 
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:184
@@ -2166,7 +2166,7 @@ msgid "public.{value0, plural, one{# notice} other{# notices}}"
 msgstr "{value0, plural, one{# notice} other{# notices}}"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:106
+#: src/features/posts/share-visits.tsx:102
 msgid "public.{value0, plural, one{# other site} other{# other sites}}"
 msgstr "{value0, plural, one{# other site} other{# other sites}}"
 
@@ -2310,7 +2310,7 @@ msgid "public.All tags"
 msgstr "All tags"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:57
+#: src/features/posts/share-visits.tsx:50
 msgid "public.All time"
 msgstr "All time"
 
@@ -2771,7 +2771,7 @@ msgid "public.Description"
 msgstr "Description"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:111
+#: src/features/posts/share-visits.tsx:109
 msgid "public.Direct or unknown"
 msgstr "Direct or unknown"
 
@@ -2996,12 +2996,12 @@ msgid "public.items"
 msgstr "items"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:56
+#: src/features/posts/share-visits.tsx:49
 msgid "public.Last 30 days"
 msgstr "Last 30 days"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:55
+#: src/features/posts/share-visits.tsx:48
 msgid "public.Last 7 days"
 msgstr "Last 7 days"
 
@@ -3263,7 +3263,7 @@ msgid "public.No liked posts yet"
 msgstr "No liked posts yet"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:46
+#: src/features/posts/share-visits.tsx:44
 msgid "public.No one has opened this link yet."
 msgstr "No one has opened this link yet."
 
@@ -3356,7 +3356,7 @@ msgid "public.No title history"
 msgstr "No title history"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:78
+#: src/features/posts/share-visits.tsx:71
 msgid "public.No visits in the last 30 days"
 msgstr "No visits in the last 30 days"
 
@@ -4165,7 +4165,7 @@ msgid "public.Title (optional)"
 msgstr "Title (optional)"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:93
+#: src/features/posts/share-visits.tsx:86
 msgid "public.Today"
 msgstr "Today"
 
@@ -4294,9 +4294,9 @@ msgid "public.View profile"
 msgstr "View profile"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:74
-msgid "public.Visits over the last 30 days, most on {day} with {count}"
-msgstr "Visits over the last 30 days, most on {day} with {count}"
+#: src/features/posts/share-visits.tsx:67
+msgid "public.Visits over the last 30 days, most on {day} with {count, number}"
+msgstr "Visits over the last 30 days, most on {day} with {count, number}"
 
 #. js-lingui-explicit-id
 #: src/features/authors/activity-ui.tsx:97
@@ -4324,9 +4324,9 @@ msgid "public.What changed?"
 msgstr "What changed?"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-visits.tsx:97
-msgid "public.Where readers came from"
-msgstr "Where readers came from"
+#: src/features/posts/share-visits.tsx:91
+msgid "public.Where readers came from, all time"
+msgstr "Where readers came from, all time"
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:99
