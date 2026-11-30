@@ -1,3 +1,4 @@
+import type { VisitStats } from '@blex/contracts/visits';
 import { http, type Response } from '../http.module';
 
 export interface Post {
@@ -17,6 +18,8 @@ export interface Post {
     series: string | null;
     countLikes: number;
     countComments: number;
+    /** Readers who stayed to read the post, once a day each, over all time. */
+    countViews: number;
 }
 
 interface PostsResponseBody {
@@ -72,6 +75,7 @@ export interface PostShareLink {
     isPaused: boolean;
     recentClicks: number;
     totalClicks: number;
+    visits: VisitStats;
 }
 
 interface PostShareLinksResponse {
@@ -94,6 +98,12 @@ export const updatePostShareLink = (
     linkId: number,
     changes: { label: string } | { isPaused: boolean }
 ) => http.patch<Response<Record<string, never>>>(`${postShareLinksPath(username, postUrl)}/${linkId}`, changes);
+
+export const getPostViews = (username: string, postUrl: string, signal?: AbortSignal) =>
+    http.get<Response<{ visits: VisitStats }>>(
+        `v1/users/@${encodeURIComponent(username)}/posts/${encodeURIComponent(postUrl)}/views`,
+        { signal }
+    );
 
 export const togglePostVisibility = async (username: string, postUrl: string) => {
     return http.put<Response<{ isHide: boolean }>>(`v1/users/@${username}/posts/${postUrl}?hide=hide`);

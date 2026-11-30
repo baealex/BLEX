@@ -341,6 +341,7 @@ model Post {
   shareLinks           PostShareLink[]
   scheduledPublication ScheduledPublication?
   webhookDeliveries    WebhookDelivery[]
+  dailyVisits          PostDailyVisit[]
 
   @@index([authorId, publishedAt])
   @@index([authorId, createdAt])
@@ -423,19 +424,35 @@ model PostShareLink {
   createdAt DateTime @default(now())
 
   post        Post                  @relation(fields: [postId], references: [id], onDelete: Cascade)
-  dailyCounts PostShareDailyCount[]
+  dailyVisits PostShareLinkDailyVisit[]
 
   @@index([postId])
 }
 
-model PostShareDailyCount {
+/// Daily visits, each table for one kind of page or link, keyed by the site's calendar day and where readers came from:
+/// the referring host, "@site" from this site's own pages, or "" without a referrer.
+/// A post counts readers who stayed to read it, once a day each.
+model PostDailyVisit {
+  postId Int
+  day    DateTime
+  source String   @default("")
+  count  Int      @default(0)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, day, source])
+}
+
+/// A post's share link counts every click.
+model PostShareLinkDailyVisit {
   linkId Int
   day    DateTime
-  clicks Int      @default(0)
+  source String   @default("")
+  count  Int      @default(0)
 
   link PostShareLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
-  @@id([linkId, day])
+  @@id([linkId, day, source])
 }
 
 model ScheduledPublication {
@@ -787,8 +804,21 @@ model WorkLogShare {
   headline  String   @default("")
   createdAt DateTime @default(now())
 
-  log     WorkLog        @relation(fields: [logId], references: [id], onDelete: Cascade)
-  entries WorkLogEntry[]
+  log        WorkLog                 @relation(fields: [logId], references: [id], onDelete: Cascade)
+  entries    WorkLogEntry[]
+  dailyVisits WorkLogShareDailyVisit[]
 
   @@index([logId])
+}
+
+/// A shared work log counts readers who stayed to read it, once a day each, like a post.
+model WorkLogShareDailyVisit {
+  shareId Int
+  day     DateTime
+  source  String   @default("")
+  count   Int      @default(0)
+
+  share WorkLogShare @relation(fields: [shareId], references: [id], onDelete: Cascade)
+
+  @@id([shareId, day, source])
 }

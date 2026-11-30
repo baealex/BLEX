@@ -79,6 +79,7 @@ export async function getManagedPosts(
     skip: (page - 1) * 10,
     take: 10,
     select: {
+      id: true,
       slug: true,
       title: true,
       image: true,
@@ -91,6 +92,12 @@ export async function getManagedPosts(
       _count: { select: { likes: true, comments: true } },
     },
   });
+  const views = await db.postDailyVisit.groupBy({
+    by: ['postId'],
+    where: { postId: { in: rows.map(({ id }) => id) } },
+    _sum: { count: true },
+  });
+  const viewsByPost = new Map(views.map((row) => [row.postId, row._sum.count ?? 0]));
   return {
     username: author.username,
     page,
@@ -109,6 +116,7 @@ export async function getManagedPosts(
       isHide: post.isHidden,
       countLikes: post._count.likes,
       countComments: post._count.comments,
+      countViews: viewsByPost.get(post.id) ?? 0,
       readTime: post.readTime,
       tag: post.tags.map(({ name }) => name).join(','),
       series: post.series?.slug ?? '',

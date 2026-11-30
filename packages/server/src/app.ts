@@ -115,6 +115,7 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
         await db.notificationDelivery.findFirst({ select: { notificationId: true } });
         await db.scheduledPublication.findFirst({ select: { postId: true } });
         await db.webhookDelivery.findFirst({ select: { postId: true } });
+        await db.postDailyVisit.findFirst({ select: { source: true } });
       } catch (error) {
         throw new Error(
           'Could not open the BLEX 4 schema. Apply the Prisma migrations and follow the BLEX 3.x upgrade guide for an existing database.',

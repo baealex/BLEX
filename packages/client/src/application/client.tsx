@@ -9,6 +9,7 @@ import { ApplicationFrame, type ApplicationView } from './frame.js';
 import { applicationHistory } from './history.js';
 import { opensOutsideApplication, type BlexNavigateDetail } from './navigation.js';
 import { ApplicationPrompts, offerTelegramHint, openLoginPromptFrom } from './prompts.js';
+import { countView } from './view-count.js';
 import {
     authFormPageDataSelector,
     authorPageDataSelector,
@@ -37,6 +38,7 @@ import type { DiscoveryPageData, SearchPageData } from '../features/discovery/di
 import type { PostManagementPageData } from '../features/posts/management-page-data';
 import type { PostPageData } from '../features/posts/post-page-data';
 import type { WorkLogPageData } from '../features/work-logs/page-data';
+import type { ViewTicket } from '@blex/contracts/visits';
 
 interface HeadLink {
     attributes: Array<[string, string]>;
@@ -101,6 +103,8 @@ interface TreePage {
     rendersOnClient: boolean;
     /** Runs once the page's language is active, right before its content first shows. */
     beforeShow?: () => Promise<void>;
+    /** Counts the reader's view once they stay, even when the page's own code fails to load. */
+    viewTicket?: ViewTicket | null;
 }
 
 interface PageChangeDetail {
@@ -276,12 +280,21 @@ function createTreePage(
         keepsServerMarkup = false,
         onLoadFailed,
         rendersOnClient = false,
-        beforeShow
+        beforeShow,
+        viewTicket = null
     }: Partial<Omit<TreePage, 'key' | 'load'>> = {}
 ): TreePage {
     let loading: Promise<ReactNode> | undefined;
     // A page that renders on the client keeps waiting for the load a navigation started.
-    return { key, load: () => (loading ??= load()), keepsServerMarkup, onLoadFailed, rendersOnClient, beforeShow };
+    return {
+        key,
+        load: () => (loading ??= load()),
+        keepsServerMarkup,
+        onLoadFailed,
+        rendersOnClient,
+        beforeShow,
+        viewTicket
+    };
 }
 
 const loadScreenRuntime = () =>
@@ -327,7 +340,7 @@ function readPostPage(source: Document, content: Element): TreePage | null {
                 <PostPage data={data} bodyHtml={bodyHtml} revision={revision} />
             )),
         // Without its code, the server markup keeps a comment being typed and an open share menu.
-        { keepsServerMarkup: true }
+        { keepsServerMarkup: true, viewTicket: data.viewTicket }
     );
 }
 
@@ -407,7 +420,7 @@ function readWorkLogPage(source: Document, content: Element, pageUrl: URL): Tree
         `work-log:${pageRequestKey(pageUrl)}:${workLogRevision}`,
         () => workLogPageModules[data.page]().then(({ mountPage }) => mountPage(data as never, content)),
         // Without its code, the server forms keep what the writer typed and still submit.
-        { keepsServerMarkup: true }
+        { keepsServerMarkup: true, viewTicket: data.page === 'shared' ? data.viewTicket : null }
     );
 }
 
@@ -1337,13 +1350,20 @@ async function activateRouteFeatures(
     content: ParentNode,
     generation: number
 ): Promise<(() => void) | null> {
+    const viewTicket = page.treePage?.viewTicket;
+    const stopCounting = viewTicket ? countView(viewTicket) : null;
+    let removeCaptcha: (() => void) | null = null;
     try {
-        return await mountHcaptcha(page, content, generation);
+        removeCaptcha = await mountHcaptcha(page, content, generation);
     } catch (error) {
         if (generation === routeFeatureGeneration)
             console.error('The hCaptcha widget could not be initialized.', error);
-        return null;
     }
+    if (!stopCounting) return removeCaptcha;
+    return () => {
+        stopCounting();
+        removeCaptcha?.();
+    };
 }
 
 /** A page that renders on the client replaces its placeholder whenever its code arrives, or says it could not. */

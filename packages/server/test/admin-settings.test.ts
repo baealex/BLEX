@@ -56,7 +56,7 @@ function createSchema() {
   database.exec(`
   ${migratedTableSql(...accountTables)}
     CREATE TABLE WorkLogEntry (id INTEGER PRIMARY KEY, text TEXT NOT NULL DEFAULT '');
-${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareDailyCount', 'ScheduledPublication')}
+${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareLinkDailyVisit', 'PostDailyVisit', 'ScheduledPublication')}
 
 
 

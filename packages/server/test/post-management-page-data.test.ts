@@ -114,21 +114,29 @@ test('post management pages list their data by hand and leave revision content i
     assert.deepEqual(Object.keys((timeline.frames as object[])[0]), ['savedAt', 'title', 'draft', 'savedLabel']);
     assert.ok(timelapse.body.includes('draft_frame_marker'));
 
+    await app.inject({ url: '/r/abc234', headers: { referer: 'https://news.example.com/item?id=1' } });
+    const ownClick = await app.inject({ url: '/r/abc234', headers: author });
+    assert.equal(ownClick.statusCode, 302, "the author's own click still opens the post, without counting");
     const shares = await app.inject({ url: '/@writer/kept/share-links', headers: author });
     assert.equal(shares.statusCode, 200);
     const links = pageData(shares.body);
     assert.equal(links.page, 'share-links');
     assert.equal(links.csrfToken, token);
-    assert.deepEqual(links.links, [
-      {
-        id: 5,
-        label: 'Newsletter',
-        url: `${testSiteUrl.origin}/r/abc234`,
-        isPaused: false,
-        recentClicks: 0,
-        totalClicks: 0,
-      },
-    ]);
+    const [{ visits, ...link }] = links.links as Array<{ visits: { total: number; sources: unknown[] } }>;
+    assert.deepEqual(link, {
+      id: 5,
+      label: 'Newsletter',
+      url: `${testSiteUrl.origin}/r/abc234`,
+      isPaused: false,
+      recentClicks: 1,
+      totalClicks: 1,
+    });
+    assert.equal(visits.total, 1);
+    assert.deepEqual(
+      visits.sources,
+      [{ source: 'news.example.com', count: 1 }],
+      'a click keeps only its referring host',
+    );
 
     for (const body of [revisions.body, timelapse.body, shares.body]) {
       const serialized = scriptPattern.exec(body)?.[1] ?? '';

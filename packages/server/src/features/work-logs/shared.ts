@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { ViewTickets } from '../../platform/view-tickets.js';
 
 export const MAX_REQUEST_SIZE = 13 * 1024 * 1024;
 
@@ -15,6 +16,8 @@ export interface WorkLogOptions {
   validateCsrf: (request: FastifyRequest) => boolean;
   mediaRoot?: string;
   siteUrl: URL;
+  /** Hands readers of a shared log a ticket to count their view. A read-only site has none. */
+  viewTickets?: ViewTickets | null;
 }
 
 export function html(reply: FastifyReply, content: string) {

@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import {
     BookOpen,
     Calendar,
+    ChartBar,
     ChevronDown,
     ChevronUp,
     Clock,
@@ -26,6 +27,7 @@ import type { Series } from '~/lib/api/settings';
 import { formatDateOnly } from '~/i18n/formatters';
 import { normalizeLocale } from '~/i18n/locale';
 import { PostShareLinksDialog } from './PostShareLinksDialog';
+import { PostViewsDialog } from './PostViewsDialog';
 import { navigateTo } from '~/application/navigation';
 
 interface PostCardProps {
@@ -68,6 +70,7 @@ const PostCard = ({
     const { i18n, t } = useLingui();
     const [isMetaEditorOpen, setIsMetaEditorOpen] = useState(false);
     const [shareLinksOpen, setShareLinksOpen] = useState(false);
+    const [viewsOpen, setViewsOpen] = useState(false);
     const actionsRef = useRef<HTMLDivElement>(null);
     const hasPendingChanges = !!post.hasTagChanged || !!post.hasSeriesChanged;
     const pendingChangeLabel =
@@ -132,11 +135,20 @@ const PostCard = ({
         navigateTo(`/@${username}/${post.url}/edit`);
     };
 
-    const handleCloseShareLinks = () => {
-        setShareLinksOpen(false);
+    const returnFocusToMenu = () => {
         window.requestAnimationFrame(() => {
             actionsRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')?.focus();
         });
+    };
+
+    const handleCloseShareLinks = () => {
+        setShareLinksOpen(false);
+        returnFocusToMenu();
+    };
+
+    const handleCloseViews = () => {
+        setViewsOpen(false);
+        returnFocusToMenu();
     };
 
     useEffect(() => {
@@ -192,6 +204,16 @@ const PostCard = ({
                                     values: { minutes: post.readTime }
                                 })}
                             </span>
+                            {!isScheduled && (
+                                <span className="inline-flex items-center gap-1.5">
+                                    <Eye aria-hidden className="h-3.5 w-3.5 text-content-hint" />
+                                    {i18n._({
+                                        id: 'settings.posts.card.views',
+                                        message: '{count, plural, one {# view} other {# views}}',
+                                        values: { count: post.countViews }
+                                    })}
+                                </span>
+                            )}
                             <span className="inline-flex items-center gap-1.5">
                                 <Heart aria-hidden className="h-3.5 w-3.5 text-content-hint" />
                                 {post.countLikes}
@@ -249,6 +271,18 @@ const PostCard = ({
                                 icon: <Pencil aria-hidden className="h-4 w-4" />,
                                 onClick: handleEditPost
                             },
+                            ...(isScheduled
+                                ? []
+                                : [
+                                      {
+                                          label: t({
+                                              id: 'settings.posts.views.title',
+                                              message: 'View stats'
+                                          }),
+                                          icon: <ChartBar aria-hidden className="h-4 w-4" />,
+                                          onClick: () => setViewsOpen(true)
+                                      }
+                                  ]),
                             {
                                 label: t({
                                     id: 'settings.posts.share_links.title',
@@ -279,6 +313,15 @@ const PostCard = ({
                     />
                 </div>
             </div>
+
+            {viewsOpen && (
+                <PostViewsDialog
+                    username={username}
+                    postUrl={post.url}
+                    postTitle={displayTitle}
+                    onClose={handleCloseViews}
+                />
+            )}
 
             {shareLinksOpen && (
                 <PostShareLinksDialog

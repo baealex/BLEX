@@ -11,7 +11,7 @@ import { publicPostWhere } from '../../posts/data/visibility.js';
 export async function subscriptionState(
   db: PrismaClient,
   author: AuthorRow,
-  viewer: PublicPageViewer | null,
+  viewer: Pick<PublicPageViewer, 'id'> | null,
 ): Promise<SubscriptionState> {
   const canSubscribe = isEditor(author) && viewer?.id !== author.id;
   if (!canSubscribe || !viewer) return { canSubscribe, isSubscribed: false };

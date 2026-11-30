@@ -18,7 +18,7 @@ function createSchema() {
   const fixture = new DatabaseSync(databasePath);
   fixture.exec(`
   ${migratedTableSql(...accountTables)}
-${migratedTableSql('Series', 'Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareDailyCount')}
+${migratedTableSql('Series', 'Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', 'PostLike', 'PinnedPost', 'PostShareLink', 'PostShareLinkDailyVisit', 'PostDailyVisit')}
 
 
     ${migratedTableSql('Comment', 'CommentLike')}

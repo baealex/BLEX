@@ -1,6 +1,7 @@
 import type { DeveloperCommands } from './developer-api.js';
 import type { CommentPayload, ReaderAuthorHeader, ReaderPostLikeState, ReaderPostView } from './engagement.js';
 import type { HeaderViewer, LoginModel } from './views.js';
+import type { VisitStats, ViewTicket } from './visits.js';
 import type { WorkLogDeleteProps, WorkLogDetailProps, WorkLogIndexProps, WorkLogSharedProps } from './work-logs.js';
 import type {
     AuthorRow,
@@ -355,6 +356,7 @@ export interface PageProps {
             isPaused: boolean;
             recentClicks: number;
             totalClicks: number;
+            visits: VisitStats;
         }>;
     };
     '@{$username}/{$slug}/index': {
@@ -375,5 +377,7 @@ export interface PageProps {
         previewAuthor: undefined | { bio: string; homepage: string };
         related: Array<RelatedPost>;
         outline: { html: string; headings: Array<{ id: string; text: string; level: number }> };
+        /** Given to readers of a public post other than its author. */
+        viewTicket: ViewTicket | null;
     };
 }

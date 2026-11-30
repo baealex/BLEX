@@ -36,10 +36,12 @@ import { registerPostShare } from '../features/posts/post-share.js';
 import { registerPublicPostRoute } from '../features/posts/public-post-route.js';
 import { registerAuthorCollections } from '../features/series/index.js';
 import { registerAdminSettings } from '../features/site-admin/index.js';
+import { registerViewCounts } from '../features/visits/index.js';
 import { registerWorkLogs } from '../features/work-logs/index.js';
 import { registerApiMessages } from '../platform/api-messages.js';
 import { validCsrf } from '../platform/csrf.js';
 import { registerSiteAssets } from '../platform/site-assets.js';
+import { createViewTickets } from '../platform/view-tickets.js';
 import { registerScreenHost } from '../application/screen-host/index.js';
 import { registerRequestLocale } from '../platform/request-locale.js';
 import { registerRequestReturnPath } from '../platform/request-path.js';
@@ -144,10 +146,13 @@ export async function registerRoutes(
   registerPublicActivity(app, db, routeOptions);
   registerPostShare(app, db, { ...routeOptions, writable: Boolean(auth) });
   registerReaderActions(app, db, { ...routeOptions, cipherKey: auth?.cipherKey });
-  registerWorkLogs(app, db, routeOptions);
+  // Views count only where the site can write and sign, so a read-only copy hands out no tickets.
+  const viewTickets = auth ? createViewTickets(auth.secretKey, siteUrl) : null;
+  registerWorkLogs(app, db, { ...routeOptions, viewTickets });
+  if (viewTickets) registerViewCounts(app, db, { siteUrl, tickets: viewTickets, currentUser });
   app.post('/v1/report/error', { bodyLimit: 64 * 1024, config: { bodyAccess: 'public' } }, async (request, reply) => {
     if (!routeOptions.validateCsrf(request)) return reply.code(403).send();
     return reply.code(200).send();
   });
-  registerPublicPostRoute(app, db, { siteUrl, writable: Boolean(auth), currentUser });
+  registerPublicPostRoute(app, db, { siteUrl, writable: Boolean(auth), currentUser, viewTickets });
 }

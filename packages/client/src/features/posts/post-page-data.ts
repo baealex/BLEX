@@ -1,5 +1,6 @@
 import type { CommentPayload, ReaderPostLikeState } from '@blex/contracts/engagement';
 import type { PageProps, PostSeriesNavigation, PublicPost, RelatedPost } from '@blex/contracts/pages';
+import type { ViewTicket } from '@blex/contracts/visits';
 import { getDocumentLocale } from '../../i18n/locale.js';
 import { storedDateText } from '../../lib/date-format';
 import type { PostCommentsModel } from '../engagement/ui/comments.js';
@@ -68,6 +69,8 @@ export interface PostPageData {
     subscription: { username: string; isSubscribed: boolean } | null;
     comments: PostCommentsModel | null;
     related: RelatedPostView[];
+    /** Sent back once the reader has stayed, so they count once that day. Absent for the author. */
+    viewTicket: ViewTicket | null;
 }
 
 const coverRatios = new Map([
@@ -151,7 +154,8 @@ export function createPostPageData({
     reader,
     previewAuthor,
     related,
-    outline
+    outline,
+    viewTicket
 }: PostPageProps): PostPageData {
     const postPath = publicPostPath(post.username, post.slug);
     const canonical = new URL(postPath, siteUrl).href;
@@ -229,6 +233,7 @@ export function createPostPageData({
                   olderCommentsCursor: reader.olderCommentsCursor
               }
             : null,
-        related: related.slice(0, 4).map(relatedPostView)
+        related: related.slice(0, 4).map(relatedPostView),
+        viewTicket
     };
 }

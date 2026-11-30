@@ -1,5 +1,6 @@
 import { ui } from '../../i18n/public-ui.js';
 import type { ShareLinksPageData } from './management-page-data';
+import { VisitStatsPanel } from './visit-stats';
 
 const labelLimit = 100;
 
@@ -25,12 +26,18 @@ export function ShareLinksPage({ data }: { data: ShareLinksPageData }) {
                     {links.map((link) => (
                         <li key={link.id}>
                             <a href={link.url}>{link.url}</a>
-                            <p>
-                                {ui(
-                                    'Last 7 days: {recent, plural, one{# click} other{# clicks}} · Total: {total, plural, one{# click} other{# clicks}}',
-                                    { recent: link.recentClicks, total: link.totalClicks }
-                                )}
-                            </p>
+                            <details>
+                                <summary>
+                                    {ui(
+                                        'Last 7 days: {recent, plural, one{# click} other{# clicks}} · Total: {total, plural, one{# click} other{# clicks}}',
+                                        { recent: link.recentClicks, total: link.totalClicks }
+                                    )}
+                                </summary>
+                                <VisitStatsPanel
+                                    visits={link.visits}
+                                    emptyText={ui('No one has opened this link yet.')}
+                                />
+                            </details>
                             <form method="post" action={action}>
                                 <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
                                 <input type="hidden" name="id" value={link.id} />

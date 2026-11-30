@@ -1,0 +1,115 @@
+import type { PrismaClient } from '@prisma/client';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { fromSameOrigin } from '../../platform/csrf.js';
+import { storedDay } from '../../platform/site-day.js';
+import type { ReadView, ViewTickets } from '../../platform/view-tickets.js';
+import { countedSource, visitStatsFor, visitWindowStart } from '../../platform/visits.js';
+import { done, failure } from '../../platform/response.js';
+import type { VisitStats } from '@blex/contracts/visits';
+import { publicPostWhere } from '../posts/data/visibility.js';
+
+interface ViewCountOptions {
+  siteUrl: URL;
+  tickets: ViewTickets;
+  currentUser: (request: FastifyRequest) => Promise<{ id: number; hasEditorRole: boolean } | null>;
+}
+
+const sourcesOf = (rows: Array<{ source: string }>) => new Set(rows.map((row) => row.source));
+
+/** Counts a view on its ticket's day, unless the page is gone, no longer public, or the reader wrote it. */
+async function countView(db: PrismaClient, view: ReadView, readerId: number | undefined): Promise<void> {
+  const day = storedDay(view.day);
+  if (view.target.kind === 'post') {
+    const { username, slug } = view.target;
+    const post = await db.post.findFirst({
+      where: { AND: [publicPostWhere(), { slug, author: { username } }] },
+      select: { id: true, authorId: true },
+    });
+    if (!post || post.authorId === readerId) return;
+    const today = await db.postDailyVisit.findMany({ where: { postId: post.id, day }, select: { source: true } });
+    const source = countedSource(view.source, sourcesOf(today));
+    await db.postDailyVisit.upsert({
+      where: { postId_day_source: { postId: post.id, day, source } },
+      create: { postId: post.id, day, source, count: 1 },
+      update: { count: { increment: 1 } },
+    });
+    return;
+  }
+  const share = await db.workLogShare.findFirst({
+    where: { token: view.target.token, log: { owner: { isActive: true } } },
+    select: { id: true, log: { select: { ownerId: true } } },
+  });
+  if (!share || share.log.ownerId === readerId) return;
+  const today = await db.workLogShareDailyVisit.findMany({
+    where: { shareId: share.id, day },
+    select: { source: true },
+  });
+  const source = countedSource(view.source, sourcesOf(today));
+  await db.workLogShareDailyVisit.upsert({
+    where: { shareId_day_source: { shareId: share.id, day, source } },
+    create: { shareId: share.id, day, source, count: 1 },
+    update: { count: { increment: 1 } },
+  });
+}
+
+/** A post's views by period, by day over the chart's window, and by where readers came from. */
+async function postVisits(db: PrismaClient, postId: number): Promise<VisitStats> {
+  const [bySource, byDay] = await Promise.all([
+    db.postDailyVisit.groupBy({ by: ['source'], where: { postId }, _sum: { count: true } }),
+    db.postDailyVisit.groupBy({
+      by: ['day'],
+      where: { postId, day: { gte: visitWindowStart() } },
+      _sum: { count: true },
+    }),
+  ]);
+  const [visits] = visitStatsFor(
+    [postId],
+    bySource.map((row) => ({ id: postId, source: row.source, count: row._sum.count ?? 0 })),
+    byDay.map((row) => ({ id: postId, day: row.day, count: row._sum.count ?? 0 })),
+  );
+  return visits;
+}
+
+/**
+ * Where a page's script sends its view ticket once the reader has stayed. Nothing is written until then,
+ * so readers who leave at once, crawlers that run no script, and pages loaded in the background never count.
+ */
+export function registerViewCounts(app: FastifyInstance, db: PrismaClient, options: ViewCountOptions): void {
+  app.post('/v1/views', { bodyLimit: 2_048 }, async (request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    if (!fromSameOrigin(request, options.siteUrl)) return reply.code(403).send();
+    const view = options.tickets.redeem(request.body);
+    // A ticket sent again after its answer was lost has counted already, so the page can remember it.
+    if (view === 'spent') return reply.code(204).send();
+    if (!view) return reply.code(400).send();
+    try {
+      await countView(db, view, (await options.currentUser(request))?.id);
+    } catch {
+      request.log.warn('Could not count a view');
+      return reply.code(503).send();
+    }
+    return reply.code(204).send();
+  });
+
+  // Only the author sees a post's views, including those it had before it was hidden.
+  app.get<{ Params: { username: string; slug: string } }>(
+    '/v1/users/@:username/posts/:slug/views',
+    async (request, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
+      const user = await options.currentUser(request);
+      if (!user) return failure('NL');
+      if (!user.hasEditorRole) return failure('AT');
+      const post = await db.post.findFirst({
+        where: {
+          authorId: user.id,
+          author: { username: request.params.username },
+          slug: request.params.slug,
+          deletedAt: null,
+        },
+        select: { id: true },
+      });
+      if (!post) return reply.code(404).send('Not found');
+      return done({ visits: await postVisits(db, post.id) });
+    },
+  );
+}

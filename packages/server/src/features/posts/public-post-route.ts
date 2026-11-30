@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { authCookieOptions, csrfCookie, requestCookies } from '../../platform/cookies.js';
 import { csrfPattern } from '../../platform/csrf.js';
+import type { ViewTickets } from '../../platform/view-tickets.js';
 import { createToken, type readSession } from '../auth/session.js';
 import { relatedPosts } from '../authors/public-activity.js';
 import { readReaderPostView } from '../engagement/index.js';
@@ -12,12 +13,14 @@ type PublicPostRouteOptions = {
   siteUrl: URL;
   writable: boolean;
   currentUser: (request: FastifyRequest) => ReturnType<typeof readSession>;
+  /** Hands readers a ticket to count their view. A read-only site has none. */
+  viewTickets?: ViewTickets | null;
 };
 
 export function registerPublicPostRoute(
   app: FastifyInstance,
   db: PrismaClient,
-  { siteUrl, writable, currentUser }: PublicPostRouteOptions,
+  { siteUrl, writable, currentUser, viewTickets }: PublicPostRouteOptions,
 ) {
   app.get<{ Params: { username: string; slug: string } }>('/@:username/:slug', async (request, reply) => {
     const { username, slug } = request.params;
@@ -36,6 +39,12 @@ export function registerPublicPostRoute(
       publicArticle && presentation.tags.length ? relatedPosts(db, post.id, post.authorId) : [],
       canManage ? db.postRevision.findFirst({ where: { postId: post.id }, select: { id: true } }) : null,
     ]);
+    // Each reader's copy carries its own ticket, which a shared cache must not hand to the next reader.
+    const viewTicket =
+      publicArticle && viewTickets && viewer?.id !== post.authorId
+        ? viewTickets.issue({ kind: 'post', username: post.username, slug: post.slug }, request.headers.referer)
+        : null;
+    if (viewTicket) reply.header('Cache-Control', 'private, no-cache');
     let csrf = requestCookies(request)[csrfCookie] ?? '';
     if (viewer) {
       reply.header('Cache-Control', 'private, no-store');
@@ -66,6 +75,7 @@ export function registerPublicPostRoute(
           related,
           undefined,
           history !== null,
+          viewTicket,
         ),
       );
   });

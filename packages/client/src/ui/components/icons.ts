@@ -33,6 +33,7 @@ export { default as CalendarDays } from '@tabler/icons-react/icons/IconCalendarW
 export { default as Camera } from '@tabler/icons-react/icons/IconCamera';
 export { default as Check } from '@tabler/icons-react/icons/IconCheck';
 export { default as CheckCircle } from '@tabler/icons-react/icons/IconCircleCheck';
+export { default as ChartBar } from '@tabler/icons-react/icons/IconChartBar';
 export { default as ChevronDown } from '@tabler/icons-react/icons/IconChevronDown';
 export { default as ChevronLeft } from '@tabler/icons-react/icons/IconChevronLeft';
 export { default as ChevronRight } from '@tabler/icons-react/icons/IconChevronRight';

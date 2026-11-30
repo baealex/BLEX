@@ -1,7 +1,8 @@
 import { systemMessage } from '../../../platform/messages.js';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
-import type { WorkLogShareView } from '@blex/contracts/work-logs';
+import type { WorkLogShareStats, WorkLogShareView } from '@blex/contracts/work-logs';
+import { visitStatsFor, visitWindowStart } from '../../../platform/visits.js';
 import { type EntryRow, entrySelect, newestFirst, oldestFirst, toEntryRow } from './logs.js';
 import { PAGE_SIZE, arrayValue, pageFields } from '../shared.js';
 
@@ -45,7 +46,7 @@ export function countShares(db: PrismaClient, logId: number): Promise<number> {
   return db.workLogShare.count({ where: { logId } });
 }
 
-export async function readShares(db: PrismaClient, logId: number, page: number): Promise<WorkLogShareView[]> {
+export async function readShares(db: PrismaClient, logId: number, page: number): Promise<WorkLogShareStats[]> {
   const rows = await db.workLogShare.findMany({
     where: { logId },
     select: { id: true, token: true, headline: true, createdAt: true },
@@ -53,7 +54,30 @@ export async function readShares(db: PrismaClient, logId: number, page: number):
     take: PAGE_SIZE,
     skip: (page - 1) * PAGE_SIZE,
   });
-  return rows.map((row) => ({ ...row, token: publicShareToken(row.token), createdAt: row.createdAt.toISOString() }));
+  const shareIds = rows.map(({ id }) => id);
+  const [bySource, byDay] = await Promise.all([
+    db.workLogShareDailyVisit.groupBy({
+      by: ['shareId', 'source'],
+      where: { shareId: { in: shareIds } },
+      _sum: { count: true },
+    }),
+    db.workLogShareDailyVisit.groupBy({
+      by: ['shareId', 'day'],
+      where: { shareId: { in: shareIds }, day: { gte: visitWindowStart() } },
+      _sum: { count: true },
+    }),
+  ]);
+  const visits = visitStatsFor(
+    shareIds,
+    bySource.map((row) => ({ id: row.shareId, source: row.source, count: row._sum.count ?? 0 })),
+    byDay.map((row) => ({ id: row.shareId, day: row.day, count: row._sum.count ?? 0 })),
+  );
+  return rows.map((row, index) => ({
+    ...row,
+    token: publicShareToken(row.token),
+    createdAt: row.createdAt.toISOString(),
+    visits: visits[index],
+  }));
 }
 
 export async function readSnapshotEntries(db: PrismaClient, shareId: number, page: number): Promise<EntryRow[]> {

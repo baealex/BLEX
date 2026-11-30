@@ -231,7 +231,7 @@ msgstr "적용"
 #: src/features/settings/forms/FormsSetting.tsx:320
 #: src/features/settings/layout/WebhookChannelManager.tsx:502
 #: src/features/settings/pinned-posts/components/AddPinnedPostModal.tsx:221
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:230
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:231
 #: src/features/settings/shared/NoticeSettingBase.tsx:409
 #: src/features/settings/users/MemberActions.tsx:309
 msgid "common.cancel"
@@ -376,7 +376,8 @@ msgstr "더 보기"
 #: src/features/settings/integrations/AdminIntegrationSetting.tsx:339
 #: src/features/settings/layout/SettingsLayout.tsx:23
 #: src/features/settings/layout/SettingsRoot.tsx:27
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:156
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:157
+#: src/features/settings/posts/components/PostViewsDialog.tsx:42
 msgid "common.loading"
 msgstr "로딩 중"
 
@@ -461,13 +462,14 @@ msgstr "복원"
 #: src/features/editor/components/DraftsPanel.tsx:148
 #: src/features/editor/components/PostRevisionDialog.tsx:393
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:122
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:170
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:171
+#: src/features/settings/posts/components/PostViewsDialog.tsx:51
 msgid "common.retry"
 msgstr "다시 시도"
 
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/RegionalPreferencesSection.tsx:115
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:217
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:218
 msgid "common.save"
 msgstr "저장"
 
@@ -500,7 +502,7 @@ msgstr "검색어 지우기"
 
 #. js-lingui-explicit-id
 #: src/features/settings/posts/components/DraftPostListContent.tsx:118
-#: src/features/settings/posts/components/PostCard.tsx:126
+#: src/features/settings/posts/components/PostCard.tsx:129
 #: src/features/settings/posts/components/TrashPostListContent.tsx:140
 #: src/features/settings/posts/components/TrashPostListContent.tsx:215
 msgid "common.untitled"
@@ -2140,13 +2142,18 @@ msgid "public.{minutes} min read"
 msgstr "{minutes}분 소요"
 
 #. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:328
+msgid "public.{total, plural, one{# view} other{# views}} · {recent, number} in the last 7 days"
+msgstr "조회 {total, number} · 최근 7일 {recent, number}"
+
+#. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:184
-#: src/features/engagement/ui/comments.tsx:849
+#: src/features/engagement/ui/comments.tsx:894
 msgid "public.{value0, plural, one{# comment} other{# comments}}"
 msgstr "댓글 {value0}개"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:282
+#: src/features/work-logs/detail-page.tsx:283
 msgid "public.{value0, plural, one{# entry selected} other{# entries selected}}"
 msgstr "기록 {value0}개 선택"
 
@@ -2159,6 +2166,11 @@ msgstr "기록 {value0}개"
 #: src/features/authors/author-overview-page.tsx:101
 msgid "public.{value0, plural, one{# notice} other{# notices}}"
 msgstr "{value0}개"
+
+#. js-lingui-explicit-id
+#: src/features/posts/visit-stats.tsx:102
+msgid "public.{value0, plural, one{# other site} other{# other sites}}"
+msgstr "그 외 {value0}곳"
 
 #. js-lingui-explicit-id
 #: src/features/authors/author-series-page.tsx:67
@@ -2203,23 +2215,23 @@ msgid "public.{value0} min read"
 msgstr "{value0}분 읽기"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:557
+#: src/features/engagement/ui/comments.tsx:602
 msgid "public.{value0}'s comment"
 msgstr "{value0}님의 댓글"
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:182
+#: src/features/authors/profile-ui.tsx:200
 #: src/features/engagement/ui/index.tsx:109
 msgid "public.{value0}'s cover"
 msgstr "{value0}님의 커버"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:423
+#: src/features/engagement/ui/comments.tsx:468
 msgid "public.{value0}'s profile picture"
 msgstr "{value0}님의 프로필 이미지"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:557
+#: src/features/engagement/ui/comments.tsx:602
 msgid "public.{value0}'s reply"
 msgstr "{value0}님의 답글"
 
@@ -2249,7 +2261,7 @@ msgid "public.Account"
 msgstr "계정"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:147
+#: src/appearance/shell.tsx:166
 msgid "public.Account menu"
 msgstr "계정 메뉴"
 
@@ -2259,17 +2271,17 @@ msgid "public.Activities"
 msgstr "활동"
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:138
+#: src/features/authors/profile-ui.tsx:156
 msgid "public.Add a social link"
 msgstr "소셜 링크 추가"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:293
+#: src/features/work-logs/detail-page.tsx:294
 msgid "public.Add an entry before creating a share link."
 msgstr "기록을 남긴 뒤 공유 링크를 만들 수 있어요."
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:82
+#: src/features/work-logs/detail-page.tsx:83
 msgid "public.Add entry"
 msgstr "기록 남기기"
 
@@ -2279,7 +2291,7 @@ msgid "public.Admin settings"
 msgstr "관리자 설정"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/reauthenticate-page.tsx:18
+#: src/features/auth/ui/reauthenticate-page.tsx:19
 msgid "public.After verification, return to settings and try your change again."
 msgstr "본인 확인을 마치면 설정으로 돌아가 변경을 다시 시도할 수 있습니다."
 
@@ -2300,6 +2312,11 @@ msgid "public.All tags"
 msgstr "전체 태그"
 
 #. js-lingui-explicit-id
+#: src/features/posts/visit-stats.tsx:50
+msgid "public.All time"
+msgstr "전체"
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/signup-page.tsx:130
 msgid "public.Already have an account?"
 msgstr "이미 계정이 있으신가요?"
@@ -2310,12 +2327,12 @@ msgid "public.Annual activity"
 msgstr "연간 활동"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:243
+#: src/features/work-logs/detail-page.tsx:244
 msgid "public.Anyone with the link can view the selected entries."
 msgstr "링크가 있는 사람은 누구나 선택한 기록을 볼 수 있어요."
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:231
+#: src/features/work-logs/detail-page.tsx:232
 msgid "public.Attachments"
 msgstr "첨부 파일"
 
@@ -2326,7 +2343,7 @@ msgid "public.Authentication code"
 msgstr "인증 코드"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/reauthenticate-page.tsx:43
+#: src/features/auth/ui/reauthenticate-page.tsx:44
 msgid "public.Authenticator code or recovery key"
 msgstr "인증 앱 코드 또는 복구 키"
 
@@ -2341,7 +2358,7 @@ msgid "public.Author filter:"
 msgstr "작성자 필터: "
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:276
+#: src/features/authors/profile-ui.tsx:294
 msgid "public.Author menu"
 msgstr "작성자 메뉴"
 
@@ -2366,7 +2383,7 @@ msgid "public.Back to home"
 msgstr "홈으로 돌아가기"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:10
+#: src/features/posts/share-links-page.tsx:11
 #: src/routes/@{$username}/{$slug}/related.page.tsx:26
 msgid "public.Back to post"
 msgstr "글로 돌아가기"
@@ -2394,11 +2411,11 @@ msgid "public.Browser URL"
 msgstr "브라우저에서 여는 주소"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/reauthenticate-page.tsx:91
+#: src/features/auth/ui/reauthenticate-page.tsx:92
 #: src/features/authors/about-editor.tsx:150
 #: src/features/engagement/ui/comments.tsx:271
 #: src/features/engagement/ui/comments.tsx:321
-#: src/features/engagement/ui/comments.tsx:939
+#: src/features/engagement/ui/comments.tsx:984
 #: src/features/engagement/ui/login-prompt-dialog.tsx:114
 #: src/features/work-logs/delete-page.tsx:42
 msgid "public.Cancel"
@@ -2440,7 +2457,7 @@ msgid "public.Checking…"
 msgstr "확인 중…"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:42
+#: src/features/work-logs/detail-page.tsx:43
 msgid "public.Choose file"
 msgstr "파일 선택"
 
@@ -2455,7 +2472,7 @@ msgid "public.Clear search"
 msgstr "검색어 지우기"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:240
+#: src/appearance/shell.tsx:259
 #: src/features/engagement/ui/telegram-hint.tsx:72
 msgid "public.Close"
 msgstr "닫기"
@@ -2471,7 +2488,7 @@ msgid "public.Comment content"
 msgstr "댓글 내용"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:786
+#: src/features/engagement/ui/comments.tsx:831
 msgid "public.Comment deleted."
 msgstr "댓글을 삭제했습니다."
 
@@ -2481,7 +2498,7 @@ msgid "public.Comment posted"
 msgstr "댓글을 남겼어요"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:699
+#: src/features/engagement/ui/comments.tsx:744
 msgid "public.Comment posted."
 msgstr "댓글을 작성했습니다."
 
@@ -2491,12 +2508,12 @@ msgid "public.Comment to edit"
 msgstr "수정할 댓글 내용"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:772
+#: src/features/engagement/ui/comments.tsx:817
 msgid "public.Comment updated."
 msgstr "댓글을 수정했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:844
+#: src/features/engagement/ui/comments.tsx:889
 msgid "public.Comments"
 msgstr "댓글"
 
@@ -2506,7 +2523,7 @@ msgid "public.Complete two-factor authentication to continue. Your account detai
 msgstr "2단계 인증을 완료해 주세요. 계정 정보는 유지됩니다."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/reauthenticate-page.tsx:58
+#: src/features/auth/ui/reauthenticate-page.tsx:59
 msgid "public.Confirm"
 msgstr "확인"
 
@@ -2516,7 +2533,7 @@ msgid "public.Confirm entry deletion"
 msgstr "기록 삭제 확인"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/password-reset-page.tsx:76
+#: src/features/auth/ui/password-reset-page.tsx:77
 msgid "public.Confirm new password"
 msgstr "새 비밀번호 확인"
 
@@ -2537,7 +2554,7 @@ msgid "public.Connect Telegram"
 msgstr "텔레그램 연결하기"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/reauthenticate-page.tsx:83
+#: src/features/auth/ui/reauthenticate-page.tsx:84
 msgid "public.Contact the site administrator to recover access to your account."
 msgstr "계정 접근을 복구하려면 사이트 관리자에게 문의하세요."
 
@@ -2548,7 +2565,7 @@ msgstr "본문"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:174
-#: src/features/auth/ui/reauthenticate-page.tsx:75
+#: src/features/auth/ui/reauthenticate-page.tsx:76
 #: src/features/engagement/ui/login-prompt-dialog.tsx:98
 msgid "public.Continue with {value0}"
 msgstr "{value0}로 계속하기"
@@ -2569,12 +2586,12 @@ msgid "public.Copy code"
 msgstr "코드 복사"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:39
+#: src/features/work-logs/shared-page.tsx:118
 msgid "public.Copy link"
 msgstr "링크 복사"
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1164
+#: src/application/client.tsx:1177
 msgid "public.Could not confirm the result. Check whether your changes were saved before trying again."
 msgstr "요청 결과를 확인하지 못했습니다. 저장 상태를 확인한 뒤 필요한 경우 다시 시도해 주세요."
 
@@ -2584,22 +2601,22 @@ msgid "public.Could not copy."
 msgstr "복사에 실패했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:788
+#: src/features/engagement/ui/comments.tsx:833
 msgid "public.Could not delete the comment."
 msgstr "댓글을 삭제하는 중 문제가 발생했습니다."
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1131
+#: src/application/client.tsx:1144
 msgid "public.Could not display the response page. Refresh to check whether your changes were saved."
 msgstr "서버 응답을 화면에 표시할 수 없습니다. 페이지를 새로고침해 저장 상태를 확인해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:796
+#: src/features/engagement/ui/comments.tsx:841
 msgid "public.Could not find the comment to reply to."
 msgstr "답글을 남길 댓글을 찾지 못했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:749
+#: src/features/engagement/ui/comments.tsx:794
 msgid "public.Could not load comments."
 msgstr "댓글을 불러오는 중 문제가 발생했습니다."
 
@@ -2609,7 +2626,7 @@ msgid "public.Could not load comments. Open them again."
 msgstr "댓글을 불러오지 못했습니다. 다시 열어 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:720
+#: src/features/engagement/ui/comments.tsx:765
 msgid "public.Could not load older comments."
 msgstr "이전 댓글을 불러오지 못했습니다."
 
@@ -2619,7 +2636,7 @@ msgid "public.Could not load the editor. Your input is preserved."
 msgstr "편집기를 불러오지 못했습니다. 입력한 내용은 그대로 있습니다."
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1146
+#: src/application/client.tsx:1159
 msgid "public.Could not load the response page. Check whether your changes were saved."
 msgstr "서버 응답 페이지를 불러오지 못했습니다. 저장 상태를 확인해 주세요."
 
@@ -2629,12 +2646,12 @@ msgid "public.Could not load this page."
 msgstr "이 페이지를 불러오지 못했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:701
+#: src/features/engagement/ui/comments.tsx:746
 msgid "public.Could not post your comment."
 msgstr "댓글을 작성하는 중 문제가 발생했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:808
+#: src/features/engagement/ui/comments.tsx:853
 msgid "public.Could not post your reply."
 msgstr "답글을 작성하는 중 문제가 발생했습니다."
 
@@ -2654,12 +2671,12 @@ msgid "public.Could not save your introduction."
 msgstr "소개글을 저장하지 못했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:774
+#: src/features/engagement/ui/comments.tsx:819
 msgid "public.Could not update the comment."
 msgstr "댓글을 수정하는 중 문제가 발생했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:740
+#: src/features/engagement/ui/comments.tsx:785
 msgid "public.Could not update your like."
 msgstr "좋아요를 변경하는 중 문제가 발생했습니다."
 
@@ -2684,12 +2701,12 @@ msgid "public.Create an account on {value0}"
 msgstr "{value0}에서 새 계정을 만드세요"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:20
+#: src/features/posts/share-links-page.tsx:21
 msgid "public.Create link"
 msgstr "링크 만들기"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:81
+#: src/features/work-logs/shared-page.tsx:161
 msgid "public.Create share link"
 msgstr "공유 링크 만들기"
 
@@ -2704,13 +2721,13 @@ msgid "public.Create your first administrator"
 msgstr "첫 관리자 만들기"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/reauthenticate-page.tsx:30
+#: src/features/auth/ui/reauthenticate-page.tsx:31
 msgid "public.Current password"
 msgstr "현재 비밀번호"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:406
-#: src/features/engagement/ui/comments.tsx:946
+#: src/features/engagement/ui/comments.tsx:451
+#: src/features/engagement/ui/comments.tsx:991
 msgid "public.Delete"
 msgstr "삭제"
 
@@ -2720,33 +2737,33 @@ msgid "public.Delete all entries and attachments in this log and close its share
 msgstr "이 일지의 모든 기록과 첨부를 삭제하고 공유 링크를 닫아요."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:934
+#: src/features/engagement/ui/comments.tsx:979
 msgid "public.Delete comment"
 msgstr "댓글 삭제"
 
 #. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:104
 #: src/features/work-logs/delete-page.tsx:12
-#: src/features/work-logs/detail-page.tsx:146
+#: src/features/work-logs/detail-page.tsx:147
 #: src/routes/work-logs/$id/delete.page.tsx:9
 msgid "public.Delete entry"
 msgstr "기록 삭제"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:936
+#: src/features/engagement/ui/comments.tsx:981
 msgid "public.Delete this comment?"
 msgstr "이 댓글을 삭제할까요?"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/delete-page.tsx:12
-#: src/features/work-logs/detail-page.tsx:73
+#: src/features/work-logs/detail-page.tsx:74
 #: src/routes/work-logs/$id/delete.page.tsx:9
 msgid "public.Delete work log"
 msgstr "작업 일지 삭제"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:416
-#: src/features/engagement/ui/comments.tsx:550
+#: src/features/engagement/ui/comments.tsx:461
+#: src/features/engagement/ui/comments.tsx:595
 msgid "public.Deleted user"
 msgstr "삭제된 사용자"
 
@@ -2754,6 +2771,11 @@ msgstr "삭제된 사용자"
 #: src/features/discovery/search-page.tsx:75
 msgid "public.Description"
 msgstr "설명"
+
+#. js-lingui-explicit-id
+#: src/features/posts/visit-stats.tsx:114
+msgid "public.Direct or unknown"
+msgstr "직접 방문 또는 알 수 없음"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/setup-page.tsx:60
@@ -2789,7 +2811,7 @@ msgid "public.Edit post"
 msgstr "포스트 수정"
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:80
+#: src/features/authors/profile-ui.tsx:98
 msgid "public.Edit profile"
 msgstr "프로필 편집"
 
@@ -2799,7 +2821,7 @@ msgid "public.Edit series"
 msgstr "시리즈 수정"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:78
+#: src/features/work-logs/shared-page.tsx:158
 msgid "public.Edit share details"
 msgstr "공유 내용 수정"
 
@@ -2809,7 +2831,7 @@ msgid "public.Edit your comment…"
 msgstr "댓글을 수정하세요..."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:463
+#: src/features/engagement/ui/comments.tsx:508
 msgid "public.Edited"
 msgstr "수정됨"
 
@@ -2820,12 +2842,12 @@ msgid "public.Email"
 msgstr "이메일"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:757
+#: src/features/engagement/ui/comments.tsx:802
 msgid "public.Enter a comment."
 msgstr "댓글을 입력해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/password-reset-page.tsx:54
+#: src/features/auth/ui/password-reset-page.tsx:55
 msgid "public.Enter a new password for {value0}. Saving it signs you out on every device."
 msgstr "{value0} 계정의 새 비밀번호를 입력해 주세요. 저장하면 모든 기기에서 로그아웃됩니다."
 
@@ -2877,23 +2899,23 @@ msgid "public.Enter your username"
 msgstr "사용자 이름을 입력해 주세요"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:130
+#: src/features/work-logs/detail-page.tsx:131
 msgid "public.Entries"
 msgstr "남긴 기록"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:215
-#: src/features/work-logs/detail-page.tsx:256
+#: src/features/work-logs/detail-page.tsx:216
+#: src/features/work-logs/detail-page.tsx:257
 msgid "public.Entries to share"
 msgstr "공유할 기록"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:103
+#: src/features/work-logs/detail-page.tsx:104
 msgid "public.Entry content"
 msgstr "기록 내용"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:92
+#: src/features/work-logs/detail-page.tsx:93
 msgid "public.Entry title"
 msgstr "기록 제목"
 
@@ -2923,6 +2945,11 @@ msgid "public.From part 1"
 msgstr "1편부터"
 
 #. js-lingui-explicit-id
+#: src/features/posts/visit-stats.tsx:109
+msgid "public.From this site"
+msgstr "이 사이트 안에서"
+
+#. js-lingui-explicit-id
 #: src/features/engagement/ui/telegram-hint.tsx:87
 msgid "public.Get new posts on Telegram"
 msgstr "텔레그램으로 새 글 받기"
@@ -2939,8 +2966,8 @@ msgid "public.Go home"
 msgstr "홈으로 이동"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/password-reset-page.tsx:37
-#: src/features/auth/ui/password-reset-page.tsx:47
+#: src/features/auth/ui/password-reset-page.tsx:38
+#: src/features/auth/ui/password-reset-page.tsx:48
 msgid "public.Go to sign in"
 msgstr "로그인으로 이동"
 
@@ -2950,12 +2977,12 @@ msgid "public.Homepage"
 msgstr "홈페이지"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:129
+#: src/features/work-logs/shared-page.tsx:213
 msgid "public.How it was made"
 msgstr "이렇게 만들었어요"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:115
+#: src/features/work-logs/detail-page.tsx:116
 msgid "public.Image or video (up to 12 MB)"
 msgstr "이미지 또는 영상 (최대 12MB)"
 
@@ -2971,12 +2998,22 @@ msgid "public.Invite code"
 msgstr "초대 코드"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:520
+#: src/features/engagement/ui/comments.tsx:565
 msgid "public.items"
 msgstr "개"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:29
+#: src/features/posts/visit-stats.tsx:49
+msgid "public.Last 30 days"
+msgstr "최근 30일"
+
+#. js-lingui-explicit-id
+#: src/features/posts/visit-stats.tsx:48
+msgid "public.Last 7 days"
+msgstr "최근 7일"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-links-page.tsx:31
 msgid "public.Last 7 days: {recent, plural, one{# click} other{# clicks}} · Total: {total, plural, one{# click} other{# clicks}}"
 msgstr "최근 7일 {recent}회 · 전체 {total}회"
 
@@ -3001,15 +3038,15 @@ msgid "public.Latest posts"
 msgstr "최신 포스트"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:887
+#: src/features/engagement/ui/comments.tsx:932
 msgid "public.Leave a comment"
 msgstr "댓글 남기기"
 
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:76
-#: src/features/engagement/ui/comments.tsx:499
-#: src/features/engagement/ui/comments.tsx:510
-#: src/features/engagement/ui/comments.tsx:518
+#: src/features/engagement/ui/comments.tsx:544
+#: src/features/engagement/ui/comments.tsx:555
+#: src/features/engagement/ui/comments.tsx:563
 #: src/features/engagement/ui/index.tsx:155
 #: src/features/posts/post-page.tsx:660
 msgid "public.Like"
@@ -3042,8 +3079,8 @@ msgid "public.Link"
 msgstr "링크"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:39
-#: src/features/work-logs/shared-page.tsx:43
+#: src/features/work-logs/shared-page.tsx:118
+#: src/features/work-logs/shared-page.tsx:122
 msgid "public.Link copied"
 msgstr "링크를 복사했어요"
 
@@ -3058,18 +3095,18 @@ msgid "public.Link for agents"
 msgstr "에이전트용 링크"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:18
-#: src/features/posts/share-links-page.tsx:38
+#: src/features/posts/share-links-page.tsx:19
+#: src/features/posts/share-links-page.tsx:42
 msgid "public.Link name"
 msgstr "링크 이름"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:865
+#: src/features/engagement/ui/comments.tsx:910
 msgid "public.Load {value0, plural, one{# older comment} other{# older comments}}"
 msgstr "이전 댓글 {value0}개 더 보기"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:868
+#: src/features/engagement/ui/comments.tsx:913
 msgid "public.Load older comments"
 msgstr "이전 댓글 더 보기"
 
@@ -3079,13 +3116,13 @@ msgid "public.Loading comments."
 msgstr "댓글을 불러오는 중입니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:863
+#: src/features/engagement/ui/comments.tsx:908
 msgid "public.Loading…"
 msgstr "불러오는 중..."
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:189
-#: src/appearance/shell.tsx:263
+#: src/appearance/shell.tsx:208
+#: src/appearance/shell.tsx:282
 #: src/features/auth/ui/login-form.tsx:155
 #: src/features/auth/ui/login-form.tsx:307
 #: src/features/auth/ui/signup-page.tsx:135
@@ -3093,7 +3130,7 @@ msgid "public.Log in"
 msgstr "로그인"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:113
+#: src/appearance/shell.tsx:132
 msgid "public.Log out"
 msgstr "로그아웃"
 
@@ -3109,8 +3146,8 @@ msgid "public.Manage posts"
 msgstr "글 관리"
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:126
-#: src/features/authors/profile-ui.tsx:130
+#: src/features/authors/profile-ui.tsx:144
+#: src/features/authors/profile-ui.tsx:148
 msgid "public.Manage social links"
 msgstr "소셜 링크 관리"
 
@@ -3120,13 +3157,13 @@ msgid "public.Markdown reference URL"
 msgstr "*.md 참조 주소"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:218
 #: src/appearance/shell.tsx:237
+#: src/appearance/shell.tsx:256
 msgid "public.Menu"
 msgstr "메뉴"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:201
+#: src/appearance/shell.tsx:220
 msgid "public.Mobile menu"
 msgstr "모바일 메뉴"
 
@@ -3148,7 +3185,7 @@ msgstr "이름순"
 #. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:117
 #: src/features/work-logs/page-parts.tsx:40
-#: src/features/work-logs/shared-page.tsx:163
+#: src/features/work-logs/shared-page.tsx:247
 msgid "public.Navigate pages"
 msgstr "페이지 이동"
 
@@ -3158,13 +3195,13 @@ msgid "public.Navigate series"
 msgstr "시리즈 이동"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/password-reset-page.tsx:66
+#: src/features/auth/ui/password-reset-page.tsx:67
 msgid "public.New password"
 msgstr "새 비밀번호"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:92
-#: src/appearance/shell.tsx:156
+#: src/appearance/shell.tsx:111
+#: src/appearance/shell.tsx:175
 msgid "public.New post"
 msgstr "새 포스트"
 
@@ -3203,7 +3240,7 @@ msgstr "다음 공지"
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:352
 #: src/features/work-logs/page-parts.tsx:48
-#: src/features/work-logs/shared-page.tsx:183
+#: src/features/work-logs/shared-page.tsx:267
 msgid "public.Next page"
 msgstr "다음 페이지"
 
@@ -3218,7 +3255,7 @@ msgid "public.No author"
 msgstr "작성자 없음"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:881
+#: src/features/engagement/ui/comments.tsx:926
 msgid "public.No comments yet"
 msgstr "아직 댓글이 없습니다"
 
@@ -3231,6 +3268,16 @@ msgstr "아직 소개가 없습니다"
 #: src/features/discovery/discovery-page.tsx:209
 msgid "public.No liked posts yet"
 msgstr "아직 관심 포스트가 없어요"
+
+#. js-lingui-explicit-id
+#: src/features/posts/share-links-page.tsx:36
+msgid "public.No one has opened this link yet."
+msgstr "아직 이 링크를 연 사람이 없어요."
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:338
+msgid "public.No one has read this link yet."
+msgstr "아직 이 링크로 읽은 사람이 없어요."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:171
@@ -3281,12 +3328,12 @@ msgid "public.No public series yet"
 msgstr "아직 공개된 시리즈가 없습니다"
 
 #. js-lingui-explicit-id
-#: src/appearance/quick-search.tsx:74
+#: src/appearance/quick-search.tsx:79
 msgid "public.No quick search results."
 msgstr "빠른 검색 결과가 없습니다."
 
 #. js-lingui-explicit-id
-#: src/appearance/quick-search.tsx:92
+#: src/appearance/quick-search.tsx:97
 msgid "public.No recent searches."
 msgstr "최근 검색어가 없습니다."
 
@@ -3321,6 +3368,11 @@ msgid "public.No title history"
 msgstr "제목 기록 없음"
 
 #. js-lingui-explicit-id
+#: src/features/posts/visit-stats.tsx:71
+msgid "public.No visits in the last 30 days"
+msgstr "최근 30일 동안 방문이 없어요"
+
+#. js-lingui-explicit-id
 #: src/features/work-logs/index-page.tsx:75
 msgid "public.No work logs yet."
 msgstr "아직 작업 일지가 없어요."
@@ -3336,7 +3388,7 @@ msgid "public.Notices"
 msgstr "공지"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:208
+#: src/appearance/shell.tsx:227
 msgid "public.Notifications"
 msgstr "알림"
 
@@ -3356,7 +3408,7 @@ msgid "public.Only the author can view this post. Turn off private visibility in
 msgstr "이 포스트는 작성자만 볼 수 있습니다. 공개하려면 포스트 설정에서 비공개를 해제하세요."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:370
+#: src/features/engagement/ui/comments.tsx:408
 msgid "public.Open comment options"
 msgstr "댓글 옵션 열기"
 
@@ -3367,7 +3419,7 @@ msgid "public.or"
 msgstr "또는"
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:256
+#: src/features/authors/profile-ui.tsx:274
 msgid "public.Overview"
 msgstr "개요"
 
@@ -3394,7 +3446,7 @@ msgid "public.Password"
 msgstr "비밀번호"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:48
+#: src/features/posts/share-links-page.tsx:52
 msgid "public.Pause"
 msgstr "일시 정지"
 
@@ -3415,7 +3467,7 @@ msgstr "포스트 상태"
 
 #. js-lingui-explicit-id
 #: src/features/authors/author-posts-page.tsx:24
-#: src/features/authors/profile-ui.tsx:261
+#: src/features/authors/profile-ui.tsx:279
 msgid "public.Posts"
 msgstr "포스트"
 
@@ -3440,8 +3492,8 @@ msgid "public.Preview"
 msgstr "미리보기"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:251
-#: src/features/work-logs/shared-page.tsx:55
+#: src/features/work-logs/detail-page.tsx:252
+#: src/features/work-logs/shared-page.tsx:135
 msgid "public.Preview shared page"
 msgstr "공유 화면 미리보기"
 
@@ -3458,7 +3510,7 @@ msgstr "이전"
 
 #. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:11
-#: src/features/work-logs/detail-page.tsx:277
+#: src/features/work-logs/detail-page.tsx:278
 msgid "public.Previous entry"
 msgstr "이전 기록"
 
@@ -3470,7 +3522,7 @@ msgstr "이전 공지"
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:346
 #: src/features/work-logs/page-parts.tsx:43
-#: src/features/work-logs/shared-page.tsx:172
+#: src/features/work-logs/shared-page.tsx:256
 msgid "public.Previous page"
 msgstr "이전 페이지"
 
@@ -3480,7 +3532,7 @@ msgid "public.Previous post"
 msgstr "이전 포스트"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:81
+#: src/appearance/shell.tsx:100
 msgid "public.Profile"
 msgstr "프로필"
 
@@ -3501,9 +3553,9 @@ msgid "public.Published posts will appear here."
 msgstr "공개된 포스트가 발행되면 이곳에 표시됩니다."
 
 #. js-lingui-explicit-id
-#: src/appearance/quick-search.tsx:74
-#: src/appearance/quick-search.tsx:76
-#: src/appearance/quick-search.tsx:96
+#: src/appearance/quick-search.tsx:79
+#: src/appearance/quick-search.tsx:81
+#: src/appearance/quick-search.tsx:101
 msgid "public.Quick search results"
 msgstr "빠른 검색 결과"
 
@@ -3518,18 +3570,19 @@ msgid "public.Reading time:"
 msgstr "읽는 시간:"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:266
+#: src/features/work-logs/detail-page.tsx:267
 msgid "public.Recent entries"
 msgstr "최근 기록"
 
 #. js-lingui-explicit-id
 #: src/features/authors/featured-posts.tsx:15
+#: src/features/work-logs/shared-page.tsx:74
 msgid "public.Recent posts"
 msgstr "최근 포스트"
 
 #. js-lingui-explicit-id
-#: src/appearance/quick-search.tsx:46
-#: src/appearance/quick-search.tsx:88
+#: src/appearance/quick-search.tsx:51
+#: src/appearance/quick-search.tsx:93
 msgid "public.Recent searches"
 msgstr "최근 검색어"
 
@@ -3539,7 +3592,7 @@ msgid "public.Recommended posts"
 msgstr "추천 포스트"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:110
+#: src/features/work-logs/detail-page.tsx:111
 msgid "public.Record what you tried or learned today."
 msgstr "오늘 시도한 일이나 새로 알게 된 내용을 남겨 보세요."
 
@@ -3560,27 +3613,27 @@ msgid "public.Reload"
 msgstr "새로고침"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:489
+#: src/features/engagement/ui/comments.tsx:534
 msgid "public.Reply"
 msgstr "답글"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:608
+#: src/features/engagement/ui/comments.tsx:653
 msgid "public.Reply content"
 msgstr "답글 내용"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:806
+#: src/features/engagement/ui/comments.tsx:851
 msgid "public.Reply posted."
 msgstr "답글을 작성했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:594
+#: src/features/engagement/ui/comments.tsx:639
 msgid "public.Replying to {value0}"
 msgstr "{value0}님에게 답글 작성 중"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/password-reset-page.tsx:28
+#: src/features/auth/ui/password-reset-page.tsx:29
 msgid "public.Reset password"
 msgstr "비밀번호 재설정"
 
@@ -3611,11 +3664,11 @@ msgid "public.Revisions"
 msgstr "수정본 목록"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/password-reset-page.tsx:89
+#: src/features/auth/ui/password-reset-page.tsx:90
 #: src/features/authors/about-editor.tsx:159
 #: src/features/authors/about-editor.tsx:218
 #: src/features/engagement/ui/comments.tsx:330
-#: src/features/posts/share-links-page.tsx:50
+#: src/features/posts/share-links-page.tsx:54
 msgid "public.Save"
 msgstr "저장"
 
@@ -3630,7 +3683,7 @@ msgid "public.Save draft"
 msgstr "임시 저장"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:124
+#: src/features/work-logs/detail-page.tsx:125
 msgid "public.Save entry"
 msgstr "기록 저장"
 
@@ -3643,9 +3696,9 @@ msgid "public.Saving..."
 msgstr "저장 중..."
 
 #. js-lingui-explicit-id
-#: src/appearance/quick-search.tsx:157
-#: src/appearance/quick-search.tsx:158
-#: src/appearance/shell.tsx:203
+#: src/appearance/quick-search.tsx:162
+#: src/appearance/quick-search.tsx:163
+#: src/appearance/shell.tsx:222
 #: src/features/authors/author-posts-page.tsx:28
 #: src/features/authors/author-series-page.tsx:28
 #: src/features/discovery/not-found-page.tsx:39
@@ -3687,7 +3740,7 @@ msgid "public.Search tags"
 msgstr "태그 검색"
 
 #. js-lingui-explicit-id
-#: src/appearance/quick-search.tsx:96
+#: src/appearance/quick-search.tsx:101
 msgid "public.Searching…"
 msgstr "검색 중…"
 
@@ -3698,7 +3751,7 @@ msgid "public.See how it was written"
 msgstr "쓰인 과정 보기"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:176
+#: src/features/work-logs/detail-page.tsx:177
 msgid "public.Select entries to share"
 msgstr "기록 골라 공유하기"
 
@@ -3706,7 +3759,7 @@ msgstr "기록 골라 공유하기"
 #: src/features/authors/author-overview-page.tsx:127
 #: src/features/authors/author-series-detail-page.tsx:41
 #: src/features/authors/author-series-page.tsx:24
-#: src/features/authors/profile-ui.tsx:267
+#: src/features/authors/profile-ui.tsx:285
 #: src/features/discovery/post-list.tsx:58
 #: src/features/posts/post-page.tsx:264
 msgid "public.Series"
@@ -3723,7 +3776,7 @@ msgid "public.Set up BLEX"
 msgstr "BLEX 초기 설정"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:82
+#: src/appearance/shell.tsx:101
 #: src/features/settings/layout/SettingsRoot.tsx:12
 msgid "public.Settings"
 msgstr "설정"
@@ -3744,8 +3797,8 @@ msgid "public.Share in a feed or message"
 msgstr "피드 또는 메시지로 공유"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:11
-#: src/features/work-logs/detail-page.tsx:302
+#: src/features/posts/share-links-page.tsx:12
+#: src/features/work-logs/detail-page.tsx:303
 msgid "public.Share links"
 msgstr "공유 링크"
 
@@ -3841,8 +3894,8 @@ msgid "public.Sign in and try again."
 msgstr "로그인 후 다시 시도해주세요."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:907
-#: src/features/engagement/ui/comments.tsx:915
+#: src/features/engagement/ui/comments.tsx:952
+#: src/features/engagement/ui/comments.tsx:960
 msgid "public.Sign in to comment"
 msgstr "로그인하고 댓글 작성"
 
@@ -3887,8 +3940,8 @@ msgid "public.Sign in with a social account"
 msgstr "소셜 계정으로 로그인"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:195
-#: src/appearance/shell.tsx:267
+#: src/appearance/shell.tsx:214
+#: src/appearance/shell.tsx:286
 #: src/features/auth/ui/login-form.tsx:326
 #: src/features/auth/ui/signup-page.tsx:18
 msgid "public.Sign up"
@@ -3910,17 +3963,17 @@ msgid "public.Sign-in failed. (HTTP {value0})"
 msgstr "로그인에 실패했습니다. (HTTP {value0})"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:175
+#: src/appearance/shell.tsx:194
 msgid "public.Signed in as"
 msgstr "로그인한 계정"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:291
+#: src/appearance/shell.tsx:310
 msgid "public.Site information"
 msgstr "사이트 정보"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:245
+#: src/appearance/shell.tsx:264
 msgid "public.Site menu"
 msgstr "사이트 메뉴"
 
@@ -3955,13 +4008,13 @@ msgid "public.Start from part 1"
 msgstr "1편부터 읽기"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:322
+#: src/features/work-logs/detail-page.tsx:323
 msgid "public.Stop sharing"
 msgstr "공유 중지"
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:49
-#: src/features/authors/profile-ui.tsx:65
+#: src/features/authors/profile-ui.tsx:67
+#: src/features/authors/profile-ui.tsx:83
 #: src/features/engagement/ui/index.tsx:88
 #: src/features/engagement/ui/index.tsx:98
 #: src/features/posts/post-page.tsx:385
@@ -3975,13 +4028,13 @@ msgid "public.Subscribe to {value0}"
 msgstr "{value0} 구독"
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:39
+#: src/features/authors/profile-ui.tsx:51
 #: src/features/posts/post-page.tsx:375
 msgid "public.Subscribe to new posts by {value0}"
 msgstr "{value0}님의 새 글 구독"
 
 #. js-lingui-explicit-id
-#: src/features/authors/profile-ui.tsx:65
+#: src/features/authors/profile-ui.tsx:83
 #: src/features/engagement/ui/index.tsx:88
 #: src/features/engagement/ui/telegram-hint.tsx:86
 #: src/features/posts/post-page.tsx:404
@@ -3989,7 +4042,7 @@ msgid "public.Subscribed"
 msgstr "구독 중"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:67
+#: src/appearance/shell.tsx:86
 #: src/appearance/site-client.ts:45
 msgid "public.Switch to dark mode"
 msgstr "다크 모드로 전환"
@@ -4049,7 +4102,7 @@ msgid "public.The account you are signed in with cannot open it."
 msgstr "로그인한 계정으로는 열 수 없는 페이지입니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:923
+#: src/features/engagement/ui/comments.tsx:968
 msgid "public.The author is not accepting new comments or replies on this post."
 msgstr "작성자가 이 글의 새 댓글과 답글을 받지 않습니다."
 
@@ -4059,7 +4112,7 @@ msgid "public.The previous content was not retained."
 msgstr "이전 본문은 보관되지 않았습니다."
 
 #. js-lingui-explicit-id
-#: src/application/client.tsx:1119
+#: src/application/client.tsx:1132
 msgid "public.The response page does not belong to this site."
 msgstr "응답 페이지가 사이트 주소와 일치하지 않습니다."
 
@@ -4089,7 +4142,7 @@ msgid "public.This is a draft preview."
 msgstr "임시 포스트 미리보기입니다."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/password-reset-page.tsx:32
+#: src/features/auth/ui/password-reset-page.tsx:33
 msgid "public.This link has expired or has already been used. Ask the site administrator for a new link."
 msgstr "링크가 만료되었거나 이미 사용되었습니다. 사이트 관리자에게 새 링크를 요청해 주세요."
 
@@ -4119,9 +4172,14 @@ msgid "public.Title"
 msgstr "제목"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:98
+#: src/features/work-logs/detail-page.tsx:99
 msgid "public.Title (optional)"
 msgstr "제목 (선택)"
+
+#. js-lingui-explicit-id
+#: src/features/posts/visit-stats.tsx:86
+msgid "public.Today"
+msgstr "오늘"
 
 #. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:244
@@ -4134,7 +4192,7 @@ msgid "public.Try again"
 msgstr "다시 시도"
 
 #. js-lingui-explicit-id
-#: src/appearance/quick-search.tsx:76
+#: src/appearance/quick-search.tsx:81
 msgid "public.Try again on the search page."
 msgstr "검색 화면에서 다시 시도해 주세요."
 
@@ -4145,7 +4203,7 @@ msgstr "2단계 인증"
 
 #. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:76
-#: src/features/engagement/ui/comments.tsx:499
+#: src/features/engagement/ui/comments.tsx:544
 #: src/features/engagement/ui/index.tsx:155
 #: src/features/posts/post-page.tsx:660
 msgid "public.Unlike"
@@ -4158,7 +4216,7 @@ msgid "public.Untitled post"
 msgstr "제목 없는 글"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:393
+#: src/features/engagement/ui/comments.tsx:437
 msgid "public.Update"
 msgstr "수정"
 
@@ -4180,7 +4238,7 @@ msgid "public.Use a code from your authenticator app or a recovery code. A recov
 msgstr "인증 앱의 코드 또는 복구 코드를 사용할 수 있습니다. 복구 코드는 한 번만 쓸 수 있고, 사용하면 2단계 인증이 해제됩니다."
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:163
+#: src/appearance/shell.tsx:182
 msgid "public.User menu"
 msgstr "사용자 메뉴"
 
@@ -4207,7 +4265,7 @@ msgid "public.Verify authentication code"
 msgstr "인증 코드 확인"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/reauthenticate-page.tsx:16
+#: src/features/auth/ui/reauthenticate-page.tsx:17
 msgid "public.Verify your identity"
 msgstr "본인 확인"
 
@@ -4227,7 +4285,7 @@ msgid "public.Version before restore"
 msgstr "복원 전 기록"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:441
+#: src/features/engagement/ui/comments.tsx:486
 msgid "public.View {value0}'s profile"
 msgstr "{value0}님의 프로필 보기"
 
@@ -4243,8 +4301,14 @@ msgstr "주별로 보기"
 
 #. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:465
+#: src/features/work-logs/shared-page.tsx:53
 msgid "public.View profile"
 msgstr "프로필 보기"
+
+#. js-lingui-explicit-id
+#: src/features/posts/visit-stats.tsx:67
+msgid "public.Visits over the last 30 days, most on {day} with {count, number}"
+msgstr "최근 30일 방문 수, {day}에 {count, number}회로 가장 많아요"
 
 #. js-lingui-explicit-id
 #: src/features/authors/activity-ui.tsx:97
@@ -4267,13 +4331,18 @@ msgid "public.What are you working on?"
 msgstr "어떤 작업을 기록할까요?"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:203
+#: src/features/work-logs/detail-page.tsx:204
 msgid "public.What changed?"
 msgstr "무엇이 달라졌나요?"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:80
-#: src/features/work-logs/detail-page.tsx:59
+#: src/features/posts/visit-stats.tsx:91
+msgid "public.Where readers came from, all time"
+msgstr "유입 경로 · 전체 기간"
+
+#. js-lingui-explicit-id
+#: src/appearance/shell.tsx:99
+#: src/features/work-logs/detail-page.tsx:60
 #: src/features/work-logs/index-page.tsx:12
 msgid "public.Work logs"
 msgstr "작업 일지"
@@ -4290,7 +4359,7 @@ msgstr "댓글 작성"
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:137
-#: src/features/engagement/ui/comments.tsx:911
+#: src/features/engagement/ui/comments.tsx:956
 msgid "public.Write a comment…"
 msgstr "댓글을 작성하세요..."
 
@@ -4301,14 +4370,14 @@ msgid "public.Write a post"
 msgstr "포스트 작성하기"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:528
-#: src/features/engagement/ui/comments.tsx:538
-#: src/features/engagement/ui/comments.tsx:607
+#: src/features/engagement/ui/comments.tsx:573
+#: src/features/engagement/ui/comments.tsx:583
+#: src/features/engagement/ui/comments.tsx:652
 msgid "public.Write a reply"
 msgstr "답글 작성"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:606
+#: src/features/engagement/ui/comments.tsx:651
 msgid "public.Write a reply…"
 msgstr "답글을 작성하세요..."
 
@@ -4369,7 +4438,7 @@ msgid "public.You do not have permission to access this page."
 msgstr "이 페이지에 접근할 권한이 없습니다."
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:165
+#: src/features/work-logs/detail-page.tsx:166
 msgid "public.Your entries will appear here."
 msgstr "기록을 남기면 여기에 표시돼요."
 
@@ -4379,17 +4448,17 @@ msgid "public.Your input could not be preserved, so the page was not refreshed. 
 msgstr "입력한 내용을 보관할 수 없어 새로고침하지 않았습니다. 내용을 복사한 뒤 새로고침해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/password-reset-page.tsx:44
+#: src/features/auth/ui/password-reset-page.tsx:45
 msgid "public.Your new password has been saved. Sign in again."
 msgstr "새 비밀번호를 저장했습니다. 다시 로그인해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:67
+#: src/features/work-logs/detail-page.tsx:68
 msgid "public.Your private work log"
 msgstr "나만 보는 작업 일지"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/shared-page.tsx:27
+#: src/features/work-logs/shared-page.tsx:106
 msgid "public.Your share link is ready"
 msgstr "공유 링크가 준비됐어요"
 
@@ -6824,67 +6893,72 @@ msgid "settings.pinned_posts.view_trash"
 msgstr "휴지통 보기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:245
+#: src/features/settings/posts/components/PostCard.tsx:267
 msgid "settings.posts.card.edit"
 msgstr "포스트 수정"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:237
+#: src/features/settings/posts/components/PostCard.tsx:259
 msgid "settings.posts.card.open_menu"
 msgstr "{title} 포스트 메뉴 열기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:189
+#: src/features/settings/posts/components/PostCard.tsx:201
 msgid "settings.posts.card.read_time"
 msgstr "{minutes, plural, other {#분}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:205
+#: src/features/settings/posts/components/PostCard.tsx:227
 msgid "settings.posts.card.recently_updated"
 msgstr "최근 수정"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:154
+#: src/features/settings/posts/components/PostCard.tsx:166
 msgid "settings.posts.card.view_post"
 msgstr "{title} 포스트 보기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:300
+#: src/features/settings/posts/components/PostCard.tsx:210
+msgid "settings.posts.card.views"
+msgstr "{count, plural, other {조회 #}}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostCard.tsx:343
 msgid "settings.posts.classification.close"
 msgstr "태그 및 시리즈 편집 닫기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:314
+#: src/features/settings/posts/components/PostCard.tsx:357
 msgid "settings.posts.classification.label"
 msgstr "태그·시리즈"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:304
+#: src/features/settings/posts/components/PostCard.tsx:347
 msgid "settings.posts.classification.open"
 msgstr "태그 및 시리즈 편집 열기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:325
+#: src/features/settings/posts/components/PostCard.tsx:368
 msgid "settings.posts.classification.save_required"
 msgstr "{fields} 저장 필요"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:84
+#: src/features/settings/posts/components/PostCard.tsx:87
 msgid "settings.posts.classification.series"
 msgstr "시리즈"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:95
+#: src/features/settings/posts/components/PostCard.tsx:98
 msgid "settings.posts.classification.tag_count"
 msgstr "{count, plural, other {태그 #개}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:80
+#: src/features/settings/posts/components/PostCard.tsx:83
 msgid "settings.posts.classification.tags"
 msgstr "태그"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:75
+#: src/features/settings/posts/components/PostCard.tsx:78
 msgid "settings.posts.classification.tags_and_series"
 msgstr "태그·시리즈"
 
@@ -7154,18 +7228,18 @@ msgid "settings.posts.scheduled_for"
 msgstr "예약 {date}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:400
-#: src/features/settings/posts/components/PostCard.tsx:410
+#: src/features/settings/posts/components/PostCard.tsx:443
+#: src/features/settings/posts/components/PostCard.tsx:453
 msgid "settings.posts.series.none"
 msgstr "시리즈 선택 안 함"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:426
+#: src/features/settings/posts/components/PostCard.tsx:469
 msgid "settings.posts.series.save"
 msgstr "시리즈 저장"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:392
+#: src/features/settings/posts/components/PostCard.tsx:435
 msgid "settings.posts.series.select_aria"
 msgstr "{title} 시리즈 선택"
 
@@ -7181,99 +7255,104 @@ msgid "settings.posts.series.update_success"
 msgstr "시리즈가 수정되었습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:104
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:105
 msgid "settings.posts.share_links.copied"
 msgstr "공유 링크를 복사했어요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:286
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:304
 msgid "settings.posts.share_links.copy"
 msgstr "링크 복사"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:111
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:112
 msgid "settings.posts.share_links.copy_failed"
 msgstr "링크를 복사하지 못했어요. 주소를 선택해 복사해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:215
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:216
 msgid "settings.posts.share_links.create"
 msgstr "링크 만들기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:148
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:149
 msgid "settings.posts.share_links.description"
 msgstr "공유할 곳마다 링크를 따로 만들 수 있어요. 클릭 수는 추정치예요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:237
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:238
 msgid "settings.posts.share_links.empty"
 msgstr "아직 공유 링크가 없어요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:162
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:163
 msgid "settings.posts.share_links.load_failed"
 msgstr "공유 링크를 불러오지 못했어요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:187
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:188
 msgid "settings.posts.share_links.name"
 msgstr "링크 이름"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:191
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:192
 msgid "settings.posts.share_links.name_placeholder"
 msgstr "예: 11월 뉴스레터"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:201
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:202
 msgid "settings.posts.share_links.name_required"
 msgstr "링크 이름을 입력해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:313
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:288
+msgid "settings.posts.share_links.no_visits"
+msgstr "아직 이 링크를 연 사람이 없어요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:331
 msgid "settings.posts.share_links.pause"
 msgstr "일시 정지"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:250
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:251
 msgid "settings.posts.share_links.paused"
 msgstr "중지됨"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:178
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:179
 msgid "settings.posts.share_links.public_post_required"
 msgstr "이 글을 공개하면 공유 링크를 만들고 사용할 수 있어요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:260
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:262
 msgid "settings.posts.share_links.recent"
 msgstr "최근 7일"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:295
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:313
 msgid "settings.posts.share_links.rename"
 msgstr "이름 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:311
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:329
 msgid "settings.posts.share_links.resume"
 msgstr "다시 사용"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:66
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:81
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:67
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:82
 msgid "settings.posts.share_links.save_failed"
 msgstr "공유 링크를 저장하지 못했어요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:253
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:138
+#: src/features/settings/posts/components/PostCard.tsx:287
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:139
 msgid "settings.posts.share_links.title"
 msgstr "공유 링크"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostShareLinksDialog.tsx:268
+#: src/features/settings/posts/components/PostShareLinksDialog.tsx:272
 msgid "settings.posts.share_links.total"
 msgstr "누적 추정 클릭 수"
 
@@ -7321,17 +7400,17 @@ msgid "settings.posts.tabs.trash"
 msgstr "휴지통"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:351
+#: src/features/settings/posts/components/PostCard.tsx:394
 msgid "settings.posts.tags.input_aria"
 msgstr "{title} 태그"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:356
+#: src/features/settings/posts/components/PostCard.tsx:399
 msgid "settings.posts.tags.placeholder"
 msgstr "태그를 입력하세요..."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:374
+#: src/features/settings/posts/components/PostCard.tsx:417
 msgid "settings.posts.tags.save"
 msgstr "태그 저장"
 
@@ -7396,7 +7475,7 @@ msgstr "휴지통을 불러오지 못했습니다."
 #. js-lingui-explicit-id
 #: src/features/settings/posts/components/DraftPostListContent.tsx:57
 #: src/features/settings/posts/components/DraftPostListContent.tsx:154
-#: src/features/settings/posts/components/PostCard.tsx:270
+#: src/features/settings/posts/components/PostCard.tsx:304
 #: src/features/settings/posts/hooks/usePostsActions.ts:92
 msgid "settings.posts.trash.move.confirm"
 msgstr "휴지통으로 이동"
@@ -7469,6 +7548,22 @@ msgid "settings.posts.trash.schedule_elapsed"
 msgstr "예약 시각 경과"
 
 #. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostViewsDialog.tsx:58
+msgid "settings.posts.views.empty"
+msgstr "아직 조회가 없어요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostViewsDialog.tsx:48
+msgid "settings.posts.views.load_failed"
+msgstr "조회 통계를 불러오지 못했어요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/components/PostCard.tsx:278
+#: src/features/settings/posts/components/PostViewsDialog.tsx:32
+msgid "settings.posts.views.title"
+msgstr "조회 통계"
+
+#. js-lingui-explicit-id
 #: src/features/settings/posts/hooks/usePostsActions.ts:54
 msgid "settings.posts.visibility.changed_private"
 msgstr "포스트가 비공개로 변경되었습니다."
@@ -7479,34 +7574,34 @@ msgid "settings.posts.visibility.changed_public"
 msgstr "포스트가 공개로 변경되었습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:120
+#: src/features/settings/posts/components/PostCard.tsx:123
 msgid "settings.posts.visibility.make_private"
 msgstr "비공개로 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:116
+#: src/features/settings/posts/components/PostCard.tsx:119
 msgid "settings.posts.visibility.make_private_after_publish"
 msgstr "발행 시 비공개로 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:111
+#: src/features/settings/posts/components/PostCard.tsx:114
 msgid "settings.posts.visibility.make_public"
 msgstr "공개로 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:107
+#: src/features/settings/posts/components/PostCard.tsx:110
 msgid "settings.posts.visibility.make_public_after_publish"
 msgstr "발행 시 공개로 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:223
+#: src/features/settings/posts/components/PostCard.tsx:245
 #: src/features/settings/posts/components/PostsFilter.tsx:80
 #: src/features/settings/posts/components/TrashPostListContent.tsx:291
 msgid "settings.posts.visibility.private"
 msgstr "비공개"
 
 #. js-lingui-explicit-id
-#: src/features/settings/posts/components/PostCard.tsx:219
+#: src/features/settings/posts/components/PostCard.tsx:241
 #: src/features/settings/posts/components/PostsFilter.tsx:76
 msgid "settings.posts.visibility.private_after_publish"
 msgstr "발행 후 비공개"

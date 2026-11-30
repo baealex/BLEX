@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { renderPage } from '../../platform/views.js';
 import { displayPage, pageChrome, pageLinks, renderDetailPage } from './detail-page.js';
+import { readShareAuthor } from './services/share-author.js';
 import {
   MAX_ATTACHMENT_SIZE,
   mediaResponse,
@@ -239,6 +240,7 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
               ...(await pageChrome(db, request, user)),
               log: { ...log, createdAt: toIsoDateTime(log.createdAt) },
               ownerUsername: user.username,
+              author: await readShareAuthor(db, user.username, user),
               headline,
               entries: entries.map((entry) => ({ ...entry, createdAt: toIsoDateTime(entry.createdAt) })),
               cover: [...selected].reverse().find((entry) => entry.attachment) ?? null,
@@ -401,6 +403,12 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
         ? new URL(`/work-logs/share/${share.token}/media/${image.id}/`, options.siteUrl).href
         : null;
       const user = await options.currentUser(request);
+      // Readers other than the owner get a ticket, which counts once they stay. Paging keeps the same address,
+      // so the browser counts the log once a day however many of its pages the reader opens.
+      const viewTicket =
+        options.viewTickets && user?.id !== share.ownerId
+          ? options.viewTickets.issue({ kind: 'share', token: shareToken }, request.headers.referer)
+          : null;
       return html(
         reply,
         renderPage('work-logs/share/$token', {
@@ -408,6 +416,7 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
           sharedAt: toIsoDateTime(share.createdAt),
           log: { id: share.logId, title: share.logTitle, createdAt: toIsoDateTime(share.logCreatedAt) },
           ownerUsername: share.ownerUsername,
+          author: await readShareAuthor(db, share.ownerUsername, user),
           headline: share.headline,
           entries: entries.map((entry) => ({ ...entry, createdAt: toIsoDateTime(entry.createdAt) })),
           cover: cover ? { ...cover, createdAt: toIsoDateTime(cover.createdAt) } : null,
@@ -417,6 +426,7 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
           newLink: query.new === '1' && user?.id === share.ownerId,
           csrfToken: '',
           mediaUrl: (entry) => `/work-logs/share/${share.token}/media/${entry.id}/`,
+          viewTicket,
         }),
       );
     });

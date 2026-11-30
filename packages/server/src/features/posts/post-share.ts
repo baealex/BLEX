@@ -10,6 +10,8 @@ import { createToken } from '../auth/session.js';
 import { publicPostWhere } from './data/visibility.js';
 import { publicPostPath } from './public-post.js';
 import { done, messageFailure as failure } from '../../platform/response.js';
+import { isPreviewRequest, visitSource, visitStatsFor, visitWindowStart } from '../../platform/visits.js';
+import { siteDayLabel, storedDay } from '../../platform/site-day.js';
 
 interface ShareOptions {
   currentUser: (request: FastifyRequest) => Promise<{ id: number; username: string; hasEditorRole: boolean } | null>;
@@ -23,29 +25,12 @@ interface PostParameters {
   slug: string;
   linkId?: string;
 }
-const previewClients =
-  /facebookexternalhit|facebot|discordbot|slackbot|telegrambot|twitterbot|linkedinbot|kakaotalk-scrap|skypeuripreview|googlebot|bingbot|applebot|yeti/i;
 const alphabet = '23456789abcdefghjkmnpqrstvwxyz';
 const labelLimit = 100;
-
-function dayAt(date = new Date()) {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: process.env.TZ || 'Asia/Seoul',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return formatter.format(date);
-}
 
 function label(value: unknown) {
   const cleaned = typeof value === 'string' ? value.trim() : '';
   return cleaned && [...cleaned].length <= labelLimit ? cleaned : null;
-}
-
-/** Daily counts are keyed by the site's calendar day, stored as midnight UTC of that label. */
-function storedDay(label: string) {
-  return new Date(`${label}T00:00:00.000Z`);
 }
 
 async function managedPost(db: PrismaClient, userId: number, parameters: PostParameters) {
@@ -64,31 +49,37 @@ async function managedPost(db: PrismaClient, userId: number, parameters: PostPar
 }
 
 async function listLinks(db: PrismaClient, postId: number, siteUrl: URL) {
-  const today = storedDay(dayAt());
-  const weekAgo = storedDay(dayAt(new Date(Date.now() - 6 * 86_400_000)));
   const links = await db.postShareLink.findMany({
     where: { postId },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     select: { id: true, label: true, token: true, isPaused: true },
   });
   const linkIds = links.map(({ id }) => id);
-  const [totals, recents] = await Promise.all([
-    db.postShareDailyCount.groupBy({ by: ['linkId'], where: { linkId: { in: linkIds } }, _sum: { clicks: true } }),
-    db.postShareDailyCount.groupBy({
-      by: ['linkId'],
-      where: { linkId: { in: linkIds }, day: { gte: weekAgo, lte: today } },
-      _sum: { clicks: true },
+  const [bySource, byDay] = await Promise.all([
+    db.postShareLinkDailyVisit.groupBy({
+      by: ['linkId', 'source'],
+      where: { linkId: { in: linkIds } },
+      _sum: { count: true },
+    }),
+    db.postShareLinkDailyVisit.groupBy({
+      by: ['linkId', 'day'],
+      where: { linkId: { in: linkIds }, day: { gte: visitWindowStart() } },
+      _sum: { count: true },
     }),
   ]);
-  const clicks = (rows: typeof totals) => new Map(rows.map((row) => [row.linkId, row._sum.clicks ?? 0]));
-  const [total, recent] = [clicks(totals), clicks(recents)];
-  return links.map((link) => ({
+  const visits = visitStatsFor(
+    linkIds,
+    bySource.map((row) => ({ id: row.linkId, source: row.source, count: row._sum.count ?? 0 })),
+    byDay.map((row) => ({ id: row.linkId, day: row.day, count: row._sum.count ?? 0 })),
+  );
+  return links.map((link, index) => ({
     id: link.id,
     label: link.label,
     url: new URL(`/r/${encodeURIComponent(link.token)}`, siteUrl).href,
     isPaused: link.isPaused,
-    recentClicks: recent.get(link.id) ?? 0,
-    totalClicks: total.get(link.id) ?? 0,
+    recentClicks: visits[index].last7Days,
+    totalClicks: visits[index].total,
+    visits: visits[index],
   }));
 }
 
@@ -129,26 +120,37 @@ function sharePage(
   return renderPage('@{$username}/{$slug}/share-links', { title, postPath, error, create, action, csrf, links });
 }
 
+/** Counts a click under the site the reader came from, unless the author is trying their own link. */
+async function countClick(
+  db: PrismaClient,
+  linkId: number,
+  authorId: number,
+  request: FastifyRequest,
+  options: ShareOptions,
+): Promise<void> {
+  if ((await options.currentUser(request))?.id === authorId) return;
+  const day = storedDay(siteDayLabel());
+  const today = await db.postShareLinkDailyVisit.findMany({ where: { linkId, day }, select: { source: true } });
+  const source = visitSource(request.headers.referer, new Set(today.map((row) => row.source)), options.siteUrl);
+  await db.postShareLinkDailyVisit.upsert({
+    where: { linkId_day_source: { linkId, day, source } },
+    create: { linkId, day, source, count: 1 },
+    update: { count: { increment: 1 } },
+  });
+}
+
 export function registerPostShare(app: FastifyInstance, db: PrismaClient, options: ShareOptions) {
   app.get<{ Params: { token: string } }>('/r/:token', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store');
     if (!/^[\w-]{1,22}$/.test(request.params.token)) return reply.code(404).send('Not found');
     const result = await db.postShareLink.findFirst({
       where: { token: request.params.token, isPaused: false, post: publicPostWhere() },
-      select: { id: true, post: { select: { slug: true, author: { select: { username: true } } } } },
+      select: { id: true, post: { select: { slug: true, authorId: true, author: { select: { username: true } } } } },
     });
     if (!result) return reply.code(404).send('Not found');
-    const preview =
-      /prefetch/i.test(`${request.headers['sec-purpose']} ${request.headers.purpose}`) ||
-      previewClients.test(request.headers['user-agent'] ?? '');
-    if (options.writable && request.method === 'GET' && !preview) {
+    if (options.writable && request.method === 'GET' && !isPreviewRequest(request)) {
       try {
-        const day = storedDay(dayAt());
-        await db.postShareDailyCount.upsert({
-          where: { linkId_day: { linkId: result.id, day } },
-          create: { linkId: result.id, day, clicks: 1 },
-          update: { clicks: { increment: 1 } },
-        });
+        await countClick(db, result.id, result.post.authorId, request, options);
       } catch {
         request.log.warn('Could not count a share link visit');
       }

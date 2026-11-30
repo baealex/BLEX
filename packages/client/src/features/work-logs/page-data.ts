@@ -7,7 +7,10 @@ import type {
     WorkLogIndexProps,
     WorkLogSharedProps
 } from '@blex/contracts/work-logs';
+import type { VisitStats, ViewTicket } from '@blex/contracts/visits';
 import { koreanDate, koreanDateTime } from '../../lib/date-format';
+import { avatarUrl, mediaUrl } from '../discovery/view-helpers';
+import { publicPostPath } from '../posts/paths';
 import { pageFields } from './fields';
 
 /**
@@ -56,7 +59,7 @@ export interface WorkLogDetailData extends WorkLogPageBase {
     selector: Array<{ id: number; checked: boolean }>;
     savedSelection: string;
     selectedCount: number;
-    shares: Array<{ token: string }>;
+    shares: Array<{ token: string; visits: VisitStats }>;
     timelineLinks: PagerView;
     shareLinks: PagerView;
     timelinePage: number;
@@ -93,6 +96,17 @@ export interface WorkLogSharedData extends WorkLogPageBase {
     } | null;
     /** Shown once to the owner right after the link is created. */
     newLinkUrl: string | null;
+    /** The writer under the log. Their bio and post titles and subtitles come back from the markup. */
+    author: {
+        profileUrl: string;
+        avatar: string;
+        hasBio: boolean;
+        /** A signed-in reader's form takes its token from the markup. */
+        subscription: { action: string; returnTo: string; subscribed: boolean; signedIn: boolean } | null;
+        posts: Array<{ url: string; date: DateView; image: string | null; readTime: number; hasSummary: boolean }>;
+    } | null;
+    /** Sent back once the reader has stayed, so they count once that day. Absent for the owner. */
+    viewTicket: ViewTicket | null;
 }
 
 export type WorkLogPageData = WorkLogIndexData | WorkLogDetailData | WorkLogDeleteData | WorkLogSharedData;
@@ -129,6 +143,10 @@ export interface WorkLogSharedText {
     headline: string;
     coverTitle: string;
     entries: EntryText[];
+    authorBio: string;
+    posts: Array<{ title: string; summary: string }>;
+    /** The token in a signed-in reader's subscribe form, which the page data leaves out. */
+    subscriptionToken: string;
 }
 
 function pageBase({ brand }: PageChrome): WorkLogPageBase {
@@ -201,7 +219,7 @@ export function createDetailData(props: WorkLogDetailProps): WorkLogDetailData {
             .sort((a, b) => a - b)
             .join(','),
         selectedCount: props.selectedIds.length,
-        shares: props.shares.map(({ token }) => ({ token })),
+        shares: props.shares.map(({ token, visits }) => ({ token, visits })),
         timelineLinks: pager(props.timelineLinks),
         shareLinks: pager(props.shareLinks),
         timelinePage: props.timelinePage,
@@ -281,7 +299,30 @@ export function createSharedData(props: WorkLogSharedProps): WorkLogSharedData {
                   nextPage: pageParameter(props.timelineLinks.next, 'page')
               }
             : null,
-        newLinkUrl: !props.preview && props.newLink ? props.shareUrl : null
+        newLinkUrl: !props.preview && props.newLink ? props.shareUrl : null,
+        author: props.author && {
+            profileUrl: `/@${encodeURIComponent(props.ownerUsername)}`,
+            avatar: avatarUrl(props.author.avatar),
+            hasBio: Boolean(props.author.bio),
+            subscription:
+                props.author.subscription && props.shareUrl
+                    ? {
+                          action: `/v1/users/@${encodeURIComponent(props.ownerUsername)}/subscription`,
+                          returnTo: new URL(props.shareUrl).pathname,
+                          subscribed: props.author.subscription.isSubscribed,
+                          signedIn: Boolean(props.viewer)
+                      }
+                    : null,
+            posts: props.author.posts.map((post) => ({
+                url: publicPostPath(props.ownerUsername, post.slug),
+                date: dateView(post.publishedAt),
+                // Posts imported from BLEX 3 may keep the old empty values.
+                image: post.image === 'None' || post.image === 'null' ? null : mediaUrl(post.image),
+                readTime: post.readTime,
+                hasSummary: Boolean(post.subtitle)
+            }))
+        },
+        viewTicket: props.viewTicket ?? null
     };
 }
 
@@ -290,6 +331,9 @@ export function sharedText(props: WorkLogSharedProps): WorkLogSharedText {
         logTitle: props.log.title,
         headline: props.headline,
         coverTitle: props.cover?.title ?? '',
-        entries: props.entries.map(({ title, text }) => ({ title, text }))
+        entries: props.entries.map(({ title, text }) => ({ title, text })),
+        authorBio: props.author?.bio ?? '',
+        posts: props.author?.posts.map(({ title, subtitle }) => ({ title, summary: subtitle })) ?? [],
+        subscriptionToken: (props.author?.subscription && props.viewer?.csrfToken) || ''
     };
 }
