@@ -49,14 +49,12 @@ const TagManager = ({ tags, onTagsChange }: TagManagerProps) => {
             setNewTag('');
             setIsAdding(false);
         } else if (e.key === 'Backspace' && !newTag && tags.length > 0) {
-            // Remove last tag on backspace if input is empty
             onTagsChange(tags.slice(0, -1));
         }
     };
 
     return (
         <div className="flex flex-wrap items-center gap-2">
-            {/* Tags display */}
             {tags.map((tag, index) => (
                 <span
                     key={tag}
@@ -79,7 +77,6 @@ const TagManager = ({ tags, onTagsChange }: TagManagerProps) => {
                 </span>
             ))}
 
-            {/* Inline tag input */}
             {isAdding ? (
                 <div className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-3 py-1.5">
                     <Hash aria-hidden className="h-3.5 w-3.5 text-content-hint" />

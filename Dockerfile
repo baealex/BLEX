@@ -43,7 +43,6 @@ RUN node scripts/trace-runtime.mjs /traced dist/src/main.js node_modules/prisma/
          if [ -n "$client" ] && cmp -s "$engine" "$client"; then ln -f "$client" "$engine"; fi; \
        done
 
-# Only the formats BLEX accepts are compiled, which also keeps untrusted uploads away from unused parsers.
 FROM --platform=$BUILDPLATFORM alpine:3.24.3 AS ffmpeg-builder
 ARG TARGETARCH
 ARG FFMPEG_VERSION=8.1.3
@@ -79,7 +78,6 @@ RUN case "$TARGETARCH" in \
        --enable-filter=crop,format,hflip,null,scale,transpose,vflip \
     && make -j"$(nproc)" ffmpeg && llvm-strip ffmpeg && install -D ffmpeg /opt/ffmpeg/ffmpeg
 
-# The final image starts from Alpine so the npm, Yarn, and Corepack layers of the Node image are not shipped.
 FROM alpine:3.24.3 AS runtime
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8040 \
     BLEX_V4_DB_PATH=/var/lib/blex/db.sqlite3 BLEX_V4_MEDIA_PATH=/var/lib/blex/media

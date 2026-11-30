@@ -44,7 +44,6 @@ export function registerTagsRoutes(
     const checkedPage = validPublicPage(reply, page, count, 50);
     if (checkedPage === null) return reply;
     const offset = (checkedPage - 1) * 50;
-    // Popularity counts only public posts, which Prisma cannot sort by, so that order is built from the short tag list.
     const rows = await db.tag.findMany({
       where,
       ...(sort === 'popular'

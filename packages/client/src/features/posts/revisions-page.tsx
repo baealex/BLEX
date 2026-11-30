@@ -1,7 +1,6 @@
 import { ui } from '../../i18n/public-ui.js';
 import type { RevisionBody, RevisionsPageData } from './management-page-data';
 
-// The child chains start at the route content, so revision HTML inside a row cannot match them.
 const revisionRowSelector = ':scope > main > section > details';
 const excerptSelector = ':scope > .revision-body > p.meta';
 const contentSelector = ':scope > .revision-body > div:not(.forms)';
@@ -46,7 +45,6 @@ export function RevisionsPage({ data, bodies }: { data: RevisionsPageData; bodie
                             const revisionPath = `${postPath}/revisions/${revision.id}`;
                             const body = bodies[index];
                             return (
-                                // A reader can open a row before the page's code arrives.
                                 <details className="revision" key={revision.id} suppressHydrationWarning>
                                     <summary>
                                         <strong>{revisionTitle}</strong>
@@ -129,7 +127,6 @@ export function RevisionsPage({ data, bodies }: { data: RevisionsPageData; bodie
     );
 }
 
-/** Revision text and HTML come back from the server markup rather than the page data. */
 export function mountPage(data: RevisionsPageData, content: Element) {
     const rows = content.querySelectorAll(revisionRowSelector);
     if (rows.length !== data.revisions.length) throw new Error('The revision history is missing from the page.');

@@ -20,7 +20,6 @@ import {
   testSiteUrl,
 } from './fixtures/migrated-database.js';
 
-// Produced by Django for this password, so a passing login proves 3.14 hashes still verify.
 const password = 'compatibility-비밀번호-2026';
 const passwordHash = 'pbkdf2_sha256$100000$TestOnlyBlexCompatibilitySalt$C7LHeNRVZX18ry19YwDvmo1l7q8hcL5jtbv2QGe2x8E=';
 const newPassword = 'Migrate!2026-개발자';
@@ -176,7 +175,6 @@ test('sensitive actions need an unexpired, factor-complete verification, and ver
   ));
 
 test('login limits hold under concurrency and reject without consuming the other limit', (t) => {
-  // Login attempts are counted per five-minute window, so the attempts below must share one.
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   return withApp(async (_app, db) => {
     const sameIp = await Promise.all(
@@ -193,7 +191,6 @@ test('login limits hold under concurrency and reject without consuming the other
       null,
       'the account key ignores case',
     );
-    // A rejected account attempt must not have spent the IP's allowance.
     assert.ok(await reserveLoginAttempt(db, testSecretKey, '192.0.2.200', 'someone-else'));
 
     const release = sameIp.find(Boolean);
@@ -419,7 +416,6 @@ test('an owner without their authenticator is never locked out after spending th
       assert.equal((await app.inject({ url: '/v1/setting/account', headers: proved })).json().body.has2fa, true);
 
       const recovered = await signIn(app, 'writer', importedRecoveryCode);
-      // A proof from before the key was spent no longer unlocks anything.
       assert.equal(
         (await app.inject({ method: 'POST', url: '/v1/auth/security', headers: proved })).json().errorCode,
         'error:RE',

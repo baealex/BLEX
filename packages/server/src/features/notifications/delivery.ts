@@ -7,7 +7,6 @@ import { resolveUiLocale } from '../../platform/locale.js';
 const maxAttempts = 8;
 const claimLeaseMs = 120_000;
 
-/** Takes the oldest due job. The guarded update lets only one worker win, and a loser moves on to the next job. */
 async function claimDelivery(db: PrismaClient) {
   const now = new Date();
   for (;;) {

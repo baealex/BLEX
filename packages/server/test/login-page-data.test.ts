@@ -68,9 +68,7 @@ test('the sign-in page hydrates from its model fields alone', async () => {
         url,
       );
       assert.doesNotMatch(body, /client_id_marker|client_secret_marker/, url);
-      // A form posted before its code loads still returns to this path.
       assert.ok(body.includes(`<input type="hidden" name="next" value="${next}"/>`), url);
-      // The form hydrates in the application root, not in a root of its own.
       assert.doesNotMatch(body, /id="blex-login"|data-model=|data-blex-page-module/, url);
       assert.match(body, /<\/div><\/div><script type="application\/json" id="blex-login-page-data">/, url);
       assert.match(body, /<link rel="stylesheet" href="\/assets\/ui\/assets\/login-page-[^"]+\.css"\/>/, url);
@@ -131,10 +129,8 @@ test("the header's sign-in link returns to the page it was opened from", async (
       ['/@writer', '/login?next=%2F%40writer'],
       ['/search?q=hello%20world', '/login?next=%2Fsearch%3Fq%3Dhello%2520world'],
       ['/', '/login'],
-      // Returning to these pages after signing in makes no sense.
       ['/login?next=%2Ftags', '/login'],
       ['/password-reset/unknown-token', '/login'],
-      // The sign-in page would send this one home, so the link leaves it out.
       ['/%2F%2Fevil.example/tags', '/login'],
     ] as const) {
       const { body } = await app.inject({ url, headers: { accept: 'text/html' } });

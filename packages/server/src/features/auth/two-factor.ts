@@ -8,19 +8,12 @@ export interface StoredSecondFactor {
   recoveryKey: string;
 }
 
-/** Thrown inside a transaction so the login or proof that lost the key is rolled back with it. */
 export class RecoveryKeySpent extends Error {}
 
-/** Authenticator codes are six digits, so anything longer is read as the recovery key. */
 export function isRecoveryCode(code: string): boolean {
   return code.length > 6;
 }
 
-/**
- * An account holds a single recovery key, so spending it also turns the factor off. Someone who lost
- * their device would otherwise have nothing left to sign in with. Deleting only the row that still
- * holds this key lets exactly one concurrent use win.
- */
 export async function spendRecoveryKey(
   tx: Prisma.TransactionClient,
   userId: number,

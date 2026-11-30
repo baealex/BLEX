@@ -305,7 +305,6 @@ const ProfileSetting = () => {
             />
 
             <div>
-                {/* Profile Image Section */}
                 <Card
                     title={t({
                         id: 'settings.profile.avatar.title',
@@ -363,7 +362,6 @@ const ProfileSetting = () => {
                     </div>
                 </Card>
 
-                {/* Cover Image Section */}
                 <Card
                     title={t({
                         id: 'settings.profile.cover.title',
@@ -458,7 +456,6 @@ const ProfileSetting = () => {
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)}>
-                {/* Profile Information Section */}
                 <Card
                     title={t({
                         id: 'settings.profile.basic_info.title',

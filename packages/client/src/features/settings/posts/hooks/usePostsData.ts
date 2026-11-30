@@ -78,9 +78,7 @@ const writePostClassificationDrafts = (drafts: Record<string, PostClassification
             return;
         }
         window.sessionStorage.setItem(postClassificationDraftsKey, JSON.stringify(drafts));
-    } catch {
-        // Storage can be unavailable in restricted browser contexts. In-memory editing still works.
-    }
+    } catch {}
 };
 
 export const getPostClassificationDraft = (username: string, postUrl: string) =>
@@ -214,7 +212,6 @@ const FILTER_KEYS = Object.keys(DEFAULT_FILTERS) as (keyof FilterOptions)[];
 const VALID_ORDERS = new Set(POSTS_ORDER.map(({ order }) => order));
 const VALID_VISIBILITY = new Set(['public', 'hidden']);
 
-// Read initial filter values from the URL.
 const getFiltersFromURL = (): FilterOptions => {
     if (typeof window === 'undefined') return DEFAULT_FILTERS;
 
@@ -233,7 +230,6 @@ const getFiltersFromURL = (): FilterOptions => {
     };
 };
 
-// Keep filters in sync with the URL.
 const syncFiltersToURL = (filters: FilterOptions) => {
     if (typeof window === 'undefined') return;
 
@@ -241,7 +237,6 @@ const syncFiltersToURL = (filters: FilterOptions) => {
     for (const key of FILTER_KEYS) params.delete(key);
 
     Object.entries(filters).forEach(([key, value]) => {
-        // Keep the URL concise by omitting defaults.
         if (value && value !== DEFAULT_FILTERS[key as keyof FilterOptions]) {
             params.set(key, value);
         }
@@ -293,7 +288,6 @@ export const usePostsFilterState = () => {
         }
     });
 
-    // Keep the URL in sync when filters change.
     useEffect(() => {
         syncFiltersToURL(filters);
     }, [filters]);

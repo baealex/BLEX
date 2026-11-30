@@ -34,7 +34,6 @@ export async function authenticatePassword(
     username: account.username,
     passwordHash: account.passwordHash,
   } as const;
-  // The factor is gone once its key is spent, so a resubmitted key must not read as a fresh success.
   if (!account.twoFactor) return code && isRecoveryCode(code) ? { status: 'recovery-key-spent' } : authenticated;
   if (!code) return { status: 'second-factor-required', username: account.username };
   if (!verifySecondFactor(account.twoFactor, code, cipherKey)) return { status: 'invalid-second-factor' };

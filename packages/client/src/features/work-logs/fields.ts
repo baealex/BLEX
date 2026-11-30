@@ -1,4 +1,3 @@
-/** Names in rendered forms and pager links, which saved URLs depend on. */
 export const pageFields = {
     selectedEntries: 'selected_entries',
     timelinePage: 'timeline_page',

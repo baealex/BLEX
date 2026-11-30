@@ -6,7 +6,6 @@ export const DEFAULT_LOCALE: AppLocale = 'ko';
 
 let renderingLocale: AppLocale | undefined;
 
-/** SSR renders synchronously; restore the previous locale before another request can render. */
 export function withDocumentLocale<T>(locale: AppLocale, render: () => T): T {
     const previous = renderingLocale;
     renderingLocale = locale;
@@ -35,10 +34,8 @@ export const getBrowserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().
 
 let documentTimeZone: string | undefined;
 
-/** The viewer's time zone from the first screen this page load showed, which later pages keep. */
 export const getDocumentTimeZone = () => documentTimeZone;
 
-/** Screens give the time zone from their data before they render; an unknown zone falls back to UTC. */
 export const setDocumentTimeZone = (timeZone: string): void => {
     if (documentTimeZone || !timeZone) return;
     try {

@@ -13,7 +13,6 @@ const initialMigration = '0001_init';
 async function migrate(databasePath: string, args: string[]) {
   try {
     await execute(process.execPath, [prismaCli, 'migrate', ...args, `--schema=${schema}`], {
-      // The CLI runs at every start, and its update check would otherwise contact Prisma's servers each time.
       env: {
         ...process.env,
         DATABASE_URL: `file:${resolve(databasePath)}`,
@@ -32,7 +31,6 @@ export function deployMigrations(databasePath: string) {
   return migrate(databasePath, ['deploy']);
 }
 
-/** Stops at the first migration: the 3.14 import maps to this schema, and later versions migrate from it. */
 export async function createInitialDatabase(databasePath: string) {
   const sql = await readFile(
     new URL(`../../../prisma/migrations/${initialMigration}/migration.sql`, import.meta.url),

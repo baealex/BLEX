@@ -42,13 +42,11 @@ import {
 } from '../shared.js';
 
 export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, options: AuthoringOptions) {
-  // Large draft bodies are only parsed for a signed-in session.
   const sessionBeforeBody = async (request: FastifyRequest, reply: FastifyReply) => {
     if (request.method === 'GET' || request.method === 'HEAD' || (await options.currentUser(request))) return;
     return reply.send(failed('NL', 'Login required.'));
   };
 
-  // The screen host mounts these pages for their owner, so every other reader gets the login, role, or 404 answer.
   routes.get('/write', async (request, reply) => {
     const account = await editorAccount(request, reply, db, options, false);
     return account ? notFound(reply) : reply;
@@ -59,7 +57,6 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
     return account ? notFound(reply) : reply;
   });
 
-  // The editor shows this page in a frame, so it is the one page the site itself may frame.
   const siteFrame = { config: { framedBySite: true } };
   routes.get<{ Params: { slug: string } }>('/write/preview/:slug', siteFrame, async (request, reply) => {
     const account = await currentAccount(request, db, options);
@@ -95,7 +92,6 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
   });
 
   routes.post('/v1/posts', { config: { multipartLimit: editorMultipartLimit } }, async (request, reply) => {
-    // A multipart body carries its token inside, so it is read only after the author is known.
     if (!isMultipartRequest(request) && !options.validateCsrf(request)) return forbidden(reply);
     const user = await currentAccount(request, db, options);
     if (!user) return notFound(reply);
@@ -219,7 +215,6 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           if (!Object.hasOwn(body, 'blockComment')) input.blockComment = post.blockComment;
         }
         if (form.isMultipart) {
-          // The editor form leaves these out to mean "unchanged" and sends them empty to clear them.
           if (!Object.hasOwn(body, 'series')) input.series = post.seriesUrl ?? '';
           if (!Object.hasOwn(body, 'isAdvertise') && !Object.hasOwn(body, 'advertise'))
             input.advertise = post.advertise;

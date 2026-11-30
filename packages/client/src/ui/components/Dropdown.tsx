@@ -10,8 +10,8 @@ interface DropdownItem {
     icon?: ReactNode;
     onClick: () => void;
     variant?: 'default' | 'danger';
-    checked?: boolean; // Added for selection support
-    className?: string; // Added for custom styling
+    checked?: boolean;
+    className?: string;
 }
 
 interface DropdownProps {

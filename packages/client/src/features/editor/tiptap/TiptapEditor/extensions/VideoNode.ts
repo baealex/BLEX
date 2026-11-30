@@ -22,14 +22,14 @@ export const VideoNode = Node.create({
             poster: { default: null },
             width: { default: null },
             height: { default: null },
-            align: { default: 'center' }, // left, center, right
+            align: { default: 'center' },
             caption: { default: null },
-            objectFit: { default: 'cover' }, // cover, contain, fill, none
-            aspectRatio: { default: null }, // 16:9, 4:3, 1:1, 21:9 등
+            objectFit: { default: 'cover' },
+            aspectRatio: { default: null },
             border: { default: false },
             shadow: { default: false },
-            borderRadius: { default: null }, // 0, 4, 8, 16, 9999 (px)
-            sizePreset: { default: null }, // 'small', 'medium', 'large', 'full', null(=natural)
+            borderRadius: { default: null },
+            sizePreset: { default: null },
             playMode: { default: 'gif' },
             autoplay: {
                 default: true,
@@ -75,7 +75,6 @@ export const VideoNode = Node.create({
 
                     const source = video.querySelector('source');
 
-                    // Load stored lazy media directly when opening the editor.
                     let finalSrc =
                         video.getAttribute('src') || source?.getAttribute('src') || video.src || source?.src || null;
                     const dataSrc = source?.getAttribute('data-src') || video.getAttribute('data-src') || null;
@@ -83,7 +82,6 @@ export const VideoNode = Node.create({
                         finalSrc = dataSrc;
                     }
 
-                    // Videos without controls reopen in GIF playback mode.
                     const hasControls = video.hasAttribute('controls');
                     const playMode = hasControls ? 'video' : 'gif';
 
@@ -114,7 +112,6 @@ export const VideoNode = Node.create({
                     const video = element as HTMLVideoElement;
                     const source = video.querySelector('source');
 
-                    // Load stored lazy media directly when opening the editor.
                     let finalSrc =
                         video.getAttribute('src') || source?.getAttribute('src') || video.src || source?.src || null;
                     const dataSrc = source?.getAttribute('data-src') || video.getAttribute('data-src') || null;
@@ -122,7 +119,6 @@ export const VideoNode = Node.create({
                         finalSrc = dataSrc;
                     }
 
-                    // Videos without controls reopen in GIF playback mode.
                     const hasControls = video.hasAttribute('controls');
                     const playMode = hasControls ? 'video' : 'gif';
 

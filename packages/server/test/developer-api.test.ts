@@ -4,7 +4,6 @@ import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import { createMigratedDatabase, insertRow, seedEditor, seedPost, testSiteUrl } from './fixtures/migrated-database.js';
 
-// The recorded contract in developer-api-contract.test.ts covers the same routes on a writable server.
 test('the read-only Developer API serves every read route and records nothing', async () => {
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');

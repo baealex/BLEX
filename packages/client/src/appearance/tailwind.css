@@ -35,7 +35,6 @@
     --color-mention-content: var(--color-mention-content);
     --color-mention-content-hover: var(--color-mention-content-hover);
 
-    /* Hover and selection inside the translucent editor menus, where the subtle surface disappears in dark. */
     --color-floating-glass-hover: var(--color-floating-glass-hover);
 
     --shadow-subtle: 0 1px 2px var(--color-shadow-sm);
@@ -45,23 +44,17 @@
 }
 
 @layer base {
-    /*
-     * One visible ring for every control the keyboard reaches. Components may change its shape but not remove it;
-     * text fields show their own darker ring instead.
-     */
     :focus-visible {
         outline: 2px solid var(--color-content);
         outline-offset: 2px;
     }
 
-    /* Tabler glyphs leave more padding than the icon sets these sizes were chosen for. */
     .tabler-icon {
         scale: 1.125;
     }
 }
 
 @layer components {
-    /* Shared by post detail, post editor, and banner preview. Keep post layout widths here. */
     .post-detail-frame,
     .post-detail-layout {
         width: 100%;
@@ -129,13 +122,6 @@
     backdrop-filter: blur(var(--blur-frosted));
 }
 
-/*
- * Bars that float at the bottom of the window stay opaque, so the text they pass over never shows through.
- * They read as a drop of water lit from the upper left, where the eye assumes light comes from: a crisp
- * reflection pools in that curve, light catches the rim there and echoes at the lower right, and the light
- * passing through gathers at the bottom. The light lies on the surface, over the buttons and their hover
- * backgrounds, as a reflection would, and never takes a click.
- */
 @utility floating-bar-surface {
     position: relative;
     isolation: isolate;
@@ -168,7 +154,6 @@
         pointer-events: none;
     }
 
-    /* Light caught on the rim. The masks are sized in rem, so a wide bar keeps the same corners. */
     &::before {
         inset: 0;
         box-shadow:
@@ -179,10 +164,6 @@
             radial-gradient(5rem 3rem at calc(100% - 1.1rem) calc(100% - 0.6rem), #000 30%, transparent);
     }
 
-    /*
-     * The reflection: bright at the top, fading toward a sharp lower edge. Sharp edges are what read as wet.
-     * It ends above the icons, so it never washes them out.
-     */
     &::after {
         inset: 3px;
         background: linear-gradient(var(--color-floating-bar-glint) 10%, var(--color-floating-bar-glint-end));
@@ -190,10 +171,6 @@
     }
 }
 
-/*
- * A compact control keeps its look but answers taps across at least 44×44px. The element must already be
- * positioned (relative or absolute), and neighbors' areas should not overlap.
- */
 @utility touch-target {
     &::after {
         content: '';
@@ -222,7 +199,6 @@
     transition-duration: var(--motion-entrance);
 }
 
-/* Mention style */
 .prose a.mention {
     background-color: var(--color-mention-surface);
     color: var(--color-mention-content);
@@ -292,8 +268,6 @@
   outline: none;
 }
 
-/* Moving between an author's overview and their posts or series carries the avatar between the card and the
-   compact header. The rest of the page changes at once, so the avatar is the only thing that moves. */
 :root[data-author-avatar-move]::view-transition-old(root),
 :root[data-author-avatar-move]::view-transition-new(root) {
   animation: none;

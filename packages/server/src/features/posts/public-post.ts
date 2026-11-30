@@ -54,7 +54,6 @@ export interface PostSeriesNavigation {
 
 const SERIES_WINDOW = 5;
 
-/** Returns null when the current post is not part of the public series list. */
 export function seriesNavigation(
   posts: Array<{ id: number; url: string; title: string }>,
   postId: number,
@@ -162,7 +161,6 @@ export async function readPublicPost(
   };
 }
 
-/** Uses the last edit time for both dates when an author previews an unpublished post. */
 export async function readDraftPreview(db: PrismaClient, authorId: number, slug: string): Promise<DraftPreview | null> {
   const post = await db.post.findFirst({
     where: { slug, authorId, publishedAt: null, deletedAt: null },

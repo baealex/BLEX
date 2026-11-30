@@ -5,7 +5,6 @@ import { deleteWorkLogs } from '../work-logs/services/deletions.js';
 import { deleteAccountRows, isLastAdministrator } from './services/deletions.js';
 import { acquireVerification, type VerificationAccount } from './verification.js';
 
-/** Removes everything the account owns. Call `removeAccountAttachments` with the result after the transaction commits. */
 export async function removeAccountData(tx: Prisma.TransactionClient, userId: number) {
   const attachments = await deleteWorkLogs(tx, { ownerId: userId });
   await deletePosts(tx, { authorId: userId });

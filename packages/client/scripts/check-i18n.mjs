@@ -80,7 +80,6 @@ const verifyRuntimeCatalogs = async () => {
     }
 };
 
-// Source references move with the code, so they do not make a catalog stale.
 const withoutSourceReferences = (catalog) => catalog?.replace(/^#:.*\r?\n/gm, '');
 
 const before = snapshotCatalogs();

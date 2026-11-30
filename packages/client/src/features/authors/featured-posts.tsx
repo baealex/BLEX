@@ -6,7 +6,6 @@ import { EmptyState } from '../discovery/post-list';
 import type { FeaturedPostsView } from './author-page-data';
 import { authorSectionTitle, authorTextLink } from './profile-ui';
 
-/** Pinned posts keep the author's order and recent posts stay newest first, so every row has the same weight. */
 export function FeaturedPostsSection({ view }: { view: FeaturedPostsView }): ReactNode {
     return (
         <section className="featured-section" data-featured-posts-section={true} data-partial-url={view.partialUrl}>

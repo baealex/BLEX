@@ -23,7 +23,6 @@ const authoringFields = [
   'coverImageRatio',
 ] as const;
 
-/** `loc` is a response value, so it names the field the way the caller wrote it. */
 function invalid(field: string, type: string): never {
   throw new DeveloperMutationInputError('request.invalid_payload', 'The request payload could not be validated.', 422, {
     errors: [{ loc: ['body', 'payload', camelToSnake(field)], msg: type }],
@@ -62,7 +61,6 @@ export async function developerPostInput(
   }
   const slug = values.slug ?? values.url;
   if (slug != null) body.url = slug;
-  // Creating a draft ignores publication time.
   if (values.publishedAt != null && operation !== 'update' && !(operation === 'create' && status === 'draft')) {
     body.reservedDate = values.publishedAt;
   }

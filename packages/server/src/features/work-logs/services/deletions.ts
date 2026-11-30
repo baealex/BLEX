@@ -18,7 +18,6 @@ export async function deleteWorkLogEntry(
   });
 }
 
-/** Entries and share links cascade from the log. Attachment paths are returned for removal after commit. */
 export async function deleteWorkLogs(tx: Prisma.TransactionClient, where: Prisma.WorkLogWhereInput) {
   const attachments = await tx.workLogEntry.findMany({
     where: { log: where, attachment: { not: '' } },

@@ -352,7 +352,6 @@ function CommentMenu({
     const root = useRef<HTMLDivElement>(null);
     const button = useRef<HTMLButtonElement>(null);
     const menu = useRef<HTMLDivElement>(null);
-    // A menu button: opening moves focus into the menu, arrows move between items, and Esc returns to the button.
     const focusOnOpen = useRef<'first' | 'last'>('first');
     const buttonId = useId();
     useEffect(() => {
@@ -396,7 +395,6 @@ function CommentMenu({
         focusOnOpen.current = event.key === 'ArrowUp' ? 'last' : 'first';
         setOpen(true);
     };
-    // The menu clips its corners, so the focus ring is drawn inside each item.
     const item =
         'block w-full px-4 py-2 text-left text-sm transition-colors hover:bg-surface-subtle focus-visible:-outline-offset-2';
     return (
@@ -694,7 +692,6 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
 
     useEffect(() => {
         setHydrated(true);
-        // Text typed before this code arrived is in the field but not yet in state.
         const typedEarly = mainField.current?.value;
         if (typedEarly) setCommentText(typedEarly);
         if (!model.isLoggedIn || window.location.hash !== '#post-comments') return;
@@ -968,7 +965,6 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
                     <p className="text-sm">{ui('The author is not accepting new comments or replies on this post.')}</p>
                 </div>
             )}
-            {/* The site script closes a dialog when its backdrop is clicked, and Esc closes it natively. */}
             <dialog
                 ref={deleteDialog}
                 aria-labelledby="comment-delete-title"

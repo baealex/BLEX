@@ -42,7 +42,6 @@ export const useSlashCommand = (editor: Editor | null) => {
             editorElement = editor.view?.dom as HTMLElement;
             if (!editorElement) return;
         } catch {
-            // The editor view may not be mounted yet.
             return;
         }
 
@@ -60,7 +59,6 @@ export const useSlashCommand = (editor: Editor | null) => {
                 const textBefore = $pos.parent.textBetween(0, $pos.parentOffset);
 
                 if (textBefore.trim() === '' || textBefore.endsWith(' ')) {
-                    // Capture the insertion position before the slash key is applied.
                     const slashPosition = from;
 
                     cancelPendingMenu();
@@ -117,9 +115,7 @@ export const useSlashCommand = (editor: Editor | null) => {
                     const { tr } = editor.state;
                     editor.view.dispatch(tr.delete(state.slashPos, state.slashPos + 1));
                 }
-            } catch {
-                // Another edit may have invalidated the saved slash position.
-            }
+            } catch {}
         }
         hideMenu();
     };

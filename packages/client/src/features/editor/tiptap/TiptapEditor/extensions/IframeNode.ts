@@ -19,8 +19,8 @@ export const IframeNode = Node.create({
             height: { default: null },
             frameborder: { default: '0' },
             allowfullscreen: { default: true },
-            align: { default: 'center' }, // left, center, right
-            aspectRatio: { default: '16:9' }, // 16:9, 4:3, 21:9, 1:1
+            align: { default: 'center' },
+            aspectRatio: { default: '16:9' },
             caption: { default: null }
         };
     },

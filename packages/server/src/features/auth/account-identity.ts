@@ -41,7 +41,6 @@ export async function updateAccountIdentity(
   if (typeof username !== 'string' || typeof name !== 'string' || name.length > 150)
     return systemMessage('Check your username and name.');
   return db.$transaction(async (tx) => {
-    // A write, so the availability checks below run under SQLite's write lock.
     const { count } = await tx.user.updateMany({ where: { id: userId, isActive: true }, data: { isActive: true } });
     if (count !== 1) return systemMessage('Account not found.');
     const account = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { username: true } });

@@ -3,7 +3,6 @@ import { ui } from '../../i18n/public-ui.js';
 import type { WorkLogIndexData, WorkLogIndexText } from './page-data';
 import { CsrfInput, Pager, textOf, WorkLogMain } from './page-parts';
 
-// The child chain starts at the route content.
 const logTitleSelector = ':scope > main > div > ul > li > a > div > p:first-child';
 
 export function WorkLogIndexPage({ data, text }: { data: WorkLogIndexData; text: WorkLogIndexText }) {
@@ -78,7 +77,6 @@ export function WorkLogIndexPage({ data, text }: { data: WorkLogIndexData; text:
     );
 }
 
-/** Log titles and a title typed before a failed save come back from the server markup. */
 export function mountPage(data: WorkLogIndexData, content: Element) {
     const titles = Array.from(content.querySelectorAll(logTitleSelector), textOf);
     if (titles.length !== data.logs.length) throw new Error('The work logs are missing from the page.');

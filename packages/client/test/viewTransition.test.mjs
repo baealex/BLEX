@@ -1,4 +1,3 @@
-/* global URL */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,8 +7,6 @@ import { fileURLToPath } from 'node:url';
 const stylesRoot = fileURLToPath(new URL('../styles', import.meta.url));
 
 test('no stylesheet opts in to cross-document view transitions', () => {
-    // Only the React screens load these styles, so a navigation to a server-rendered page
-    // leaves a one-sided transition that stops rendering in Chromium 149.
     const sheets = readdirSync(stylesRoot, {
         recursive: true,
         encoding: 'utf8'

@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import { readPostEditRecovery, writePostEditRecovery } from '../src/features/editor/utils/postEditRecovery.ts';
 import { removeSignedInDrafts } from '../src/lib/signed-in-drafts.ts';
 
-// Like Storage, the entries are the object's own keys and the methods are not.
 const createStorage = (entries = {}) =>
     Object.assign(
         Object.create({

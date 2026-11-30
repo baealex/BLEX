@@ -14,7 +14,6 @@ type AboutEditorType = typeof AboutEditorComponent;
 interface AboutContent {
     html: string;
     markdown: string;
-    /** Only the owner's copy of the page uses the editor. A promise means it hydrates once the code arrives. */
     editor?: AboutEditorType | Promise<AboutEditorType>;
 }
 
@@ -33,10 +32,6 @@ function AboutHeading() {
     );
 }
 
-/**
- * A long introduction starts folded. Focusing a link inside it unfolds it,
- * so keyboard users never land on text the fold hides.
- */
 function AboutText({ html, collapsible }: { html: string; collapsible: boolean }) {
     const [open, setOpen] = useState(!collapsible);
     const text = useRef<HTMLDivElement>(null);
@@ -166,7 +161,6 @@ function AboutSection({ about, content }: { about: AuthorOverviewData['about']; 
     return (
         <section data-about-editor="" data-about-url={about.editPath}>
             <AboutHeading />
-            {/* Its own boundary lets the rest of the page hydrate while the editor code is still on its way. */}
             <Suspense fallback={null}>
                 {editor instanceof Promise ? (
                     <DeferredAboutEditor loading={editor} {...editorProps} />
@@ -189,7 +183,6 @@ export function AuthorOverviewPage({ data, about }: { data: AuthorOverviewData; 
                             <AuthorTabs profile={data.profile} active="overview" />
                         </div>
                     ) : null}
-                    {/* Posts come before the introduction, so a long one never pushes them out of reach. */}
                     <div
                         className={`mx-auto mb-20 w-full max-w-3xl px-4 sm:px-6 ${data.profile.tabs ? 'mt-10 sm:mt-12' : 'mt-12 sm:mt-16'}`}
                     >
@@ -210,10 +203,6 @@ export function AuthorOverviewPage({ data, about }: { data: AuthorOverviewData; 
     );
 }
 
-/**
- * Authored HTML and the owner's Markdown come back from the server markup rather than the page data.
- * A first load keeps the server's editor markup until the code arrives; a navigation waits for the code.
- */
 export async function mountPage(data: AuthorOverviewData, content: Element, { hydrating }: AuthorMountContext) {
     if (!data.about) return <AuthorOverviewPage data={data} about={{ html: '', markdown: '' }} />;
     const html = content.querySelector(authorAboutSelector);
@@ -224,7 +213,6 @@ export async function mountPage(data: AuthorOverviewData, content: Element, { hy
         const loading = import('./about-editor').then(({ AboutEditor }) => AboutEditor);
         editor = hydrating
             ? loading.catch((error: unknown) => {
-                  // Its edit links still lead to the edit page, so the server markup stays usable.
                   console.error('The introduction editor could not be loaded.', error);
                   return new Promise<AboutEditorType>(() => {});
               })

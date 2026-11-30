@@ -16,7 +16,6 @@ interface ViewCountOptions {
 
 const sourcesOf = (rows: Array<{ source: string }>) => new Set(rows.map((row) => row.source));
 
-/** Counts a view on its ticket's day, unless the page is gone, no longer public, or the reader wrote it. */
 async function countView(db: PrismaClient, view: ReadView, readerId: number | undefined): Promise<void> {
   const day = storedDay(view.day);
   if (view.target.kind === 'post') {
@@ -52,7 +51,6 @@ async function countView(db: PrismaClient, view: ReadView, readerId: number | un
   });
 }
 
-/** A post's views by period, by day over the chart's window, and by where readers came from. */
 async function postVisits(db: PrismaClient, postId: number): Promise<VisitStats> {
   const [bySource, byDay] = await Promise.all([
     db.postDailyVisit.groupBy({ by: ['source'], where: { postId }, _sum: { count: true } }),
@@ -70,16 +68,11 @@ async function postVisits(db: PrismaClient, postId: number): Promise<VisitStats>
   return visits;
 }
 
-/**
- * Where a page's script sends its view ticket once the reader has stayed. Nothing is written until then,
- * so readers who leave at once, crawlers that run no script, and pages loaded in the background never count.
- */
 export function registerViewCounts(app: FastifyInstance, db: PrismaClient, options: ViewCountOptions): void {
   app.post('/v1/views', { bodyLimit: 2_048 }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!fromSameOrigin(request, options.siteUrl)) return reply.code(403).send();
     const view = options.tickets.redeem(request.body);
-    // A ticket sent again after its answer was lost has counted already, so the page can remember it.
     if (view === 'spent') return reply.code(204).send();
     if (!view) return reply.code(400).send();
     try {
@@ -91,7 +84,6 @@ export function registerViewCounts(app: FastifyInstance, db: PrismaClient, optio
     return reply.code(204).send();
   });
 
-  // Only the author sees a post's views, including those it had before it was hidden.
   app.get<{ Params: { username: string; slug: string } }>(
     '/v1/users/@:username/posts/:slug/views',
     async (request, reply) => {

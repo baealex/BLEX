@@ -48,8 +48,6 @@ export default function renderPage(props: PageProps['screen-host']): string {
                     <ScreenLoading name={props.screen.name} text={props.loadingText} />
                 </ScreenPage>
                 {pageDataScript(screenPageDataId, data)}
-                {/* Browsers skip a nomodule script. An application from before screens rendered in its tree imports it
-                    on the way here, and the module reloads that tab into this one. */}
                 <script noModule src="/assets/blex/screen.js" data-blex-page-module="screen" />
             </body>
         </html>

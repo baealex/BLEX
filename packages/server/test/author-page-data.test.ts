@@ -75,7 +75,6 @@ test('author pages hydrate from a public view without a signed-out CSRF value', 
       assert.doesNotMatch(serialized, /writer-private|about_markdown_marker|passwordHash|"id":/);
     }
 
-    // Sanitized authored HTML is read back from the server markup, so the data never repeats it.
     const overview = await app.inject('/@writer');
     assert.match(overview.body, /about_html_marker/);
     assert.doesNotMatch(JSON.stringify(pageData(overview.body)), /about_html_marker/);
@@ -88,7 +87,6 @@ test('author pages hydrate from a public view without a signed-out CSRF value', 
     assert.equal(signedIn.profile?.subscription?.csrfToken, /csrftoken=([^;]+)/.exec(reader.cookie)?.[1]);
     assert.equal(signedIn.about?.editable, false);
 
-    // The owner's Markdown is already in their editor's textarea, and the data leaves it there.
     const owner = signIn(fixture.db, 1);
     for (const url of ['/@writer', '/@writer/about/edit']) {
       const { body } = await app.inject({ url, headers: owner });
@@ -114,7 +112,6 @@ test('authored content cannot forge author page data', async () => {
     ]) {
       const { body } = await app.inject(url);
       assert.equal(body.match(/<script[^>]*id="blex-author-page-data"/g)?.length, 1, url);
-      // The client reads only a script directly under <body>, which sits after the application root.
       assert.match(body, /<\/div><\/div><script type="application\/json" id="blex-author-page-data">/);
       assert.equal(pageData(body).page, page);
     }

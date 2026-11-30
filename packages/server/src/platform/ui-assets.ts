@@ -21,12 +21,10 @@ export async function readUiAsset(entry: string) {
   return { script: `/assets/ui/${asset.file}`, css: (asset.css ?? []).map((file) => `/assets/ui/${file}`) };
 }
 
-/** The URL of an entry that builds to a single file, such as a stylesheet. */
 export async function readUiFile(entry: string) {
   return `/assets/ui/${(await readManifestAsset(entry)).file}`;
 }
 
-/** The site styles and Pretendard's faces that every page links, by their hashed URLs. */
 export async function readSiteStylesheets() {
   const { css } = await readUiAsset('src/appearance/site-client.ts');
   if (css.length !== 1) throw new Error('The BLEX site stylesheet was not built.');

@@ -124,10 +124,6 @@ const glyphs = {
 
 export type SiteIconName = keyof typeof glyphs;
 
-/**
- * Follows the surrounding font size unless a size class is given.
- * Tabler draws inside a padded 24px grid, so the glyph is scaled to read at the size the class asks for.
- */
 export function SiteIcon({ name, className }: { name: SiteIconName; className?: string }) {
     const Glyph = glyphs[name];
     return (

@@ -66,7 +66,11 @@ pnpm type-check
 
 Biome formats and lints the repository from `biome.jsonc`. Run `pnpm format` to apply fixes; `pnpm lint` is the CI check, and it fails on warnings as well as errors. Info diagnostics are suggestions and do not fail it.
 
-Fix diagnostics rather than weakening rules or adding suppressions. When a rule does not fit the codebase, turn it off in `biome.jsonc` with a one-line reason. Suppress a diagnostic in place only where the code must break the rule, and give the reason in the suppression comment.
+Fix lint diagnostics in code. When a rule cannot represent required behavior, scope the exception to the affected files in `biome.jsonc` and document the reason.
+
+`pnpm check:comments` checks TypeScript, JavaScript, CSS, SCSS, JSONC, Prisma schemas, and SQL across the repository. CI runs the same check. Use names, types, and tests to explain the code, and record rationale in documentation or the PR description. Keep the existing migrations and legacy schema snapshot byte for byte. The TanStack-generated route tree and vendored Swagger UI and Pretendard files retain their upstream headers.
+
+The existing Biome overrides cover the quick-search listeners registered once per header, the Tiptap media handles that must receive mouse presses as well as keyboard input, and the native login dialog whose backdrop click closes it alongside the built-in Escape behavior. Notice dots and timeline frames keep positional keys because they are rendered in fixed order.
 
 `pnpm test` includes the application build. For web, UI, or editor changes, also run the workspace checks as described in the [Testing Guide](TESTING_GUIDE.md).
 

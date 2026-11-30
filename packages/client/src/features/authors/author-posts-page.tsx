@@ -6,7 +6,6 @@ import { DropdownFilter, QueryFilter, ReactFragment } from '../discovery/search-
 import type { AuthorPostsData } from './author-page-data';
 import { AuthorTabs, ProfileStrip } from './profile-ui';
 
-/** The author's posts as rows, in the same column as their overview and series. */
 export function AuthorPostsPage({ data }: { data: AuthorPostsData }) {
     const { path } = data.pagination;
     const search = new URLSearchParams(data.pagination.search);

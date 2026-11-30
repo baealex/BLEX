@@ -11,7 +11,6 @@ export function postPath(post: Pick<PostRow, 'authorUsername' | 'slug'>): string
     return `/@${encodeURIComponent(post.authorUsername)}/${encodeURIComponent(post.slug)}`;
 }
 
-/** A post card's display values. Pages that hydrate publish this in their HTML, so each field is listed by hand. */
 export interface PostCardView {
     href: string;
     title: string;
@@ -29,7 +28,6 @@ export interface PostCardView {
 
 export type PostCardLikes = Pick<CardLikes, 'csrfToken' | 'returnTo'>;
 
-// Dates are formatted once on the server, so a browser's clock or locale data cannot break hydration.
 export function postCardView(
     post: PostRow,
     {
@@ -319,7 +317,6 @@ export function Pagination({
             key={label}
         >
             {disabled ? (
-                // An arrow with nowhere to go is only drawn; the current page is announced instead.
                 <span className="pagination-link" aria-hidden="true">
                     <SiteIcon name={label as SiteIconName} />
                 </span>

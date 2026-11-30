@@ -79,8 +79,6 @@ export const sendWebhook: SendWebhook = async (url, text, postUrl, stop) => {
     );
     const client = url.protocol === 'https:' ? httpsRequest : httpRequest;
 
-    // Connect to a validated address and retain the original TLS identity.
-    // A second DNS lookup or an HTTP redirect must not choose the destination.
     return await new Promise<boolean>((resolve) => {
       const request = client(
         {

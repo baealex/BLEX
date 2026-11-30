@@ -83,8 +83,6 @@ export function DropdownFilter({
     current: string;
 }): ReactNode {
     return (
-        // The browser can open this menu natively before the page's code arrives. It is a disclosure of links, which
-        // Tab walks through, and the current choice is marked with aria-current.
         <details className="group relative w-full" data-account-menu="" suppressHydrationWarning>
             <summary
                 className={

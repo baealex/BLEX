@@ -232,7 +232,6 @@ const ColumnsFloatingMenu = ({ editor }: ColumnsFloatingMenuProps) => {
                     }}
                     onClick={(e) => e.stopPropagation()}
                 >
-                    {/* 비율 프리셋 */}
                     <div className="flex gap-0.5">
                         {currentLayouts.map((preset) => (
                             <button
@@ -257,7 +256,6 @@ const ColumnsFloatingMenu = ({ editor }: ColumnsFloatingMenuProps) => {
 
                     <div className="w-px h-5 bg-line" />
 
-                    {/* 이동 + 삭제 */}
                     <div className="flex items-center gap-0.5">
                         <button
                             type="button"

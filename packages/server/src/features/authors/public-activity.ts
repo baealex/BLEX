@@ -30,7 +30,6 @@ function since(date: Date) {
   return relative.format(-Math.floor(age), 'minute');
 }
 
-/** The past year in the site's calendar, ending today. */
 function activityRange(end: Date) {
   const start = new Date(end.getTime() - 365 * 86_400_000);
   return { start, firstDay: dateFormat.format(start), lastDay: dateFormat.format(end) };
@@ -38,7 +37,6 @@ function activityRange(end: Date) {
 
 async function heatmap(db: PrismaClient, userId: number, own: boolean, end = new Date()) {
   const { start, firstDay: minDay, lastDay: maxDay } = activityRange(end);
-  // Include both boundary days before applying the site's calendar time zone.
   const lower = new Date(start.getTime() - 2 * 86_400_000);
   const upper = new Date(end.getTime() + 2 * 86_400_000);
   const eligible: Prisma.PostWhereInput = own ? { deletedAt: null } : publicPostWhere(end);
@@ -60,7 +58,6 @@ async function heatmap(db: PrismaClient, userId: number, own: boolean, end = new
     }),
   ]);
   const days: Record<string, number> = {};
-  // Day keys keep their first-seen order in the JSON: posts, then comments, then likes.
   const entries = [
     ...posts.flatMap(({ publishedAt }) => (publishedAt ? [publishedAt] : [])),
     ...comments.map(({ createdAt }) => createdAt),
@@ -73,7 +70,6 @@ async function heatmap(db: PrismaClient, userId: number, own: boolean, end = new
   return days;
 }
 
-/** `/v1` day keys carry no separators, so they serialize as ascending integer-like keys. */
 function compactDayKeys(days: Record<string, number>) {
   return Object.fromEntries(Object.entries(days).map(([day, count]) => [day.replaceAll('-', ''), count]));
 }
@@ -168,7 +164,6 @@ async function recentActivities(db: PrismaClient, userId: number): Promise<Recen
     .slice(0, RECENT_ACTIVITY_LIMIT);
 }
 
-/** `range` names the calendar days `days` covers, so the page groups them without reading the reader's clock. */
 export async function readAuthorActivity(db: PrismaClient, userId: number) {
   const end = new Date();
   const [days, recent] = await Promise.all([heatmap(db, userId, false, end), recentActivities(db, userId)]);
@@ -194,7 +189,6 @@ export async function relatedPosts(db: PrismaClient, sourceId: number, sourceAut
     await db.tag.findMany({ where: { posts: { some: { id: sourceId } } }, select: { id: true } })
   ).map(({ id }) => id);
   if (!sourceTags.length) return [];
-  // Ranks on ids, dates, and counts only, then loads the eight winners.
   const candidates = await db.post.findMany({
     where: { AND: [publicPostWhere(now), { id: { not: sourceId }, tags: { some: { id: { in: sourceTags } } } }] },
     select: {
@@ -296,7 +290,6 @@ export function registerPublicActivity(app: FastifyInstance, db: PrismaClient, o
     if (!user) return failure('NL');
     const page = Number(new URL(request.url, options.siteUrl).searchParams.get('page') || '1');
     if (!Number.isSafeInteger(page) || page < 1) return reply.code(404).send('Not found');
-    // A post that stopped being public keeps its title and address from its past commenters.
     const mine = {
       authorId: user.id,
       deletedAt: null,

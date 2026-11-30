@@ -35,7 +35,6 @@ function NoticeSlideBody({ title, position }: { title: string; position: string 
 export function NoticeCarousel({ notices }: { notices: NoticeSlide[] }) {
     const carouselRef = useRef<HTMLElement>(null);
     const [selected, setSelected] = useState(0);
-    // The server and the first browser render show every notice, so they stay readable without JavaScript.
     const [interactive, setInteractive] = useState(false);
     const count = notices.length;
     const current = selected % count;
@@ -43,7 +42,6 @@ export function NoticeCarousel({ notices }: { notices: NoticeSlide[] }) {
 
     useLayoutEffect(() => {
         if (!rotates) return;
-        // A reader can reach a later notice before this code arrives, and hiding it would drop their focus.
         const slides = Array.from(carouselRef.current?.querySelectorAll('[data-notice-slide]') ?? []);
         const focused = slides.findIndex((slide) => slide.contains(document.activeElement));
         if (focused > 0) setSelected(focused);

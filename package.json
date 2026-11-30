@@ -19,6 +19,7 @@
         "lint": "biome check --max-diagnostics=none --error-on-warnings",
         "type-check": "turbo run type-check",
         "i18n:check": "pnpm --filter @blex/client run i18n:check && pnpm --filter @blex/server run i18n:check",
+        "check:comments": "node .github/scripts/check-comments.mjs",
         "check:entry-budgets": "pnpm --filter @blex/client run check:entry-budgets",
         "db:migrate": "pnpm --filter @blex/server run db:migrate",
         "format": "biome check --write"

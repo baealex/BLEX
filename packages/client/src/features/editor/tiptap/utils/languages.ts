@@ -4,7 +4,6 @@ import hljs from 'highlight.js/lib/core';
 export interface Language {
     value: string;
     label: string;
-    /** Other names highlight.js gives the language. Markdown fences often use them, such as `ts` for TypeScript. */
     aliases?: readonly string[];
     loader?: () => Promise<{ default: LanguageFn }>;
 }

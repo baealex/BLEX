@@ -114,7 +114,6 @@ export async function saveStaticPage(
       });
       return { ok: true, body: serializeStaticPage(created) };
     }
-    // Prisma skips an update with no fields and reports zero rows, so the timestamp is always set.
     const data: Prisma.StaticPageUpdateManyMutationInput = { updatedAt: new Date() };
     if ('title' in payload) data.title = stringValue(payload.title);
     if ('slug' in payload) data.slug = stringValue(payload.slug);

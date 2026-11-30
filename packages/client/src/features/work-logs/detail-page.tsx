@@ -6,7 +6,6 @@ import { pageFields } from './fields';
 import type { WorkLogDetailData, WorkLogDetailText } from './page-data';
 import { CsrfInput, Pager, pagerButton, primaryButton, textOf, WorkLogMain, WorkLogMedia } from './page-parts';
 
-// The child chains start at the route content.
 const columns = ':scope > main > div > div';
 const logTitleSelector = ':scope > main > div > header > h1';
 const timelineSelector = `${columns} > section > ol > li`;
@@ -15,7 +14,6 @@ const shareHeadlineSelector = `${columns} > section > ul > li > a`;
 const entryFormSelector = `${columns} > section > form`;
 const shareFormSelector = `${columns} > section > div > form`;
 
-/** Shows the chosen file's name, including one picked before the page's code arrived. */
 function AttachmentField() {
     const input = useRef<HTMLInputElement>(null);
     const [fileName, setFileName] = useState('');
@@ -354,7 +352,6 @@ export function WorkLogDetailPage({ data, text }: { data: WorkLogDetailData; tex
     );
 }
 
-/** The log's title, its entries, share headlines, and text typed before a failed save come back from the server markup. */
 export function mountPage(data: WorkLogDetailData, content: Element) {
     const logTitle = content.querySelector(logTitleSelector);
     const rows = data.timeline.length ? Array.from(content.querySelectorAll(timelineSelector)) : [];
@@ -369,7 +366,6 @@ export function mountPage(data: WorkLogDetailData, content: Element) {
         throw new Error('The work log is missing from the page.');
     const entryForm = content.querySelector(entryFormSelector);
     const shareForm = content.querySelector(shareFormSelector);
-    // A fresh form has no value attribute, and an empty textarea renders the same either way.
     const typed = (form: Element | null, selector: string) =>
         form?.querySelector(selector)?.getAttribute('value') ?? undefined;
     const typedText = entryForm?.querySelector('textarea[name="text"]')?.textContent || undefined;

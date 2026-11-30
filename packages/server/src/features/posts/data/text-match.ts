@@ -29,7 +29,6 @@ const fieldText = {
   },
 } as const;
 
-/** SQLite LIKE folds ASCII letters only. */
 function foldAscii(value: string): string {
   return value.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
 }
@@ -38,10 +37,6 @@ export function containsLiteral(text: string, keyword: string): boolean {
   return foldAscii(text).includes(foldAscii(keyword));
 }
 
-/**
- * Ids of posts whose field contains any keyword literally. Prisma's `contains` is an SQLite LIKE that cannot
- * escape `%` or `_`, so a keyword holding one only narrows the candidates, which are confirmed here in small batches.
- */
 export async function postIdsMatching(
   db: PrismaClient | Prisma.TransactionClient,
   base: Prisma.PostWhereInput,

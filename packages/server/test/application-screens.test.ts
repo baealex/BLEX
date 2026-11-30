@@ -89,8 +89,6 @@ function screenPageData(body: string): ScreenPageData {
   assert.ok(match, 'the page renders a 3.x screen');
   assert.doesNotMatch(match[1], /[<>]/, 'embedded JSON cannot close its script');
   const data = JSON.parse(match[1]) as ScreenPageData;
-  // The server shows a loading status in the screen's place until the browser renders it, and holds the message
-  // the browser shows instead when the screen's code cannot load.
   assert.match(
     body,
     new RegExp(`<div data-screen="${data.screen.name}" data-screen-status="pending" class="group"><div role="status"`),
@@ -120,7 +118,6 @@ function multipart(fields: Record<string, string>, file?: { name: string; filena
   return { payload: Buffer.concat(parts), contentType: `multipart/form-data; boundary=${boundary}` };
 }
 
-// No `/v1` field is defined by an external service today. Name one here if that changes.
 const externallyDefinedKeys = new Set<string>();
 
 function snakeCaseKeys(value: unknown, path = '$'): string[] {
@@ -257,7 +254,6 @@ test('keeps the stored date output formats', () => {
 test('answers requests for the removed screen build with the missing catalog event', async () => {
   const fixture = await screensApp();
   try {
-    // Tabs from before screens joined the browser build, and applications that mounted screens in a root of their own.
     for (const url of ['/assets/web/chunks/search.PS94_Svm.js', '/assets/blex/screen.js']) {
       const old = await fixture.app.inject(url);
       assert.equal(old.statusCode, 200, url);
@@ -323,7 +319,6 @@ test('mounts the 3.x editor for new, draft, and existing posts', async () => {
     const headers = signIn(fixture.db, 1);
     const write = await fixture.app.inject({ url: '/write', headers });
     assert.equal(screenProps(write.body).props.mode, 'new');
-    // The screen keys its session cache to this viewer and shows dates in their time zone.
     assert.deepEqual(screenPageData(write.body).viewer, { username: 'writer' });
     assert.equal(screenPageData(write.body).timeZone, process.env.TZ || 'Asia/Seoul');
     const draft = screenProps((await fixture.app.inject({ url: '/write?draft=draft', headers })).body);
@@ -331,7 +326,6 @@ test('mounts the 3.x editor for new, draft, and existing posts', async () => {
     const editPage = await fixture.app.inject({ url: '/@writer/kept/edit', headers });
     const edit = screenProps(editPage.body);
     assert.deepEqual([edit.props.mode, edit.props.postUrl], ['edit', 'kept']);
-    // The application moves to and from the editor and renders it in its own tree, so the page runs no other script.
     for (const page of [write, editPage]) {
       assert.ok(isApplicationDocument(page.body));
       assert.deepEqual(
@@ -395,7 +389,6 @@ test('lets only the site frame the editor draft preview', async () => {
     assert.equal(preview.headers['x-frame-options'], 'SAMEORIGIN');
 
     const editor = await fixture.app.inject({ url: '/write', headers: writer });
-    // Same-origin frames are limited to the preview path, next to the embeds posts and captcha already load.
     assert.deepEqual(policy(editor)['frame-src'], [
       'https://youtube.com',
       'https://www.youtube.com',
@@ -473,7 +466,6 @@ test('gives every application document the shared policy, whatever its route sen
     }
     assert.equal(await policyOf('/@writer/kept', writer), shared);
     assert.equal(await policyOf('/policy-probe/application'), shared);
-    // Only a framed page or a document outside the application keeps the policy its route sends.
     assert.equal(await policyOf('/policy-probe/framed'), ownPolicy);
     assert.equal(await policyOf('/policy-probe/standalone'), ownPolicy);
   } finally {
@@ -545,7 +537,6 @@ test('mounts the 3.x search and signup screens', async () => {
     assert.match(search.body, /name="robots" content="noindex,follow"/);
     assert.doesNotMatch(search.body, /data-site-search/);
     assert.equal(screenPageData(search.body).viewer, null);
-    // The browser renders the frame around the screen from the same data, the footer and form token included.
     const searchData = screenPageData(search.body);
     assert.match(searchData.csrf, /^[A-Za-z0-9_-]{43}$/);
     assert.match(search.body, new RegExp(`name="csrfmiddlewaretoken" value="${searchData.csrf}"`));
@@ -962,7 +953,6 @@ test('clears series and tags only when the editor sends them empty', async () =>
     const edit = (values: Record<string, string>) =>
       multipart(editorForm(csrf, { title: 'Kept', url: 'kept', contentHtml: '<p>Edited</p>', ...values }));
 
-    // Editing a published post.
     place('kept');
     const {
       series: _series,
@@ -987,7 +977,6 @@ test('clears series and tags only when the editor sends them empty', async () =>
     );
     assert.deepEqual(placement('kept'), [null, null]);
 
-    // Autosaving a draft, as JSON and as a form with a cover change.
     place('draft');
     const autosave = (payload: Record<string, unknown>) =>
       fixture.app.inject({
@@ -1014,7 +1003,6 @@ test('clears series and tags only when the editor sends them empty', async () =>
     assert.equal((await send('PUT', '/v1/drafts/draft', draftForm)).json().status, 'DONE');
     assert.deepEqual(placement('draft'), [null, null]);
 
-    // Publishing that draft keeps a series the form left out, then a new draft clears when asked.
     place('draft');
     const { series: _omitted, ...publishFields } = editorForm(csrf, {
       draftUrl: 'draft',

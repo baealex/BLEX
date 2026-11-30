@@ -44,7 +44,6 @@ const PostLinkSuggestionList = ({ ref, items, loading, failed, command }: PostLi
                 return false;
             }
 
-            // Results for the latest query are still on the way; selecting now could pick a stale post.
             if (loading && isSelectKey(event)) {
                 return true;
             }

@@ -20,30 +20,17 @@ const readBuild = () => {
 
 const build = readBuild();
 
-// Every public page loads these two entries.
 const publicPageEntries = ['src/application/client.tsx', 'src/appearance/site-client.ts'];
 
-// Screen pages are application pages whose application entry loads the screen runtime, and the runtime the screen.
 const screenRuntime = 'src/screen-runtime.tsx';
 
-// Public pages hydrate only after their document catalog loads, so their totals include the larger one.
-// Screens add the rest of the messages before they render, so their totals include the larger screen catalog.
 const publicCatalogs = ['src/locales/en/messages.po', 'src/locales/ko/messages.po'];
 const screenCatalogs = ['src/locales/en/messages.po?lingui', 'src/locales/ko/messages.po?lingui'];
-// The Developer API guide adds its own messages before it renders.
 const developerCatalogs = [
     'src/locales/en/messages.po?developer?lingui',
     'src/locales/ko/messages.po?developer?lingui'
 ];
 
-// Screen budgets count what a screen adds to the application page it opens in: its runtime,
-// screen code, and screen catalog. React and the other modules the page already loaded are not counted
-// again. Their limits, the runtime's included, keep about 10% headroom over the current
-// build (the next whole file for small file counts) so ordinary feature work does not fail on a few bytes,
-// and still catch a sudden jump, such as a heavy dependency landing in a shared entry.
-// Re-baseline them when headroom runs low.
-// Public page limits are fixed targets instead: 150 KiB of compressed JavaScript, and
-// 170 KiB for the post page, the mobile JavaScript example in web.dev's budget guide.
 const screenBudget = (label, screen, maxInitialFiles, maxInitialKiB, maxInitialGzipKiB) => ({
     entries: [screenRuntime, screen],
     loadedBefore: publicPageEntries,
@@ -70,7 +57,7 @@ const budgets = [
             'react',
             'compiler-runtime',
             'react-dom',
-            'dist', // @lingui/react runtime
+            'dist',
             'shim',
             'IsRestoringProvider',
             'mutation',
@@ -107,7 +94,6 @@ const budgets = [
         allowedInitialNames: ['styles/main.scss']
     },
     {
-        // Every page asks for this list before it paints; the fonts it names download only for the text shown.
         entries: ['styles/fonts/pretendard/pretendardvariable-dynamic-subset.css'],
         label: 'font faces',
         maxInitialFiles: 1,
@@ -121,7 +107,6 @@ const budgets = [
         label: 'public page scripts',
         maxInitialBytes: 460 * 1024,
         maxInitialGzipBytes: 150 * 1024,
-        // Screen pages hold the same application entries, which load the screen runtime only for them.
         requiredDynamicNames: [screenRuntime]
     },
     {
@@ -131,7 +116,6 @@ const budgets = [
         maxInitialBytes: 460 * 1024,
         maxInitialGzipBytes: 150 * 1024
     },
-    // Each author route loads only its own module, so each one has to fit. The owner's inline editor loads after them.
     ...[
         ['overview', ['author-overview-page']],
         ['posts', ['author-posts-page']],
@@ -145,7 +129,6 @@ const budgets = [
         maxInitialBytes: 460 * 1024,
         maxInitialGzipBytes: 150 * 1024
     })),
-    // Each work log page loads only its own module.
     ...[
         ['list', 'index-page'],
         ['log', 'detail-page'],
@@ -158,7 +141,6 @@ const budgets = [
         maxInitialBytes: 460 * 1024,
         maxInitialGzipBytes: 150 * 1024
     })),
-    // Search, static, error, developer guide, and post management pages also load only their own module.
     ...[
         ['search', 'discovery/search-page'],
         ['static', 'discovery/static-page'],
@@ -190,7 +172,6 @@ const budgets = [
         maxInitialBytes: 460 * 1024,
         maxInitialGzipBytes: 150 * 1024
     },
-    // The sign-up, setup, identity check, and password reset forms each load only their own module.
     ...[
         ['sign up', 'signup-page'],
         ['setup', 'setup-page'],
@@ -316,7 +297,6 @@ for (const budget of budgets) {
     console.log(`- Gzip size: ${formatKiB(totalGzipBytes)}`);
 
     if (budget.reportsPage) {
-        // For reference only: everything the screen page downloads, including the application entry.
         const page = sumBytes([
             ...graph.map((key) => getFileStats(build, key)),
             getLargestCatalog(build, publicCatalogs),
@@ -418,8 +398,6 @@ for (const budget of assetBudgets) {
     }
 }
 
-// These entries load through redirecting /assets/blex aliases, and browsers key modules by the requested URL.
-// A chunk that imports one by its hashed file would run it a second time.
 const redirectedEntries = new Set(publicPageEntries);
 
 for (const [key, item] of Object.entries(build.manifest)) {

@@ -6,7 +6,6 @@ import { toIsoDateTime, type WorkLogUser } from '../shared.js';
 
 const RECENT_POST_COUNT = 3;
 
-/** The writer under a shared log, so a reader who arrived by the link can find their posts and subscribe. */
 export async function readShareAuthor(
   db: PrismaClient,
   username: string,

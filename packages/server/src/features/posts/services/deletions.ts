@@ -11,7 +11,6 @@ export async function deleteTrashedPost(
   return Boolean(current) && (await deletePosts(tx, { id, authorId })) === 1;
 }
 
-/** Schema cascades remove everything a post owns. Comment threads go first because they can be deep or cross posts. */
 export async function deletePosts(tx: Prisma.TransactionClient, where: Prisma.PostWhereInput): Promise<number> {
   await deleteCommentsForPosts(tx, where);
   return (await tx.post.deleteMany({ where })).count;

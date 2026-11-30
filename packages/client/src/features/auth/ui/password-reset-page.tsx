@@ -8,10 +8,6 @@ const fieldClass =
 const linkClass =
     'mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-action px-4 text-content-inverted hover:bg-action-hover active:scale-95';
 
-/**
- * `action` is the reset link the form posts to, which carries its token. It is empty unless the page shows the form.
- * The fields stay uncontrolled, so hydration keeps whatever the visitor typed before this code arrived.
- */
 export function PasswordResetPage({
     data,
     action,
@@ -105,7 +101,6 @@ export function mountPage(value: unknown, content: Element) {
     if (!data) throw new Error('The password reset data is invalid, so the page stays as server HTML.');
     let action = '';
     if (data.state === 'form') {
-        // The reset token stays out of the page data, so the browser posts to the link in the server form.
         action = content.querySelector(':scope > main form[method="post"]')?.getAttribute('action') ?? '';
         if (!action) throw new Error('The password reset form is missing, so the page stays as server HTML.');
     }

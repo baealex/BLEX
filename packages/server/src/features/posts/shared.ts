@@ -92,7 +92,6 @@ export const POST_SUBTITLE_MAX = 120;
 
 export const POST_DESCRIPTION_MAX = 250;
 
-/** A description made from the body keeps the body's character references, so every reader decodes it once. */
 export function readableDescription(stored: string): string {
   return decodeHtmlEntities(stored);
 }

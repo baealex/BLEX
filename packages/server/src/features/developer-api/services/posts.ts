@@ -178,7 +178,6 @@ export async function listPosts(
   let total: number;
   let rows: PostRow[];
   if (matchedIds) {
-    // The matches come from one author's posts, so their order is built from ids and dates alone.
     const ordered = await db.post.findMany({ where, orderBy: { updatedAt: 'desc' }, select: { id: true } });
     const matched = ordered.filter(({ id }) => matchedIds.has(id)).map(({ id }) => id);
     total = matched.length;
@@ -235,7 +234,6 @@ export async function postDetail(db: PrismaClient, post: PostDetailRow) {
   };
 }
 
-/** What a token without `posts:read` learns from a write: that it landed, and the address once the post is public. */
 export function postWriteReceipt(post: PostRow) {
   const { id, status, url, publicUrl, updatedAt, publishedAt } = postSummary(post, [], Date.now());
   return { id, status, ...(status === 'published' ? { url, publicUrl } : {}), updatedAt, publishedAt };

@@ -126,7 +126,6 @@ export async function readPinnablePosts(
   const where: Prisma.PostWhereInput = { authorId: userId, ...publicPostWhere(), pins: { none: { userId } } };
   const order = [{ publishedAt: 'desc' }, { id: 'desc' }] satisfies Prisma.PostOrderByWithRelationInput[];
   const select = { slug: true, title: true, image: true, publishedAt: true } satisfies Prisma.PostSelect;
-  // Title search is a literal substring match, which LIKE cannot express, over one author's short rows.
   const matches = search
     ? (await db.post.findMany({ where, orderBy: order, select })).filter(({ title }) => containsLiteral(title, search))
     : null;

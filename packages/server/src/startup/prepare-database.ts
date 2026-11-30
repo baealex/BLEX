@@ -4,7 +4,6 @@ import { DatabaseSync } from 'node:sqlite';
 import { importLegacyInstallation } from '../compat/legacy-import.js';
 import { createInitialDatabase, deployMigrations } from './migrations.js';
 
-/** A problem the operator has to fix. The data has not been changed. */
 export class DatabaseSetupError extends Error {}
 
 type DatabaseKind = 'missing' | 'current' | 'prerelease' | 'legacy' | 'unknown';
@@ -40,7 +39,6 @@ const guidance: Record<'legacy' | 'prerelease' | 'unknown', string> = {
   unknown: 'This file is not a BLEX database. Check the BLEX 4 data directory.',
 };
 
-/** Rejects a port mapping that would leave the container's listening port unreachable. */
 export function portMappingProblem(portMapping: string | undefined, containerPort: string): string | null {
   if (!portMapping) return null;
   const parts = portMapping.split('/')[0].split(':');
@@ -60,7 +58,6 @@ export interface PrepareDatabaseOptions {
   log?: (message: string) => void;
 }
 
-/** Brings the database to the current schema before the server opens it. */
 export async function prepareDatabase({
   databasePath,
   mediaRoot,

@@ -26,10 +26,8 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
     throw new Error('Use a SQLite database path without a question mark.');
   }
 
-  // Prisma's SQLite connector expects a literal path and uses '?' to delimit connection options.
   const db = new PrismaClient({
     datasourceUrl: `file:${file}?connection_limit=1`,
-    // Publishing writes one notification per subscriber inside its transaction.
     transactionOptions: { maxWait: 15_000, timeout: 30_000 },
   });
   const app = Fastify({
@@ -49,7 +47,6 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
   });
   app.addHook('onSend', async (request, reply, payload) => {
     applySecurityHeaders(reply, httpsSite);
-    // Shared caches already skip Authorization requests, but not cookies, which may put a visitor's data in the page.
     if (!reply.hasHeader('Cache-Control')) {
       const cookies = requestCookies(request);
       if (cookies[sessionCookie] || cookies[csrfCookie]) reply.header('Cache-Control', 'private, no-store');
@@ -74,9 +71,6 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
         request.log.warn(error);
       }
     }
-    // The first document's policy stays in force while client routing visits other pages, so every application
-    // document gets this one and a route's own policy is replaced. Routes send their own policy only for other
-    // responses, or with config.framedBySite.
     if (
       contentType.startsWith('text/html') &&
       isApplicationDocument(payload) &&
@@ -107,7 +101,6 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
   app.addHook('onReady', async () => {
     if (auth) {
       try {
-        // Each read fails if the running server's table or column is missing.
         await db.session.findFirst({ select: { verifiedUntil: true } });
         await db.oAuthFlow.findFirst({ select: { stateHash: true } });
         await db.oAuthChallenge.findFirst({ select: { tokenHash: true } });

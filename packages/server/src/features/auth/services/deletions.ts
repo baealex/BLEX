@@ -10,7 +10,6 @@ export async function isLastAdministrator(tx: Prisma.TransactionClient, userId: 
   return other === null;
 }
 
-/** Schema cascades remove what the account owns and detach what outlives it, such as comments and invites. */
 export async function deleteAccountRows(tx: Prisma.TransactionClient, userId: number) {
   await tx.user.deleteMany({ where: { id: userId } });
 }

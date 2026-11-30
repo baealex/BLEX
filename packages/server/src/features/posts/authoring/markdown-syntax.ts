@@ -1,12 +1,6 @@
 import type { MarkdownIt, StateBlock, StateCore, StateInline, Token } from 'markdown-it';
 
-/**
- * BLEX Markdown syntax on top of markdown-it. Scans remember what they found, because a document can repeat an
- * opening marker many times and searching again from each one would take quadratic time.
- */
-
 const MAX_EMBED_URL_LENGTH = 2048;
-// One short marker expands into a full player, and missing table cells are filled in, so each document gets a budget.
 const MAX_EMBEDS_PER_DOCUMENT = 500;
 const MAX_TABLE_CELLS_PER_DOCUMENT = 200_000;
 
@@ -169,7 +163,6 @@ function allowedTagRule(state: StateInline, silent: boolean) {
   return true;
 }
 
-/** A backslash before a line break stays visible, and the line break renders on its own. */
 function backslashBreakRule(state: StateInline, silent: boolean) {
   if (state.src.charCodeAt(state.pos) !== 0x5c || state.src.charCodeAt(state.pos + 1) !== 0x0a) return false;
   if (!silent) state.pending += '\\';
@@ -177,7 +170,6 @@ function backslashBreakRule(state: StateInline, silent: boolean) {
   return true;
 }
 
-/** Abbreviation titles do not survive the content sanitizer, so only their definition lines are removed. */
 function abbreviationRule(state: StateBlock, startLine: number, _endLine: number, silent: boolean) {
   if (state.sCount[startLine] - state.blkIndent >= 4) return false;
   const line = state.src.slice(state.bMarks[startLine] + state.tShift[startLine], state.eMarks[startLine]);
@@ -186,7 +178,6 @@ function abbreviationRule(state: StateBlock, startLine: number, _endLine: number
   return true;
 }
 
-/** `#title` is a heading, a seventh `#` stays as text, and closing marks are dropped. */
 function hashHeadingRule(state: StateBlock, startLine: number, _endLine: number, silent: boolean) {
   if (state.sCount[startLine] - state.blkIndent >= 4) return false;
   const start = state.bMarks[startLine] + state.tShift[startLine];
@@ -218,7 +209,6 @@ function wrapBlockRule(parser: MarkdownIt, name: string, wrap: (rule: BlockRule)
   parser.block.ruler.at(name, wrap(entry.fn as BlockRule), { alt: entry.alt });
 }
 
-/** Top-level lists and tables require a preceding blank line; `1)` stays literal text. */
 function legacyList(rule: BlockRule): BlockRule {
   return (state, startLine, endLine, silent) => {
     if (silent && state.parentType === 'paragraph' && state.listIndent < 0) return false;
@@ -228,7 +218,6 @@ function legacyList(rule: BlockRule): BlockRule {
   };
 }
 
-/** Every line of a table block must contain a pipe. */
 function legacyTable(rule: BlockRule): BlockRule {
   return (state, startLine, endLine, silent) => {
     if (silent && state.parentType === 'paragraph') return false;
@@ -273,7 +262,6 @@ function lastFenceLine(state: StateBlock, marker: number) {
   return last;
 }
 
-/** An unclosed fence is plain text. */
 function legacyFence(rule: BlockRule): BlockRule {
   return (state, startLine, endLine, silent) => {
     const marker = state.src.charCodeAt(state.bMarks[startLine] + state.tShift[startLine]);
@@ -282,10 +270,6 @@ function legacyFence(rule: BlockRule): BlockRule {
   };
 }
 
-/**
- * Nested lists require four spaces. An adjacent item of the other list type stays in the current item as text.
- * Rewrite those lines before markdown-it builds the list.
- */
 function legacyListSource(source: string) {
   const lines = source.split('\n');
   const typeAtLevel = new Map<number, string>();
@@ -381,7 +365,6 @@ function headingId(text: string, used: Set<string>, nextIndex: Map<string, numbe
   return base;
 }
 
-/** Odd heading levels move down one step, and each heading is named from its Markdown source. */
 function headingRule(state: StateCore) {
   const used = new Set<string>();
   const nextIndex = new Map<string, number>();
@@ -408,7 +391,6 @@ function markTaskItem(state: StateCore, index: number) {
   return true;
 }
 
-/** Keeps references from repeating one long definition URL into an output far larger than the document. */
 function spendLinkBudget(token: Token, budget: { remaining: number }) {
   if (token.type !== 'link_open' && token.type !== 'image') return;
   const attribute = token.type === 'image' ? 'src' : 'href';
@@ -475,7 +457,6 @@ const inlineAttributeClosers = new Set([
   'sub_close',
 ]);
 
-/** Attributes follow an inline element. Only links, images, and code keep them. */
 function inlineAttributes(inline: Token) {
   const children = inline.children;
   if (!children) return;
@@ -505,10 +486,8 @@ function finishRule(state: StateCore) {
   state.tokens.forEach((token, index) => {
     const previous = state.tokens[index - 1];
     const next = state.tokens[index + 1];
-    // Mixed `-`, `*`, and `+` markers stay in one list.
     if (token.type === 'bullet_list_close' && next?.type === 'bullet_list_open') return;
     if (token.type === 'bullet_list_open' && previous?.type === 'bullet_list_close') return;
-    // Quotes separated only by blank lines are one quote.
     if (token.type === 'blockquote_close' && next?.type === 'blockquote_open') return;
     if (token.type === 'blockquote_open' && previous?.type === 'blockquote_close') return;
     if (token.type === 'bullet_list_open' || token.type === 'ordered_list_open') lists.push(token);
@@ -528,7 +507,6 @@ function finishRule(state: StateCore) {
     }
     kept.push(token);
   });
-  // A paragraph holding only an HTML comment renders nothing.
   state.tokens = kept.filter((token, index) => {
     const isEmpty = (inline?: Token) =>
       inline?.type === 'inline' && inline.content.startsWith('<!--') && !inline.children?.length;
@@ -557,7 +535,6 @@ function renderFootnotes(parser: MarkdownIt) {
   rules.footnote_close = () => '</li>\n';
   rules.footnote_anchor = (tokens, index) => {
     const { number, subId, label } = footnoteMeta(tokens[index]);
-    // Each repeated reference adds a link back, so a capped count keeps the output proportional to the document.
     if (subId >= 100) return '';
     const target = subId ? `fnref${subId + 1}` : 'fnref';
     return `${subId ? '' : '&#160;'}<a class="footnote-backref" href="#${target}:${label}" title="Jump back to footnote ${number} in the text">↩</a>`;

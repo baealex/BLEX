@@ -7,7 +7,6 @@ export function authorFeed(siteUrl: URL, username: string) {
   return { url: makeAbsolute(siteUrl, `/rss/@${encodeURIComponent(username)}`), title: `${username} RSS` };
 }
 
-/** Sends the agent discovery headers and returns the Markdown URL when AEO is enabled. */
 export async function advertiseMarkdown(
   reply: FastifyReply,
   db: PrismaClient,

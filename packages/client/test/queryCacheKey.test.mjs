@@ -17,7 +17,6 @@ test('signing out keeps only the signed-out caches of the current format', (cont
         if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor);
         else Reflect.deleteProperty(globalThis, 'sessionStorage');
     });
-    // Like Storage, the entries are the object's own keys and the methods are not.
     const storage = Object.create({
         removeItem(key) {
             delete this[key];
@@ -28,7 +27,6 @@ test('signing out keeps only the signed-out caches of the current format', (cont
         'rq-cache-v4-anonymous-en-Asia%2FSeoul': '{}',
         'rq-cache-v4-@anonymous-ko-UTC': '{}',
         'rq-cache-v4-@reader-ko-UTC': '{}',
-        // The previous format named the signed-out visitor and an account called anonymous alike.
         'rq-cache-v3-anonymous-ko-UTC': '{}',
         'rq-cache-v3-reader-ko-UTC': '{}',
         'blex-other-entry': '{}'

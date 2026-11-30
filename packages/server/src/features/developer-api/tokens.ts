@@ -29,7 +29,6 @@ interface TokenOptions {
   siteUrl: URL;
 }
 
-/** Lists what a response may show. The hash is deliberately absent, and the secret is only returned once at creation. */
 const tokenFields = {
   id: true,
   name: true,
@@ -120,7 +119,6 @@ async function revokeToken(db: PrismaClient, account: TokenUser, tokenId: unknow
   if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) return null;
   const now = new Date();
   const owned = { id, userId: account.id };
-  // Only the first revocation matches, so every later or concurrent one reads back its timestamp.
   await db.developerToken.updateMany({
     where: { ...owned, revokedAt: null },
     data: { revokedAt: now, updatedAt: now },

@@ -39,7 +39,6 @@ function storedBannerHtml(html: string, scope: BannerScope): string {
   return scope === 'global' ? html : sanitizeBannerHtml(html);
 }
 
-/** What a post page shows for banner HTML once saved, so the editor preview never inserts markup the site strips. */
 export function bannerPreviewHtml(html: string, scope: BannerScope): string {
   return sanitizePostHtml(storedBannerHtml(html, scope));
 }
@@ -140,7 +139,6 @@ export function saveBanner(
   });
 }
 
-/** Applies `[id, order]` pairs inside one scope and skips malformed pairs, as the settings screen expects. */
 export async function saveBannerOrder(
   db: PrismaClient,
   order: unknown,
@@ -163,7 +161,6 @@ export async function saveBannerOrder(
         typeof rawOrder === 'number' ? rawOrder : /^-?\d+$/.test(String(rawOrder)) ? Number(rawOrder) : NaN;
       if (isDatabaseInteger(id) && isDatabaseInteger(position) && current.has(id)) requested.set(id, position);
     }
-    // The request size no longer decides how long this transaction holds the single database connection.
     for (const [id, position] of requested) {
       if (current.get(id) !== position) {
         await tx.siteBanner.updateMany({ where: { ...bannersIn(scope, ownerId), id }, data: { order: position } });

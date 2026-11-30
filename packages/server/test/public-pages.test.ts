@@ -181,7 +181,6 @@ test('renders the public home, tag cloud, and tag posts from visible published r
   assert.match(secondPage.body, /Archive post/);
   assert.match(secondPage.body, /rel="canonical" href="https:\/\/blog\.example\/\?page=2"/);
   assert.match(secondPage.body, /rel="prev" href="https:\/\/blog\.example\/"/);
-  // The current page is announced, and an arrow with nowhere to go is hidden from screen readers.
   assert.match(secondPage.body, /<a class="pagination-link" href="[^"]*page=2[^"]*" aria-current="page">2<\/a>/);
   assert.match(secondPage.body, /<span class="pagination-link" aria-hidden="true">/);
 
@@ -246,12 +245,9 @@ test('renders author overview and posts and redirects legacy author aliases', as
   assert.doesNotMatch(overview.body, /href="javascript:/);
   assert.doesNotMatch(overview.body, /window\.bad/);
   assert.match(overview.body, /Public new article/);
-  // Posts come before the introduction, so a long introduction never pushes them down.
   assert.ok(overview.body.indexOf('Public new article') < overview.body.indexOf('About the writer'));
   assert.match(overview.body, /A useful subtitle/);
   assert.match(overview.body, /images\/public-new\.jpg/);
-  // The series preview follows the author's own order and leaves hidden series out.
-  // Search the rendered markup only, since the page data repeats the same names.
   const markup = overview.body.replace(/<script\b[\s\S]*?<\/script>/g, '');
   const seriesHeading = markup.indexOf('>시리즈</h2>');
   assert.ok(seriesHeading > 0);
@@ -262,12 +258,10 @@ test('renders author overview and posts and redirects legacy author aliases', as
 
   const posts = await app.inject('/@writer/posts?q=Orion');
   assert.equal(posts.statusCode, 200, posts.body);
-  // Posts are rows like the author's series; liking happens on the post itself.
   assert.match(posts.body, /<h2[^>]*>Public new article<\/h2>/);
   assert.doesNotMatch(posts.body, /action="\/like\//);
   assert.doesNotMatch(posts.body, /Public older article|Hidden article|Draft article/);
   assert.match(posts.body, /name="robots" content="noindex,follow"/);
-  // The tag menu is a disclosure of links marking the current choice; the header search is a combobox over its list.
   assert.match(posts.body, /<a href="\/@writer\/posts\?q=Orion" aria-current="true"/);
   assert.doesNotMatch(posts.body, /role="option" aria-selected|aria-haspopup="listbox"/);
   const searchList = posts.body.match(/role="combobox"[^>]*aria-controls="([^"]+)"/)?.[1];
@@ -350,9 +344,7 @@ test('lists only public series and renders public series detail in the selected 
   assert.match(list.body, /Public series/);
   assert.match(list.body, /Other series/);
   assert.doesNotMatch(list.body, /Hidden series/);
-  // A series shows the image of its first post that has one; a series without images keeps a plain cover.
   assert.equal(list.body.match(/<img [^>]*src="\/resources\/media\/images\/public-new\.jpg"/g)?.length, 1);
-  // Series count their parts, so they never read as single posts.
   assert.match(list.body, />\d+편</);
 
   const newest = await app.inject('/@writer/series?sort=newest');
@@ -373,7 +365,6 @@ test('lists only public series and renders public series detail in the selected 
   assert.match(detail.body, /rel="canonical" href="https:\/\/blog\.example\/@writer\/series\/public-series"/);
   assert.match(detail.body, /1편부터/);
   assert.match(detail.body, /최신 글부터/);
-  // The newest post leads this view, but reading still starts from the series' first post.
   assert.ok(detail.body.indexOf('Public new article') < detail.body.indexOf('Series post 10'));
   assert.match(detail.body, /<a href="\/@writer\/series-post-01"[^>]*>1편부터 읽기/);
   assert.match(detail.body, /A useful subtitle/);

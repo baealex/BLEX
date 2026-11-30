@@ -50,7 +50,6 @@ function similarity(left: string, right: string): number {
   return (2 * matches) / ([...left].length + [...right].length);
 }
 
-// Labels follow the order callers pass the account fields.
 const personalFieldLabels = () => [systemMessage('Username'), systemMessage('Name'), systemMessage('Email address')];
 
 export function describeInvalidPassword(password: string, personalFields: string[]): string | null {

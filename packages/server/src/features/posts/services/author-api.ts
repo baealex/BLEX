@@ -124,7 +124,6 @@ async function ownedPostByReference(
   return post;
 }
 
-/** Creates a post through the shared authoring validation and sanitization path. */
 export async function createAuthorPost(
   db: PrismaClient,
   editor: AuthoringUser,
@@ -135,7 +134,6 @@ export async function createAuthorPost(
   return createPost(db, author, parseAuthoringPostInput(body), asDraft);
 }
 
-/** Update an owned post using PATCH semantics and an optional optimistic timestamp. */
 export async function updateAuthorPost(
   db: PrismaClient,
   editor: AuthoringUser,
@@ -160,7 +158,6 @@ export async function updateAuthorPost(
   });
 }
 
-/** Publish an owned draft, preserving omitted fields and optionally scheduling it. */
 export async function publishAuthorDraft(
   db: PrismaClient,
   editor: AuthoringUser,
@@ -185,7 +182,6 @@ export async function publishAuthorDraft(
   });
 }
 
-/** Soft-delete an owned post, optionally rejecting a stale version. */
 export async function deleteAuthorPost(
   db: PrismaClient,
   editor: AuthoringUser,

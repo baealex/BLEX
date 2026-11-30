@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 
 export const FULL_WIDTH_SIZE_PRESET = 'full';
 
-/** Maximum preset widths in pixels; full-width media follows the container. */
 export const SIZE_PRESETS: Record<string, number> = {
     small: 320,
     medium: 480,

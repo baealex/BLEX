@@ -53,7 +53,6 @@ const spec = schemaApp.swagger() as unknown as {
 };
 await schemaApp.close();
 await schemaFixture.cleanup();
-// Captured from the commit before the API moved to camelCase internals. Regenerating it would defeat its purpose.
 const golden = JSON.parse(
   readFileSync(new URL('../../test/fixtures/developer-api-contract.golden.json', import.meta.url), 'utf8'),
 ) as ContractRecording;
@@ -125,7 +124,6 @@ function resolve(schema: Schema): Schema {
   return resolve(spec.components.schemas[name]);
 }
 
-/** Lists keys the schema does not name and required keys the value lacks. */
 function schemaProblems(value: unknown, reference: Schema, path: string): string[] {
   const schema = resolve(reference);
   const alternatives = schema.anyOf ?? schema.oneOf;
@@ -151,7 +149,6 @@ function schemaProblems(value: unknown, reference: Schema, path: string): string
   return problems;
 }
 
-/** A literal path such as /posts/search wins over /posts/{post_id}, as it does in the router. */
 function documentedPath(exchange: ContractExchange) {
   const path = exchange.url.split('?')[0];
   const candidates = Object.keys(spec.paths).filter((template) =>
@@ -264,7 +261,6 @@ test('error fields keep the names callers sent, even ones camelCase cannot repro
   assert.equal(JSON.stringify(wire.error.fields), JSON.stringify(fields));
 });
 
-// The captured fixture remains unchanged. Only display text and newly documented language metadata differ.
 function machineExchange(exchange: ContractExchange) {
   const copy = structuredClone(exchange);
   for (const header of ['content-language', 'vary', 'cache-control']) delete copy.headers[header];
@@ -455,14 +451,12 @@ test('limits each token per minute, reads and writes apart, with a documented 42
     const documented = spec.paths['/api/developer/v1/me'].get.responses['429'].content?.['application/json'].schema;
     assert.deepEqual(schemaProblems(limited.json(), documented as Schema, 'limited'), []);
 
-    // Reads and writes count apart, and one token's traffic never spends another's allowance.
     for (let count = 0; count < 2; count += 1) assert.equal((await write(first)).statusCode, 200);
     assert.equal((await write(first)).statusCode, 429);
     assert.equal((await read(second)).statusCode, 200);
     const logged = await prisma.developerRequestLog.count({ where: { statusCode: 429 } });
     assert.equal(logged, 0);
 
-    // Each window opened with its own first request: reads at 0s, writes at 15.5s.
     clock = 60_000;
     assert.equal((await read(first)).statusCode, 200);
     assert.equal((await write(first)).statusCode, 429);
@@ -481,7 +475,6 @@ test('the rate limiter keeps a bounded number of windows', () => {
   assert.equal(take(1, 'read'), null);
   assert.equal(take(1, 'read'), 1);
   assert.equal(take(2, 'read'), null);
-  // A third token evicts the oldest window instead of growing past the bound.
   assert.equal(take(3, 'read'), null);
   assert.equal(take(1, 'read'), null);
   clock = 1_000;

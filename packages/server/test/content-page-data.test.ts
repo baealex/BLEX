@@ -65,7 +65,6 @@ test('static and error pages hydrate from public data without authored HTML or a
       assert.doesNotMatch(JSON.stringify(data), /static_html_marker|static_style_marker|csrf|"id":/i, url);
       if (page === 'not-found') assert.deepEqual(data, { page }, url);
       if (page === 'forbidden') {
-        // Only whether someone is signed in, so the copy fits the visitor without naming them.
         assert.deepEqual(data, { page, signedIn: true }, url);
         assert.match(body, /로그인한 계정으로는 열 수 없는 페이지입니다\./);
         assert.doesNotMatch(body, /로그인 후 다시 시도해주세요/);
@@ -87,11 +86,9 @@ test('static and error pages hydrate from public data without authored HTML or a
     assert.match(signedOut, /로그인 후 다시 시도해주세요\./);
     assert.doesNotMatch(signedOut, /로그인한 계정으로는/);
 
-    // The sanitized page and its stylesheet are read back from the server markup, so the data never repeats them.
     const { body } = await app.inject({ url: '/static/about', headers: visitor });
     assert.ok(body.includes(`<article class="rich-content"><div>${authored}</div></article>`));
 
-    // Feeds, files, and APIs keep their plain answers.
     const plain = await app.inject({ url: '/missing-page' });
     assert.equal(plain.statusCode, 404);
     assert.doesNotMatch(plain.body, /blex-content-page-data/);
@@ -109,7 +106,6 @@ test('authored content cannot forge static page data', async () => {
     const { body, statusCode } = await app.inject('/static/about');
     assert.equal(statusCode, 200);
     assert.equal(body.match(/<script[^>]*id="blex-content-page-data"/g)?.length, 1);
-    // The client reads only a script directly under <body>, which sits after the application root.
     assert.match(body, /<\/div><\/div><script type="application\/json" id="blex-content-page-data">/);
     assert.equal(pageData(body).page, 'static');
   } finally {

@@ -1,4 +1,3 @@
-/** Gives every item its own value, because two items can share a label. */
 export function keyedDropdownItems<Item extends { id?: string; label: string }>(
     items: readonly Item[]
 ): Array<{ item: Item; value: string }> {

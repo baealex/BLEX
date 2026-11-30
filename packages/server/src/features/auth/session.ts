@@ -33,7 +33,6 @@ export async function createSession(
 
   try {
     return await db.$transaction(async (transaction) => {
-      // A concurrent password change or deactivation must invalidate the proof.
       const { count } = await transaction.user.updateMany({
         where: { id: account.userId, isActive: true, passwordHash: account.passwordHash },
         data: { lastLoginAt: now },

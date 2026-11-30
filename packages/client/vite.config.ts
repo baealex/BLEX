@@ -44,7 +44,6 @@ const authFormPageEntries = ['signup-page', 'setup-page', 'reauthenticate-page',
 
 const publicEntries = [
     source('src/application/client.tsx'),
-    // Separate entries keep their shared code out of the application entry, which must run only once.
     source('src/features/auth/ui/login-page.tsx'),
     ...authFormPageEntries.map((name) => source(`src/features/auth/ui/${name}.tsx`)),
     source('src/features/posts/post-page.tsx'),
@@ -56,16 +55,10 @@ const publicEntries = [
     source('src/appearance/site-client.ts')
 ];
 
-// The application imports the screen runtime only when a page holds a screen. It brings the screens,
-// their catalogs, and React Compiler output, so public pages stop at it.
 const screenEntries = [source('src/screen-runtime.tsx')];
 
-// Pretendard Variable's dynamic subset from the `pretendard` package 1.3.9, copied as published. Pages link it apart
-// from the site styles, so it stays cached while those change.
 const siteFontEntry = 'styles/fonts/pretendard/pretendardvariable-dynamic-subset.css';
 
-// Public pages run without React Compiler output, so their modules stay outside it.
-// Mutable shared UI and editor state stay outside it as well.
 const publicSources =
     /\/src\/(?:application|appearance|i18n|features\/(?:auth\/ui|authors|developer-api|discovery|engagement|posts|work-logs))\//;
 const uncompiledSources = /\/src\/(?:ui|features\/editor\/tiptap)\//;
@@ -77,12 +70,6 @@ const catalogPart = (key: string): CatalogPart =>
 const catalogModulePart = (id: string): CatalogPart =>
     id.endsWith('?developer?lingui') ? 'developer' : id.endsWith('?lingui') ? 'screen' : 'public';
 
-/**
- * `messages.po` gives public pages only their `public.` messages, and `messages.po?lingui`, the same
- * catalog under another module id, gives screens the rest. `messages.po?developer?lingui` holds the
- * Developer API guide's `developer.` messages, which only the guide loads. Code that public pages load before
- * the screen runtime must not use a screen message, reach the screen catalogs, or carry React Compiler output.
- */
 function splitCatalogs(): Plugin {
     const screenMessages = new Set<string>();
     return {
@@ -165,19 +152,15 @@ const browserBuild = {
     resolve: { alias: { '~': source('src') } }
 } satisfies InlineConfig;
 
-// Shared UI and editor modules stay side-effect free, so importing one export never pulls in Tiptap.
 const treeshake = {
     moduleSideEffects: (id: string) => (uncompiledSources.test(id) ? false : undefined)
 };
 
 interface PublicChunk {
-    /** The group that keeps the chunk's modules together, or, for an owned chunk, the group its shared modules move to. */
     name: string;
-    /** The page entry or lazy module that owns the chunk, which no other chunk takes modules from. */
     owner: string | null;
 }
 
-/** Bundles the public entries alone, as if screens did not exist, and records each module's chunk. */
 async function bundlePublicEntries(): Promise<Map<string, PublicChunk>> {
     const result = await build({
         ...browserBuild,
@@ -189,7 +172,6 @@ async function bundlePublicEntries(): Promise<Map<string, PublicChunk>> {
             write: false,
             rolldownOptions: {
                 input: publicEntries,
-                // The application's import of the screen runtime stays an import, so no screen code is bundled.
                 external: (id) => screenEntries.includes(id.replace(/\?.*$/, '')),
                 preserveEntrySignatures: 'exports-only',
                 treeshake
@@ -204,7 +186,6 @@ async function bundlePublicEntries(): Promise<Map<string, PublicChunk>> {
         if (chunk.moduleIds.some((id) => screenEntries.includes(id)))
             throw new Error(`The public pages were bundled with the screen runtime in ${chunk.fileName}.`);
         const owner = chunk.isEntry || chunk.isDynamicEntry ? chunk.facadeModuleId : null;
-        // Each distinct name becomes one chunk, so two public chunks never share a name.
         let name = owner
             ? `${owner
                   .replace(/^.*\/(?:src|node_modules)\//, '')
@@ -222,12 +203,6 @@ interface ModuleGraph {
     getModuleInfo(id: string): { importedIds: readonly string[]; dynamicallyImportedIds: readonly string[] } | null;
 }
 
-/**
- * Screens import a few modules from many public chunks. Split as usual, those chunks would break into
- * pieces for public pages too, so every module that public pages load keeps the chunk it has without
- * screens. A module that a page entry or lazy module owns moves to one shared chunk beside it when screens
- * use it too, because the application entry loads through a redirecting alias and must not be imported.
- */
 function keepPublicChunks(publicChunks: Map<string, PublicChunk>, graph: ModuleGraph) {
     const screenModules = new Set<string>();
     const pending = [...screenEntries];
@@ -292,7 +267,6 @@ export default defineConfig({
         emptyOutDir: true,
         manifest: true,
         rolldownOptions: {
-            // Grouping only the captured modules needs entries that may gain exports.
             preserveEntrySignatures: 'allow-extension',
             treeshake,
             input: [...publicEntries, source('styles/main.scss'), source(siteFontEntry)],

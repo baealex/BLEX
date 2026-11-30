@@ -1,4 +1,3 @@
-/* global FormData, Blob, File */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { buildPublishPayload, submitPublish } from '../src/features/editor/utils/publishSubmission.ts';

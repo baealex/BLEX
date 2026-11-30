@@ -88,7 +88,6 @@ test('post content cannot forge the page data script', async () => {
   try {
     const { body } = await app.inject('/@writer/forged');
     assert.equal(body.match(/<script[^>]*id="blex-post-page-data"/g)?.length, 1);
-    // The client reads only a script directly under <body>, which sanitized content cannot create.
     assert.match(body, /<\/div><\/div><script type="application\/json" id="blex-post-page-data">/);
     assert.equal((pageData(body) as PostPageData & { title: string }).title, 'Real title');
   } finally {

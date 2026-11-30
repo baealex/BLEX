@@ -39,7 +39,6 @@ export function LoginForm({ model }: LoginFormProps) {
     const isOAuthChallenge = model.pendingOAuth !== null;
     const oauthUsername = model.pendingOAuth?.username ?? '';
 
-    // Hydration keeps what the visitor typed before this code arrived, so state starts from the fields.
     useLayoutEffect(() => {
         if (usernameInput.current) setUsername(usernameInput.current.value);
         if (passwordInput.current) setPassword(passwordInput.current.value);
@@ -110,7 +109,6 @@ export function LoginForm({ model }: LoginFormProps) {
                 return;
             }
 
-            // Spending the recovery key turned two-factor off, so go straight to where it can be set up again.
             navigateTo(result.body?.recoveryKeyUsed === true ? recoveredAccountPath : model.next);
         } catch (cause) {
             if (controller.signal.aborted) return;
@@ -199,7 +197,6 @@ export function LoginForm({ model }: LoginFormProps) {
                     aria-busy={isSubmitting}
                 >
                     <input type="hidden" name="csrfmiddlewaretoken" value={model.csrfToken} />
-                    {/* Only a native post, sent when this code has not loaded, reads it. */}
                     <input type="hidden" name="next" value={model.next} />
 
                     {isOAuthChallenge ? (

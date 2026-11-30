@@ -453,7 +453,6 @@ const UtilitySetting = () => {
         }
     ];
 
-    // Stats
     const { data: stats, isFetching: isStatsFetching } = useSuspenseQuery({
         queryKey: ['utility-stats'],
         queryFn: async () => {
@@ -470,22 +469,17 @@ const UtilitySetting = () => {
         }
     });
 
-    // Tag state
     const [tagResult, setTagResult] = useState<TagCleanResult | null>(null);
 
-    // Session state
     const [sessionResult, setSessionResult] = useState<SessionCleanResult | null>(null);
 
-    // Log state
     const [logResult, setLogResult] = useState<LogCleanResult | null>(null);
 
-    // Image state
     const [imageTarget, setImageTarget] = useState('all');
     const [removeDuplicates, setRemoveDuplicates] = useState(false);
     const [imageResult, setImageResult] = useState<ImageCleanResult | null>(null);
     const [hasPreviewed, setHasPreviewed] = useState(false);
 
-    // Mutations
     const tagMutation = useMutation({
         mutationFn: ({ dryRun, confirmationToken }: { dryRun: boolean; confirmationToken?: string }) =>
             cleanTags(dryRun, confirmationToken),
@@ -875,7 +869,6 @@ const UtilitySetting = () => {
                 }
             />
 
-            {/* 데이터베이스 통계 */}
             <Card
                 title={t({
                     id: 'settings.utility.stats.title',
@@ -931,7 +924,6 @@ const UtilitySetting = () => {
 
             <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
                 <div className="space-y-6">
-                    {/* 태그 정리 */}
                     <Card
                         title={t({
                             id: 'settings.utility.tags.title',
@@ -969,7 +961,6 @@ const UtilitySetting = () => {
                         </div>
                     </Card>
 
-                    {/* 세션 정리 */}
                     <Card
                         title={t({
                             id: 'settings.utility.sessions.title',
@@ -1099,7 +1090,6 @@ const UtilitySetting = () => {
                 </div>
 
                 <div className="space-y-6">
-                    {/* 로그 정리 */}
                     <Card
                         title={t({
                             id: 'settings.utility.logs.title',
@@ -1154,7 +1144,6 @@ const UtilitySetting = () => {
                         </div>
                     </Card>
 
-                    {/* 이미지 정리 */}
                     <Card
                         title={t({
                             id: 'settings.utility.images.title',

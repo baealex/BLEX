@@ -2,7 +2,6 @@ import { ui } from '../../i18n/public-ui.js';
 import type { ForbiddenPageData } from './content-page-data';
 import { goBack } from './not-found-parts';
 
-/** A signed-in visitor already has an account, so signing in again would not help. */
 export function ForbiddenPage({ signedIn }: { signedIn: boolean }) {
     return (
         <main className="fixed inset-0 z-[1000] flex min-h-screen items-center justify-center p-4">

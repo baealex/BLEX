@@ -13,7 +13,6 @@ import { authenticatePassword } from '../src/features/auth/password-login.js';
 import { verifySecondFactor } from '../src/features/auth/two-factor.js';
 import { accountTables, insertRow, seedPost, migratedTableSql } from './fixtures/migrated-database.js';
 
-// Test values were produced by Django, cryptography's Fernet and PyOTP.
 const password = 'compatibility-비밀번호-2026';
 const olderPasswordHash =
   'pbkdf2_sha256$100000$TestOnlyBlexCompatibilitySalt$C7LHeNRVZX18ry19YwDvmo1l7q8hcL5jtbv2QGe2x8E=';
@@ -76,7 +75,6 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
     captchaDb.close();
     const captchaPage = await app.inject('/sign');
     assert.equal(captchaPage.statusCode, 200, captchaPage.body);
-    // The screen loads hCaptcha itself from the site key in its props.
     assert.doesNotMatch(captchaPage.body, /js\.hcaptcha\.com/);
     assert.match(captchaPage.body, /"hcaptchaSiteKey":"synthetic-site-key"/);
     const resetCaptchaDb = new DatabaseSync(path);
@@ -284,7 +282,6 @@ test('a sign-in form posted before the client starts lands on a page', async () 
     assert.equal(fetched.statusCode, 200);
     assert.equal(fetched.json().status, 'DONE');
 
-    // The server form posts its token and return path as fields.
     const submit = (secret: string, next: string) =>
       app.inject({
         method: 'POST',
@@ -433,7 +430,6 @@ test('verifies stored Django PBKDF2 hashes and rejects wrong or unusable ones', 
 });
 
 test('keeps the legacy login envelope and issues a new session only after CSRF, password and 2FA checks', async (t) => {
-  // Login attempts are counted per five-minute window, so the attempts below must share one.
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const directory = await mkdtemp(join(tmpdir(), 'blex-http-auth-'));
   const path = join(directory, 'accounts.sqlite3');

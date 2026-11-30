@@ -907,7 +907,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 seriesList={seriesList}
                 formData={formData}
                 imagePreview={imagePreview}
-                onUrlChange={() => {}} // URL is not editable in edit mode
+                onUrlChange={() => {}}
                 onMetaDescriptionChange={(metaDescription) =>
                     setFormData((prev) => ({
                         ...prev,

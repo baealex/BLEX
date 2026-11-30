@@ -22,7 +22,6 @@ function pageData(html: string): Record<string, unknown> {
   const match = scriptPattern.exec(html);
   assert.ok(match, 'the page carries its client data');
   assert.doesNotMatch(match[1], /[<>]/, 'embedded JSON cannot close its script');
-  // The form hydrates in the application root, directly before its data.
   assert.match(html, /<\/div><\/div><script type="application\/json" id="blex-auth-form-page-data">/);
   assert.doesNotMatch(html, /data-blex-page-module/);
   return JSON.parse(match[1]) as Record<string, unknown>;
@@ -69,7 +68,6 @@ async function formApp({ empty = false } = {}) {
 test('the sign-up form hydrates from its form fields without the captcha secret', async () => {
   const { app, close } = await formApp();
   try {
-    // A visit opens the sign-up screen; the server form answers when a form post fails.
     const page = await app.inject({ url: '/sign?invite=invite_marker&next=%2F%40writer', headers: visitor });
     assert.equal(page.statusCode, 200);
     assert.match(page.body, /data-screen="Signup"/);
@@ -103,7 +101,6 @@ test('the sign-up form hydrates from its form fields without the captcha secret'
     assert.notEqual(error, '');
     assert.match(failed.body, /data-sitekey="site_key_marker" data-blex-hcaptcha-widget=""><\/div>/);
     assert.doesNotMatch(failed.body, /captcha_secret_marker|client_id_marker|client_secret_marker/);
-    // The browser loads hCaptcha in explicit mode, so neither document loads it to draw widgets on its own.
     for (const document of [page.body, failed.body]) assert.doesNotMatch(document, /js\.hcaptcha\.com/);
   } finally {
     await close();
@@ -119,7 +116,6 @@ test('the setup page leaves its token in the form and out of its data', async ()
       const csrf = /csrftoken=([^;]+)/.exec(String(page.headers['set-cookie']))?.[1];
       assert.deepEqual(pageData(page.body), { page: 'setup', csrfToken: csrf, error: '' }, url);
       const accepted = url === `/setup?token=${setupToken}`;
-      // Only the hidden field of an accepted link carries the token.
       assert.equal(page.body.split(setupToken).length - 1, accepted ? 1 : 0, url);
       assert.equal(page.body.includes(`name="setupToken" value="${setupToken}"`), accepted, url);
     }

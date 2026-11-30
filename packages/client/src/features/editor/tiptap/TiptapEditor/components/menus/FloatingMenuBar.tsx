@@ -22,14 +22,12 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
             const { selection } = state;
             const { empty, from, to } = selection;
 
-            // 선택이 비어있으면 숨김
             if (empty) {
                 setIsOpen(false);
                 setVirtualElement(null);
                 return;
             }
 
-            // 이미지나 비디오가 선택된 경우 숨김
             const node = state.doc.nodeAt(from);
             if (node && (node.type.name === 'image' || node.type.name === 'video')) {
                 setIsOpen(false);
@@ -37,10 +35,8 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
                 return;
             }
 
-            // 가상 요소 생성 (매번 최신 좌표를 계산하도록)
             const newVirtualElement = {
                 getBoundingClientRect: () => {
-                    // getBoundingClientRect가 호출될 때마다 최신 좌표 계산
                     const currentStart = editor.view.coordsAtPos(from);
                     const currentEnd = editor.view.coordsAtPos(to);
 

@@ -24,19 +24,14 @@ export interface WorkLogShareView {
     createdAt: string;
 }
 
-/** What the owner sees about a link: readers who stayed to read it, once a day each. */
 export interface WorkLogShareStats extends WorkLogShareView {
     visits: VisitStats;
 }
 
-/** The writer under a shared log, with their newest public posts. */
 export interface WorkLogShareAuthor {
-    /** The stored path, or empty for the default picture. */
     avatar: string;
     bio: string;
-    /** Absent when the reader cannot subscribe: the writer is reading, or no longer publishes. */
     subscription: { isSubscribed: boolean } | null;
-    /** Each post as the author's own pages list it: `image` is the stored path, or empty without one. */
     posts: Array<{
         slug: string;
         title: string;
@@ -114,6 +109,5 @@ export type WorkLogSharedProps = PageChrome & {
     selectionPage?: number;
     linksPage?: number;
     mediaUrl: (entry: WorkLogEntryView) => string;
-    /** Given to readers of the link other than the log's owner. */
     viewTicket?: ViewTicket | null;
 };

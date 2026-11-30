@@ -3,10 +3,6 @@ import type { PageProps } from '@blex/contracts/pages';
 import { publicBrand } from '../discovery/discovery-page-data';
 import type { AppLocale } from '../../i18n/locale';
 
-/**
- * Everything the browser needs to hydrate the quickstart.
- * It is public in the HTML, so each field is listed by hand.
- */
 export interface DeveloperQuickstartData {
     page: 'developer-quickstart';
     locale: AppLocale;

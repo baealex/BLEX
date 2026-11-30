@@ -16,8 +16,6 @@ export function registerSiteAssets(app: FastifyInstance) {
       decorateReply: false,
     });
     const getAppearance = () => readUiAsset('src/appearance/site-client.ts');
-    // Pages link the stylesheets by their hashed URLs. These fixed addresses serve the current files to documents
-    // from earlier releases, which named them before.
     for (const name of ['theme', 'fonts'] as const) {
       routes.get(`/assets/blex/${name}.css`, async (_request, reply) => {
         const href = (await readSiteStylesheets())[name];
@@ -26,7 +24,6 @@ export function registerSiteAssets(app: FastifyInstance) {
           .sendFile(href.replace('/assets/ui/', ''), uiRoot, { cacheControl: false });
       });
     }
-    // A classic script the head runs before the first paint, unlike the module below, which runs after it.
     routes.get('/assets/blex/theme-init.js', (_request, reply) =>
       reply.header('Cache-Control', 'no-cache').sendFile('theme-init.js', { cacheControl: false }),
     );
@@ -38,10 +35,6 @@ export function registerSiteAssets(app: FastifyInstance) {
       const { script } = await readUiAsset('src/application/client.tsx');
       return reply.header('Cache-Control', 'no-store').redirect(script, 302);
     });
-    // Only a tab opened before an update asks for these. The module sends the missing catalog event, which reloads
-    // pages that listen for it; a page without that listener still shows its screen error. Screens used to load
-    // from /assets/web/. A screen document names /assets/blex/screen.js for applications that mounted screens
-    // in a root of their own: they import it on the way to a screen, and reload into one that renders it.
     const reloadsStaleTab = (_request: FastifyRequest, reply: FastifyReply) =>
       reply
         .type('text/javascript; charset=utf-8')

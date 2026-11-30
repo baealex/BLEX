@@ -126,7 +126,6 @@ for (const locale of ['ko', 'en'] as const)
         assert.ok(validate(body), `${method} ${path}: ${JSON.stringify(validate.errors)}`);
       }
       const quickstart = await fixture.app.inject({ url: '/docs/developer-api/quickstart', headers: fixture.editor });
-      // Each copy button copies the command its code block shows.
       const commands: string[] = [];
       let block: string | null = null;
       let inPre = false;
@@ -242,7 +241,6 @@ test('uses one locale for documentation, OpenAPI, and API errors without transla
               response.body,
               locale === 'en' ? /aria-label="Copy Check your account"/ : /aria-label="계정 확인 복사"/,
             );
-            // The browser shows its copy status in the same language the page data names.
             assert.match(
               response.body,
               new RegExp(`id="blex-content-page-data">\\{"page":"developer-quickstart","locale":"${locale}"`),

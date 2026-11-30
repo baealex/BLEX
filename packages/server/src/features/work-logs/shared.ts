@@ -16,7 +16,6 @@ export interface WorkLogOptions {
   validateCsrf: (request: FastifyRequest) => boolean;
   mediaRoot?: string;
   siteUrl: URL;
-  /** Hands readers of a shared log a ticket to count their view. A read-only site has none. */
   viewTickets?: ViewTickets | null;
 }
 
@@ -71,7 +70,6 @@ export function csrfCookieValue(request: FastifyRequest): string {
   return '';
 }
 
-/** Names in rendered forms and pager links, which saved URLs depend on. */
 export const pageFields = {
   selectedEntries: 'selected_entries',
   timelinePage: 'timeline_page',

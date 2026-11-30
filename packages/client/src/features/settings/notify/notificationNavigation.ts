@@ -1,6 +1,5 @@
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:']);
 
-/** Rejects executable schemes before navigating to a stored notification destination. */
 export const getSafeNotificationNavigationUrl = (url: string, baseUrl: string): string | null => {
     try {
         const normalizedUrl = url.trim();

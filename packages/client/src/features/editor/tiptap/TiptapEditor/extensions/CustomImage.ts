@@ -30,7 +30,7 @@ export const CustomImage = Node.create({
             shadow: { default: false },
             aspectRatio: { default: null },
             borderRadius: { default: null },
-            sizePreset: { default: null } // 'small', 'medium', 'large', 'full', null(=natural)
+            sizePreset: { default: null }
         };
     },
 

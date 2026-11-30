@@ -418,9 +418,7 @@ export function developerRouteOptions(schema: FastifySchema) {
     schema: schema.params ? { ...schema, params: Type.Object({ postId: postParams.properties.post_id }) } : schema,
     attachValidation: true,
     validatorCompiler: ({ schema: part, httpPart }: { schema: unknown; httpPart?: string }) => {
-      // Multipart files are streamed and validated by saveContentUpload, not parsed into request.body.
       if (schema.consumes?.includes('multipart/form-data') && httpPart === 'body') return () => true;
-      // Existing query/path parsing retains its clamping, repeated-value, and error contracts.
       if (httpPart !== 'body') return () => true;
       const validate = validator.compile(part as TSchema);
       const check = (data: unknown) => {

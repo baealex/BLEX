@@ -14,7 +14,6 @@ export const testSecretKey = 'migrated-database-secret';
 export const testCipherKey = '0123456789abcdef0123456789abcdef';
 export const testSiteUrl = new URL('http://site.test');
 
-/** Every account table, for fixtures that hand-write the rest of their schema. */
 export const accountTables = [
   'User',
   'Profile',
@@ -41,7 +40,6 @@ interface ColumnInfo {
   pk: number;
 }
 
-/** Fills required columns the application normally populates, so fixtures keep the real constraints. */
 export function insertRow(db: DatabaseSync, table: string, values: Row) {
   const columns = db.prepare(`PRAGMA table_info("${table}")`).all() as unknown as ColumnInfo[];
   const { sql } = db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?`).get(table) as {
@@ -50,7 +48,6 @@ export function insertRow(db: DatabaseSync, table: string, values: Row) {
   const row: Row = { ...values };
   for (const column of columns) {
     const type = column.type.toLowerCase();
-    // Fixtures may write a migrated date the way 3.x stored it.
     if (/date/.test(type) && /^[A-Z_]/.test(table) && typeof row[column.name] === 'string')
       row[column.name] = prismaDate(row[column.name] as string);
     if (column.name in row || column.pk || !column.notnull) continue;
@@ -104,12 +101,10 @@ export function signIn(db: DatabaseSync, userId: number) {
   return { cookie: `blexsessionid=${session}; csrftoken=${csrf}`, 'x-csrftoken': csrf, origin: testSiteUrl.origin };
 }
 
-/** The epoch milliseconds Prisma stores for a date a fixture writes as 3.x text. */
 export function prismaDate(value: string): number {
   return Number(legacyDate(value));
 }
 
-/** The real DDL and indexes for tables, for fixtures that still hand-write other domains in one script. */
 export function migratedTableSql(...tables: string[]): string {
   const migrations = readdirSync(migrationsRoot)
     .filter((name) => /^\d/.test(name))
@@ -129,12 +124,10 @@ export function migratedTableSql(...tables: string[]): string {
     .join('');
 }
 
-/** Adds real migrated tables and indexes to a fixture that still hand-writes other domains. */
 export function createMigratedTables(db: DatabaseSync, ...tables: string[]) {
   db.exec(migratedTableSql(...tables));
 }
 
-/** Applies the shipped migrations, so tests see the real foreign keys and NOT NULL columns. */
 export async function createMigratedDatabase() {
   const directory = await mkdtemp(join(tmpdir(), 'blex-v4-migrated-'));
   const path = join(directory, 'db.sqlite3');

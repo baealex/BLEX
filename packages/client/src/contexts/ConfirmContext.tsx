@@ -18,7 +18,6 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
 
     const resolveRef = useRef<((value: boolean) => void) | null>(null);
 
-    // Do not restore an unresolved confirmation dialog from the browser cache.
     useEffect(() => {
         const handlePageShow = (event: PageTransitionEvent) => {
             if (event.persisted) {

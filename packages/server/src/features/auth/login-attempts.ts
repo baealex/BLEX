@@ -16,7 +16,6 @@ export async function reserveLoginAttempt(db: PrismaClient, secretKey: string, i
     },
   ];
   try {
-    // The opening delete takes SQLite's write lock, so each count check and increment below is atomic.
     await db.$transaction(async (transaction) => {
       await transaction.loginAttempt.deleteMany({ where: { window: { lt: BigInt(window - 1) } } });
       for (const { hash, limit } of limits) {

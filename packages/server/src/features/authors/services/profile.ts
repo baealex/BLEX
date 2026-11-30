@@ -99,7 +99,6 @@ export function authorPath(username: string, suffix = ''): string {
   return `/@${encodeURIComponent(username)}${suffix}`;
 }
 
-/** The series readers can see: the author's own, not hidden, with at least one public post. */
 export function publicSeriesWhere(
   authorId: number,
   publicPost: Prisma.PostWhereInput = publicPostWhere(),
@@ -107,7 +106,6 @@ export function publicSeriesWhere(
   return { ownerId: authorId, isHidden: false, posts: { some: publicPost } };
 }
 
-/** The first public series in the author's own order, with only public posts counted. */
 export async function readSeriesPreview(
   db: PrismaClient,
   authorId: number,

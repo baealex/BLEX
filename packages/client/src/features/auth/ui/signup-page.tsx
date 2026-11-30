@@ -4,10 +4,8 @@ import { readSignupPageData, type SignupPageData } from './form-page-data';
 import { AuthPanel, authField, authInput, authSubmit } from './panel.js';
 import { serverFooter } from './server-footer';
 
-// The application draws the hCaptcha widget here, sometimes before this page hydrates, so React never manages what is inside.
 const captchaFrame = { __html: '' };
 
-/** The fields stay uncontrolled, so hydration keeps whatever the visitor typed before this code arrived. */
 export function SignupPage({ data, footer }: { data: SignupPageData; footer: ReactNode }) {
     const { query } = data;
     return (
@@ -101,7 +99,6 @@ export function SignupPage({ data, footer }: { data: SignupPageData; footer: Rea
                                     required
                                 />
                             </label>
-                            {/* A visitor may open or close this before the code arrives, and hydration keeps their choice. */}
                             <details open={Boolean(data.invite)} suppressHydrationWarning>
                                 <summary className="cursor-pointer text-xs font-semibold text-content-secondary">
                                     {ui('Invite code')}

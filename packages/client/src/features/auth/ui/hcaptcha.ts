@@ -1,4 +1,3 @@
-/** The part of hCaptcha's API that BLEX uses. */
 export interface HcaptchaApi {
     render(
         container: HTMLElement,
@@ -21,10 +20,6 @@ declare global {
 
 let loading: Promise<HcaptchaApi> | null = null;
 
-/**
- * Loads hCaptcha once per document. `window.hcaptcha` exists before the API has finished loading, and without
- * explicit mode hCaptcha draws into `.h-captcha` elements itself, so widgets render only after its onload callback.
- */
 export function loadHcaptcha(): Promise<HcaptchaApi> {
     loading ??= new Promise<HcaptchaApi>((resolve, reject) => {
         const script = document.createElement('script');
@@ -45,7 +40,6 @@ export function loadHcaptcha(): Promise<HcaptchaApi> {
         );
         document.head.append(script);
     }).catch((error: unknown) => {
-        // The next page that needs a widget tries again.
         loading = null;
         throw error;
     });

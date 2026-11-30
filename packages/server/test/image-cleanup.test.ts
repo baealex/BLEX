@@ -82,7 +82,6 @@ test('image cleanup leaves the database free while it reads a file', async () =>
       return contentHash;
     });
     await isReading;
-    // With a single connection, this query would wait if cleanup held a transaction while reading.
     assert.equal(await db.user.count(), 0);
     release();
     assert.equal((await cleanup).cleanedCount, 1);

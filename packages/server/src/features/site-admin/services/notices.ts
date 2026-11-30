@@ -82,7 +82,6 @@ export async function saveNotice(
     });
     return { ok: true, body: serializeNotice(created) };
   }
-  // Prisma skips an update with no fields and reports zero rows, so the timestamp is always set.
   const data: Prisma.SiteNoticeUpdateManyMutationInput = { updatedAt: new Date() };
   if ('title' in input) data.title = stringValue(input.title);
   if ('url' in input) data.url = stringValue(input.url);

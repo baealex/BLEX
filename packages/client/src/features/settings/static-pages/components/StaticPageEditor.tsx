@@ -315,7 +315,6 @@ const StaticPageEditor = ({ pageId }: StaticPageEditorProps) => {
                     <Trans id="settings.static_pages.editor.create_title">Create static page</Trans>
                 )}
             </h1>
-            {/* Top bar */}
             <div className="sticky top-0 z-10 bg-surface border-b border-line">
                 <div className="max-w-7xl mx-auto px-4 md:px-6 flex items-center justify-between h-14">
                     <Link
@@ -404,7 +403,6 @@ const StaticPageEditor = ({ pageId }: StaticPageEditorProps) => {
                 </div>
             </div>
 
-            {/* Editor*/}
             <div className="max-w-7xl mx-auto px-4 md:px-6 pb-6">
                 <div className="space-y-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -530,7 +528,6 @@ const StaticPageEditor = ({ pageId }: StaticPageEditorProps) => {
                 </Button>
             </FloatingBottomBar>
 
-            {/* Settings Drawer */}
             <Dialog.Root open={isSettingsOpen} onOpenChange={(open) => !open && setIsSettingsOpen(false)}>
                 <Dialog.Portal>
                     <Dialog.Overlay
@@ -544,7 +541,6 @@ const StaticPageEditor = ({ pageId }: StaticPageEditorProps) => {
                             `${ENTRANCE_DURATION} ease-in-out`
                         )}
                     >
-                        {/* Header */}
                         <div className="flex items-center justify-between px-6 py-5 border-b border-line">
                             <div className="flex items-center gap-3">
                                 <SlidersHorizontal className="w-5 h-5 text-content-hint" />
@@ -566,10 +562,8 @@ const StaticPageEditor = ({ pageId }: StaticPageEditorProps) => {
                             </Dialog.Close>
                         </div>
 
-                        {/* Content */}
                         <div className="flex-1 overflow-y-auto px-6 py-6">
                             <div className="space-y-8">
-                                {/* Publish Section */}
                                 <div>
                                     <h3 className="text-sm font-semibold text-content mb-4 flex items-center gap-2">
                                         <Settings2 className="w-4 h-4" />
@@ -610,7 +604,6 @@ const StaticPageEditor = ({ pageId }: StaticPageEditorProps) => {
 
                                 <div className="border-t border-line" />
 
-                                {/* SEO Section */}
                                 <div>
                                     <h3 className="text-sm font-semibold text-content mb-4 flex items-center gap-2">
                                         <Search className="w-4 h-4" />
@@ -657,7 +650,6 @@ const StaticPageEditor = ({ pageId }: StaticPageEditorProps) => {
 
                                 <div className="border-t border-line" />
 
-                                {/* Page Settings */}
                                 <div>
                                     <h3 className="text-sm font-semibold text-content mb-4 flex items-center gap-2">
                                         <Settings2 className="w-4 h-4" />
@@ -701,7 +693,6 @@ const StaticPageEditor = ({ pageId }: StaticPageEditorProps) => {
                             </div>
                         </div>
 
-                        {/* Footer */}
                         <div className="px-6 py-4 border-t border-line bg-surface-subtle">
                             <Button
                                 density="compact"

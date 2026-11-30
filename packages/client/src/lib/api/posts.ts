@@ -18,7 +18,6 @@ export interface Post {
     series: string | null;
     countLikes: number;
     countComments: number;
-    /** Readers who stayed to read the post, once a day each, over all time. */
     countViews: number;
 }
 
@@ -149,7 +148,6 @@ export const getRelatedPosts = async (username: string, postUrl: string) => {
     return http.get<Response<{ posts: RelatedPost[] }>>(`v1/users/@${username}/posts/${postUrl}/related`);
 };
 
-// Draft API
 export interface DraftDetail {
     url: string;
     title: string;

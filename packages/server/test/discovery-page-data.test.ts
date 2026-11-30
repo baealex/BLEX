@@ -110,8 +110,6 @@ test('liked posts and the server search page hydrate from public views', async (
     );
     assert.doesNotMatch(JSON.stringify(liked), /writer-private|unique_body_marker|authorId|"id":/);
 
-    // The search screen answers while the screen host runs. Without it, as in read-only mode,
-    // the server's own page answers and carries no viewer data.
     assert.match((await app.inject({ url: '/search?q=Tagged', headers: liker })).body, /data-screen="SearchPage"/);
     const readOnly = await buildApp(fixture.path, testSiteUrl, undefined, fixture.mediaRoot);
     try {
@@ -151,7 +149,6 @@ test('authored content cannot forge discovery page data', async () => {
   try {
     const { body } = await app.inject('/');
     assert.equal(body.match(/<script[^>]*id="blex-discovery-page-data"/g)?.length, 1);
-    // The client reads only a script directly under <body>, which sits after the application root.
     assert.match(body, /<\/div><\/div><script type="application\/json" id="blex-discovery-page-data">/);
     const data = pageData(body);
     assert.equal(data.page, 'home');

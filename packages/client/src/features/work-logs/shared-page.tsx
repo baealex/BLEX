@@ -8,7 +8,6 @@ import { pageFields } from './fields';
 import type { WorkLogSharedData, WorkLogSharedText } from './page-data';
 import { CsrfInput, Pager, pagerButton, primaryButton, textOf, WorkLogMain, WorkLogMedia } from './page-parts';
 
-// The child chains start at the route content.
 const article = ':scope > main > div > article';
 const logTitleSelector = `${article} > header > p`;
 const headlineSelector = `${article} > header > h1`;
@@ -16,10 +15,6 @@ const coverTitleSelector = `${article} > figure > figcaption`;
 const entrySelector = `${article} > section > ol > li`;
 const authorSelector = `${article} > footer`;
 
-/**
- * Who wrote the log and where to read more, for a reader who arrived by the link. It ends the page the way a
- * post's colophon does, and lists posts with the site's shared row.
- */
 function AuthorFooter({
     author,
     username,
@@ -165,7 +160,6 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
             )}
             {data.newLinkUrl && <NewLink url={data.newLinkUrl} />}
             <article>
-                {/* The heading sits where a post's does, so moving between them keeps the title in place. */}
                 <header className={`mx-auto max-w-3xl pt-6 ${cover ? 'pb-8 sm:pb-10' : 'pb-12 sm:pb-14'}`}>
                     <p className="mb-3 break-words text-sm font-semibold text-content-secondary">{text.logTitle}</p>
                     <h1 className="text-balance break-words break-keep text-[1.75rem] leading-tight font-bold tracking-tight text-content sm:text-4xl">
@@ -208,7 +202,6 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
                     aria-labelledby="timeline-heading"
                     className={`mx-auto max-w-3xl border-t border-line pt-7 sm:pt-9 ${cover ? 'mt-10 sm:mt-14' : ''}`}
                 >
-                    {/* The dated timeline explains itself, and a fixed title would assume what the log is about. */}
                     <h2 id="timeline-heading" className="sr-only">
                         {ui('How it was made')}
                     </h2>
@@ -279,7 +272,6 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
     );
 }
 
-/** The log's title, the headline, and the entries come back from the server markup. */
 export function mountPage(data: WorkLogSharedData, content: Element) {
     const logTitle = content.querySelector(logTitleSelector);
     const headline = content.querySelector(headlineSelector);

@@ -22,7 +22,6 @@ interface ChannelOptions {
 
 type Scope = 'user' | 'global';
 
-// Every channel adds a delivery to the queue that all authors share.
 const MAX_USER_CHANNELS = 20;
 
 async function channels(db: PrismaClient, scope: Scope, owner: number | null) {
@@ -40,7 +39,6 @@ async function channels(db: PrismaClient, scope: Scope, owner: number | null) {
 
 async function saveChannel(db: PrismaClient, scope: Scope, owner: number | null, url: string, name: string) {
   return db.$transaction(async (tx) => {
-    // SQLite treats NULL owners as distinct, so global channels cannot use the compound unique key here.
     const existing = await tx.webhookChannel.findFirst({
       where: { scope, ownerId: owner, url },
       orderBy: { id: 'asc' },

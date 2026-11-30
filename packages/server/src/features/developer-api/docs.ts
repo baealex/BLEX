@@ -26,7 +26,6 @@ config.dom_id = '#swagger-ui';
 config.presets = [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset];
 SwaggerUIBundle(config);
 `;
-// The validator badge would send the schema address to an outside service.
 const swaggerSettings = (locale: DeveloperLocale) => ({
   locale,
   layout: 'BaseLayout',

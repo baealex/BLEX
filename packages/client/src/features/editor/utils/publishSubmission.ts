@@ -10,7 +10,6 @@ export interface PublishFields {
     advertise: boolean;
     allowComments: boolean;
     tags: string[];
-    /** Left out when the author did not change it; an empty value clears the series. */
     seriesId?: string;
     coverLayout: string;
     coverImagePosition: string;
@@ -24,7 +23,6 @@ type PublishResponse = { status: 'DONE'; body: { url: string } } | { status: 'ER
 interface PublishSubmission {
     readForm: () => FormData;
     fields: PublishFields;
-    /** Settles any in-flight autosave and returns the draft it belongs to. */
     settleDraft: () => Promise<string | undefined>;
     send: (payload: FormData) => Promise<{ data: PublishResponse }>;
     fallbackError: string;
@@ -74,7 +72,6 @@ export const buildPublishPayload = (source: FormData, fields: PublishFields, dra
     return payload;
 };
 
-/** Reads the plain-text answer of a guard that rejects the request before the API runs. */
 const readRejectedRequest = (error: unknown) => {
     if (typeof error !== 'object' || error === null || !('response' in error)) return '';
     const { response } = error as { response?: { status?: number; data?: unknown } };
@@ -82,7 +79,6 @@ const readRejectedRequest = (error: unknown) => {
     return response.data.trim();
 };
 
-/** Publishing never leaves the editor until the server accepts the post. */
 export const submitPublish = async ({
     readForm,
     fields,

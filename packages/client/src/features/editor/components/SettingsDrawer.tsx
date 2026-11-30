@@ -239,7 +239,6 @@ const SettingsDrawer = ({
 
                     <div className="flex-1 overflow-y-auto px-6 py-6">
                         <div className="space-y-8">
-                            {/* Publishing Section */}
                             <div>
                                 <h3 className="text-sm font-semibold text-content mb-4 flex items-center gap-2">
                                     <FileText className="w-4 h-4" />
@@ -407,7 +406,6 @@ const SettingsDrawer = ({
 
                             <div className="border-t border-line" />
 
-                            {/* Classification Section */}
                             <div>
                                 <h3 className="text-sm font-semibold text-content mb-4 flex items-center gap-2">
                                     <Tags className="w-4 h-4" />
@@ -462,7 +460,6 @@ const SettingsDrawer = ({
 
                             <div className="border-t border-line" />
 
-                            {/* Cover Section */}
                             <div>
                                 <h3 className="text-sm font-semibold text-content mb-4 flex items-center gap-2">
                                     <Image className="w-4 h-4" />
@@ -551,7 +548,6 @@ const SettingsDrawer = ({
 
                             <div className="border-t border-line" />
 
-                            {/* Search Metadata Section */}
                             <div>
                                 <h3 className="text-sm font-semibold text-content mb-4 flex items-center gap-2">
                                     <Search className="w-4 h-4" />
@@ -615,7 +611,6 @@ const SettingsDrawer = ({
                                 </div>
                             </div>
 
-                            {/* Delete Section - Edit mode only */}
                             {isEdit && onDelete && (
                                 <>
                                     <div className="border-t border-line" />

@@ -223,10 +223,6 @@ export interface PublicPageOptions {
   requiresSetup?: () => Promise<boolean>;
 }
 
-/**
- * Administrator-written static pages may include their own stylesheet.
- * A style body ends at the first tag the HTML parser would close it with, including `</style/>` and `</style x>`.
- */
 export function staticPageStyles(content: string): string {
   const styles: string[] = [];
   let bodyStart = -1;
@@ -245,7 +241,6 @@ export function staticPageStyles(content: string): string {
   return styles.join('');
 }
 
-/** The HTML a published static page shows; the editor preview uses it too so the two cannot drift. */
 export function staticPageHtml(content: string): string {
   return `${staticPageStyles(content)}${sanitizePostHtml(content)}`;
 }

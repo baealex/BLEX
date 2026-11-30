@@ -1,5 +1,3 @@
-/** Role-specific styles used by settings lists and dropdown triggers. */
-
 const SETTINGS_ICON_BASE = 'w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0';
 
 const SETTINGS_ICON_VARIANTS = {
@@ -13,7 +11,6 @@ export const SETTINGS_LIST_META = 'text-xs text-content-secondary';
 export const getSettingsIconClass = (variant: keyof typeof SETTINGS_ICON_VARIANTS = 'default') =>
     `${SETTINGS_ICON_BASE} ${SETTINGS_ICON_VARIANTS[variant]}`;
 
-// These are button-based select triggers, not text inputs.
 const SETTINGS_SELECT_TRIGGER_BASE =
     'block w-full rounded-lg border border-line text-sm px-3 transition-all motion-interaction bg-surface placeholder-content-hint text-content';
 

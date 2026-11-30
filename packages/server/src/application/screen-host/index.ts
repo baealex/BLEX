@@ -97,7 +97,6 @@ interface ScreenPage {
   footer?: boolean;
 }
 
-/** Show the widget only when its stored secret can verify the response. */
 async function readCaptchaSiteKey(db: PrismaClient, cipherKey: string): Promise<string> {
   const row = await db.loginSetting.findUnique({
     where: { id: 1 },
@@ -179,7 +178,6 @@ export function registerScreenHost(app: FastifyInstance, db: PrismaClient, optio
     );
   };
 
-  // Signed-in visitors and first-run installs keep the existing /sign redirects.
   const sendSignup = async (request: FastifyRequest, reply: FastifyReply, query: URLSearchParams) => {
     if ((await options.currentUser(request)) || !(await hasAdministrator(db))) return undefined;
     const next = safeReturnPath(query.get('next') ?? undefined, options.siteUrl);
@@ -252,7 +250,6 @@ export function registerScreenHost(app: FastifyInstance, db: PrismaClient, optio
       `${mode === 'admin' ? systemMessage('Admin settings') : systemMessage('Settings')} | {site}`,
     );
 
-  // Let the editor route handle login, role, and missing-post responses when this screen cannot mount.
   const sendEditor = async (request: FastifyRequest, reply: FastifyReply, path: string, query: string) => {
     const edit = /^\/@([^/]+)\/([^/]+)\/edit\/?$/.exec(path);
     if (!edit && !/^\/write\/?$/.test(path)) return undefined;

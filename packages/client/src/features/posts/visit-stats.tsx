@@ -3,12 +3,10 @@ import { i18n } from '@lingui/core';
 import type { VisitStats } from '@blex/contracts/visits';
 import { ui } from '../../i18n/public-ui.js';
 
-/** Days arrive as site calendar labels, so they are read and written in UTC to keep the label's date. */
 function dayText(day: string): string {
     return i18n.date(new Date(`${day}T00:00:00.000Z`), { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
-/** One source with its count, over a bar as wide as its share of every visit. */
 function SourceRow({
     count,
     total,
@@ -35,10 +33,6 @@ function SourceRow({
     );
 }
 
-/**
- * Visits to a post or a share link: totals by period, a bar for each of the last 30 days, and where readers came
- * from. Posts, their share links, and shared work logs all count by day and source, so they show it the same way.
- */
 export function VisitStatsPanel({ visits, emptyText }: { visits: VisitStats; emptyText: string }) {
     if (visits.total === 0) {
         return <p className="text-sm text-content-hint">{emptyText}</p>;
@@ -90,7 +84,6 @@ export function VisitStatsPanel({ visits, emptyText }: { visits: VisitStats; emp
                 <h3 className="text-xs font-medium text-content-secondary">
                     {ui('Where readers came from, all time')}
                 </h3>
-                {/* Readers from this site and without a referrer come last, apart from other sites, however many. */}
                 <ul className="mt-2 space-y-1">
                     {visits.sources.map(({ source, count }) => (
                         <SourceRow key={source} count={count} total={visits.total}>

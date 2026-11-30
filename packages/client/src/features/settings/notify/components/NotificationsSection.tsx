@@ -109,7 +109,6 @@ const NotificationsSection = ({ notifyList, showTelegramIntegration, onOpenConfi
                 </a>
             )}
 
-            {/* Notification list */}
             <div className="space-y-3">
                 {notifyList.length > 0 ? (
                     notifyList.map((item) => {

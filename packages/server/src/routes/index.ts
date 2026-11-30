@@ -54,7 +54,6 @@ type RouteContext = {
   currentUser: (request: FastifyRequest) => ReturnType<typeof readSession>;
 };
 
-/** Registration order is part of the HTTP contract, so feature routes are listed here and nowhere else. */
 export async function registerRoutes(
   app: FastifyInstance,
   { db, siteUrl, auth, mediaRoot, currentUser }: RouteContext,
@@ -85,7 +84,6 @@ export async function registerRoutes(
           error ??
           (token ? requireScope(token, 'posts:write') : formatError('auth.invalid_token', 'Invalid token.', 401));
         if (!denied && token) return token.user.id;
-        // The handler records a refused upload in the audit log before it reads the body.
         if (!isMultipart(request))
           errorReply(reply, denied ?? formatError('auth.invalid_token', 'Invalid token.', 401));
         return null;
@@ -146,7 +144,6 @@ export async function registerRoutes(
   registerPublicActivity(app, db, routeOptions);
   registerPostShare(app, db, { ...routeOptions, writable: Boolean(auth) });
   registerReaderActions(app, db, { ...routeOptions, cipherKey: auth?.cipherKey });
-  // Views count only where the site can write and sign, so a read-only copy hands out no tickets.
   const viewTickets = auth ? createViewTickets(auth.secretKey, siteUrl) : null;
   registerWorkLogs(app, db, { ...routeOptions, viewTickets });
   if (viewTickets) registerViewCounts(app, db, { siteUrl, tickets: viewTickets, currentUser });

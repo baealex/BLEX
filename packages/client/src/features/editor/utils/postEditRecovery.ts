@@ -19,7 +19,6 @@ export interface PostEditRecoverySnapshot {
     imageDeleted: boolean;
 }
 
-/** Only an empty saved series means "none". One that no longer exists leaves the post's series alone. */
 export const resolveRecoveredSeries = <T extends { url: string }>(
     seriesUrl: string,
     seriesList: T[],
@@ -142,9 +141,7 @@ export const readPostEditRecovery = ({
     } catch {
         try {
             storage.removeItem(key);
-        } catch {
-            // Storage can become unavailable between reads and cleanup.
-        }
+        } catch {}
         return null;
     }
 };
@@ -182,9 +179,7 @@ export const clearPostEditRecovery = (identity: RecoveryIdentity) => {
 
     try {
         storage.removeItem(buildPostEditRecoveryKey(identity));
-    } catch {
-        // Local recovery is best-effort and must never block editing.
-    }
+    } catch {}
 };
 
 export const postEditRecoverySnapshotsMatch = snapshotsMatch;

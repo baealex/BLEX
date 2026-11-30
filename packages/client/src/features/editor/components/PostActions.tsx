@@ -94,7 +94,6 @@ const PostActions = ({
 
     return (
         <FloatingBottomBar>
-            {/* Temp Posts */}
             {!isEdit && onOpenDrafts && (
                 <IconButton
                     onClick={onOpenDrafts}
@@ -114,7 +113,6 @@ const PostActions = ({
                 </IconButton>
             )}
 
-            {/* Rendered Preview */}
             {onPreview && (
                 <IconButton
                     onClick={onPreview}
@@ -136,7 +134,6 @@ const PostActions = ({
                 </IconButton>
             )}
 
-            {/* Revision History */}
             {onOpenHistory && (
                 <IconButton
                     onClick={onOpenHistory}
@@ -157,7 +154,6 @@ const PostActions = ({
                 </IconButton>
             )}
 
-            {/* Settings */}
             {onOpenSettings && (
                 <IconButton
                     onClick={onOpenSettings}
@@ -178,12 +174,10 @@ const PostActions = ({
                 </IconButton>
             )}
 
-            {/* Save Section */}
             {!isEdit && (
                 <>
                     <FloatingBarDivider />
 
-                    {/* Autosave Status */}
                     <div
                         className="hidden shrink-0 items-center gap-1.5 px-1 text-xs text-content-hint sm:flex"
                         aria-live="polite"
@@ -236,7 +230,6 @@ const PostActions = ({
                         )}
                     </div>
 
-                    {/* Manual Save Button */}
                     <IconButton
                         size="sm"
                         rounded="full"
@@ -271,7 +264,6 @@ const PostActions = ({
                 </>
             )}
 
-            {/* Publish/Update Button */}
             <Button
                 onClick={onSubmit}
                 disabled={isBusy || isSubmitDisabled}

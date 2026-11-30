@@ -4,11 +4,9 @@ const WINDOWS = [
 ] as const;
 const MAX_TRACKED_ACCOUNTS = 10_000;
 
-/** Counts new comments per account. Deleting a comment does not give the allowance back. */
 export function createCommentRateLimiter(now: () => number = Date.now) {
   const accounts = new Map<number, Array<{ resetAt: number; count: number }>>();
 
-  /** Records one comment and returns how many seconds to wait, or null when it may proceed. */
   return function take(accountId: number): number | null {
     const time = now();
     const counters = accounts.get(accountId) ?? WINDOWS.map(() => ({ resetAt: 0, count: 0 }));

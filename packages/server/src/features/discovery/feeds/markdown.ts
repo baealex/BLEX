@@ -27,7 +27,6 @@ const voidTags = new Set([
 const structuralTags = new Set(['article', 'section', 'main', 'aside', 'div', 'html', 'body']);
 const inlineRawTags = new Set(['figcaption', 'mark', 'u', 'sub', 'sup']);
 const inlinePassthroughTags = new Set(['span']);
-/** Deeper tags keep their text in the enclosing block, because conversion recurses once per level. */
 const maxNesting = 256;
 
 export function htmlToMarkdown(html: string): string {
@@ -42,7 +41,6 @@ export function htmlToMarkdown(html: string): string {
   return collapseBlankLines(blocks.join('\n\n'));
 }
 
-/** Splits HTML into tags and text, keeping a `>` inside a quoted attribute as part of its tag. */
 function tokenizeHtml(html: string): string[] {
   const lastQuote = { '"': html.lastIndexOf('"'), "'": html.lastIndexOf("'") };
   const lastClose = html.lastIndexOf('>');
@@ -80,7 +78,6 @@ function tokenizeHtml(html: string): string[] {
   return tokens;
 }
 
-/** Reads a start tag without a pattern, because lazy matching before trailing spaces rescans long attributes. */
 function parseStartTag(token: string): { tag: string; attributes: string } | null {
   const name = token.match(/^<\s*([\w:-]+)/);
   if (!name || !token.endsWith('>')) return null;
@@ -163,7 +160,6 @@ function parseHtml(html: string): HtmlNode {
   return root;
 }
 
-/** Reduces whitespace-only text between tags to one newline or space. */
 function collapseWhitespaceNode(text: string): string {
   if (!/^[ \n\t\f\r]+$/.test(text)) return text;
   return text.includes('\n') ? '\n' : ' ';

@@ -69,7 +69,6 @@ function registerDeveloperRoutes(app: FastifyInstance, db: PrismaClient, options
         const when = new Date();
         const ip = isIP(request.ip) ? request.ip : null;
         await db.$transaction(async (tx) => {
-          // A token removed while this request ran leaves nothing to record.
           const { count } = await tx.developerToken.updateMany({
             where: { id: token.id },
             data: { lastUsedAt: when, lastUsedIp: ip, updatedAt: when },
@@ -101,7 +100,6 @@ function registerDeveloperRoutes(app: FastifyInstance, db: PrismaClient, options
     users.set(request, result.token.user.id);
     const retryAfter = takeRequest(result.token.id, developerRequestKind(request.method));
     if (retryAfter !== null) {
-      // Refused before auditing, so a client over its limit cannot keep writing to the database.
       reply.header('Retry-After', String(retryAfter));
       return {
         error: {
@@ -209,7 +207,6 @@ function registerDeveloperRoutes(app: FastifyInstance, db: PrismaClient, options
         url: route,
         bodyLimit: 1024 * 1024,
         config: { bodyAccess: 'token' },
-        // The publish body is optional, so an empty JSON request must still reach the handler.
         onRequest: async (request) => {
           if (operation === 'publish' && request.headers['content-length'] === '0')
             delete request.headers['content-type'];

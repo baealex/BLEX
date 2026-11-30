@@ -38,7 +38,6 @@ export function readSiteRow(db: PrismaClient): Promise<SiteRow | null> {
   return db.siteSetting.findUnique({ where: { id: 1 }, select: siteRowSelect });
 }
 
-/** Creates the singleton on its first write; reads never do. */
 export function writeSiteSetting(db: Prisma.TransactionClient, changes: Prisma.SiteSettingCreateInput) {
   const data = { ...changes, updatedAt: new Date() };
   return db.siteSetting.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data, select: { id: true } });

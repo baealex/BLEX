@@ -6,7 +6,6 @@ import { normalizeLocale } from '~/i18n/locale';
 import type { BannerPosition } from './bannerI18n';
 
 interface BannerPreviewFrameProps {
-    /** Server-rendered HTML, never the editor source, so the preview matches public pages. */
     previewHtml: string;
     hasContent: boolean;
     position: BannerPosition;

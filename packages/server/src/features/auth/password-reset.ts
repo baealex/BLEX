@@ -13,7 +13,6 @@ import { revokeAccountTokens } from '../developer-api/services/token-auth.js';
 const resetLifetimeMs = 24 * 60 * 60 * 1_000;
 const tokenShape = /^(\d{1,10})\.(\d{13})\.([A-Za-z0-9_-]{43})$/;
 
-// The password hash is part of the signature, so setting a new password spends every earlier link.
 function resetSignature(userId: number, expiresAt: number, passwordHash: string, secretKey: string): string {
   return createHmac('sha256', secretKey)
     .update('blex.password-reset\0')

@@ -7,7 +7,6 @@ import type { PageMeta } from '@blex/contracts/public';
 import { DiscoveryPage } from './discovery-page';
 import type { DiscoveryPageData } from './discovery-page-data';
 
-/** A page that hydrates in the application tree from a JSON script directly under `<body>`. */
 export function renderTreeDocument(meta: PageMeta, page: ReactNode, dataId: string, data: unknown): string {
     return renderPublicDocument(meta, [<Fragment key="page">{page}</Fragment>, pageDataScript(dataId, data)], 'tree');
 }

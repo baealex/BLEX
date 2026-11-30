@@ -1,8 +1,3 @@
-/**
- * Moving between an author's overview and their posts or series carries their avatar from the card to the
- * compact header and back, so the reader sees they stay with the same person. Nothing else animates.
- */
-
 export type AuthorAvatarMove = 'to-header' | 'to-card';
 
 const authorPage = /^\/@([^/]+)(?:\/(posts|series))?\/?$/;
@@ -19,13 +14,10 @@ function authorPath(url: string): { author: string; tab: string | undefined } | 
     let author = match[1];
     try {
         author = decodeURIComponent(author);
-    } catch {
-        // An undecodable name still compares by its raw text.
-    }
+    } catch {}
     return { author, tab: match[2] };
 }
 
-/** Which way the avatar moves between two pages, or null when they do not share it. */
 export function authorAvatarMove(from: string, to: string): AuthorAvatarMove | null {
     const before = authorPath(from);
     const after = authorPath(to);
@@ -43,7 +35,6 @@ function canAnimate(): boolean {
     );
 }
 
-/** Shows the next page, carrying the avatar across when the browser can and the reader allows motion. */
 export function showWithAuthorAvatar(move: AuthorAvatarMove | null, show: () => void): void {
     if (!move || !canAnimate()) {
         show();

@@ -40,12 +40,10 @@ export interface AuthConfig {
   developerRateLimit?: Partial<DeveloperRateLimit>;
 }
 
-/** Tells the login screen to send the owner on to replace the key they just used. */
 function signedInBody(user: Parameters<typeof loginBody>[0], spentRecoveryKey: string | undefined) {
   return spentRecoveryKey === undefined ? loginBody(user) : { ...loginBody(user), recoveryKeyUsed: true };
 }
 
-/** A sign-in form posted before the client starts lands on a page instead of the raw JSON response. */
 async function sendFormLoginToPage(siteUrl: URL, request: FastifyRequest, reply: FastifyReply, payload: unknown) {
   if (request.headers['sec-fetch-dest'] !== 'document' || typeof payload !== 'string') return payload;
   let result: { status?: string; body?: { security?: boolean } };
@@ -69,7 +67,6 @@ export function registerAuthentication(app: FastifyInstance, db: PrismaClient, s
   app.register(async (routes) => {
     await routes.register(formBody);
     routes.removeContentTypeParser('application/json');
-    // The v1 login treats invalid JSON as an empty authentication payload.
     routes.addContentTypeParser('application/json', { parseAs: 'string' }, (_request, body, done) => {
       try {
         done(null, JSON.parse(body as string));

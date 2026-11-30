@@ -2,17 +2,13 @@ import type { ReactNode } from 'react';
 import { SiteIcon } from '../../appearance/icons';
 import { ui } from '../../i18n/public-ui.js';
 
-/** A post as one row of a list. Pages that hydrate publish this in their HTML, so each field is listed by hand. */
 export interface PostRowView {
     href: string;
     title: string;
-    /** Wide screens show it under the title; narrow ones leave it out. */
     summary: string;
-    /** Null when the post has no image of its own, so the row stays text-only. */
     image: string | null;
     date: { iso: string; text: string } | null;
     readTime: number;
-    /** Named on the row only when the list mixes authors. */
     author?: string;
 }
 
@@ -31,7 +27,6 @@ function CoverImage({ src }: { src: string }): ReactNode {
     );
 }
 
-/** Two sheets behind the cover mark a collection. They are outlines only, so the page stays flat. */
 function BundleCover({ image }: { image: string | null }): ReactNode {
     const sheet = 'absolute inset-0 rounded-xl bg-surface ring-1 ring-line';
     return (
@@ -51,10 +46,6 @@ function BundleCover({ image }: { image: string | null }): ReactNode {
     );
 }
 
-/**
- * Every list of posts or series shares this row, so lists look the same on every page.
- * A series uses the bundle cover, which shows even without an image, so it never reads as a single post.
- */
 export function ListRow({
     href,
     title,
@@ -102,7 +93,6 @@ export function ListRows({ children, className = '' }: { children: ReactNode; cl
     return <ul className={`border-t border-line-light ${className}`.trim()}>{children}</ul>;
 }
 
-/** Posts as rows: date and reading time, plus the author when the list mixes authors. */
 export function PostRows({
     posts,
     heading,

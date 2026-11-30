@@ -22,7 +22,6 @@ function isMentionBoundary(text: string, index: number): boolean {
     return replyMentionSeparator.test(next);
 }
 
-/** Replies stay one level deep, so a reply to a reply names its target with a mention. */
 export function buildReplySubmissionText(replyText: string, targetAuthor: string | null): string {
     const content = replyText.trim();
     if (!targetAuthor) return content;
@@ -86,7 +85,6 @@ export function commentAuthors(comments: CommentPayload[]): string[] {
     return [...authors].sort();
 }
 
-/** Adds an older page. A thread already on screen keeps its live state and gains only the replies it lacks. */
 export function mergeOlderComments(current: CommentPayload[], older: CommentPayload[]): CommentPayload[] {
     const byId = new Map(current.map((comment) => [comment.id, comment]));
     for (const comment of older) {

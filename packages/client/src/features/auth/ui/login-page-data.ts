@@ -1,10 +1,5 @@
 import type { LoginModel } from '@blex/contracts/views';
 
-/**
- * Everything the browser needs to hydrate the sign-in form.
- * It is public in the HTML, so each field is listed by hand. The CSRF token is the visitor's own,
- * which the form sends with its request. The site brand stays out: the footer is read back from the server markup.
- */
 export interface LoginPageData {
     csrfToken: string;
     next: string;
@@ -21,7 +16,6 @@ export function createLoginPageData(model: LoginModel): LoginPageData {
     };
 }
 
-/** Accepts only the fields above, so the form never starts from data it cannot use. */
 export function readLoginPageData(value: unknown): LoginPageData | null {
     if (
         !isRecord(value) ||

@@ -1,7 +1,6 @@
 import * as RadixSelect from '@radix-ui/react-select';
 import { ChevronDown, Check, AlertCircle } from './icons';
 
-// Radix reserves the empty string for clearing, so empty options use a sentinel.
 const EMPTY_VALUE = '__select_none__';
 
 interface SelectItem {
