@@ -90,7 +90,7 @@ const MenuBar = ({
             {isEmpty && (
                 <button
                     type="button"
-                    className="mb-3 rounded-lg border border-line px-3 py-2 text-sm text-content"
+                    className="mb-[12px] rounded-[8px] border border-line px-[12px] py-[8px] text-sm text-content"
                     onClick={(event) => setTemplateAnchor(event.currentTarget)}
                 >
                     {t('slash.template.start')}

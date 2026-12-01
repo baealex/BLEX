@@ -105,13 +105,13 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
             <Popover.Anchor virtualRef={{ current: virtualElement }} />
             <Popover.Portal>
                 <Popover.Content
-                    className="floating-glass-surface rounded-lg p-2 transition-all duration-200 z-50 outline-none"
+                    className="floating-glass-surface rounded-[8px] p-[8px] transition-all duration-200 z-50 outline-none"
                     side="top"
                     sideOffset={10}
                     onOpenAutoFocus={(e) => e.preventDefault()}
                     onCloseAutoFocus={(e) => e.preventDefault()}
                 >
-                    <div className="flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-1">
+                    <div className="flex max-w-[calc(100vw-32px)] flex-wrap items-center gap-[4px]">
                         <ToolbarButton
                             onClick={() => editor.chain().focus().toggleBold().run()}
                             isActive={editor.isActive('bold')}
@@ -157,7 +157,7 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
                             <InlineIcon icon={TextColor} className="text-sm" />
                         </ToolbarButton>
 
-                        <div className="w-px bg-line mx-1" />
+                        <div className="w-px bg-line mx-[4px]" />
 
                         <ToolbarButton
                             onClick={() => {
@@ -173,11 +173,11 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
                         </ToolbarButton>
                     </div>
                     {palette && (
-                        <fieldset className="mt-2 min-w-0 border-t border-line px-1">
-                            <legend className="mb-1 pr-2 text-xs font-medium text-content-secondary">
+                        <fieldset className="mt-[8px] min-w-0 border-t border-line px-[4px]">
+                            <legend className="mb-[4px] pr-[8px] text-xs font-medium text-content-secondary">
                                 {paletteTitle}
                             </legend>
-                            <div className="grid w-fit grid-cols-5 gap-1">
+                            <div className="grid w-fit grid-cols-5 gap-[4px]">
                                 {textColors.map(({ name, ...colors }) => {
                                     const value = `var(--post-${palette}-${name}, ${colors[palette]})`;
                                     const selected =
@@ -190,7 +190,7 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
                                         <button
                                             key={name}
                                             type="button"
-                                            className={`grid size-10 place-items-center rounded-lg border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${selected ? 'border-current' : 'border-line'}`}
+                                            className={`grid size-[40px] place-items-center rounded-[8px] border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${selected ? 'border-current' : 'border-line'}`}
                                             style={
                                                 palette === 'highlight' ? { backgroundColor: value } : { color: value }
                                             }
@@ -207,7 +207,7 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
                                 <ToolbarButton
                                     onClick={() => chooseColor(null)}
                                     title={t('palette.clear')}
-                                    className="size-10"
+                                    className="size-[40px]"
                                 >
                                     <InlineIcon icon={Ban} className="text-sm" />
                                 </ToolbarButton>
