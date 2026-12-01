@@ -27,7 +27,7 @@ function AuthorFooter({
     const { subscription } = author;
     return (
         <footer className="mx-auto mt-16 max-w-3xl sm:mt-20">
-            <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-4 border-y border-line border-t-content py-6 sm:grid-cols-[6rem_minmax(0,1fr)]">
+            <div className="grid grid-cols-[56px_minmax(0,1fr)] items-start gap-4 border-y border-line border-t-content py-6 sm:grid-cols-[96px_minmax(0,1fr)]">
                 <img
                     src={author.avatar}
                     alt=""
@@ -107,7 +107,7 @@ function NewLink({ url }: { url: string }) {
                     readOnly
                     value={url}
                     onFocus={(event) => event.currentTarget.select()}
-                    className="min-h-11 min-w-0 flex-[1_1_16rem] rounded-lg border border-line bg-surface px-3 text-sm text-content-secondary focus:border-content-hint focus:outline-hidden focus:ring-1 focus:ring-content-hint"
+                    className="min-h-11 min-w-0 flex-[1_1_256px] rounded-lg border border-line bg-surface px-3 text-sm text-content-secondary focus:border-content-hint focus:outline-hidden focus:ring-1 focus:ring-content-hint"
                 />
                 <button type="button" onClick={copy} className={primaryButton}>
                     {copied ? ui('Link copied') : ui('Copy link')}
@@ -181,7 +181,7 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
                                 {data.ownerUsername}
                             </a>
                             {data.sharedAt && (
-                                <div className="text-[13px] leading-6 text-content-secondary">
+                                <div className="text-[0.8125rem] leading-[calc(24/13)] text-content-secondary">
                                     <time dateTime={data.sharedAt.iso}>{data.sharedAt.text}</time>
                                 </div>
                             )}

@@ -1,9 +1,9 @@
 .blex-login {
   box-sizing: border-box;
   display: grid;
-  min-height: calc(100svh - 10.5rem);
+  min-height: calc(100svh - 168px);
   place-items: start center;
-  padding: 4rem 1rem;
+  padding: 64px 16px;
   background: var(--color-surface-page, Canvas);
   color: var(--color-content, CanvasText);
   font-family: inherit;
@@ -22,26 +22,26 @@
 }
 
 .blex-login__label {
-  margin-bottom: -0.375rem;
+  margin-bottom: -6px;
   font-size: 0.75rem;
-  line-height: 1rem;
+  line-height: calc(4 / 3);
   font-weight: 600;
   letter-spacing: 0.025em;
   color: var(--color-content-secondary);
 }
 
-.blex-login__input + .blex-login__label { margin-top: 0.25rem; }
+.blex-login__input + .blex-login__label { margin-top: 4px; }
 
 .blex-login__input {
   width: 100%;
-  padding: 0.875rem 1rem;
+  padding: 14px 16px;
   border: 1px solid var(--color-line, currentColor);
   border-radius: 8px;
   background: color-mix(in oklab, var(--color-surface, Canvas) 40%, transparent);
   color: var(--color-content, CanvasText);
   font: inherit;
   font-size: 0.875rem;
-  line-height: 1.25rem;
+  line-height: calc(10 / 7);
   font-weight: 500;
 }
 
@@ -180,7 +180,7 @@
 
 @media (max-width: 480px) {
   .blex-login {
-    padding-inline: 1rem;
+    padding-inline: 16px;
   }
 }
 

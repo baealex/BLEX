@@ -381,7 +381,7 @@ const SocialAuthProviderPanel = ({ provider, savedProvider, isPending, onUpdate 
                         </h3>
                         <span
                             aria-live="polite"
-                            className={`rounded-full px-2 py-1 text-[11px] font-semibold ${status.className}`}
+                            className={`rounded-full px-2 py-1 text-[0.6875rem] font-semibold ${status.className}`}
                         >
                             {i18n._(status.label)}
                         </span>

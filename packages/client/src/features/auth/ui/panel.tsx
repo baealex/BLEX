@@ -31,7 +31,7 @@ export function AuthPanel({
                 </h1>
                 {description && <p className="text-sm font-medium text-content-secondary">{description}</p>}
             </header>
-            <div className="relative overflow-hidden rounded-[2rem] border border-line/40 bg-surface/60 p-8 shadow-elevated backdrop-blur-2xl md:p-10">
+            <div className="relative overflow-hidden rounded-[32px] border border-line/40 bg-surface/60 p-8 shadow-elevated backdrop-blur-2xl md:p-10">
                 <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-surface/40 to-transparent" />
                 <div className="relative">{children}</div>
             </div>

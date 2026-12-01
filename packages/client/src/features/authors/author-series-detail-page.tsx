@@ -43,7 +43,7 @@ export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: Author
                                 </h1>
                                 {data.hasDescription ? (
                                     <div
-                                        className="mt-3.5 space-y-3 text-base leading-relaxed break-keep text-content-secondary sm:text-[17px] [&_a]:underline [&_a]:underline-offset-2"
+                                        className="mt-3.5 space-y-3 text-base leading-relaxed break-keep text-content-secondary sm:text-[1.0625rem] [&_a]:underline [&_a]:underline-offset-2"
                                         dangerouslySetInnerHTML={{ __html: descriptionHtml }}
                                     />
                                 ) : null}
@@ -63,7 +63,7 @@ export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: Author
                                             >
                                                 {author.username}
                                             </a>
-                                            <p className="flex flex-wrap items-center gap-x-2 text-[13px] leading-6 text-content-secondary">
+                                            <p className="flex flex-wrap items-center gap-x-2 text-[0.8125rem] leading-[calc(24/13)] text-content-secondary">
                                                 <span>
                                                     {ui('{value0, plural, one{# post} other{# posts}}', {
                                                         value0: data.count
@@ -112,13 +112,13 @@ export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: Author
                                             <li key={post.href} className="border-b border-line">
                                                 <a
                                                     href={post.href}
-                                                    className="group grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-x-3 py-4 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:py-[1.125rem]"
+                                                    className="group grid grid-cols-[32px_minmax(0,1fr)] items-baseline gap-x-3 py-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:py-[18px]"
                                                 >
-                                                    <span className="text-[15px] font-semibold tabular-nums text-content-hint">
+                                                    <span className="text-[0.9375rem] font-semibold tabular-nums text-content-hint">
                                                         {String(post.number)}
                                                     </span>
                                                     <span className="flex min-w-0 items-baseline gap-3">
-                                                        <span className="min-w-0 text-base font-semibold leading-normal tracking-tight break-words break-keep text-content transition-colors duration-150 group-hover:text-content-secondary sm:text-[17px]">
+                                                        <span className="min-w-0 text-base font-semibold leading-normal tracking-tight break-words break-keep text-content transition-colors duration-150 group-hover:text-content-secondary sm:text-[1.0625rem]">
                                                             {post.title}
                                                         </span>
                                                         <span
@@ -129,7 +129,7 @@ export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: Author
                                                     {post.date ? (
                                                         <time
                                                             dateTime={post.date.iso}
-                                                            className="col-start-2 mt-1 text-[13px] tabular-nums text-content-secondary sm:col-start-auto sm:mt-0"
+                                                            className="col-start-2 mt-1 text-[0.8125rem] tabular-nums text-content-secondary sm:col-start-auto sm:mt-0"
                                                         >
                                                             {post.date.text}
                                                         </time>

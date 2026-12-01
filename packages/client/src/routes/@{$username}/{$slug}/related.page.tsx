@@ -18,7 +18,9 @@ export default function renderPage({
                 <meta name="robots" content="noindex,follow" />
                 <title>{ui('Related posts · {title}', { title: source.title })}</title>
                 <style>
-                    {'body{margin:3rem auto;max-width:44rem;padding:0 1rem;font:1rem/1.65 system-ui}li{margin:1rem 0}'}
+                    {
+                        'body{margin:48px auto;max-width:704px;padding:0 16px;font-size:1rem;line-height:1.65;font-family:system-ui}li{margin:16px 0}'
+                    }
                 </style>
             </head>
             <body>

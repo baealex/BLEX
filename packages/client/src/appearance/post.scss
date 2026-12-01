@@ -387,7 +387,7 @@
         border-spacing: 0;
 
         @media (max-width: 640px) {
-            font-size: 14px;
+            font-size: 0.875rem;
         }
 
         th {
@@ -433,14 +433,14 @@
         }
 
         figcaption {
-            font-size: 14px;
+            font-size: 0.875rem;
             text-align: center;
             color: var(--color-content-hint);
             order: 2;
             grid-column: 1 / -1;
 
             @media (max-width: 640px) {
-                font-size: 12px;
+                font-size: 0.75rem;
             }
         }
     }

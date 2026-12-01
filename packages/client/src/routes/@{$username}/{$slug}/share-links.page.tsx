@@ -17,7 +17,7 @@ export default function renderPage(model: PageProps['@{$username}/{$slug}/share-
                 <title>{ui('Share links · {title}', { title: model.title })}</title>
                 <style>
                     {
-                        'body{margin:3rem auto;max-width:43rem;padding:0 1rem;font:1rem/1.6 system-ui}li{margin:1.25rem 0}a{overflow-wrap:anywhere}input,button{font:inherit;margin:.25rem}'
+                        'body{margin:48px auto;max-width:688px;padding:0 16px;font-size:1rem;line-height:1.6;font-family:system-ui}li{margin:20px 0}a{overflow-wrap:anywhere}input,button{font:inherit;margin:4px}'
                     }
                 </style>
             </head>

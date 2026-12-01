@@ -44,6 +44,7 @@ Read [Frontend Guide](FRONTEND_GUIDE.md), [Design Guide](DESIGN_GUIDE.md), and [
 - Add server-rendered pages as `packages/client/src/routes/**/*.page.tsx` and call them with `renderPage`. Include initial page data in the SSR response and clean up browser features when navigating away.
 - Client routes live in `packages/client/src/routes/`, their screens in `packages/client/src/features/<domain>/`, and shared controls in `packages/client/src/ui/`.
 - Follow the existing screen's component and data-fetching patterns. Run the checks for the workspace you changed.
+- Follow the [style unit convention](DESIGN_GUIDE.md#spacing-and-interaction). Run `pnpm check:style-units` for source styles and `pnpm build:client && pnpm check:style-units --built` to check the generated Tailwind utilities. CI runs both checks.
 
 ## Internationalization
 

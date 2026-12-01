@@ -184,7 +184,7 @@ export const PostShareLinksDialog = ({ username, postUrl, postTitle, onClose }: 
                         {(shareLinks.data.canCreate || editingLinkId !== null) && (
                             <form onSubmit={handleSave} className="flex flex-wrap items-end gap-2">
                                 <Input
-                                    className="min-w-[12rem] grow"
+                                    className="min-w-[192px] grow"
                                     label={t({
                                         id: 'settings.posts.share_links.name',
                                         message: 'Link name'

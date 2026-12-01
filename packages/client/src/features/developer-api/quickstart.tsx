@@ -484,7 +484,7 @@ export function DeveloperQuickstart({ siteOrigin, commands }: { siteOrigin: stri
 export function DeveloperQuickstartPage({ data }: { data: DeveloperQuickstartData }) {
     return (
         <>
-            <main className="min-h-[calc(100vh-10.5rem)]">
+            <main className="min-h-[calc(100vh-168px)]">
                 <DeveloperQuickstart commands={data.commands} siteOrigin={data.siteOrigin} />
             </main>
             <SiteFooter brand={data.brand} year={data.copyrightYear} />

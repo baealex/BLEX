@@ -73,7 +73,7 @@ export function ListRow({
                     {summary ? (
                         <p className="mt-1.5 hidden truncate text-sm text-content-secondary sm:block">{summary}</p>
                     ) : null}
-                    <p className="mt-2.5 flex flex-wrap items-center gap-x-2 text-[13px] text-content-secondary">
+                    <p className="mt-2.5 flex flex-wrap items-center gap-x-2 text-[0.8125rem] text-content-secondary">
                         {meta}
                     </p>
                 </div>

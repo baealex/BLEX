@@ -489,16 +489,16 @@ function CommentHeader({ comment }: { comment: CommentPayload }) {
             )}
             <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
                 {comment.isDeleted ? (
-                    <span className="truncate text-sm font-semibold leading-5 text-content">{name}</span>
+                    <span className="truncate text-sm font-semibold text-content">{name}</span>
                 ) : (
                     <a
                         href={profile}
-                        className="truncate text-sm font-semibold leading-5 text-content transition-colors duration-150"
+                        className="truncate text-sm font-semibold text-content transition-colors duration-150"
                     >
                         {comment.author}
                     </a>
                 )}
-                <div className="mt-0.5 flex items-center gap-1.5 text-xs font-medium leading-4 text-content-secondary">
+                <div className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-content-secondary">
                     <span>{comment.createdDate}</span>
                     {comment.isEdited && (
                         <>
@@ -885,7 +885,7 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
                 <h2 id="comments-heading" className="text-xl font-bold tracking-tight text-content">
                     {ui('Comments')}
                 </h2>
-                <span className="text-[15px] font-semibold tabular-nums text-content-secondary">
+                <span className="text-[0.9375rem] font-semibold tabular-nums text-content-secondary">
                     <span aria-hidden="true">{String(countComments(comments) + hiddenCount)}</span>
                     <span className="sr-only">
                         {ui('{value0, plural, one{# comment} other{# comments}}', {
@@ -926,7 +926,9 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
             </div>
             {canComment ? (
                 <div className="mt-8">
-                    <h3 className="mb-3 text-[13px] font-semibold text-content-secondary">{ui('Leave a comment')}</h3>
+                    <h3 className="mb-3 text-[0.8125rem] font-semibold text-content-secondary">
+                        {ui('Leave a comment')}
+                    </h3>
                     {model.isLoggedIn ? (
                         <CommentForm
                             fieldRef={mainField}
@@ -969,7 +971,7 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
                 ref={deleteDialog}
                 aria-labelledby="comment-delete-title"
                 onClose={() => setDeleteId(null)}
-                className="fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-6 text-content shadow-xl backdrop:bg-black/50"
+                className="fixed inset-0 m-auto h-fit w-[calc(100%-32px)] max-w-sm rounded-2xl border border-line bg-surface p-6 text-content shadow-xl backdrop:bg-black/50"
             >
                 <h2 id="comment-delete-title" className="mb-2 text-lg font-semibold">
                     {ui('Delete comment')}
@@ -991,7 +993,7 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
             {notice && (
                 <p
                     role={notice.error ? 'alert' : 'status'}
-                    className={`fixed bottom-28 left-1/2 z-50 max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-lg ${notice.error ? 'border-danger-line bg-danger-surface text-danger' : 'border-line bg-surface text-content'}`}
+                    className={`fixed bottom-28 left-1/2 z-50 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-lg ${notice.error ? 'border-danger-line bg-danger-surface text-danger' : 'border-line bg-surface text-content'}`}
                 >
                     {notice.text}
                 </p>

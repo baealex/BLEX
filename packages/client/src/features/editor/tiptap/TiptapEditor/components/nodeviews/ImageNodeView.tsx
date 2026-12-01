@@ -104,7 +104,7 @@ export const ImageNodeView = ({ node, selected, editor, getPos }: NodeViewProps)
                     <figcaption
                         style={{
                             marginTop: 8,
-                            fontSize: 14,
+                            fontSize: '0.875rem',
                             color: '#666',
                             textAlign: 'center'
                         }}

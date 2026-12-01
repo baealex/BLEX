@@ -28,13 +28,13 @@
         justify-content: center;
         align-items: center;
         line-height: 1.5;
-        font-size: 16px;
+        font-size: 1rem;
         font-weight: 600;
         cursor: pointer;
-        width: 2.75rem;
-        height: 2.75rem;
+        width: 44px;
+        height: 44px;
         color: var(--color-content);
-        border-radius: 0.5rem;
+        border-radius: 8px;
         text-decoration: none;
         transition: background-color 150ms;
     }

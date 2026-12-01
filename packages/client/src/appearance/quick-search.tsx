@@ -165,8 +165,8 @@ export function QuickSearch() {
                     onChange={suggest}
                     onKeyDown={handleKeyDown}
                 />
-                <kbd className="hidden h-6 items-center gap-1 rounded-md border border-line bg-surface-subtle px-2 font-mono text-[10px] text-content-secondary lg:inline-flex">
-                    <span className="text-[8px]">⌘</span>K
+                <kbd className="hidden h-6 items-center gap-1 rounded-md border border-line bg-surface-subtle px-2 font-mono text-[0.625rem] text-content-secondary lg:inline-flex">
+                    <span className="text-[0.5rem]">⌘</span>K
                 </kbd>
             </form>
             <div
@@ -176,7 +176,7 @@ export function QuickSearch() {
             >
                 <p
                     id={headingId}
-                    className="border-b border-line-light px-3 py-2 text-[11px] font-semibold tracking-wider text-content-secondary"
+                    className="border-b border-line-light px-3 py-2 text-[0.6875rem] font-semibold tracking-wider text-content-secondary"
                     data-site-search-heading
                 >
                     {view.heading}

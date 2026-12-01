@@ -360,7 +360,7 @@ const PostCard = ({
                         {hasPendingChanges && (
                             <span
                                 role="status"
-                                className="rounded bg-action px-2 py-0.5 text-[11px] text-content-inverted"
+                                className="rounded bg-action px-2 py-0.5 text-[0.6875rem] text-content-inverted"
                             >
                                 {i18n._({
                                     id: 'settings.posts.classification.save_required',

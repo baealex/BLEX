@@ -10,7 +10,7 @@ export function ReauthenticatePage({ data, footer }: { data: ReauthenticatePageD
     const returnQuery = new URLSearchParams({ next: data.next });
     return (
         <>
-            <main className="min-h-[calc(100vh-10.5rem)]">
+            <main className="min-h-[calc(100vh-168px)]">
                 <div className="mx-auto my-16 w-full max-w-md px-4">
                     <section className="rounded-2xl border border-line bg-surface p-6 shadow-subtle">
                         <h1 className="text-xl font-semibold text-content">{ui('Verify your identity')}</h1>

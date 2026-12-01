@@ -37,7 +37,7 @@ export const CodeEditor = ({
                 autoCapitalize="off"
                 autoComplete="off"
                 className={cx(
-                    'block w-full resize-y rounded-lg border bg-surface px-4 py-3 font-mono text-sm leading-6 text-content transition-colors',
+                    'block w-full resize-y rounded-lg border bg-surface px-4 py-3 font-mono text-sm leading-[calc(24/14)] text-content transition-colors',
                     'placeholder:text-content-hint focus:border-content-hint focus:outline-hidden focus:ring-1 focus:ring-content-hint',
                     'read-only:cursor-default read-only:bg-surface-subtle',
                     error ? 'border-danger-line' : 'border-line'

@@ -154,7 +154,7 @@ const BrandAssetSlot = ({
         <div className="space-y-3 rounded-xl bg-surface-subtle p-4">
             <div className="flex items-center justify-between gap-3">
                 <div className="text-xs font-semibold text-content-secondary">{label}</div>
-                <div className="text-[11px] font-medium text-content-hint">
+                <div className="text-[0.6875rem] font-medium text-content-hint">
                     {hasAsset
                         ? t({
                               id: 'settings.site.brand.status.custom',

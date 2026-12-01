@@ -351,7 +351,7 @@ const ImageCleanupResult = ({ result }: { result: ImageCleanResult }) => {
                                     <div key={file.path} className="group relative">
                                         <ImageThumbnail src={file.url} alt={file.path} />
                                         <div
-                                            className="mt-1 truncate text-[10px] text-content-secondary"
+                                            className="mt-1 truncate text-[0.625rem] text-content-secondary"
                                             title={file.path}
                                         >
                                             {file.sizeKb} KB
@@ -401,7 +401,7 @@ const ImageCleanupResult = ({ result }: { result: ImageCleanResult }) => {
                                                 className="h-full w-full object-cover"
                                             />
                                         </div>
-                                        <div className="text-[10px] text-content-secondary">
+                                        <div className="text-[0.625rem] text-content-secondary">
                                             <span className="text-danger">{duplicate.duplicateSizeKb} KB</span>
                                             {' → '}
                                             <span className="text-content">{duplicate.originalSizeKb} KB</span>

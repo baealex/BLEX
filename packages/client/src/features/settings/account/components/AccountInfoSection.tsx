@@ -22,7 +22,7 @@ const AccountInfoSection = ({ createdDate, email }: AccountInfoSectionProps) => 
             className="mb-6"
         >
             <dl className="divide-y divide-line">
-                <div className="grid gap-1 pb-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center sm:gap-4">
+                <div className="grid gap-1 pb-4 sm:grid-cols-[128px_minmax(0,1fr)] sm:items-center sm:gap-4">
                     <dt className="text-sm font-medium text-content-secondary">
                         <Trans id="settings.account.info.joined">Joined</Trans>
                     </dt>
@@ -30,7 +30,7 @@ const AccountInfoSection = ({ createdDate, email }: AccountInfoSectionProps) => 
                         {formatDateOnly(createdDate, normalizeLocale(i18n.locale), createdDate)}
                     </dd>
                 </div>
-                <div className="grid gap-1 pt-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center sm:gap-4">
+                <div className="grid gap-1 pt-4 sm:grid-cols-[128px_minmax(0,1fr)] sm:items-center sm:gap-4">
                     <dt className="text-sm font-medium text-content-secondary">
                         <Trans id="settings.account.info.email">Email</Trans>
                     </dt>

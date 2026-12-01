@@ -154,7 +154,7 @@ const NotificationsSection = ({ notifyList, showTelegramIntegration, onOpenConfi
                                     <Clock aria-hidden="true" className="h-3.5 w-3.5" />
                                     <span>{item.createdDate}</span>
                                     {!isRead && (
-                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-danger-surface text-danger border border-danger-line">
+                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.625rem] font-bold bg-danger-surface text-danger border border-danger-line">
                                             <Trans id="settings.notifications.new">New</Trans>
                                         </span>
                                     )}

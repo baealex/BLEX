@@ -15,7 +15,7 @@
 
 .driver-popover.blex-first-publish-tour .driver-popover-title {
     color: var(--color-content);
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 650;
     line-height: 1.45;
     padding-right: 36px;
@@ -23,17 +23,20 @@
 
 .driver-popover.blex-first-publish-tour .driver-popover-description {
     color: var(--color-content-secondary);
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.65;
     margin-top: 6px;
 }
 
 .driver-popover.blex-first-publish-tour .driver-popover-close-btn {
+    display: grid;
+    place-items: center;
     color: var(--color-content-hint);
     min-height: 44px;
     min-width: 44px;
     border-radius: 8px;
-    line-height: 44px;
+    font-size: 1.125rem;
+    line-height: 1;
     transition: color 150ms ease, background-color 150ms ease;
 }
 
@@ -50,7 +53,7 @@
 
 .driver-popover.blex-first-publish-tour .driver-popover-progress-text {
     color: var(--color-content-hint);
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 .driver-popover.blex-first-publish-tour .driver-popover-navigation-btns {
@@ -63,7 +66,7 @@
     border-radius: 8px;
     background: var(--color-surface);
     color: var(--color-content-secondary);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1;
     padding: 0 14px;

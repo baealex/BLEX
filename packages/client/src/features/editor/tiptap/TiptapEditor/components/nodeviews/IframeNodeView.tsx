@@ -73,7 +73,7 @@ export const IframeNodeView = ({ node }: NodeViewProps) => {
                     <figcaption
                         style={{
                             marginTop: '8px',
-                            fontSize: '14px',
+                            fontSize: '0.875rem',
                             color: '#666'
                         }}
                     >

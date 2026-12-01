@@ -77,7 +77,9 @@ function PostCover({ data }: { data: PostPageData }) {
                     >
                         {data.username}
                     </a>
-                    <div className={`flex flex-wrap items-center gap-x-2 text-[13px] leading-6 ${metadataColor}`}>
+                    <div
+                        className={`flex flex-wrap items-center gap-x-2 text-[0.8125rem] leading-[calc(24/13)] ${metadataColor}`}
+                    >
                         {published && (
                             <>
                                 <time dateTime={published.iso}>
@@ -135,7 +137,7 @@ function PostCover({ data }: { data: PostPageData }) {
     }
     if (inverted)
         return (
-            <section className="post-cover-overlay relative isolate flex min-h-[clamp(20rem,44vh,32rem)] items-end overflow-hidden">
+            <section className="post-cover-overlay relative isolate flex min-h-[clamp(320px,44vh,512px)] items-end overflow-hidden">
                 <img className="absolute inset-0 -z-10 h-full w-full object-cover" src={image} alt={data.title} />
                 <div className="post-cover-overlay-shade absolute inset-0 -z-10" />
                 <div className="w-full px-4 pt-28 pb-10 sm:pb-14 md:px-6">
@@ -209,11 +211,11 @@ function SideOutline({ headings }: { headings: PostPageData['headings'] }) {
     const top = Math.min(...headings.map((heading) => heading.level));
     return (
         <nav
-            className="max-h-[min(calc(100vh-10rem),36rem)] overscroll-contain pr-2"
+            className="max-h-[min(calc(100vh-160px),576px)] overscroll-contain pr-2"
             aria-label={ui('Table of contents')}
             data-site-outline
         >
-            <p aria-hidden="true" className="text-[13px] font-semibold text-content-secondary">
+            <p aria-hidden="true" className="text-[0.8125rem] font-semibold text-content-secondary">
                 {ui('Table of contents')}
             </p>
             <ul className="mt-3 border-l border-line">
@@ -237,7 +239,7 @@ function SideOutline({ headings }: { headings: PostPageData['headings'] }) {
     );
 }
 
-const quietLabel = 'text-[13px] font-semibold text-content-secondary';
+const quietLabel = 'text-[0.8125rem] font-semibold text-content-secondary';
 const textLink =
     'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary';
 const sectionTitle = 'text-xl font-bold tracking-tight text-content';
@@ -328,13 +330,13 @@ function PostSeries({
                                 <span className="w-6 shrink-0 tabular-nums text-content-hint">{entry.index}</span>
                                 <span className="min-w-0 flex-1 break-words break-keep">{entry.title}</span>
                                 {here && (
-                                    <span className="shrink-0 text-[13px] font-semibold text-content-secondary">
+                                    <span className="shrink-0 text-[0.8125rem] font-semibold text-content-secondary">
                                         {ui('Reading')}
                                     </span>
                                 )}
                             </>
                         );
-                        const row = 'flex min-h-11 items-baseline gap-3 py-3 text-[15px] leading-snug';
+                        const row = 'flex min-h-11 items-baseline gap-3 py-3 text-[0.9375rem] leading-snug';
                         return (
                             <li key={entry.url} className="border-b border-line-light">
                                 {here ? (
@@ -365,7 +367,7 @@ function PostSeries({
 }
 
 const subscribeButton =
-    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98] sm:w-auto';
+    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[0.8125rem] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98] sm:w-auto';
 
 function ColophonSubscription({ data }: { data: PostPageData }) {
     const { postPath, csrfToken, subscription: author } = data;
@@ -405,7 +407,7 @@ function ColophonSubscription({ data }: { data: PostPageData }) {
     );
 }
 
-const colophonRow = 'grid gap-4 border-b border-line sm:grid-cols-[6rem_minmax(0,1fr)]';
+const colophonRow = 'grid gap-4 border-b border-line sm:grid-cols-[96px_minmax(0,1fr)]';
 
 function PostColophon({ data }: { data: PostPageData }) {
     const { authorPath, published, updated, timelapsePath, tags } = data;
@@ -416,16 +418,16 @@ function PostColophon({ data }: { data: PostPageData }) {
             <MetaDot />
             <a
                 href={timelapsePath}
-                className="text-[13px] font-semibold text-content underline decoration-line-strong decoration-1 underline-offset-[3px] transition-colors duration-150 hover:text-content-secondary"
+                className="text-[0.8125rem] font-semibold text-content underline decoration-line-strong decoration-1 underline-offset-[3px] transition-colors duration-150 hover:text-content-secondary"
             >
                 {ui('See how it was written')}
             </a>
         </>
     );
     const date = (label: string, value: NonNullable<PostPageData['published']>, last: boolean) => (
-        <div className={`${colophonRow} grid-cols-[5rem_minmax(0,1fr)] items-baseline py-3.5`}>
+        <div className={`${colophonRow} grid-cols-[80px_minmax(0,1fr)] items-baseline py-3.5`}>
             <dt className={quietLabel}>{label}</dt>
-            <dd className="flex min-w-0 flex-wrap items-center gap-x-2 text-[15px] leading-relaxed text-content">
+            <dd className="flex min-w-0 flex-wrap items-center gap-x-2 text-[0.9375rem] leading-relaxed text-content">
                 <time dateTime={value.iso}>{value.text}</time>
                 {last && timelapse}
             </dd>
@@ -437,7 +439,7 @@ function PostColophon({ data }: { data: PostPageData }) {
                 {ui('Post information')}
             </h2>
             <dl>
-                <div className={`${colophonRow} grid-cols-[3.5rem_minmax(0,1fr)] items-start py-6`}>
+                <div className={`${colophonRow} grid-cols-[56px_minmax(0,1fr)] items-start py-6`}>
                     <dt>
                         <span className="sr-only">{ui('Author')}</span>
                         <img
@@ -489,14 +491,14 @@ function PostColophon({ data }: { data: PostPageData }) {
                     )}
                 {revised && date(ui('Updated'), revised, true)}
                 {tags.length > 0 && (
-                    <div className={`${colophonRow} grid-cols-[5rem_minmax(0,1fr)] items-start py-1`}>
+                    <div className={`${colophonRow} grid-cols-[80px_minmax(0,1fr)] items-start py-1`}>
                         <dt className={`flex min-h-11 items-center ${quietLabel}`}>{ui('Tags')}</dt>
                         <dd className="flex min-w-0 flex-wrap gap-x-4" itemProp="keywords">
                             {tags.map((tag) => (
                                 <a
                                     key={tag}
                                     href={`/tag/${encodeURIComponent(tag)}`}
-                                    className="inline-flex min-h-11 min-w-0 items-center text-[15px] leading-snug break-words text-content-secondary transition-colors duration-150 hover:text-content"
+                                    className="inline-flex min-h-11 min-w-0 items-center text-[0.9375rem] leading-snug break-words text-content-secondary transition-colors duration-150 hover:text-content"
                                 >
                                     <span className="min-w-0">
                                         <span className="text-content-hint">#</span>
@@ -696,7 +698,7 @@ function PostDock({ data }: { data: PostPageData }) {
                                     <SiteIcon name="share" className="size-4" />
                                 </summary>
                                 <div className="absolute bottom-full left-1/2 z-40 mb-3 w-72 -translate-x-1/2 rounded-xl border border-line bg-surface-elevated p-2 text-left shadow-floating">
-                                    <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-content-hint">
+                                    <div className="px-2 pb-1 text-[0.6875rem] font-bold uppercase tracking-wider text-content-hint">
                                         {ui('Share')}
                                     </div>
                                     <button
@@ -842,7 +844,7 @@ export function PostPage({
 
     return (
         <>
-            <main className="min-h-[calc(100vh-10.5rem)]">
+            <main className="min-h-[calc(100vh-168px)]">
                 {fullCover && coverSection}
                 <div className={`post-detail-body px-4 md:px-6${fullCover ? ' post-detail-body--after-cover' : ''}`}>
                     <div className="post-detail-layout">

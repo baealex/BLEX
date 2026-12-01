@@ -27,6 +27,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.8
         version: 2.6.8
+      postcss:
+        specifier: 8.5.31
+        version: 8.5.31
       turbo:
         specifier: ^2.10.4
         version: 2.10.4
