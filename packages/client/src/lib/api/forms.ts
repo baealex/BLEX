@@ -9,11 +9,13 @@ export interface Form {
 export interface CreateFormData {
     title: string;
     content: string;
+    contentFormat: 'html';
 }
 
 export interface UpdateFormData {
     title?: string;
     content?: string;
+    contentFormat?: 'html';
 }
 
 interface FormsListResponse {

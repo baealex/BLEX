@@ -24,6 +24,51 @@ interface FormOptions {
 }
 
 const bodyLimit = 1024 * 1024;
+const titleLimit = 50;
+
+type TemplateFormat = 'markdown' | 'html';
+
+type FormFields = { title?: string; content?: string; contentFormat?: TemplateFormat };
+
+function hasTemplateContent(html: string): boolean {
+  if (/<(img|video|iframe|table|pre)\b/i.test(html)) return true;
+  return (
+    html
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .trim().length > 0
+  );
+}
+
+function templateHtml(template: { content: string; contentFormat: string }): string {
+  return template.contentFormat === 'html' ? sanitizePostHtml(template.content) : markdownToHtml(template.content);
+}
+
+function readFormFields(input: Record<string, unknown>, partial: boolean): FormFields | string {
+  const fields: FormFields = {};
+  if (!partial || input.title !== undefined) {
+    const title = input.title ?? '';
+    if (typeof title !== 'string') return systemMessage('Check the post template.');
+    if (!title.trim()) return systemMessage('Enter a template title.');
+    if (title.length > titleLimit) return systemMessage('Template titles must be 50 characters or fewer.');
+    fields.title = title;
+  }
+  if (!partial || input.content !== undefined) {
+    const content = input.content ?? '';
+    const contentFormat = input.contentFormat ?? 'markdown';
+    if (typeof content !== 'string' || (contentFormat !== 'markdown' && contentFormat !== 'html')) {
+      return systemMessage('Check the post template.');
+    }
+    const stored = contentFormat === 'html' ? sanitizePostHtml(content) : content;
+    if (!hasTemplateContent(templateHtml({ content: stored, contentFormat }))) {
+      return systemMessage('Enter template content.');
+    }
+    fields.content = stored;
+    fields.contentFormat = contentFormat;
+  }
+  if (fields.title === undefined && fields.content === undefined) return systemMessage('Check the post template.');
+  return fields;
+}
 
 export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, options: FormOptions) {
   app.register(async (routes) => {
@@ -42,7 +87,7 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
       const selected = id
         ? await db.formTemplate.findFirst({
             where: { id, userId: editor.id },
-            select: { id: true, title: true, content: true },
+            select: { id: true, title: true, content: true, contentFormat: true },
           })
         : null;
       if (id && !selected) return reply.code(404).send('Not found');
@@ -53,7 +98,7 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
           select: { id: true, title: true, createdAt: true },
         });
       if (request.method === 'GET') {
-        if (selected) return done(selected);
+        if (selected) return done({ id: selected.id, title: selected.title, content: templateHtml(selected) });
         return done({
           forms: (await forms()).map(({ id, title, createdAt }) => ({
             id,
@@ -67,16 +112,22 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
         if (!id) return reply.code(404).send('Not found');
         await db.formTemplate.deleteMany({ where: { id, userId: editor.id } });
       } else {
-        const title = input.title ?? '';
-        const content = input.content ?? '';
-        if (typeof title !== 'string' || title.length > 50 || typeof content !== 'string') {
-          return failure('IP', systemMessage('Check the post template.'));
-        }
-        if (id) await db.formTemplate.updateMany({ where: { id, userId: editor.id }, data: { title, content } });
-        else
+        const fields = readFormFields(input, Boolean(id));
+        if (typeof fields === 'string') return failure('IP', fields);
+        if (id) {
+          await db.formTemplate.updateMany({
+            where: { id, userId: editor.id },
+            data: { ...fields, updatedAt: new Date() },
+          });
+        } else {
+          const { title = '', content = '', contentFormat = 'markdown' } = fields;
           return done(
-            await db.formTemplate.create({ data: { title, content, userId: editor.id }, select: { id: true } }),
+            await db.formTemplate.create({
+              data: { title, content, contentFormat, userId: editor.id },
+              select: { id: true },
+            }),
           );
+        }
       }
       return done();
     };

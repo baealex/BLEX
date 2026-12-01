@@ -36,6 +36,7 @@ interface PostFormProps {
     onImageUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
     onEditorImageUpload?: (file: File) => Promise<string | undefined>;
     onEditorImageUploadError?: (errorMessage: string) => void;
+    onEditorTemplateError?: (errorMessage: string) => void;
     onEditorUploadStateChange?: (isUploading: boolean) => void;
     onRemoveImage: () => void;
 }
@@ -54,6 +55,7 @@ const PostForm = ({
     onImageUpload,
     onEditorImageUpload,
     onEditorImageUploadError,
+    onEditorTemplateError,
     onEditorUploadStateChange,
     onRemoveImage
 }: PostFormProps) => {
@@ -93,6 +95,7 @@ const PostForm = ({
                         })}
                         onImageUpload={onEditorImageUpload}
                         onImageUploadError={onEditorImageUploadError}
+                        onTemplateError={onEditorTemplateError}
                         onUploadStateChange={onEditorUploadStateChange}
                         onSearchPostLinks={(query, { signal }) =>
                             searchPostLinks(query, {

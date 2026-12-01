@@ -5,12 +5,13 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FileText, Pencil, Trash2 } from '~/ui/icons';
+import { AlertCircle, FileText, Pencil, Trash2 } from '~/ui/icons';
 import { SettingsEmptyState, SettingsHeader, SettingsHeaderAction, SettingsListItem } from '../layout';
-import { Button, Input, Dropdown } from '~/components/shared';
+import { Button, Input, Dropdown, TiptapEditor, api } from '~/components/shared';
 import { getSettingsIconClass, SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
 import { useConfirm } from '~/hooks/useConfirm';
 import { getForms, getForm, createForm, updateForm, deleteForm } from '~/lib/api/forms';
+import { hasPublishableContent } from '~/features/editor/utils/publishChecklist';
 
 interface FormItem {
     id: number;
@@ -30,22 +31,22 @@ const FormsManagement = () => {
             z.object({
                 title: z
                     .string()
-                    .min(
-                        1,
+                    .max(
+                        50,
+                        t({
+                            id: 'settings.forms.validation.title_max_length',
+                            message: 'Title must be 50 characters or fewer.'
+                        })
+                    )
+                    .refine(
+                        (value) => value.trim().length > 0,
                         t({
                             id: 'settings.forms.validation.title_required',
                             message: 'Enter a title.'
                         })
-                    )
-                    .max(
-                        100,
-                        t({
-                            id: 'settings.forms.validation.title_max_length',
-                            message: 'Title must be 100 characters or fewer.'
-                        })
                     ),
-                content: z.string().min(
-                    1,
+                content: z.string().refine(
+                    hasPublishableContent,
                     t({
                         id: 'settings.forms.validation.content_required',
                         message: 'Enter template content.'
@@ -63,8 +64,22 @@ const FormsManagement = () => {
         register,
         handleSubmit,
         reset,
-        formState: { errors }
+        getValues,
+        setValue,
+        formState: { errors, isSubmitted }
     } = useForm<FormInputs>({ resolver: zodResolver(formSchema) });
+
+    const handleEditorImageUpload = async (file: File) => {
+        const uploadFailed = t({
+            id: 'editor.media.error.upload',
+            message: 'File upload failed.'
+        });
+        const { data } = await api.uploadImage(file).catch(() => {
+            throw new Error(uploadFailed);
+        });
+        if (data.status === 'DONE') return data.body.url;
+        throw new Error(data.errorMessage || uploadFailed);
+    };
 
     const { data: formsData, refetch } = useSuspenseQuery({
         queryKey: ['forms'],
@@ -171,7 +186,8 @@ const FormsManagement = () => {
             if (editingForm) {
                 const { data } = await updateForm(editingForm.id, {
                     title: formData.title,
-                    content: formData.content
+                    content: formData.content,
+                    contentFormat: 'html'
                 });
                 if (data.status === 'DONE') {
                     toast.success(
@@ -194,7 +210,8 @@ const FormsManagement = () => {
             } else {
                 const { data } = await createForm({
                     title: formData.title,
-                    content: formData.content
+                    content: formData.content,
+                    contentFormat: 'html'
                 });
                 if (data.status === 'DONE') {
                     toast.success(
@@ -253,7 +270,8 @@ const FormsManagement = () => {
                 })}
                 description={t({
                     id: 'settings.forms.description',
-                    message: 'Save reusable content to insert into new posts.'
+                    message:
+                        'Save content you reuse in posts. In the post editor, type / and choose a template to insert it.'
                 })}
                 actionPosition="right"
                 action={forms.length > 0 ? createAction : undefined}
@@ -291,21 +309,42 @@ const FormsManagement = () => {
                             {...register('title')}
                         />
 
-                        <Input
-                            density="compact"
-                            label={t({
-                                id: 'settings.forms.fields.content',
-                                message: 'Content'
-                            })}
-                            multiline
-                            rows={8}
-                            placeholder={t({
-                                id: 'settings.forms.fields.content_placeholder',
-                                message: 'Enter reusable content'
-                            })}
-                            error={errors.content?.message}
-                            {...register('content')}
-                        />
+                        <div>
+                            <p className="mb-1.5 ml-1 text-sm font-medium text-content-secondary">
+                                {t({
+                                    id: 'settings.forms.fields.content',
+                                    message: 'Content'
+                                })}
+                            </p>
+                            <div>
+                                <TiptapEditor
+                                    key={editingForm?.id ?? 'new'}
+                                    name="templateContent"
+                                    content={getValues('content')}
+                                    locale={i18n.locale}
+                                    ariaLabel={t({
+                                        id: 'settings.forms.fields.content',
+                                        message: 'Content'
+                                    })}
+                                    placeholder={t({
+                                        id: 'settings.forms.fields.content_placeholder',
+                                        message: 'Write the content to reuse'
+                                    })}
+                                    onChange={(html) =>
+                                        setValue('content', html, { shouldDirty: true, shouldValidate: isSubmitted })
+                                    }
+                                    onImageUpload={handleEditorImageUpload}
+                                    onImageUploadError={(errorMessage) => toast.error(errorMessage)}
+                                    showTemplates={false}
+                                />
+                            </div>
+                            {errors.content?.message && (
+                                <p role="alert" className="mt-1.5 ml-1 flex items-center gap-1.5 text-sm text-danger">
+                                    <AlertCircle aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                                    {errors.content.message}
+                                </p>
+                            )}
+                        </div>
 
                         <div className="flex items-center justify-between gap-3">
                             <Button

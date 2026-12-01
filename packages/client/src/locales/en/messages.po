@@ -1312,10 +1312,11 @@ msgid "editor.loading_post"
 msgstr "Loading post..."
 
 #. js-lingui-explicit-id
-#: src/features/editor/EditPostEditor.tsx:445
 #: src/features/editor/EditPostEditor.tsx:458
-#: src/features/editor/NewPostEditor.tsx:173
-#: src/features/editor/NewPostEditor.tsx:186
+#: src/features/editor/EditPostEditor.tsx:471
+#: src/features/editor/NewPostEditor.tsx:170
+#: src/features/editor/NewPostEditor.tsx:183
+#: src/features/settings/forms/FormsSetting.tsx:73
 msgid "editor.media.error.upload"
 msgstr "File upload failed."
 
@@ -3792,7 +3793,8 @@ msgid "public.Setup token"
 msgstr "Setup token"
 
 #. js-lingui-explicit-id
-#: src/features/posts/post-page.tsx:706
+#: src/features/posts/post-page.tsx:702
+#: src/features/work-logs/detail-page.tsx:189
 msgid "public.Share"
 msgstr "Share"
 
@@ -5748,7 +5750,7 @@ msgstr "Delete template"
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:254
 msgid "settings.forms.description"
-msgstr "Save reusable content to insert into new posts."
+msgstr "Save content you reuse in posts. In the post editor, type / and choose a template to insert it."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:273
@@ -5766,14 +5768,15 @@ msgid "settings.forms.empty"
 msgstr "No templates yet"
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:296
+#: src/features/settings/forms/FormsSetting.tsx:312
+#: src/features/settings/forms/FormsSetting.tsx:327
 msgid "settings.forms.fields.content"
 msgstr "Content"
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:302
 msgid "settings.forms.fields.content_placeholder"
-msgstr "Enter reusable content"
+msgstr "Write the content to reuse"
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:281
@@ -5828,7 +5831,7 @@ msgstr "Enter template content."
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:42
 msgid "settings.forms.validation.title_max_length"
-msgstr "Title must be 100 characters or fewer."
+msgstr "Title must be 50 characters or fewer."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:35

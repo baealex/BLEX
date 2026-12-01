@@ -34,6 +34,11 @@ enum CoverImagePosition {
   left
 }
 
+enum TemplateContentFormat {
+  markdown
+  html
+}
+
 enum RevisionType {
   edit
   restore
@@ -510,13 +515,14 @@ model CommentLike {
 }
 
 model FormTemplate {
-  id        Int      @id @default(autoincrement())
-  userId    Int
-  title     String
-  content   String   @default("")
-  isPublic  Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  id            Int                   @id @default(autoincrement())
+  userId        Int
+  title         String
+  content       String                @default("")
+  isPublic      Boolean               @default(false)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @default(now())
+  contentFormat TemplateContentFormat @default(markdown)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

@@ -30,6 +30,8 @@ interface SlashCommandMenuProps {
     onImageUpload: () => void;
     onVideoUpload: () => void;
     onYoutubeUpload: () => void;
+    onTemplateError?: (errorMessage: string) => void;
+    showTemplates?: boolean;
 }
 
 interface CommandItem {
@@ -48,19 +50,12 @@ interface Form {
     createdDate: string;
 }
 
-const getCsrfToken = () => {
-    const tokenElement = document.querySelector('[name=csrfmiddlewaretoken]') as HTMLInputElement | null;
-    if (tokenElement?.value) {
-        return tokenElement.value;
-    }
-
-    const tokenCookie = document.cookie
-        .split(';')
-        .map((cookie) => cookie.trim())
-        .find((cookie) => cookie.startsWith('csrftoken='));
-
-    return tokenCookie ? decodeURIComponent(tokenCookie.split('=')[1]) : '';
-};
+const hasTemplateContent = (html: string) =>
+    /<(img|video|iframe|table|pre)\b/i.test(html) ||
+    html
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .trim().length > 0;
 
 const SlashCommandMenu = ({
     editor,
@@ -70,7 +65,9 @@ const SlashCommandMenu = ({
     onClose,
     onImageUpload,
     onVideoUpload,
-    onYoutubeUpload
+    onYoutubeUpload,
+    onTemplateError,
+    showTemplates = true
 }: SlashCommandMenuProps) => {
     const { t } = useEditorI18n();
     const [selectedIndex, setSelectedIndex] = useState(0);
@@ -103,45 +100,36 @@ const SlashCommandMenu = ({
             }
         };
 
-        if (isVisible) {
+        if (isVisible && showTemplates) {
             fetchForms();
         }
         return () => controller.abort();
-    }, [isVisible]);
+    }, [isVisible, showTemplates]);
 
     const handleFormInsert = async (formId: number) => {
         if (!editor) return;
 
+        const fail = (key: EditorMessageKey) => onTemplateError?.(t(key));
+
         try {
             const response = await fetch(`/v1/forms/${formId}`);
-            if (!response.ok) return;
-
-            const data = await response.json();
-            const markdown = data.body?.content || '';
-
-            if (!markdown.trim()) {
+            const data = response.ok ? await response.json() : null;
+            if (data?.status !== 'DONE') {
+                fail('slash.template.insert_failed');
                 return;
             }
 
-            const htmlResponse = await fetch('/v1/markdown', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCsrfToken()
-                },
-                body: JSON.stringify({ text: markdown })
-            });
+            const html: string = data.body?.content || '';
 
-            if (!htmlResponse.ok) {
-                editor.chain().focus().insertContent(markdown).run();
+            if (!hasTemplateContent(html)) {
+                fail('slash.template.empty');
                 return;
             }
-
-            const htmlData = await htmlResponse.json();
-            const html = htmlData.body?.html || '';
 
             editor.chain().focus().insertContent(html).run();
-        } catch {}
+        } catch {
+            fail('slash.template.insert_failed');
+        }
     };
 
     const commandItems: CommandItem[] = [
@@ -337,7 +325,7 @@ const SlashCommandMenu = ({
         }
     ];
 
-    const formItems: CommandItem[] = forms.map((form) => ({
+    const formItems: CommandItem[] = (showTemplates ? forms : []).map((form) => ({
         id: `form-${form.id}`,
         title: form.title,
         description: t('slash.template.description'),

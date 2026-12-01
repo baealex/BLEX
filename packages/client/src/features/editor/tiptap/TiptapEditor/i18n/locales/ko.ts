@@ -154,6 +154,8 @@ export const koEditorMessages = {
     'slash.columns3.keywords': 'columns,컬럼,3단,레이아웃,layout',
     'slash.template.loading': '양식을 불러오는 중…',
     'slash.template.error': '양식을 불러오지 못했습니다',
+    'slash.template.insert_failed': '서식을 넣지 못했습니다. 다시 시도해 주세요.',
+    'slash.template.empty': '비어 있는 서식입니다. 서식 설정에서 내용을 추가해 주세요.',
     'slash.template.manage': '양식 관리',
     'slash.template.start': '양식으로 시작',
     'slash.template.description': '저장된 서식 삽입',
