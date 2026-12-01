@@ -90,8 +90,9 @@ test('author pages hydrate from a public view without a signed-out CSRF value', 
     const owner = signIn(fixture.db, 1);
     for (const url of ['/@writer', '/@writer/about/edit']) {
       const { body } = await app.inject({ url, headers: owner });
-      assert.match(body, /about_markdown_marker/);
-      assert.doesNotMatch(JSON.stringify(pageData(body)), /about_markdown_marker/);
+      assert.match(body, /about_html_marker/);
+      assert.doesNotMatch(body, /about_markdown_marker/);
+      assert.doesNotMatch(JSON.stringify(pageData(body)), /about_html_marker/);
     }
   } finally {
     await close();

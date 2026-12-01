@@ -9,3 +9,4 @@ const PostEditorWithConfirm = (props: ComponentProps<typeof PostEditor>) => (
 );
 
 export default PostEditorWithConfirm;
+export { default as IntroductionEditor } from './introduction-editor';

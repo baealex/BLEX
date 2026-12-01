@@ -1,20 +1,11 @@
 import { SiteFooter } from '../../appearance/shell.js';
 import { ui } from '../../i18n/public-ui.js';
-import type { AboutDraft } from './about-draft';
 import { AboutPageEditor } from './about-editor';
-import { authorEditMarkdownSelector } from './author-markup';
+import { authorEditHtmlSelector } from './author-markup';
 import type { AuthorAboutEditData, AuthorMountContext } from './author-page-data';
 import { AuthorTabs, ProfileStrip } from './profile-ui';
 
-export function AuthorAboutEditPage({
-    data,
-    markdown,
-    draft
-}: {
-    data: AuthorAboutEditData;
-    markdown: string;
-    draft?: AboutDraft;
-}) {
+export function AuthorAboutEditPage({ data, html }: { data: AuthorAboutEditData; html: string }) {
     return (
         <>
             <main>
@@ -37,12 +28,7 @@ export function AuthorAboutEditPage({
                                 data-about-url={data.saveUrl}
                                 data-about-return={data.returnPath}
                             >
-                                <AboutPageEditor
-                                    aboutMarkdown={markdown}
-                                    saveUrl={data.saveUrl}
-                                    returnPath={data.returnPath}
-                                    draft={draft}
-                                />
+                                <AboutPageEditor aboutHtml={html} saveUrl={data.saveUrl} returnPath={data.returnPath} />
                             </div>
                         </div>
                     </div>
@@ -53,9 +39,9 @@ export function AuthorAboutEditPage({
     );
 }
 
-export async function mountPage(data: AuthorAboutEditData, content: Element, { draft, ready }: AuthorMountContext) {
-    const source = content.querySelector<HTMLTextAreaElement>(authorEditMarkdownSelector);
+export async function mountPage(data: AuthorAboutEditData, content: Element, { ready }: AuthorMountContext) {
+    const source = content.querySelector(authorEditHtmlSelector);
     if (!source) throw new Error('The introduction editor is missing from the page.');
     await ready();
-    return <AuthorAboutEditPage data={data} markdown={source.defaultValue} draft={draft} />;
+    return <AuthorAboutEditPage data={data} html={source.innerHTML} />;
 }

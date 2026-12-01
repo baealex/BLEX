@@ -2,11 +2,12 @@ import { systemMessage } from '../../../platform/messages.js';
 import type { PrismaClient } from '@prisma/client';
 import { postOutline, sanitizeAboutHtml } from '../../posts/post-html.js';
 import { markdownToHtml } from '../../posts/authoring/markdown.js';
+import { htmlToMarkdown } from '../../discovery/feeds/markdown.js';
 import type { AccountSettingsView, ProfileSettingsView } from '../types.js';
 import { accountDate, regionalPreferences } from './regional.js';
 import type { Body, UpdateResult } from '../shared.js';
 
-const MAX_ABOUT_MARKDOWN_BYTES = 256 * 1024;
+const MAX_ABOUT_BYTES = 256 * 1024;
 
 export async function readAccount(db: PrismaClient, userId: number): Promise<AccountSettingsView | null> {
   const account = await db.user.findUnique({
@@ -156,8 +157,14 @@ export async function updateProfile(db: PrismaClient, userId: number, body: Body
   return { ok: true };
 }
 
-function renderAboutMarkdownToHtml(markdown: string): string {
-  return postOutline(sanitizeAboutHtml(markdownToHtml(markdown)), { maxLength: 25, fallback: 'header' }).html;
+function outlineAboutHtml(html: string): string {
+  return postOutline(sanitizeAboutHtml(html), { maxLength: 25, fallback: 'header' }).html;
+}
+
+export type AuthorAboutInput = { markdown: unknown } | { html: unknown };
+
+export function authorAboutInput(body: Record<string, unknown>): AuthorAboutInput {
+  return body.aboutHtml !== undefined ? { html: body.aboutHtml } : { markdown: body.aboutMarkdown };
 }
 
 export interface AuthorAboutRow {
@@ -194,10 +201,12 @@ export async function readAuthorAbout(db: PrismaClient, username: string): Promi
 export async function saveAuthorAbout(
   db: PrismaClient,
   userId: number,
-  markdown: unknown,
+  input: AuthorAboutInput,
 ): Promise<{ markdown: string; html: string } | null> {
-  if (typeof markdown !== 'string' || Buffer.byteLength(markdown, 'utf8') > MAX_ABOUT_MARKDOWN_BYTES) return null;
-  const html = renderAboutMarkdownToHtml(markdown);
+  const source = 'html' in input ? input.html : input.markdown;
+  if (typeof source !== 'string' || Buffer.byteLength(source, 'utf8') > MAX_ABOUT_BYTES) return null;
+  const html = outlineAboutHtml('html' in input ? source : markdownToHtml(source));
+  const markdown = 'html' in input ? htmlToMarkdown(html) : source;
   const about = { aboutMarkdown: markdown, aboutHtml: html };
   await db.profile.upsert({ where: { userId }, create: { userId, ...about }, update: about, select: { userId: true } });
   return { markdown, html };

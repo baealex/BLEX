@@ -493,6 +493,30 @@ test('restricts about editing to its owner and sanitizes saved HTML', async () =
   assert.match(savedProfile.aboutHtml, /<h\d[^>]*>Hello/);
   assert.doesNotMatch(savedProfile.aboutHtml, /<script>/);
 
+  const editorSave = await app.inject({
+    method: 'POST',
+    url: '/@writer/about/edit',
+    headers: { ...headers(1), 'content-type': 'application/x-www-form-urlencoded' },
+    payload: form([
+      ['csrfmiddlewaretoken', csrfToken],
+      [
+        'aboutHtml',
+        '<h2>Editor intro</h2><p>I write <strong>about</strong> code.</p><script>alert(3)</script><p><img src="/resources/media/images/content/2026/12/1/me.png"></p>',
+      ],
+    ]),
+  });
+  assert.equal(editorSave.json().status, 'success', editorSave.body);
+  const [editorProfile] = await db.$queryRaw<
+    Array<{ aboutMarkdown: string; aboutHtml: string }>
+  >`SELECT aboutMarkdown, aboutHtml FROM "Profile" WHERE userId = 1`;
+  assert.match(editorProfile.aboutHtml, /<h2[^>]*>Editor intro<\/h2>/);
+  assert.match(editorProfile.aboutHtml, /<img src="\/resources\/media\/images\/content\/2026\/12\/1\/me\.png"/);
+  assert.doesNotMatch(editorProfile.aboutHtml, /<script>/);
+  assert.equal(editorSave.json().aboutHtml, editorProfile.aboutHtml);
+  assert.match(editorProfile.aboutMarkdown, /^## Editor intro/);
+  assert.match(editorProfile.aboutMarkdown, /I write \*\*about\*\* code\./);
+  assert.doesNotMatch(editorProfile.aboutMarkdown, /alert/);
+
   const apiSave = await app.inject({
     method: 'PUT',
     url: '/v1/users/@writer',

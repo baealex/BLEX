@@ -23,12 +23,7 @@ import {
     workLogPageDataSelector
 } from './route-data.js';
 import type { SiteHeaderProps } from '../appearance/shell.js';
-import {
-    type AboutDraft,
-    guardAboutDraft,
-    showAboutLoadError,
-    storedAboutDraft
-} from '../features/authors/about-draft';
+import { showAboutLoadError } from '../features/authors/about-load-error';
 import type { AuthFormPageData } from '../features/auth/ui/form-page-data';
 import { loadHcaptcha } from '../features/auth/ui/hcaptcha';
 import type { AuthorMountContext, AuthorPageData } from '../features/authors/author-page-data';
@@ -359,28 +354,20 @@ function readAuthorPage(source: Document, content: Element, pageUrl: URL): TreeP
     const data = value as unknown as AuthorPageData;
     const hydrating = source === document;
     const editsAbout = data.page === 'about-edit';
-    let draft: AboutDraft | undefined;
     authorRevision += 1;
     return createTreePage(
         `author:${pageRequestKey(pageUrl)}:${authorRevision}`,
         () => {
-            if (editsAbout) draft = hydrating ? guardAboutDraft(content) : storedAboutDraft();
             const ready = async () => {
                 if (hydrating) await shellHydrated;
-                await draft?.settled();
             };
             return authorPageModules[data.page]().then(({ mountPage }) =>
-                mountPage(data as never, content, { hydrating, draft, ready })
+                mountPage(data as never, content, { hydrating, ready })
             );
         },
         {
             keepsServerMarkup: true,
-            onLoadFailed: editsAbout
-                ? () => {
-                      draft?.release();
-                      showAboutLoadError();
-                  }
-                : undefined
+            onLoadFailed: editsAbout ? showAboutLoadError : undefined
         }
     );
 }

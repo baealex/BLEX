@@ -17,6 +17,7 @@ export interface TiptapEditorProps {
     height?: string;
     placeholder?: string;
     ariaLabel?: string;
+    contentClassName?: string;
     onImageUpload?: (file: File) => Promise<string | undefined>;
     onImageUploadError?: (errorMessage: string) => void;
     onTemplateError?: (errorMessage: string) => void;
@@ -44,6 +45,7 @@ const TiptapEditorContent = ({
     height = 'auto',
     placeholder: placeholderOverride,
     ariaLabel,
+    contentClassName = 'prose prose-lg max-w-none blog-post-content',
     onImageUpload,
     onImageUploadError,
     onTemplateError,
@@ -96,7 +98,7 @@ const TiptapEditorContent = ({
         editable,
         editorProps: {
             attributes: {
-                class: 'prose prose-lg max-w-none blog-post-content',
+                class: contentClassName,
                 role: 'textbox',
                 'aria-multiline': 'true',
                 ...(ariaLabel ? { 'aria-label': ariaLabel } : {})

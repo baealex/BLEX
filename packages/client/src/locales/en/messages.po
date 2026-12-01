@@ -2390,9 +2390,8 @@ msgid "public.Back to post"
 msgstr "Back to post"
 
 #. js-lingui-explicit-id
-#: src/features/authors/about-editor.tsx:136
-#: src/features/authors/about-editor.tsx:208
-#: src/features/authors/author-overview-page.tsx:31
+#: src/features/authors/about-rich-editor.tsx:35
+#: src/features/authors/author-overview-page.tsx:29
 msgid "public.Bio"
 msgstr "Bio"
 
@@ -2627,9 +2626,10 @@ msgid "public.Could not load older comments."
 msgstr "Could not load older comments."
 
 #. js-lingui-explicit-id
-#: src/features/authors/about-draft.ts:153
-msgid "public.Could not load the editor. Your input is preserved."
-msgstr "Could not load the editor. Your input is preserved."
+#: src/features/authors/about-editor.tsx:56
+#: src/features/authors/about-load-error.ts:9
+msgid "public.Could not load the editor."
+msgstr "Could not load the editor."
 
 #. js-lingui-explicit-id
 #: src/application/client.tsx:1159
@@ -2675,6 +2675,11 @@ msgstr "Could not update the comment."
 #: src/features/engagement/ui/comments.tsx:785
 msgid "public.Could not update your like."
 msgstr "Could not update your like."
+
+#. js-lingui-explicit-id
+#: src/features/authors/about-rich-editor.tsx:5
+msgid "public.Could not upload the file."
+msgstr "Could not upload the file."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:351
@@ -3115,6 +3120,11 @@ msgstr "Load older comments"
 #: src/appearance/site-client.ts:120
 msgid "public.Loading comments."
 msgstr "Loading comments."
+
+#. js-lingui-explicit-id
+#: src/features/authors/about-editor.tsx:53
+msgid "public.Loading the editor..."
+msgstr "Loading the editor..."
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:908
@@ -3694,9 +3704,8 @@ msgid "public.Save entry"
 msgstr "Save entry"
 
 #. js-lingui-explicit-id
-#: src/features/authors/about-draft.ts:101
-#: src/features/authors/about-editor.tsx:159
-#: src/features/authors/about-editor.tsx:218
+#: src/features/authors/about-editor.tsx:197
+#: src/features/authors/about-editor.tsx:262
 #: src/features/engagement/ui/comments.tsx:330
 msgid "public.Saving..."
 msgstr "Saving..."
@@ -4194,7 +4203,8 @@ msgid "public.Try a different search query or author name."
 msgstr "Try a different search query or author name."
 
 #. js-lingui-explicit-id
-#: src/features/authors/about-draft.ts:157
+#: src/features/authors/about-editor.tsx:58
+#: src/features/authors/about-load-error.ts:13
 msgid "public.Try again"
 msgstr "Try again"
 
@@ -4409,11 +4419,6 @@ msgid "public.Write an introduction about yourself."
 msgstr "Write an introduction about yourself."
 
 #. js-lingui-explicit-id
-#: src/features/authors/about-editor.tsx:207
-msgid "public.Write in Markdown."
-msgstr "Write in Markdown."
-
-#. js-lingui-explicit-id
 #: src/features/authors/about-editor.tsx:135
 msgid "public.Write your introduction"
 msgstr "Write your introduction"
@@ -4453,11 +4458,6 @@ msgstr "You do not have permission to access this page."
 #: src/features/work-logs/detail-page.tsx:166
 msgid "public.Your entries will appear here."
 msgstr "Your entries will appear here."
-
-#. js-lingui-explicit-id
-#: src/features/authors/about-draft.ts:171
-msgid "public.Your input could not be preserved, so the page was not refreshed. Copy your content before refreshing."
-msgstr "Your input could not be preserved, so the page was not refreshed. Copy your content before refreshing."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/password-reset-page.tsx:45

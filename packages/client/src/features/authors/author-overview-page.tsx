@@ -4,7 +4,7 @@ import { SiteFooter } from '../../appearance/shell.js';
 import { ui } from '../../i18n/public-ui.js';
 import type { AboutEditor as AboutEditorComponent } from './about-editor';
 import { AuthorActivitySection } from './activity-ui';
-import { authorAboutMarkdownSelector, authorAboutSelector } from './author-markup';
+import { authorAboutSelector } from './author-markup';
 import type { AuthorMountContext, AuthorNoticeView, AuthorOverviewData, AuthorTabsView } from './author-page-data';
 import { FeaturedPostsSection } from './featured-posts';
 import { AuthorTabs, ProfileHeader, authorSectionTitle, authorTextLink } from './profile-ui';
@@ -13,7 +13,6 @@ type AboutEditorType = typeof AboutEditorComponent;
 
 interface AboutContent {
     html: string;
-    markdown: string;
     editor?: AboutEditorType | Promise<AboutEditorType>;
 }
 
@@ -157,7 +156,7 @@ function AboutSection({ about, content }: { about: AuthorOverviewData['about']; 
                 <AboutText html={content.html} collapsible={about.collapsible} />
             </section>
         );
-    const editorProps = { aboutHtml: content.html, aboutMarkdown: content.markdown, editPath: about.editPath };
+    const editorProps = { aboutHtml: content.html, editPath: about.editPath };
     return (
         <section data-about-editor="" data-about-url={about.editPath}>
             <AboutHeading />
@@ -204,10 +203,9 @@ export function AuthorOverviewPage({ data, about }: { data: AuthorOverviewData; 
 }
 
 export async function mountPage(data: AuthorOverviewData, content: Element, { hydrating }: AuthorMountContext) {
-    if (!data.about) return <AuthorOverviewPage data={data} about={{ html: '', markdown: '' }} />;
+    if (!data.about) return <AuthorOverviewPage data={data} about={{ html: '' }} />;
     const html = content.querySelector(authorAboutSelector);
-    const source = content.querySelector<HTMLTextAreaElement>(authorAboutMarkdownSelector);
-    if (!html || (data.about.editable && !source)) throw new Error('The introduction is missing from the page.');
+    if (!html) throw new Error('The introduction is missing from the page.');
     let editor: AboutContent['editor'];
     if (data.about.editable) {
         const loading = import('./about-editor').then(({ AboutEditor }) => AboutEditor);
@@ -218,10 +216,5 @@ export async function mountPage(data: AuthorOverviewData, content: Element, { hy
               })
             : await loading;
     }
-    return (
-        <AuthorOverviewPage
-            data={data}
-            about={{ html: html.innerHTML, markdown: source?.defaultValue ?? '', editor }}
-        />
-    );
+    return <AuthorOverviewPage data={data} about={{ html: html.innerHTML, editor }} />;
 }

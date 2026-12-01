@@ -1,4 +1,4 @@
-import { type ReactNode, StrictMode, Suspense, useEffect, useState } from 'react';
+import { type ComponentType, type ReactNode, StrictMode, Suspense, useEffect, useState } from 'react';
 import { I18nProvider } from '@lingui/react';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { ScreenFailureMessage, ScreenPage } from './application/screen-page';
@@ -8,6 +8,7 @@ import { i18n } from './i18n';
 import { type AppLocale, setDocumentTimeZone } from './i18n/locale';
 import { activateScreenLocale, loadScreenCatalog } from './i18n/screen-catalog';
 import { createQueryClient, createSessionStoragePersister, shouldPersistQuery } from './lib/query-client';
+import type { IntroductionEditorProps } from './features/editor/introduction-editor';
 
 export async function prepareScreen(value: unknown, locale: AppLocale): Promise<void> {
     const data = parseScreenPage(value);
@@ -68,6 +69,11 @@ const ScreenFailure = ({ name }: { name: string }) => (
         <ScreenFailureMessage />
     </div>
 );
+
+export async function loadIntroductionEditor(locale: AppLocale): Promise<ComponentType<IntroductionEditorProps>> {
+    const [{ IntroductionEditor }] = await Promise.all([import('./features/editor'), activateScreenLocale(locale)]);
+    return IntroductionEditor;
+}
 
 export async function loadScreen(value: unknown, locale: AppLocale): Promise<ReactNode> {
     const data = parseScreenPage(value);

@@ -165,6 +165,7 @@ export function registerProfileRoutes(
         viewer,
         csrfToken,
         socialLinks,
+        aboutHtml: sanitizeAboutHtml(author.aboutHtml),
         path,
       }),
     );

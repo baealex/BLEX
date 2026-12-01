@@ -9,7 +9,6 @@ import type {
     SubscriptionState
 } from '@blex/contracts/public';
 import { type DiscoveryPagination, publicBrand } from '../discovery/discovery-page-data';
-import type { AboutDraft } from './about-draft';
 import { isLongIntroduction } from './introduction-length';
 import type { PostRowView } from '../discovery/list-rows';
 import { postPath } from '../discovery/post-list';
@@ -148,13 +147,11 @@ export type AuthorPageData =
 
 export interface AuthorMountContext {
     hydrating: boolean;
-    draft?: AboutDraft;
     ready(): Promise<void>;
 }
 
 export interface AuthorContent {
     html: string;
-    markdown: string;
 }
 
 function authorPath(username: string, suffix = ''): string {
