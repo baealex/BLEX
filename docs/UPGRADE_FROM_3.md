@@ -70,9 +70,4 @@ Restore your previous `docker-compose.yml` and start BLEX 3.14. Its database was
 
 ## Later updates
 
-```sh
-docker compose pull
-docker compose up -d
-```
-
-BLEX applies any new migrations when it starts. You can remove the `/legacy` mount after a successful import.
+You can remove the `/legacy` mount after a successful import. Follow the [4.x update procedure](SELF_HOSTING.md#update-between-4x-releases) for later releases.

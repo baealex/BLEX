@@ -30,13 +30,13 @@ BLEX uses Fastify, TypeScript, Prisma, and SQLite. `packages/server/src/main.ts`
 
 - Use the Prisma model API for all database access. Raw SQL needs a documented reason: Prisma must be unable to express it, the query lives in the feature's `data/` directory, and the PR description explains why. Today only SQLite `PRAGMA` statements qualify.
 - When raw SQL is justified, bind values through Prisma's tagged templates. Never interpolate user input into SQL text.
-- Until 4.0 ships, `0001_init` is the single migration. Update `schema.prisma` and regenerate it from `packages/server`:
+- Keep existing migrations unchanged. The 3.14 importer uses `0001_init` as its baseline before applying later migrations. Update `schema.prisma` and generate a new migration against a development database.
 
   ```sh
-  DATABASE_URL=file:/tmp/blex-schema.sqlite3 pnpm exec prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > prisma/migrations/0001_init/migration.sql
+  DATABASE_URL=file:/absolute/path/to/dev.sqlite3 pnpm --filter @blex/server exec prisma migrate dev --create-only --name describe-change
   ```
 
-  After 4.0 ships, `0001_init` is frozen and new migrations stack on it. Keep released migrations unchanged.
+  Review the generated SQL for data changes before applying it.
 - Prisma stores dates as epoch milliseconds. Pass `Date` objects to queries and format dates at the response edge with `platform/date-format.ts`.
 - Use transactions when an operation changes related rows or queues notifications and webhooks.
 - Verify migrations against both an empty database and an upgraded database copy. Preserve valid data and relationships when adding constraints.

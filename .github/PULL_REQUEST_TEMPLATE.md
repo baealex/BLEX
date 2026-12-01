@@ -1,27 +1,19 @@
 ## 🎯 Goal
-- What problem does this PR solve?
-- Why is this change needed now?
+Describe the problem and the expected outcome.
 
 ## 🔧 Core Changes
-- What changed in essence? (focus on behavior and outcomes)
-- Avoid low-level implementation details unless needed for review.
+Summarize the behavior changes.
 
 ## 🤔 Key Decisions
-- What major decisions were made?
-- What alternatives were considered, and why was this approach chosen?
+Explain tradeoffs that matter for review.
 
 ## 🧪 Verification Guide
 ### How to verify
-1. 
-2. 
-3. 
-
-### Expected result
-- 
+List the checks you ran and their results.
 
 ### Test coverage
 
-For behavior changes or test changes, use the review criteria in `docs/TESTING_GUIDE.md`.
+Use the test review criteria in `docs/TESTING_GUIDE.md` for behavior or test changes.
 
 - **Regression and outcome**
 - **Existing coverage and gap**

@@ -30,11 +30,11 @@ Read [Backend Guide](BACKEND_GUIDE.md) and [Testing Guide](TESTING_GUIDE.md).
 
 - Put domain code in `packages/server/src/features/<domain>`: `http` for routes and `services` for business logic and data access. Views belong in `packages/client`. Register routes from `packages/server/src/routes/index.ts`.
 - Keep shared response, CSRF, cookie, date format, and header helpers in `packages/server/src/platform/`. Only the one-time BLEX 3.14 import and its verification belong in `packages/server/src/compat/`.
-- Prisma schema and migrations live in `packages/server/prisma/`. `0001_init` stays the single migration until 4.0 ships; after that, new migrations stack on it.
+- Prisma schema and migrations live in `packages/server/prisma/`. Follow the [migration procedure](BACKEND_GUIDE.md#database-changes) when changing the schema.
 - Use the Prisma model API for database access. Raw SQL needs a documented reason; see the [Backend Guide](BACKEND_GUIDE.md#database-changes).
 - `/v1` request and response fields are camelCase. The Developer API keeps its public snake_case contract through `features/developer-api/wire-format.ts`.
 - Keep authorization, validation, and ownership checks in shared services when multiple routes perform the same operation.
-- Add regression coverage for behavior changes. Verify schema changes on an empty database and an upgraded database copy; see the [upgrade guide](UPGRADE_FROM_3.md).
+- Verify behavior changes using the [test review criteria](TESTING_GUIDE.md#review-test-coverage).
 - Preserve the observable contracts listed in [Backend Compatibility](BACKEND_COMPATIBILITY.md) during refactors.
 
 ## Frontend
@@ -53,8 +53,7 @@ Read [Translation Guide](TRANSLATION_GUIDE.md) for catalog locations and current
 - Use English source messages in translation catalogs and have Korean translations reviewed.
 - Preserve user-authored content exactly as written.
 - Keep API keys, enums, numbers, and ISO-formatted dates independent of translated display text.
-- All screens read the locale supplied by the server; do not independently select a locale based on the browser's language. Public pages use `ui()` with literal English sources, except the Developer API guide, which uses macros with `developer.` IDs; server messages use `systemMessage()`, and Developer API reference and error text `developerText()`. Resolve translated values during the request or render rather than at module initialization.
-- Resolve UI language from the saved preference, the browser's supported preferences, then the site recommendation (`BLEX_DEFAULT_LANGUAGE`, falling back to Korean). Use `platform/locale.ts` for server-side selection.
+- Use the server-selected locale in the browser. Resolve translated values during the request or render. Follow the [language priority](TRANSLATION_GUIDE.md#language-priority) and [message APIs](TRANSLATION_GUIDE.md#update-translations).
 
 ## Verification
 
@@ -69,12 +68,10 @@ Biome formats and lints the repository from `biome.jsonc`. Run `pnpm format` to 
 
 Fix lint diagnostics in code. When a rule cannot represent required behavior, scope the exception to the affected files in `biome.jsonc` and document the reason.
 
-`pnpm check:comments` checks TypeScript, JavaScript, CSS, SCSS, JSONC, Prisma schemas, and SQL across the repository. CI runs the same check. Use names, types, and tests to explain the code, and record rationale in documentation or the PR description. Keep the existing migrations and legacy schema snapshot byte for byte. The TanStack-generated route tree and vendored Swagger UI and Pretendard files retain their upstream headers.
-
-The existing Biome overrides cover the quick-search listeners registered once per header, the Tiptap media handles that must receive mouse presses as well as keyboard input, and the native login dialog whose backdrop click closes it alongside the built-in Escape behavior. Notice dots and timeline frames keep positional keys because they are rendered in fixed order.
+`pnpm check:comments` enforces the source comment policy in CI. Use names, types, and tests to explain code. Keep released migrations, the legacy schema snapshot, and generated or vendored headers intact.
 
 `pnpm test` includes the application build. For web, UI, or editor changes, also run the workspace checks as described in the [Testing Guide](TESTING_GUIDE.md).
 
-Regular CI runs application and client checks. Explicit releases use the manual `BUILD.yml` workflow: application checks, a candidate build, AMD64/ARM64 runtime/browser/security checks, then publication of the verified digest and automatic Git tagging. Follow [Releasing BLEX](RELEASING.md); Git tag pushes do not trigger releases. Published images also receive weekly security scans.
+For an explicit release, follow [Releasing BLEX](RELEASING.md).
 
 For dependency updates, read [Dependency Maintenance](DEPENDENCY_SECURITY.md).

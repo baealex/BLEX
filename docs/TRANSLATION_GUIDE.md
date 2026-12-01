@@ -16,14 +16,9 @@ Public pages and client-rendered React screens share the Lingui catalogs. Authen
 | Developer API reference and errors | `developerText()` in `packages/server/src/features/developer-api/messages.ts`, with Korean translations under `developer.` IDs in the same `ui-messages.ko.json`; schema metadata is translated on a copy, preserving API names, enums, defaults, and examples |
 | `/v1` status messages written as plain English | Translated by the response hook in `packages/server/src/platform/api-messages.ts` from `data/api-messages.ko.json` |
 
-English is the source language for catalogs. Korean and English catalogs are included. Public pages load only the `public.` messages of a catalog (`messages.po`). Before a screen renders, `src/i18n/screen-catalog.ts` adds the rest (`messages.po?lingui`) to the same Lingui instance. The Developer API guide adds only its `developer.` messages (`messages.po?developer?lingui`) through `features/developer-api/developer-catalog.ts`; screens and other public pages never load them. The guide uses macros rather than `ui()` because the build drops a macro's English source from the page code, so the guide's sentences are downloaded once, in the reader's language. The web runtime reads the server-supplied document language; it does not choose a separate locale from `navigator.language`.
+English is the source language. Korean and English are built in. Public pages load the `public.` catalog. The screen runtime adds screen messages before rendering, and the Developer API guide loads its own `developer.` messages. The server catalog handles messages rendered outside React, including notifications and API responses.
 
-## Why the sources are separate
-
-- The client's PO catalogs hold every message the browser renders. Each page downloads only the parts it uses: `public.` messages on every public page, `developer.` messages on the Developer API guide, and the rest on screens.
-- The server keeps its own catalog because it formats messages outside React: API responses, notifications, Telegram and webhook deliveries, and page titles, often in another user's language. Reading the client's compiled catalogs would make the API depend on the client build, and the browser catalogs would have to leave out messages they never show. Developer API text uses `developer.` IDs so the check can confirm that every reference and error sentence the API sends is translated; a sentence it shares with the site keeps the site's Korean.
-- `/v1` handlers write more than 100 status sentences as plain English in over 200 places, and the response hook translates them. Some code still compares those English sentences, such as the sign-in wording and the Developer API's error codes, so moving them to `systemMessage()` is a refactor of its own. Use `systemMessage()` for new `/v1` messages: the fallback catalog is not checked for missing sentences.
-- The reusable editor keeps type-checked catalogs that its hosts can override.
+Use `systemMessage()` for new `/v1` messages. The response hook still translates existing plain English messages. Preserve English strings used by sign-in or API error handling when updating their translations.
 
 ## Language priority
 
@@ -37,7 +32,7 @@ Both `null` and an empty saved language mean **Follow browser language**. New ac
 
 The request locale is resolved after cookies are parsed, before page or API handlers run. AsyncLocalStorage isolates concurrent requests. Developer API requests use the token owner's preference before the request header. SSR passes the resolved locale to the view renderer. Browser entry points activate its catalog before hydration, and internal navigation activates the destination language before rendering. Background Telegram and webhook deliveries use the recipient or channel owner's saved language and fall back to the site recommendation.
 
-Set `BLEX_DEFAULT_LANGUAGE=en` to recommend English. Korean and English are available on every installation. User-authored content remains in its original language.
+Set `BLEX_DEFAULT_LANGUAGE=en` to recommend English.
 
 ## Update translations
 
@@ -49,7 +44,7 @@ pnpm --dir packages/client i18n:extract
 pnpm i18n:check
 ```
 
-Use existing Lingui macros in React screens. For public SSR/browser copy, call `ui('English source', { placeholders })` with a literal English message. The extractor records its call site and derives a `public.` ID from the source. When changing an established source sentence, pass the original ID as the third argument to preserve its identity. Never pass authored content or a computed source sentence to this helper.
+Use Lingui macros in React screens and the Developer API guide. For other public SSR and browser copy, call `ui('English source', { placeholders })` with a literal English message. The extractor records its call site and derives a `public.` ID from the source. When changing an established source sentence, pass the original ID as the third argument to preserve its identity. Never pass authored content or a computed source sentence to this helper.
 
 `pnpm i18n:check` fails when a PO catalog is stale or misses a Korean translation, and when the server catalog misses one for a `systemMessage()` or literal `developerText()` call, an English Developer API error, or a title, summary, description, or tag of the generated OpenAPI document. It also compares placeholders, and fails when one English source has different Korean translations across the server catalog, the `/v1` fallback catalog, and the PO catalogs. When a screen needs other wording, such as a sort option, list its entry with the reason in `intentionalVariants` in `packages/server/test/message-catalog.test.ts`.
 
@@ -67,11 +62,11 @@ For the reusable editor, update the translations in its type-checked locale file
 - Add and translate the PO catalog. The Lingui configuration derives its locales from `SUPPORTED_LOCALES`.
 - If used by the reusable editor, add its type-checked message catalog and loader as described in the editor README.
 - Add a server catalog beside `packages/server/data/ui-messages.ko.json` and load it in `platform/messages.ts`; the `/v1` fallback catalog needs the language too.
-- Update the server's supported languages and release gate in `packages/server/src/platform/locale.ts`, and add any affected message templates. Adding a browser catalog alone does not add server support.
+- Extend `UiLocale` and the `languages` list in `packages/server/src/platform/locale.ts`. Update the affected message templates.
 - Verify the affected SSR pages, web screens, notifications, and editor before making the language available to users.
 
 ## Notifications and checks
 
-System notifications use stable `message_key` and `message_params` values with fallback content. Add message templates to `notificationText` as `systemMessage()` calls and preserve rendering for existing stored notifications. Treat announcements written by administrators as user-authored content.
+System notifications use stable `messageKey` and `messageParams` values with fallback content. Add message templates to `notificationText` as `systemMessage()` calls and preserve rendering for existing stored notifications. Treat announcements written by administrators as user-authored content.
 
 Run the web checks in the [Testing Guide](TESTING_GUIDE.md). For changes to server language handling or notifications, also run `pnpm test` and `pnpm type-check`. Test locale selection, interpolation, catalog loading, and critical flows rather than every translated sentence.
