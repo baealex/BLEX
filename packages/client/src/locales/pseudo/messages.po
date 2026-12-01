@@ -2457,11 +2457,6 @@ msgid "public.Checking…"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:43
-msgid "public.Choose file"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:43
 msgid "public.Clear filters"
 msgstr ""
@@ -2907,6 +2902,11 @@ msgstr ""
 #: src/features/work-logs/detail-page.tsx:216
 #: src/features/work-logs/detail-page.tsx:257
 msgid "public.Entries to share"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:230
+msgid "public.Entry actions"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3451,6 +3451,11 @@ msgid "public.Pause"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:149
+msgid "public.Photo or video"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:440
 msgid "public.Post information"
 msgstr ""
@@ -3592,11 +3597,6 @@ msgid "public.Recommended posts"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:111
-msgid "public.Record what you tried or learned today."
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:528
 #: src/routes/@{$username}/{$slug}/related.page.tsx:27
 msgid "public.Related posts"
@@ -3610,6 +3610,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/application/screen-page.tsx:50
 msgid "public.Reload"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:120
+msgid "public.Remove attachment"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4333,6 +4338,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:204
 msgid "public.What changed?"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:78
+msgid "public.What did you work on today?"
 msgstr ""
 
 #. js-lingui-explicit-id

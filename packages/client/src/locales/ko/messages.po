@@ -2457,11 +2457,6 @@ msgid "public.Checking…"
 msgstr "확인 중…"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:43
-msgid "public.Choose file"
-msgstr "파일 선택"
-
-#. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:43
 msgid "public.Clear filters"
 msgstr "필터 지우기"
@@ -2908,6 +2903,11 @@ msgstr "남긴 기록"
 #: src/features/work-logs/detail-page.tsx:257
 msgid "public.Entries to share"
 msgstr "공유할 기록"
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:230
+msgid "public.Entry actions"
+msgstr "기록 메뉴"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:104
@@ -3451,6 +3451,11 @@ msgid "public.Pause"
 msgstr "일시 정지"
 
 #. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:149
+msgid "public.Photo or video"
+msgstr "사진 또는 동영상"
+
+#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:440
 msgid "public.Post information"
 msgstr "포스트 정보"
@@ -3592,11 +3597,6 @@ msgid "public.Recommended posts"
 msgstr "추천 포스트"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:111
-msgid "public.Record what you tried or learned today."
-msgstr "오늘 시도한 일이나 새로 알게 된 내용을 남겨 보세요."
-
-#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:528
 #: src/routes/@{$username}/{$slug}/related.page.tsx:27
 msgid "public.Related posts"
@@ -3611,6 +3611,11 @@ msgstr "관련 포스트 · {title}"
 #: src/application/screen-page.tsx:50
 msgid "public.Reload"
 msgstr "새로고침"
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:120
+msgid "public.Remove attachment"
+msgstr "첨부 파일 제거"
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:534
@@ -4334,6 +4339,11 @@ msgstr "어떤 작업을 기록할까요?"
 #: src/features/work-logs/detail-page.tsx:204
 msgid "public.What changed?"
 msgstr "무엇이 달라졌나요?"
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:78
+msgid "public.What did you work on today?"
+msgstr "오늘 어떤 작업을 했나요?"
 
 #. js-lingui-explicit-id
 #: src/features/posts/visit-stats.tsx:91

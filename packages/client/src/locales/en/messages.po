@@ -2457,11 +2457,6 @@ msgid "public.Checking…"
 msgstr "Checking…"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:43
-msgid "public.Choose file"
-msgstr "Choose file"
-
-#. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:43
 msgid "public.Clear filters"
 msgstr "Clear filters"
@@ -2908,6 +2903,11 @@ msgstr "Entries"
 #: src/features/work-logs/detail-page.tsx:257
 msgid "public.Entries to share"
 msgstr "Entries to share"
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:230
+msgid "public.Entry actions"
+msgstr "Entry actions"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:104
@@ -3451,6 +3451,11 @@ msgid "public.Pause"
 msgstr "Pause"
 
 #. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:149
+msgid "public.Photo or video"
+msgstr "Photo or video"
+
+#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:440
 msgid "public.Post information"
 msgstr "Post information"
@@ -3592,11 +3597,6 @@ msgid "public.Recommended posts"
 msgstr "Recommended posts"
 
 #. js-lingui-explicit-id
-#: src/features/work-logs/detail-page.tsx:111
-msgid "public.Record what you tried or learned today."
-msgstr "Record what you tried or learned today."
-
-#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:528
 #: src/routes/@{$username}/{$slug}/related.page.tsx:27
 msgid "public.Related posts"
@@ -3611,6 +3611,11 @@ msgstr "Related posts · {title}"
 #: src/application/screen-page.tsx:50
 msgid "public.Reload"
 msgstr "Reload"
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:120
+msgid "public.Remove attachment"
+msgstr "Remove attachment"
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:534
@@ -4334,6 +4339,11 @@ msgstr "What are you working on?"
 #: src/features/work-logs/detail-page.tsx:204
 msgid "public.What changed?"
 msgstr "What changed?"
+
+#. js-lingui-explicit-id
+#: src/features/work-logs/detail-page.tsx:78
+msgid "public.What did you work on today?"
+msgstr "What did you work on today?"
 
 #. js-lingui-explicit-id
 #: src/features/posts/visit-stats.tsx:91
