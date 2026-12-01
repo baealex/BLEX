@@ -13,7 +13,11 @@ export const CodeBlockNodeView = ({ node, updateAttributes, editor }: NodeViewPr
                 <CodeBlockCopyButton code={code} />
             </div>
             <pre className={`hljs language-${node.attrs.language || 'plaintext'}`}>
-                <NodeViewContent />
+                <NodeViewContent<'code'>
+                    as="code"
+                    className={`language-${node.attrs.language || 'plaintext'}`}
+                    style={{ whiteSpace: 'pre' }}
+                />
             </pre>
         </NodeViewWrapper>
     );
