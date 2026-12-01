@@ -49,6 +49,7 @@ export default function IntroductionEditor({
                 onChange={onChange}
                 onImageUpload={(file) => uploadImage(file, uploadFailed)}
                 onImageUploadError={onError}
+                showTemplates={false}
             />
         </I18nProvider>
     );
