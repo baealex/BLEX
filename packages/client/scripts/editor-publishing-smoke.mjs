@@ -17,6 +17,7 @@ export function editorPublishingChecks({ page, open, username }) {
     const editedTitle = `${title} updated`;
     const addedText = '새로고침 후 복구한 수정 내용도 저장되어야 합니다.';
     const paragraphs = [body];
+    const longCode = `const writingJourney = [${Array.from({ length: 24 }, (_, index) => `'line-${index}'`).join(', ')}];`;
     const editor = page.locator('.ProseMirror');
     let postPath;
     let imageSrc;
@@ -27,6 +28,12 @@ export function editorPublishingChecks({ page, open, username }) {
         await expect(content.locator('mark')).toHaveCSS('background-color', 'rgb(220, 252, 231)');
         await expect(content.locator('span[style*="--post-text-purple"]')).toHaveCSS('color', 'rgb(107, 33, 168)');
     };
+
+    const codeBlockBox = (content) =>
+        content.locator('pre').evaluate((element) => ({
+            height: Math.round(element.getBoundingClientRect().height),
+            scrollWidth: element.scrollWidth
+        }));
 
     const assertEditorContent = async (expectedTitle, edited = false) => {
         await expect(page.getByPlaceholder('제목을 입력하세요')).toHaveValue(expectedTitle);
@@ -71,7 +78,7 @@ export function editorPublishingChecks({ page, open, username }) {
         assert.ok(csrf);
         const template = await page.request.post(`${origin}/v1/forms`, {
             headers: { origin, 'x-csrftoken': csrf },
-            data: { title: 'Writing test', content: `${body}\n\n- [ ] Review\n\nEnd` }
+            data: { title: 'Writing test', content: `${body}\n\n- [ ] Review\n\n\`\`\`js\n${longCode}\n\`\`\`\n\nEnd` }
         });
         assert.equal((await template.json()).status, 'DONE');
         await page.getByRole('button', { name: '서식으로 시작' }).click();
@@ -214,6 +221,8 @@ export function editorPublishingChecks({ page, open, username }) {
         await page.setViewportSize({ width: 1280, height: 900 });
         await open(`${postPath}/edit`);
         await assertEditorContent(title);
+        const editorCodeBlock = await codeBlockBox(editor);
+        assert.ok(editorCodeBlock.scrollWidth > 0);
         await page.getByPlaceholder('제목을 입력하세요').fill(editedTitle);
         await editor.press('ControlOrMeta+End');
         await page.keyboard.press('Enter');
@@ -231,6 +240,11 @@ export function editorPublishingChecks({ page, open, username }) {
         await page.locator('[data-tour=post-publish]').click();
         await page.waitForURL((url) => url.pathname === postPath);
         await assertPublishedContent(editedTitle, true);
+        assert.deepEqual(
+            await codeBlockBox(page.locator('.blog-post-content')),
+            editorCodeBlock,
+            'The code block has a different size in the editor and on the published post'
+        );
 
         await open(`${postPath}/edit`);
         await assertEditorContent(editedTitle, true);

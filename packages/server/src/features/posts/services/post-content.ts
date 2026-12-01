@@ -16,6 +16,7 @@ import {
   booleanField,
   field,
   inputField,
+  limitDescription,
 } from '../shared.js';
 
 export function mediaUrl(value: string | null | undefined): string | null {
@@ -89,7 +90,7 @@ export function descriptionFromHtml(html: string): string {
   parser.write(html);
   parser.end();
   const words = text.split(/\s+/u).filter(Boolean);
-  return words.length > 50 ? `${words.slice(0, 50).join(' ')}…` : words.join(' ');
+  return limitDescription(words.length > 50 ? `${words.slice(0, 50).join(' ')}…` : words.join(' '));
 }
 
 export function readingTime(html: string): number {

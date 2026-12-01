@@ -96,6 +96,19 @@ export function readableDescription(stored: string): string {
   return decodeHtmlEntities(stored);
 }
 
+export function limitDescription(value: string): string {
+  const characters = Array.from(value);
+  if (characters.length <= POST_DESCRIPTION_MAX) return value;
+  return `${characters
+    .slice(0, POST_DESCRIPTION_MAX - 1)
+    .join('')
+    .trimEnd()}…`;
+}
+
+export function editableDescription(stored: string): string {
+  return limitDescription(readableDescription(stored));
+}
+
 export const POST_URL_MAX = 65;
 
 export const TAG_MAX = 50;

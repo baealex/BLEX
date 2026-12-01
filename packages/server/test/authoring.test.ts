@@ -709,6 +709,37 @@ test('saves, previews, edits and publishes drafts while keeping only owner acces
   assert.equal(published[0]?.title, 'Draft published');
 });
 
+test('keeps generated and loaded descriptions within the limit so a reloaded draft saves again', async () => {
+  const longBody = Array.from({ length: 60 }, (_, index) => `descriptionword${index}`).join(' ');
+  const created = await app.inject({
+    method: 'POST',
+    url: '/v1/drafts',
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { title: 'Long description draft', content: `<p>${longBody}</p>` },
+  });
+  assert.equal(created.json().status, 'DONE', created.body);
+  const slug = created.json().body.url;
+  const loaded = (await app.inject({ url: `/v1/drafts/${slug}`, headers: { 'x-user-id': '1' } })).json().body;
+  assert.ok(Array.from(loaded.description as string).length <= 250, loaded.description);
+  assert.match(loaded.description, /^descriptionword0 descriptionword1 .+…$/);
+
+  const resaved = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${slug}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { title: 'Long description draft', content: loaded.contentHtml, description: loaded.description },
+  });
+  assert.equal(resaved.json().status, 'DONE', resaved.body);
+
+  await db.post.update({ where: { slug: 'existing' }, data: { description: 'x'.repeat(300) } });
+  const editable = (
+    await app.inject({ url: '/v1/users/@writer/posts/existing?mode=edit', headers: { 'x-user-id': '1' } })
+  ).json().body.description as string;
+  assert.equal(Array.from(editable).length, 250);
+  assert.ok(editable.endsWith('…'));
+  await db.post.update({ where: { slug: 'existing' }, data: { description: 'Existing description' } });
+});
+
 test('supports schedule cancel and publish-now, and soft-deletes an owned post', async () => {
   const cancel = await app.inject({
     method: 'POST',
