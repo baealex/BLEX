@@ -2,6 +2,7 @@ export interface AdminCapabilities {
     canManageSiteSettings: boolean;
     canManageLoginSettings: boolean;
     canManageIntegrationSettings: boolean;
+    canManageMedia: boolean;
 }
 
 export interface SettingsAppProps {
@@ -37,7 +38,8 @@ export const settingsRouterContext = ({
         adminCapabilities: {
             canManageSiteSettings: can('canManageSiteSettings'),
             canManageLoginSettings: can('canManageLoginSettings'),
-            canManageIntegrationSettings: can('canManageIntegrationSettings')
+            canManageIntegrationSettings: can('canManageIntegrationSettings'),
+            canManageMedia: can('canManageMedia')
         }
     };
 };

@@ -1,0 +1,437 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { mkdir, utimes, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import type { DatabaseSync } from 'node:sqlite';
+import test from 'node:test';
+import sharp from 'sharp';
+import { buildApp } from '../src/app.js';
+import {
+  createMigratedDatabase,
+  insertRow,
+  seedEditor,
+  seedPost,
+  signIn,
+  testCipherKey,
+  testSecretKey,
+  testSiteUrl,
+} from './fixtures/migrated-database.js';
+
+interface MediaUsage {
+  type: string;
+  label: string;
+  url: string | null;
+  state: string | null;
+}
+
+interface MediaItem {
+  path: string;
+  name: string;
+  size: number;
+  uploader: string | null;
+  uploadedDate: string | null;
+  isUsed: boolean;
+  isRecent: boolean;
+  usageCount: number;
+  usages: MediaUsage[];
+}
+
+interface MediaList {
+  items: MediaItem[];
+  pagination: { page: number; total: number; totalPages: number };
+  summary: { total: number; used: number; unused: number; unusedSize: number };
+}
+
+interface Deletion {
+  deleted: string[];
+  deletedSize: number;
+  kept: Array<{ path: string; reason: string }>;
+}
+
+const threeDaysAgo = () => new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+
+async function mediaFile(root: string, path: string, bytes: string | Buffer = path) {
+  const absolute = join(root, ...path.split('/'));
+  await mkdir(dirname(absolute), { recursive: true });
+  await writeFile(absolute, bytes);
+  await utimes(absolute, threeDaysAgo(), threeDaysAgo());
+  return absolute;
+}
+
+async function libraryApp() {
+  const fixture = await createMigratedDatabase();
+  const { db } = fixture;
+  seedEditor(db, 1, 'writer');
+  insertRow(db, 'User', {
+    id: 2,
+    username: 'admin',
+    passwordHash: 'pbkdf2_sha256$fixture$admin',
+    isActive: 1,
+    isStaff: 1,
+    isSuperuser: 1,
+  });
+  insertRow(db, 'Profile', { userId: 2, role: 'EDITOR' });
+  insertRow(db, 'User', {
+    id: 3,
+    username: 'delegate',
+    passwordHash: 'pbkdf2_sha256$fixture$delegate',
+    isActive: 1,
+    isStaff: 1,
+    canManageSiteSettings: 1,
+  });
+  insertRow(db, 'Profile', { userId: 3, role: 'EDITOR' });
+  insertRow(db, 'User', { id: 4, username: 'reader', passwordHash: 'pbkdf2_sha256$fixture$reader', isActive: 1 });
+  insertRow(db, 'Profile', { userId: 4, role: 'READER' });
+  const app = await buildApp(
+    fixture.path,
+    testSiteUrl,
+    { secretKey: testSecretKey, cipherKey: testCipherKey },
+    fixture.mediaRoot,
+  );
+  await app.ready();
+  const admin = signIn(db, 2);
+  return {
+    ...fixture,
+    app,
+    admin,
+    async list(query = '', headers: Record<string, string> = admin) {
+      const response = await app.inject({ url: `/v1/admin/media?refresh=1${query}`, headers });
+      return response.json() as { status: string; errorCode?: string; body: MediaList };
+    },
+    async remove(paths: unknown, headers: Record<string, string> = admin) {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/v1/admin/media/delete',
+        headers: { ...headers, 'content-type': 'application/json' },
+        payload: JSON.stringify({ paths }),
+      });
+      return response;
+    },
+    async close() {
+      await app.close();
+      await fixture.cleanup();
+    },
+  };
+}
+
+function itemOf(list: MediaList, path: string): MediaItem {
+  const item = list.items.find((candidate) => candidate.path === path);
+  assert.ok(item, `${path} is listed`);
+  return item;
+}
+
+function adminLogs(db: DatabaseSync) {
+  return db
+    .prepare(`SELECT userId, target, objectName, action FROM AdminLog ORDER BY id`)
+    .all()
+    .map((row) => ({ ...row }));
+}
+
+test('lists uploaded media with usage, uploaders, and filtered pages', async () => {
+  const fixture = await libraryApp();
+  try {
+    const { db, mediaRoot } = fixture;
+    seedPost(db, 10, 1, 'published-guide', { title: 'Published guide' });
+    db.prepare(`UPDATE PostContent SET html = ? WHERE postId = 10`).run(
+      '<p><img src="/resources/media/images/content/2026/3/4/used.png"></p>',
+    );
+    seedPost(db, 11, 1, 'draft-notes', { title: 'Draft notes', publishedAt: null });
+    db.prepare(`UPDATE PostContent SET html = ? WHERE postId = 11`).run(
+      '<img src="/resources/media/images/content/2026/3/4/used.png">',
+    );
+    await mediaFile(mediaRoot, 'images/content/2026/3/4/used.png', 'used image');
+    await mediaFile(mediaRoot, 'images/content/2026/3/4/used.png.preview.jpg', 'preview');
+    insertRow(db, 'UploadedImage', {
+      id: 1,
+      key: 'used',
+      path: 'images/content/2026/3/4/used.png',
+      size: 10,
+      userId: 1,
+    });
+    for (let index = 0; index < 23; index += 1) {
+      await mediaFile(mediaRoot, `images/content/2025/1/${(index % 9) + 1}/unused-${index}.png`, 'x'.repeat(index + 1));
+    }
+
+    const all = await fixture.list();
+    assert.equal(all.status, 'DONE');
+    assert.deepEqual(
+      { ...all.body.summary },
+      { total: 24, totalSize: 10 + 7 + 276, used: 1, unused: 23, unusedSize: 276 },
+    );
+    assert.equal(all.body.items.length, 20);
+    const used = itemOf(all.body, 'images/content/2026/3/4/used.png');
+    assert.equal(used.size, 17);
+    assert.equal(used.uploader, 'writer');
+    assert.equal(used.uploadedDate, '2026-03-04');
+    assert.equal(used.isUsed, true);
+    assert.equal(used.usageCount, 2);
+    assert.deepEqual(used.usages, [
+      { type: 'post', label: 'Published guide', url: '/@writer/published-guide', state: null },
+      { type: 'post', label: 'Draft notes', url: null, state: 'draft' },
+    ]);
+    assert.equal(
+      all.body.items.some((item) => item.name.includes('.preview')),
+      false,
+    );
+
+    const unusedFirst = await fixture.list('&filter=unused');
+    assert.deepEqual(
+      { total: unusedFirst.body.pagination.total, pages: unusedFirst.body.pagination.totalPages },
+      { total: 23, pages: 2 },
+    );
+    assert.equal(
+      unusedFirst.body.items.every((item) => !item.isUsed && !item.isRecent),
+      true,
+    );
+    const unusedSecond = await fixture.list('&filter=unused&page=2');
+    assert.equal(unusedSecond.body.pagination.page, 2);
+    assert.equal(unusedSecond.body.items.length, 3);
+    const seen = new Set([...unusedFirst.body.items, ...unusedSecond.body.items].map((item) => item.path));
+    assert.equal(seen.size, 23);
+
+    const usedOnly = await fixture.list('&filter=used&page=9');
+    assert.equal(usedOnly.body.pagination.page, 1);
+    assert.deepEqual(
+      usedOnly.body.items.map((item) => item.path),
+      ['images/content/2026/3/4/used.png'],
+    );
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('treats every stored reference as a use and refuses to delete those files', async () => {
+  const fixture = await libraryApp();
+  try {
+    const { db, mediaRoot } = fixture;
+    const sources: Array<[string, (url: string) => void]> = [
+      ['images/title/2020/1/2/cover.jpg', (url) => seedPost(db, 20, 1, 'cover', { image: url.slice(17) })],
+      [
+        'images/content/2026/1/1/body.png',
+        (url) => {
+          seedPost(db, 21, 1, 'body');
+          db.prepare(`UPDATE PostContent SET html = ? WHERE postId = 21`).run(`<img src="https://old.cdn.test${url}">`);
+        },
+      ],
+      [
+        'images/content/2026/1/1/history.png',
+        (url) => insertRow(db, 'PostRevision', { id: 1, postId: 21, type: 'edit', content: `![](${url})` }),
+      ],
+      [
+        'images/content/2026/1/1/comment-markdown.png',
+        (url) => insertRow(db, 'Comment', { id: 1, postId: 21, authorId: 1, markdown: `![](${url})` }),
+      ],
+      [
+        'images/content/2026/1/1/comment-html.png',
+        (url) => insertRow(db, 'Comment', { id: 2, postId: 21, authorId: 1, html: `<img src="${url}">` }),
+      ],
+      [
+        'images/content/2026/1/1/about.png',
+        (url) => db.prepare(`UPDATE Profile SET aboutHtml = ? WHERE userId = 1`).run(`<img src="${url}">`),
+      ],
+      [
+        'images/avatar/w/writer/avatar.png',
+        () => db.prepare(`UPDATE Profile SET avatar = ? WHERE userId = 1`).run('images/avatar/w/writer/avatar.png'),
+      ],
+      [
+        'images/avatar/w/writer/cover.png',
+        () => db.prepare(`UPDATE Profile SET cover = ? WHERE userId = 1`).run('images/avatar/w/writer/cover.png'),
+      ],
+      [
+        'images/content/2026/1/1/series.png',
+        (url) => insertRow(db, 'Series', { id: 1, ownerId: 1, name: 'Guide', slug: 'guide', descriptionHtml: url }),
+      ],
+      [
+        'images/content/2026/1/1/page.png',
+        (url) => insertRow(db, 'StaticPage', { id: 1, slug: 'about', title: 'About', content: `![](${url})` }),
+      ],
+      [
+        'images/content/2026/1/1/template.png',
+        (url) => insertRow(db, 'FormTemplate', { id: 1, userId: 1, title: 'Weekly', content: `![](${url})` }),
+      ],
+      [
+        'images/content/2026/1/1/notice.png',
+        (url) => insertRow(db, 'SiteNotice', { id: 1, scope: 'global', title: 'Notice', isActive: 0, url }),
+      ],
+      [
+        'images/content/2026/1/1/banner.png',
+        (url) =>
+          insertRow(db, 'SiteBanner', {
+            id: 1,
+            scope: 'global',
+            type: 'horizontal',
+            position: 'top',
+            title: 'Banner',
+            isActive: 0,
+            contentHtml: `<img src="${url}">`,
+          }),
+      ],
+      [
+        'images/content/2026/1/1/work-log.png',
+        (url) => {
+          insertRow(db, 'WorkLog', { id: 1, ownerId: 1, title: 'Private log' });
+          insertRow(db, 'WorkLogEntry', { id: 1, logId: 1, text: `![](${url})` });
+        },
+      ],
+      [
+        'images/content/2026/1/1/site script.png',
+        () =>
+          insertRow(db, 'SiteSetting', {
+            id: 1,
+            headerScript:
+              '<style>body{background:url(/resources/media/images/content/2026/1/1/site%20script.png)}</style>',
+          }),
+      ],
+      [
+        'images/content/2026/1/1/preview-only.png',
+        (url) => insertRow(db, 'Comment', { id: 3, postId: 21, authorId: 1, html: `<img src="${url}.preview.jpg">` }),
+      ],
+    ];
+    for (const [path, reference] of sources) {
+      await mediaFile(mediaRoot, path);
+      reference(`/resources/media/${path.split('/').map(encodeURIComponent).join('/')}`);
+    }
+    await mediaFile(mediaRoot, 'images/content/2026/1/1/orphan.png');
+    await mediaFile(mediaRoot, 'images/content/2026/1/1/orphan.png.preview.jpg', 'orphan preview');
+
+    const list = await fixture.list();
+    assert.equal(list.status, 'DONE');
+    for (const [path] of sources) assert.equal(itemOf(list.body, path).isUsed, true, `${path} is in use`);
+    assert.equal(itemOf(list.body, 'images/content/2026/1/1/orphan.png').isUsed, false);
+    assert.deepEqual(itemOf(list.body, 'images/avatar/w/writer/avatar.png').usages, [
+      { type: 'profile', label: 'writer', url: '/@writer', state: null },
+    ]);
+
+    const response = await fixture.remove([...sources.map(([path]) => path), 'images/content/2026/1/1/orphan.png']);
+    const result = response.json() as { status: string; body: Deletion };
+    assert.equal(result.status, 'DONE', response.body);
+    assert.deepEqual(result.body.deleted, ['images/content/2026/1/1/orphan.png']);
+    assert.deepEqual(
+      result.body.kept.map(({ reason }) => reason),
+      sources.map(() => 'inUse'),
+    );
+    for (const [path] of sources) assert.equal(existsSync(join(mediaRoot, path)), true, `${path} remains`);
+    assert.equal(existsSync(join(mediaRoot, 'images/content/2026/1/1/orphan.png')), false);
+    assert.equal(existsSync(join(mediaRoot, 'images/content/2026/1/1/orphan.png.preview.jpg')), false);
+    assert.equal(result.body.deletedSize, 'images/content/2026/1/1/orphan.png'.length + 'orphan preview'.length);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('refuses a file that becomes used after the list was loaded', async () => {
+  const fixture = await libraryApp();
+  try {
+    const { db, mediaRoot } = fixture;
+    seedPost(db, 30, 1, 'late-reference');
+    const path = 'images/content/2026/2/2/adopted.png';
+    await mediaFile(mediaRoot, path);
+    insertRow(db, 'UploadedImage', { id: 1, key: 'adopted', path, size: 10, userId: 1 });
+    assert.equal(itemOf((await fixture.list()).body, path).isUsed, false);
+
+    insertRow(db, 'Comment', { id: 1, postId: 30, authorId: 1, markdown: `![](/resources/media/${path})` });
+    const result = (await fixture.remove([path])).json() as { body: Deletion };
+    assert.deepEqual(result.body, { deleted: [], deletedSize: 0, kept: [{ path, reason: 'inUse' }] });
+    assert.equal(existsSync(join(mediaRoot, path)), true);
+    assert.equal(db.prepare(`SELECT COUNT(*) AS count FROM UploadedImage`).get()?.count, 1);
+    assert.deepEqual(adminLogs(db), []);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('keeps a file that an upload handed out again after the list was loaded', async () => {
+  const fixture = await libraryApp();
+  try {
+    const { app, admin, db, mediaRoot } = fixture;
+    const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#33aa66' } })
+      .png()
+      .toBuffer();
+    const upload = async () => {
+      const boundary = 'blex-media-library-boundary';
+      const response = await app.inject({
+        method: 'POST',
+        url: '/v1/image',
+        headers: { ...admin, 'content-type': `multipart/form-data; boundary=${boundary}` },
+        payload: Buffer.concat([
+          Buffer.from(
+            `--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="photo.png"\r\nContent-Type: image/png\r\n\r\n`,
+          ),
+          png,
+          Buffer.from(`\r\n--${boundary}--\r\n`),
+        ]),
+      });
+      const payload = response.json() as { status: string; body: { url: string } };
+      assert.equal(payload.status, 'DONE', response.body);
+      return decodeURIComponent(payload.body.url.slice('/resources/media/'.length));
+    };
+
+    const path = await upload();
+    const file = join(mediaRoot, path);
+    assert.equal(itemOf((await fixture.list()).body, path).isRecent, true);
+    assert.equal(((await fixture.remove([path])).json() as { body: Deletion }).body.kept[0]?.reason, 'recent');
+
+    await utimes(file, threeDaysAgo(), threeDaysAgo());
+    await utimes(`${file}.preview.jpg`, threeDaysAgo(), threeDaysAgo());
+    const listed = itemOf((await fixture.list()).body, path);
+    assert.deepEqual({ isUsed: listed.isUsed, isRecent: listed.isRecent }, { isUsed: false, isRecent: false });
+
+    assert.equal(await upload(), path);
+    const refused = (await fixture.remove([path])).json() as { body: Deletion };
+    assert.equal(existsSync(file), true);
+    assert.deepEqual(refused.body.kept, [{ path, reason: 'recent' }]);
+
+    await utimes(file, threeDaysAgo(), threeDaysAgo());
+    const removed = (await fixture.remove([path])).json() as { body: Deletion };
+    assert.deepEqual(removed.body.deleted, [path]);
+    assert.equal(existsSync(file), false);
+    assert.equal(existsSync(`${file}.preview.jpg`), false);
+    assert.equal(db.prepare(`SELECT COUNT(*) AS count FROM UploadedImage`).get()?.count, 0);
+
+    const replacement = await upload();
+    assert.notEqual(replacement, path);
+    assert.equal(existsSync(join(mediaRoot, replacement)), true);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('limits the media library to superusers with a valid CSRF token and logs each deletion', async () => {
+  const fixture = await libraryApp();
+  try {
+    const { app, admin, db, mediaRoot } = fixture;
+    const first = 'images/content/2026/5/5/first.png';
+    const second = 'images/title/2019/5/5/second.png';
+    await mediaFile(mediaRoot, first);
+    await mediaFile(mediaRoot, second);
+
+    assert.equal((await app.inject('/v1/admin/media')).json().errorCode, 'error:NL');
+    assert.equal((await fixture.list('', signIn(db, 4))).errorCode, 'error:RJ');
+    assert.equal((await fixture.list('', signIn(db, 3))).errorCode, 'error:RJ');
+    assert.equal(
+      ((await fixture.remove([first], signIn(db, 3))).json() as { errorCode: string }).errorCode,
+      'error:RJ',
+    );
+
+    const { 'x-csrftoken': _token, ...withoutToken } = admin;
+    const forged = await fixture.remove([first], withoutToken);
+    assert.equal(forged.statusCode, 403);
+    assert.equal(existsSync(join(mediaRoot, first)), true);
+
+    for (const invalid of [[], ['../secret.png'], ['images/brand/logo.svg'], ['_work_logs/ab/private.png'], 'x']) {
+      assert.equal(((await fixture.remove(invalid)).json() as { errorCode: string }).errorCode, 'error:VA');
+    }
+
+    const result = (await fixture.remove([first, second])).json() as { status: string; body: Deletion };
+    assert.equal(result.status, 'DONE');
+    assert.deepEqual(result.body.deleted, [first, second]);
+    assert.deepEqual(adminLogs(db), [
+      { userId: 2, target: 'media', objectName: first, action: 3 },
+      { userId: 2, target: 'media', objectName: second, action: 3 },
+    ]);
+    const again = (await fixture.remove([first])).json() as { body: Deletion };
+    assert.deepEqual(again.body.kept, [{ path: first, reason: 'missing' }]);
+  } finally {
+    await fixture.close();
+  }
+});

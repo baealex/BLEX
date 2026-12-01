@@ -243,6 +243,7 @@ export function registerScreenHost(app: FastifyInstance, db: PrismaClient, optio
           canManageSiteSettings: isStaff && canManageSiteSettings,
           canManageLoginSettings: isStaff && isSuperuser,
           canManageIntegrationSettings: isStaff && isSuperuser,
+          canManageMedia: isStaff && isSuperuser,
         },
       }),
       `${mode === 'admin' ? systemMessage('Admin settings') : systemMessage('Settings')} | {site}`,

@@ -6032,6 +6032,246 @@ msgid "settings.login.welcome_url.label"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:158
+msgid "settings.media.action_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:372
+msgid "settings.media.checked"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:537
+msgid "settings.media.delete"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:257
+msgid "settings.media.delete_confirm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:248
+msgid "settings.media.delete_message"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:404
+msgid "settings.media.delete_selected"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:244
+msgid "settings.media.delete_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:196
+msgid "settings.media.deleted"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:310
+msgid "settings.media.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:565
+msgid "settings.media.empty"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:344
+msgid "settings.media.filter_label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:28
+msgid "settings.media.filter.all"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:42
+msgid "settings.media.filter.unused"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:35
+msgid "settings.media.filter.used"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:208
+msgid "settings.media.kept"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:318
+msgid "settings.media.list_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:557
+msgid "settings.media.load_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:548
+msgid "settings.media.loading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:464
+msgid "settings.media.meta"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:446
+msgid "settings.media.open_file"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:575
+msgid "settings.media.pagination"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:377
+msgid "settings.media.protection"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:366
+msgid "settings.media.refresh"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:435
+msgid "settings.media.select_file"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:394
+msgid "settings.media.select_page"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:290
+msgid "settings.media.status.recent"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:295
+msgid "settings.media.status.unused"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:284
+msgid "settings.media.status.used"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:324
+msgid "settings.media.summary"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:306
+msgid "settings.media.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:471
+msgid "settings.media.unknown_uploader"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:415
+msgid "settings.media.updating"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:82
+msgid "settings.media.usage.banner"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:58
+msgid "settings.media.usage.comment"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:74
+msgid "settings.media.usage.form_template"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:516
+msgid "settings.media.usage.more"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:78
+msgid "settings.media.usage.notice"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:50
+msgid "settings.media.usage.post"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:54
+msgid "settings.media.usage.post_history"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:62
+msgid "settings.media.usage.profile"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:66
+msgid "settings.media.usage.series"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:90
+msgid "settings.media.usage.site_script"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:97
+msgid "settings.media.usage.state.draft"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:105
+msgid "settings.media.usage.state.hidden"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:101
+msgid "settings.media.usage.state.scheduled"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:109
+msgid "settings.media.usage.state.trash"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:70
+msgid "settings.media.usage.static_page"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:86
+msgid "settings.media.usage.work_log"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/moderation-comments/index.tsx:21
 #: src/features/settings/moderation-posts/index.tsx:75
 msgid "settings.moderation.action_failed"
@@ -6291,6 +6531,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:220
 msgid "settings.navigation.login_management"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:341
+msgid "settings.navigation.media_library"
 msgstr ""
 
 #. js-lingui-explicit-id

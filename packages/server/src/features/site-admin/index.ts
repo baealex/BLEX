@@ -10,6 +10,7 @@ import { registerModerationRoutes } from './http/moderation.js';
 import { registerStaticPagesRoutes } from './http/static-pages.js';
 import { registerNoticesRoutes } from './http/notices.js';
 import { registerBannersRoutes } from './http/banners.js';
+import { registerMediaLibraryRoutes } from '../media/http/library.js';
 
 export { AdminSettingsOptions } from './shared.js';
 
@@ -34,5 +35,6 @@ export function registerAdminSettings(app: FastifyInstance, db: PrismaClient, op
     registerStaticPagesRoutes(routes, db, options);
     registerNoticesRoutes(routes, db, options);
     registerBannersRoutes(routes, db, options);
+    registerMediaLibraryRoutes(routes, db, options);
   });
 }

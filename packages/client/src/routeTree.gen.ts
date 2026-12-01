@@ -17,6 +17,7 @@ import { Route as AdminSettingsLayoutGlobalNoticesRouteImport } from './routes/a
 import { Route as AdminSettingsLayoutGlobalWebhookRouteImport } from './routes/admin-settings/_layout/global-webhook';
 import { Route as AdminSettingsLayoutIntegrationsRouteImport } from './routes/admin-settings/_layout/integrations';
 import { Route as AdminSettingsLayoutLoginRouteImport } from './routes/admin-settings/_layout/login';
+import { Route as AdminSettingsLayoutMediaRouteImport } from './routes/admin-settings/_layout/media';
 import { Route as AdminSettingsLayoutSeoAeoRouteImport } from './routes/admin-settings/_layout/seo-aeo';
 import { Route as AdminSettingsLayoutSiteSettingsRouteImport } from './routes/admin-settings/_layout/site-settings';
 import { Route as AdminSettingsLayoutStaticPagesRouteImport } from './routes/admin-settings/_layout/static-pages';
@@ -92,6 +93,12 @@ const AdminSettingsLayoutLoginRoute =
   AdminSettingsLayoutLoginRouteImport.update({
     id: '/login',
     path: '/login',
+    getParentRoute: () => AdminSettingsLayoutRoute,
+  } as any);
+const AdminSettingsLayoutMediaRoute =
+  AdminSettingsLayoutMediaRouteImport.update({
+    id: '/media',
+    path: '/media',
     getParentRoute: () => AdminSettingsLayoutRoute,
   } as any);
 const AdminSettingsLayoutSeoAeoRoute =
@@ -270,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/admin-settings/global-webhook': typeof AdminSettingsLayoutGlobalWebhookRoute;
   '/admin-settings/integrations': typeof AdminSettingsLayoutIntegrationsRoute;
   '/admin-settings/login': typeof AdminSettingsLayoutLoginRoute;
+  '/admin-settings/media': typeof AdminSettingsLayoutMediaRoute;
   '/admin-settings/seo-aeo': typeof AdminSettingsLayoutSeoAeoRoute;
   '/admin-settings/site-settings': typeof AdminSettingsLayoutSiteSettingsRoute;
   '/admin-settings/static-pages': typeof AdminSettingsLayoutStaticPagesRoute;
@@ -308,6 +316,7 @@ export interface FileRoutesByTo {
   '/admin-settings/global-webhook': typeof AdminSettingsLayoutGlobalWebhookRoute;
   '/admin-settings/integrations': typeof AdminSettingsLayoutIntegrationsRoute;
   '/admin-settings/login': typeof AdminSettingsLayoutLoginRoute;
+  '/admin-settings/media': typeof AdminSettingsLayoutMediaRoute;
   '/admin-settings/seo-aeo': typeof AdminSettingsLayoutSeoAeoRoute;
   '/admin-settings/site-settings': typeof AdminSettingsLayoutSiteSettingsRoute;
   '/admin-settings/static-pages': typeof AdminSettingsLayoutStaticPagesRoute;
@@ -349,6 +358,7 @@ export interface FileRoutesById {
   '/admin-settings/_layout/global-webhook': typeof AdminSettingsLayoutGlobalWebhookRoute;
   '/admin-settings/_layout/integrations': typeof AdminSettingsLayoutIntegrationsRoute;
   '/admin-settings/_layout/login': typeof AdminSettingsLayoutLoginRoute;
+  '/admin-settings/_layout/media': typeof AdminSettingsLayoutMediaRoute;
   '/admin-settings/_layout/seo-aeo': typeof AdminSettingsLayoutSeoAeoRoute;
   '/admin-settings/_layout/site-settings': typeof AdminSettingsLayoutSiteSettingsRoute;
   '/admin-settings/_layout/static-pages': typeof AdminSettingsLayoutStaticPagesRoute;
@@ -391,6 +401,7 @@ export interface FileRouteTypes {
     | '/admin-settings/global-webhook'
     | '/admin-settings/integrations'
     | '/admin-settings/login'
+    | '/admin-settings/media'
     | '/admin-settings/seo-aeo'
     | '/admin-settings/site-settings'
     | '/admin-settings/static-pages'
@@ -429,6 +440,7 @@ export interface FileRouteTypes {
     | '/admin-settings/global-webhook'
     | '/admin-settings/integrations'
     | '/admin-settings/login'
+    | '/admin-settings/media'
     | '/admin-settings/seo-aeo'
     | '/admin-settings/site-settings'
     | '/admin-settings/static-pages'
@@ -469,6 +481,7 @@ export interface FileRouteTypes {
     | '/admin-settings/_layout/global-webhook'
     | '/admin-settings/_layout/integrations'
     | '/admin-settings/_layout/login'
+    | '/admin-settings/_layout/media'
     | '/admin-settings/_layout/seo-aeo'
     | '/admin-settings/_layout/site-settings'
     | '/admin-settings/_layout/static-pages'
@@ -571,6 +584,13 @@ declare module '@tanstack/react-router' {
       path: '/login';
       fullPath: '/admin-settings/login';
       preLoaderRoute: typeof AdminSettingsLayoutLoginRouteImport;
+      parentRoute: typeof AdminSettingsLayoutRoute;
+    };
+    '/admin-settings/_layout/media': {
+      id: '/admin-settings/_layout/media';
+      path: '/media';
+      fullPath: '/admin-settings/media';
+      preLoaderRoute: typeof AdminSettingsLayoutMediaRouteImport;
       parentRoute: typeof AdminSettingsLayoutRoute;
     };
     '/admin-settings/_layout/seo-aeo': {
@@ -792,6 +812,7 @@ interface AdminSettingsLayoutRouteChildren {
   AdminSettingsLayoutGlobalWebhookRoute: typeof AdminSettingsLayoutGlobalWebhookRoute;
   AdminSettingsLayoutIntegrationsRoute: typeof AdminSettingsLayoutIntegrationsRoute;
   AdminSettingsLayoutLoginRoute: typeof AdminSettingsLayoutLoginRoute;
+  AdminSettingsLayoutMediaRoute: typeof AdminSettingsLayoutMediaRoute;
   AdminSettingsLayoutSeoAeoRoute: typeof AdminSettingsLayoutSeoAeoRoute;
   AdminSettingsLayoutSiteSettingsRoute: typeof AdminSettingsLayoutSiteSettingsRoute;
   AdminSettingsLayoutStaticPagesRoute: typeof AdminSettingsLayoutStaticPagesRoute;
@@ -807,6 +828,7 @@ const AdminSettingsLayoutRouteChildren: AdminSettingsLayoutRouteChildren = {
   AdminSettingsLayoutGlobalWebhookRoute: AdminSettingsLayoutGlobalWebhookRoute,
   AdminSettingsLayoutIntegrationsRoute: AdminSettingsLayoutIntegrationsRoute,
   AdminSettingsLayoutLoginRoute: AdminSettingsLayoutLoginRoute,
+  AdminSettingsLayoutMediaRoute: AdminSettingsLayoutMediaRoute,
   AdminSettingsLayoutSeoAeoRoute: AdminSettingsLayoutSeoAeoRoute,
   AdminSettingsLayoutSiteSettingsRoute: AdminSettingsLayoutSiteSettingsRoute,
   AdminSettingsLayoutStaticPagesRoute: AdminSettingsLayoutStaticPagesRoute,

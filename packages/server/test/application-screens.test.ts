@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -150,7 +152,15 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
       messageKey: 'notify.post_comment',
       messageParams: JSON.stringify({ actor: 'reader', comment_id: 1, post_title: 'Kept' }),
     });
-    insertRow(db, 'StaticPage', { id: 1, slug: 'about', title: 'About', content: '<p>About</p>', isPublished: 1 });
+    await mkdir(join(fixture.mediaRoot, 'images/content/2026/1/1'), { recursive: true });
+    await writeFile(join(fixture.mediaRoot, 'images/content/2026/1/1/about.png'), 'image');
+    insertRow(db, 'StaticPage', {
+      id: 1,
+      slug: 'about',
+      title: 'About',
+      content: '<p>About</p><img src="/resources/media/images/content/2026/1/1/about.png">',
+      isPublished: 1,
+    });
     insertRow(db, 'SiteNotice', { id: 1, scope: 'global', title: 'Notice', isActive: 1 });
     insertRow(db, 'SiteBanner', {
       id: 1,
@@ -217,6 +227,7 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
           '/v1/global-notices',
           '/v1/global-notices/1',
           '/v1/webhook/global-channels',
+          '/v1/admin/media',
         ],
       },
     ];
@@ -491,6 +502,7 @@ test('passes each role its settings capabilities', async () => {
       canManageSiteSettings: true,
       canManageLoginSettings: true,
       canManageIntegrationSettings: true,
+      canManageMedia: true,
     });
     const delegate = screenProps(
       (await fixture.app.inject({ url: '/admin-settings/users', headers: signIn(fixture.db, 8) })).body,
@@ -499,6 +511,7 @@ test('passes each role its settings capabilities', async () => {
       canManageSiteSettings: false,
       canManageLoginSettings: false,
       canManageIntegrationSettings: false,
+      canManageMedia: false,
     });
   } finally {
     await fixture.close();
