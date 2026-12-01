@@ -66,13 +66,24 @@ For later updates, start the new image with the same data directory. The runtime
 
 ### Update between 4.x releases
 
-Stop BLEX and back up the data volume before you start a new release. BLEX applies the release's migrations when it starts, so keep that backup until you no longer need to go back.
+Stop BLEX and back up the data volume before updating. Keep the backup until you no longer need to roll back.
+
+For a Compose installation using a published image, set the intended image tag in `docker-compose.yml`. Pull the image and start the service.
+
+```sh
+docker compose pull blex
+docker compose up -d blex
+```
+
+For Compose builds from source, switch the checkout to the intended release and run `docker compose up --build -d blex`. BLEX applies pending migrations at startup.
 
 ### Roll back to an earlier 4.x release
 
-Migrations only add to the schema, so an earlier image starts on a migrated database. Data written by the newer release can still mean something different to the older one, so the safest rollback is to restore the backup taken before the update. You lose what was written since.
+Stop BLEX and save a copy of the current data. Restore the database and media backup taken before the update and start the matching older image. Writes since the backup will be absent from the restored installation.
 
-To keep newer data instead, follow the note below for every release you roll back past before you start the earlier image.
+Check migration compatibility before attempting to keep newer data. `0003_visit_counts` replaces `PostShareDailyCount`, which BLEX 4.3 still queries. Restore the pre-update backup when rolling back across that migration.
+
+Follow the procedure below if you need to keep 4.2 data when rolling back to 4.1.
 
 - **4.2 to 4.1:** BLEX 4.2 keeps the author of a deleted comment and marks the comment with `deletedAt`. BLEX 4.1 does not read that column, so it would show those comments again with their author and text. Stop BLEX, back up `db.sqlite3`, and run this before you start 4.1:
 
