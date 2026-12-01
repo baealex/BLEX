@@ -175,7 +175,7 @@ test('stores editor HTML, converts legacy Markdown on read, updates only sent fi
     [await send('POST', '/v1/forms', { title: '제목만', content: '  \n' }), '내용을 입력해주세요.'],
     [
       await send('POST', '/v1/forms', { title: '제목만', content: '내용', contentFormat: 'docx' }),
-      '글 양식을 확인해 주세요.',
+      '서식을 확인해 주세요.',
     ],
     [
       await send('POST', '/v1/forms', {
@@ -191,7 +191,7 @@ test('stores editor HTML, converts legacy Markdown on read, updates only sent fi
       await send('PUT', `/v1/forms/${legacy.id}`, { content: '<p> </p>', contentFormat: 'html' }),
       '내용을 입력해주세요.',
     ],
-    [await send('PUT', `/v1/forms/${legacy.id}`, {}), '글 양식을 확인해 주세요.'],
+    [await send('PUT', `/v1/forms/${legacy.id}`, {}), '서식을 확인해 주세요.'],
     [await send('PUT', `/v1/forms/${legacy.id}`, { title: 'x'.repeat(51) }), '서식 제목은 50자 이내로 입력해 주세요.'],
   ] as const;
   for (const [response, message] of rejected) {
