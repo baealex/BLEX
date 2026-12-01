@@ -16,6 +16,10 @@ const golden = JSON.parse(
   readFileSync(new URL('../../test/fixtures/markdown-3.14.golden.json', import.meta.url), 'utf8'),
 ) as { cases: GoldenCase[] };
 
+const writingCases = JSON.parse(
+  readFileSync(new URL('../../test/fixtures/markdown-writing.json', import.meta.url), 'utf8'),
+) as Record<string, string>;
+
 const knownDifferences: Record<string, string> = {
   'bold-italic': 'strong and em nest in the other order, with the same appearance',
   'fence-info': 'fence titles were a Pygments feature',
@@ -56,7 +60,7 @@ function canonical(html: string): string {
 for (const { name, markdown, html } of golden.cases) {
   if (knownDifferences[name]) continue;
   test(`matches recorded Markdown: ${name}`, () => {
-    assert.equal(canonical(markdownToHtml(markdown)), canonical(sanitizePostHtml(html)));
+    assert.equal(canonical(markdownToHtml(markdown)), canonical(sanitizePostHtml(writingCases[name] ?? html)));
   });
 }
 
@@ -71,4 +75,15 @@ test('about sections keep everything the Markdown renderer writes on its own', (
 test('every known difference names a recorded case', () => {
   const names = new Set(golden.cases.map(({ name }) => name));
   for (const name of Object.keys(knownDifferences)) assert.ok(names.has(name), name);
+});
+
+test('keyboard keys survive Markdown rendering alongside inline code', () => {
+  assert.equal(markdownToHtml('Press <kbd>Ctrl</kbd> and `S`'), '<p>Press <kbd>Ctrl</kbd> and <code>S</code></p>');
+});
+
+test('retired footnote syntax stays visible alongside ordinary reference links', () => {
+  assert.equal(
+    markdownToHtml('Read[^1] and [the guide][guide].\n\n[^1]: Note\n\n[guide]: /guide'),
+    '<p>Read[^1] and <a href="/guide">the guide</a>.</p>\n<p>[^1]: Note</p>',
+  );
 });

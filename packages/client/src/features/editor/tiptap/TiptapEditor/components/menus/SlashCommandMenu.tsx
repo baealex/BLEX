@@ -24,6 +24,7 @@ import {
 interface SlashCommandMenuProps {
     editor: Editor | null;
     isVisible: boolean;
+    templateAnchor?: HTMLButtonElement | null;
     slashPos: number | null;
     onClose: () => void;
     onImageUpload: () => void;
@@ -64,6 +65,7 @@ const getCsrfToken = () => {
 const SlashCommandMenu = ({
     editor,
     isVisible,
+    templateAnchor,
     slashPos,
     onClose,
     onImageUpload,
@@ -77,6 +79,7 @@ const SlashCommandMenu = ({
     const selectedItemRef = useRef<HTMLButtonElement>(null);
     const [virtualAnchor, setVirtualAnchor] = useState<HTMLElement | null>(null);
     const [forms, setForms] = useState<Form[]>([]);
+    const [formsStatus, setFormsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
     const getKeywords = (key: EditorMessageKey) =>
         t(key)
             .split(',')
@@ -84,19 +87,26 @@ const SlashCommandMenu = ({
             .filter(Boolean);
 
     useEffect(() => {
+        const controller = new AbortController();
         const fetchForms = async () => {
             try {
-                const response = await fetch('/v1/forms');
+                setForms([]);
+                setFormsStatus('loading');
+                const response = await fetch('/v1/forms', { signal: controller.signal });
                 if (response.ok) {
                     const data = await response.json();
                     setForms(data.body?.forms || []);
-                }
-            } catch {}
+                    setFormsStatus('ready');
+                } else setFormsStatus('error');
+            } catch {
+                if (!controller.signal.aborted) setFormsStatus('error');
+            }
         };
 
         if (isVisible) {
             fetchForms();
         }
+        return () => controller.abort();
     }, [isVisible]);
 
     const handleFormInsert = async (formId: number) => {
@@ -179,6 +189,61 @@ const SlashCommandMenu = ({
             keywords: getKeywords('slash.ordered_list.keywords'),
             category: t('slash.category.text'),
             action: (editor) => editor.chain().focus().toggleOrderedList().run()
+        },
+        {
+            id: 'callout',
+            title: t('slash.callout.title'),
+            description: t('slash.callout.description'),
+            keywords: getKeywords('slash.callout.keywords'),
+            icon: Quote,
+            category: t('slash.category.block'),
+            action: (editor) => editor.chain().focus().toggleWrap('callout').run()
+        },
+        {
+            id: 'details',
+            title: t('slash.details.title'),
+            description: t('slash.details.description'),
+            keywords: getKeywords('slash.details.keywords'),
+            icon: List,
+            category: t('slash.category.block'),
+            action: (editor) =>
+                editor
+                    .chain()
+                    .focus()
+                    .insertContent({
+                        type: 'disclosure',
+                        content: [
+                            { type: 'disclosureTitle', content: [{ type: 'text', text: t('slash.details.title') }] },
+                            { type: 'paragraph' }
+                        ]
+                    })
+                    .run()
+        },
+        {
+            id: 'task',
+            title: t('slash.task.title'),
+            description: t('slash.task.description'),
+            keywords: getKeywords('slash.task.keywords'),
+            icon: List,
+            category: t('slash.category.block'),
+            action: (editor) => {
+                if (editor.isActive('listItem')) {
+                    return editor
+                        .chain()
+                        .focus()
+                        .updateAttributes('listItem', {
+                            'data-checked':
+                                editor.getAttributes('listItem')['data-checked'] === 'false' ? 'true' : 'false'
+                        })
+                        .run();
+                }
+                return editor
+                    .chain()
+                    .focus()
+                    .toggleBulletList()
+                    .updateAttributes('listItem', { 'data-checked': 'false' })
+                    .run();
+            }
         },
         {
             id: 'blockquote',
@@ -285,7 +350,7 @@ const SlashCommandMenu = ({
         }
     }));
 
-    const allCommandItems = [...commandItems, ...formItems];
+    const allCommandItems = templateAnchor ? formItems : [...commandItems, ...formItems];
 
     const filteredCommands = allCommandItems.filter((item) => {
         if (!searchTerm) return true;
@@ -349,7 +414,7 @@ const SlashCommandMenu = ({
     };
 
     useEffect(() => {
-        if (isVisible && slashPos !== null && editor) {
+        if (isVisible && (templateAnchor || slashPos !== null) && editor) {
             setSelectedIndex(0);
             setSearchTerm('');
             const focusTimer = setTimeout(() => inputRef.current?.focus(), 10);
@@ -357,7 +422,8 @@ const SlashCommandMenu = ({
             const anchor = {
                 getBoundingClientRect: () => {
                     try {
-                        const coords = editor.view.coordsAtPos(slashPos + 1);
+                        if (templateAnchor) return templateAnchor.getBoundingClientRect();
+                        const coords = editor.view.coordsAtPos((slashPos ?? 0) + 1);
                         return {
                             top: coords.top + 25,
                             left: coords.left,
@@ -389,7 +455,7 @@ const SlashCommandMenu = ({
         } else {
             setVirtualAnchor(null);
         }
-    }, [isVisible, slashPos, editor]);
+    }, [isVisible, slashPos, editor, templateAnchor]);
 
     if (!isVisible || !editor || !virtualAnchor) return null;
 
@@ -461,7 +527,16 @@ const SlashCommandMenu = ({
                             })
                         ) : (
                             <div className="px-3 py-4 text-sm text-content-secondary text-center">
-                                {t('slash.search.no_results')}
+                                {templateAnchor && formsStatus === 'loading'
+                                    ? t('slash.template.loading')
+                                    : templateAnchor && formsStatus === 'error'
+                                      ? t('slash.template.error')
+                                      : t('slash.search.no_results')}
+                                {templateAnchor && formsStatus === 'ready' && !forms.length && (
+                                    <a href="/settings/forms" className="block underline">
+                                        {t('slash.template.manage')}
+                                    </a>
+                                )}
                             </div>
                         )}
                     </div>

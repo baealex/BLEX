@@ -120,7 +120,7 @@ const PostPreviewDialog = ({ isOpen, previewUrl, returnFocusTo, onClose }: PostP
                                     message: 'Refresh preview'
                                 })}
                                 onClick={handleRefresh}
-                                disabled={!previewUrl || isLoading}
+                                disabled={!previewUrl}
                             >
                                 <RotateCw className="h-4 w-4" />
                             </IconButton>
@@ -147,7 +147,7 @@ const PostPreviewDialog = ({ isOpen, previewUrl, returnFocusTo, onClose }: PostP
                             <div
                                 style={viewport === 'mobile' ? { width: 390 } : undefined}
                                 className={cx(
-                                    'relative h-full min-h-[36rem] overflow-hidden border border-line bg-surface shadow-xl transition-[width,border-radius] duration-200 motion-reduce:transition-none',
+                                    'relative h-full min-h-0 overflow-hidden border border-line bg-surface shadow-xl transition-[width,border-radius] duration-200 motion-reduce:transition-none',
                                     viewport === 'mobile' ? 'max-w-full rounded-2xl' : 'w-full rounded-xl'
                                 )}
                             >

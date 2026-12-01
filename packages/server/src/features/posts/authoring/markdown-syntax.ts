@@ -128,6 +128,7 @@ function embedRule(state: StateInline, silent: boolean) {
 }
 
 function allowedTag(state: StateInline, tag: string, scan: InlineScan): string | null {
+  if (['<kbd>', '</kbd>'].includes(tag)) return tag;
   if (tag === '<br>' || tag === '<br/>') return '<br/>';
   if (tag === '<center>') return '<div style="text-align: center;">';
   if (tag === '</center>') return '</div>';
@@ -152,7 +153,7 @@ function allowedTagRule(state: StateInline, silent: boolean) {
     state.pos = close + 3;
     return true;
   }
-  const pattern = /<(?:br\/?|center|\/center|caption|\/caption|\/grid-image|grid-image col="[123]")>/y;
+  const pattern = /<(?:br\/?|\/?kbd|center|\/center|caption|\/caption|\/grid-image|grid-image col="[123]")>/y;
   pattern.lastIndex = state.pos;
   const tag = pattern.exec(state.src)?.[0];
   if (!tag) return false;
@@ -207,6 +208,13 @@ function wrapBlockRule(parser: MarkdownIt, name: string, wrap: (rule: BlockRule)
   const entry = parser.block.ruler.__rules__.find((rule) => rule.name === name);
   if (!entry) throw new Error(`Missing Markdown block rule: ${name}`);
   parser.block.ruler.at(name, wrap(entry.fn as BlockRule), { alt: entry.alt });
+}
+
+function referenceWithoutFootnotes(rule: BlockRule): BlockRule {
+  return (state, startLine, endLine, silent) => {
+    const start = state.bMarks[startLine] + state.tShift[startLine];
+    return !state.src.startsWith('[^', start) && rule(state, startLine, endLine, silent);
+  };
 }
 
 function legacyList(rule: BlockRule): BlockRule {
@@ -334,19 +342,6 @@ function listSourceRule(state: StateCore) {
   state.src = legacyListSource(state.src);
 }
 
-function footnoteOrderRule(state: StateCore) {
-  const footnotes = state.env.footnotes as
-    | { refs?: Record<string, number>; list?: Array<{ label: string; count: number }> }
-    | undefined;
-  if (!footnotes?.refs) return;
-  footnotes.list ??= [];
-  for (const key of Object.keys(footnotes.refs)) {
-    if (footnotes.refs[key] >= 0) continue;
-    footnotes.refs[key] = footnotes.list.length;
-    footnotes.list.push({ label: key.slice(1), count: 0 });
-  }
-}
-
 function headingId(text: string, used: Set<string>, nextIndex: Map<string, number>) {
   const slug = text
     .replace(/[^\p{L}\p{N}_\s-]/gu, '')
@@ -388,6 +383,7 @@ function markTaskItem(state: StateCore, index: number) {
   if (!checkbox) return false;
   first.content = ` ${first.content.slice(checkbox[0].length)}`;
   state.tokens[index].attrJoin('class', 'task-list-item');
+  state.tokens[index].attrSet('data-checked', String(/\[x\]/i.test(checkbox[0])));
   return true;
 }
 
@@ -517,30 +513,6 @@ function finishRule(state: StateCore) {
   });
 }
 
-function footnoteMeta(token: Token) {
-  const meta = token.meta ?? {};
-  const number = Number(meta.id) + 1;
-  return { number, subId: Number(meta.subId ?? 0), label: escapeAttribute(String(meta.label ?? number)) };
-}
-
-function renderFootnotes(parser: MarkdownIt) {
-  const rules = parser.renderer.rules;
-  rules.footnote_ref = (tokens, index) => {
-    const { number, label } = footnoteMeta(tokens[index]);
-    return `<sup><a class="footnote-ref" href="#fn:${label}">${number}</a></sup>`;
-  };
-  rules.footnote_block_open = () => '<div class="footnote">\n<hr />\n<ol>\n';
-  rules.footnote_block_close = () => '</ol>\n</div>\n';
-  rules.footnote_open = () => '<li>\n';
-  rules.footnote_close = () => '</li>\n';
-  rules.footnote_anchor = (tokens, index) => {
-    const { number, subId, label } = footnoteMeta(tokens[index]);
-    if (subId >= 100) return '';
-    const target = subId ? `fnref${subId + 1}` : 'fnref';
-    return `${subId ? '' : '&#160;'}<a class="footnote-backref" href="#${target}:${label}" title="Jump back to footnote ${number} in the text">↩</a>`;
-  };
-}
-
 export function legacySyntax(parser: MarkdownIt) {
   parser.inline.ruler.before('link', 'legacy_embed', embedRule);
   parser.inline.ruler.before('autolink', 'legacy_tag', allowedTagRule);
@@ -550,10 +522,8 @@ export function legacySyntax(parser: MarkdownIt) {
   wrapBlockRule(parser, 'list', legacyList);
   wrapBlockRule(parser, 'table', legacyTable);
   wrapBlockRule(parser, 'fence', legacyFence);
+  wrapBlockRule(parser, 'reference', referenceWithoutFootnotes);
   parser.core.ruler.after('normalize', 'legacy_list_source', listSourceRule);
   parser.core.ruler.after('block', 'legacy_heading', headingRule);
-  parser.core.ruler.after('legacy_heading', 'legacy_footnote_order', footnoteOrderRule);
   parser.core.ruler.push('legacy_finish', finishRule);
-  parser.disable('footnote_inline');
-  renderFootnotes(parser);
 }

@@ -1,3 +1,6 @@
+import { WritingBlocks, WritingAttributes, ChecklistItem } from '../extensions/WritingBlocks';
+import { Callout, type CalloutLabels } from '../extensions/Callout';
+import { existingFootnoteExtensions } from '../extensions/ExistingFootnotes';
 import { Document } from '@tiptap/extension-document';
 import { Paragraph } from '@tiptap/extension-paragraph';
 import { Text } from '@tiptap/extension-text';
@@ -8,7 +11,6 @@ import { Code } from '@tiptap/extension-code';
 import { Heading } from '@tiptap/extension-heading';
 import { BulletList } from '@tiptap/extension-bullet-list';
 import { OrderedList } from '@tiptap/extension-ordered-list';
-import { ListItem } from '@tiptap/extension-list-item';
 import { Blockquote } from '@tiptap/extension-blockquote';
 import { HorizontalRule } from '@tiptap/extension-horizontal-rule';
 import { HardBreak } from '@tiptap/extension-hard-break';
@@ -43,10 +45,15 @@ import type { PostLinkSearch } from './postLink';
 export const getEditorExtensions = (
     placeholder: string,
     uploadPlaceholderMessages: UploadPlaceholderMessages,
+    calloutLabels: CalloutLabels,
     postLinkSearch?: PostLinkSearch
 ) => [
     Document,
     Paragraph,
+    ...WritingBlocks,
+    Callout.configure({ labels: calloutLabels }),
+    ...existingFootnoteExtensions,
+    WritingAttributes,
     Text,
     Bold,
     Italic,
@@ -55,7 +62,7 @@ export const getEditorExtensions = (
     Heading,
     BulletList,
     OrderedList,
-    ListItem,
+    ChecklistItem,
     Blockquote,
     HorizontalRule,
     HardBreak,

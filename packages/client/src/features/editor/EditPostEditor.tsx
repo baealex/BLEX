@@ -308,16 +308,29 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 e.preventDefault();
             }
         };
+        let leavingDocument = false;
+        const handlePageShow = () => {
+            leavingDocument = false;
+        };
         const handlePageHide = () => {
+            leavingDocument = true;
             if (!isIntentionalSubmitRef.current) {
                 persistRecovery();
             }
         };
         window.addEventListener('beforeunload', handleBeforeUnload);
+        const handleVisibility = () => {
+            if (document.visibilityState === 'hidden' && !leavingDocument && !isIntentionalSubmitRef.current)
+                persistRecovery();
+        };
+        document.addEventListener('visibilitychange', handleVisibility);
         window.addEventListener('pagehide', handlePageHide);
+        window.addEventListener('pageshow', handlePageShow);
         return () => {
             window.removeEventListener('beforeunload', handleBeforeUnload);
+            document.removeEventListener('visibilitychange', handleVisibility);
             window.removeEventListener('pagehide', handlePageHide);
+            window.removeEventListener('pageshow', handlePageShow);
         };
     }, [hasUnsavedChanges, persistRecovery]);
 
