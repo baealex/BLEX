@@ -20,14 +20,10 @@ function AuthorDocumentPage({ data, content }: { data: AuthorPageData; content: 
         case 'series-detail':
             return <AuthorSeriesDetailPage data={data} descriptionHtml={content.html} />;
         case 'about-edit':
-            return <AuthorAboutEditPage data={data} markdown={content.markdown} />;
+            return <AuthorAboutEditPage data={data} html={content.html} />;
     }
 }
 
-export function renderAuthorPage(
-    meta: PageMeta,
-    data: AuthorPageData,
-    content: AuthorContent = { html: '', markdown: '' }
-): string {
+export function renderAuthorPage(meta: PageMeta, data: AuthorPageData, content: AuthorContent = { html: '' }): string {
     return renderTreeDocument(meta, <AuthorDocumentPage data={data} content={content} />, authorPageDataId, data);
 }

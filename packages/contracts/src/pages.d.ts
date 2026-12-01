@@ -205,6 +205,7 @@ export interface PageProps {
         viewer: PublicPageViewer;
         csrfToken: string;
         socialLinks: Array<AuthorSocialLink>;
+        aboutHtml: string;
         path: string;
     };
     '@{$username}/posts': {

@@ -11,6 +11,7 @@ import {
   readAccount,
   readAuthorAbout,
   readProfile,
+  authorAboutInput,
   saveAuthorAbout,
   updateDisplayName,
   updateProfile,
@@ -79,7 +80,7 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
       const author = await readAuthorAbout(db, request.params.username);
       if (!author) return reply.code(404).send(systemMessage('Author not found.'));
       if (author.id !== user.id) return reply.code(403).send(systemMessage('Access denied.'));
-      const saved = await saveAuthorAbout(db, user.id, bodyRecord(request.body).aboutMarkdown);
+      const saved = await saveAuthorAbout(db, user.id, authorAboutInput(bodyRecord(request.body)));
       if (!saved)
         return reply.code(400).send({ status: 'error', message: systemMessage('Could not save your introduction.') });
       return reply.send({
@@ -100,7 +101,7 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
       if (!author) return reply.code(404).send('Not found');
       if (author.id !== user.id) return reply.send(failure('AT'));
       if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
-      const saved = await saveAuthorAbout(db, user.id, body.aboutMarkdown);
+      const saved = await saveAuthorAbout(db, user.id, authorAboutInput(body));
       if (!saved) return reply.send(failure('VA', systemMessage('Check your introduction.')));
       return success();
     });
