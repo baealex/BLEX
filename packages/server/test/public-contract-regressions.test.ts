@@ -216,6 +216,7 @@ test('serves stored media URLs that contain duplicate slashes without opening pr
     await writeFile(join(fixture.mediaRoot, '_work_logs/private.png'), 'private');
     const image = await fixture.app.inject('/resources/media/images/content/2021/10/25//legacy.png');
     assert.equal(image.statusCode, 200);
+    assert.equal(image.headers['content-type'], 'image/png');
     assert.equal(image.body, 'legacy-image');
     for (const path of ['/resources/media//_work_logs/private.png', '/resources/media/_work_logs//private.png']) {
       assert.equal((await fixture.app.inject(path)).statusCode, 404, path);

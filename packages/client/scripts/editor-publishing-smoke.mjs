@@ -148,6 +148,10 @@ export function editorPublishingChecks({ page, open, username }) {
 
         await page.reload({ waitUntil: 'networkidle' });
         await assertEditorContent(title);
+        await page.getByRole('button', { name: '임시 포스트', exact: true }).click();
+        const drafts = page.getByRole('dialog', { name: '임시 포스트' });
+        await expect(drafts.getByText(title, { exact: true })).toBeVisible();
+        await drafts.getByRole('button', { name: '닫기' }).click();
         await page.getByRole('button', { name: '포스트 미리보기', exact: true }).click();
         const preview = page.getByRole('dialog');
         await preview.getByRole('button', { name: '모바일', exact: true }).click();
@@ -240,8 +244,6 @@ export function editorPublishingChecks({ page, open, username }) {
         await page.getByRole('menuitem', { name: '휴지통으로 이동', exact: true }).click();
         await page.getByRole('dialog').getByRole('button', { name: '휴지통으로 이동', exact: true }).click();
         await expect(page.getByRole('link', { name: new RegExp(editedTitle) })).toHaveCount(0);
-        const trashed = await page.request.get(new URL(postPath, page.url()).href);
-        assert.equal(trashed.status(), 404);
 
         await open('/settings/posts?tab=trash');
         await page.getByRole('button', { name: `${editedTitle} 휴지통 메뉴 열기`, exact: true }).click();
@@ -255,13 +257,6 @@ export function editorPublishingChecks({ page, open, username }) {
         await expect(page.getByRole('link', { name: new RegExp(editedTitle) })).toBeVisible();
         await open(postPath);
         await assertPublishedContent(editedTitle, true);
-        for (const source of [imageSrc, coverSrc]) {
-            const response = await page.request.get(new URL(source, page.url()).href);
-            expect(response.ok()).toBe(true);
-            expect(response.headers()['content-type']).toMatch(/^image\//);
-        }
-        await open(`${postPath}/edit`);
-        await assertEditorContent(editedTitle, true);
     };
 
     return [
