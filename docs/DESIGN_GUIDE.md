@@ -13,6 +13,8 @@ This is the design system baseline. Update it only as a deliberate baseline chan
 
 ## Spacing and interaction
 
+Use `rem` for explicit font sizes and `px` for fixed dimensions, spacing, borders, radii, and breakpoints. Use unitless line heights to scale with text. Use relative units when the value follows its container, viewport, or text metrics, such as `%`, `vw`, and `lh`. Tailwind's shared theme sets the spacing, container, radius, and breakpoint scales in pixels.
+
 | Context | Baseline |
 | --- | --- |
 | Spacing | 8px grid, such as `p-4` and `gap-2` |

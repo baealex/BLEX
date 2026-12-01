@@ -16,7 +16,7 @@ export function ScreenPage({ data, children }: { data: ScreenPageData; children:
     return (
         <>
             <input type="hidden" name="csrfmiddlewaretoken" value={data.csrf} />
-            <main className="min-h-[calc(100vh-10.5rem)]">
+            <main className="min-h-[calc(100vh-168px)]">
                 <div className={data.contentClass}>{children}</div>
             </main>
             {data.footer && <SiteFooter brand={data.footer.brand} year={data.footer.copyrightYear} />}

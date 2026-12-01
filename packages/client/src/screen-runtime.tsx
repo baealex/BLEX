@@ -73,7 +73,7 @@ export async function loadScreen(value: unknown, locale: AppLocale): Promise<Rea
     const data = parseScreenPage(value);
     if (!data) {
         return (
-            <main className="min-h-[calc(100vh-10.5rem)]">
+            <main className="min-h-[calc(100vh-168px)]">
                 <ScreenFailure name="Screen" />
             </main>
         );

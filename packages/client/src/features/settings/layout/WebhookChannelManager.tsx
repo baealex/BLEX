@@ -452,7 +452,7 @@ const WebhookChannelManager = ({
                                         </p>
                                         <div className="mt-3 space-y-2">
                                             <div>
-                                                <p className="text-[11px] font-semibold text-content-secondary">
+                                                <p className="text-[0.6875rem] font-semibold text-content-secondary">
                                                     <Trans id="settings.webhooks.preview.message_label">Message</Trans>
                                                 </p>
                                                 <p className="mt-1 rounded-md bg-surface px-3 py-2 text-xs leading-relaxed text-content">
@@ -460,7 +460,7 @@ const WebhookChannelManager = ({
                                                 </p>
                                             </div>
                                             <div>
-                                                <p className="text-[11px] font-semibold text-content-secondary">
+                                                <p className="text-[0.6875rem] font-semibold text-content-secondary">
                                                     <Trans id="settings.webhooks.preview.json_label">
                                                         JSON payload
                                                     </Trans>

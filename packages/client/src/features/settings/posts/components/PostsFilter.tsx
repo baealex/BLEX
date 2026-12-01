@@ -95,7 +95,7 @@ const PostsFilter = ({
 
     return (
         <div className="mb-6 space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(12rem,0.55fr)_auto]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(192px,0.55fr)_auto]">
                 <div className="relative">
                     <Input
                         type="search"

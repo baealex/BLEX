@@ -2,6 +2,40 @@
 @plugin "tailwindcss-animate";
 @source "../";
 
+@theme {
+    --spacing: 4px;
+
+    --breakpoint-sm: 640px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+    --breakpoint-2xl: 1536px;
+
+    --container-3xs: 256px;
+    --container-2xs: 288px;
+    --container-xs: 320px;
+    --container-sm: 384px;
+    --container-md: 448px;
+    --container-lg: 512px;
+    --container-xl: 576px;
+    --container-2xl: 672px;
+    --container-3xl: 768px;
+    --container-4xl: 896px;
+    --container-5xl: 1024px;
+    --container-6xl: 1152px;
+    --container-7xl: 1280px;
+
+    --radius: 4px;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
+    --radius-3xl: 24px;
+    --radius-4xl: 32px;
+}
+
 @theme inline {
     --color-surface: var(--color-surface);
     --color-surface-page: var(--color-surface-page);
@@ -58,18 +92,18 @@
     .post-detail-frame,
     .post-detail-layout {
         width: 100%;
-        max-width: 91rem;
+        max-width: 1456px;
         margin-inline: auto;
     }
 
     .post-detail-layout {
         display: grid;
-        gap: 1.5rem;
+        gap: 24px;
         grid-template-columns: minmax(0, 1fr);
     }
 
     .post-detail-body--after-cover {
-        padding-top: 2rem;
+        padding-top: 32px;
     }
 
     .post-detail-main {
@@ -84,13 +118,13 @@
 
     .post-detail-sidebar {
         display: none;
-        width: 16rem;
+        width: 256px;
         flex-shrink: 0;
     }
 
-    @media (min-width: 80rem) {
+    @media (min-width: 1280px) {
         .post-detail-layout {
-            grid-template-columns: 16rem minmax(0, 56rem) 16rem;
+            grid-template-columns: 256px minmax(0, 896px) 256px;
         }
 
         .post-detail-sidebar {
@@ -102,9 +136,9 @@
         }
     }
 
-    @media (min-width: 40rem) {
+    @media (min-width: 640px) {
         .post-detail-body--after-cover {
-            padding-top: 2.5rem;
+            padding-top: 40px;
         }
     }
 }
@@ -127,7 +161,7 @@
     isolation: isolate;
     border: 1px solid transparent;
     background:
-        radial-gradient(9rem 3rem at calc(100% - 3.5rem) 100%, var(--color-floating-bar-glow), transparent 72%)
+        radial-gradient(144px 48px at calc(100% - 56px) 100%, var(--color-floating-bar-glow), transparent 72%)
             padding-box,
         linear-gradient(
                 var(--color-floating-bar-top),
@@ -160,14 +194,14 @@
             inset 2px 2.5px 0 -0.5px var(--color-floating-bar-rim-light),
             inset -2px -2.5px 0 -0.5px var(--color-floating-bar-rim-echo);
         mask:
-            radial-gradient(5rem 3rem at 1.1rem 0.6rem, #000 30%, transparent),
-            radial-gradient(5rem 3rem at calc(100% - 1.1rem) calc(100% - 0.6rem), #000 30%, transparent);
+            radial-gradient(80px 48px at 17.6px 9.6px, #000 30%, transparent),
+            radial-gradient(80px 48px at calc(100% - 17.6px) calc(100% - 9.6px), #000 30%, transparent);
     }
 
     &::after {
         inset: 3px;
         background: linear-gradient(var(--color-floating-bar-glint) 10%, var(--color-floating-bar-glint-end));
-        mask: radial-gradient(2.25rem 0.9rem at 1.9rem -0.2rem, #000 calc(100% - 1.5px), transparent);
+        mask: radial-gradient(36px 14.4px at 30.4px -3.2px, #000 calc(100% - 1.5px), transparent);
     }
 }
 
@@ -177,8 +211,8 @@
         position: absolute;
         top: 50%;
         left: 50%;
-        width: max(100%, 2.75rem);
-        height: max(100%, 2.75rem);
+        width: max(100%, 44px);
+        height: max(100%, 44px);
         transform: translate(-50%, -50%);
     }
 }

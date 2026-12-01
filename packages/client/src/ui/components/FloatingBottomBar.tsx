@@ -8,7 +8,7 @@ interface FloatingBottomBarProps {
 const FloatingBottomBar = ({ children }: FloatingBottomBarProps) => (
     <div
         className="fixed left-0 right-0 z-30 flex justify-center pointer-events-none"
-        style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+        style={{ bottom: 'calc(24px + env(safe-area-inset-bottom))' }}
     >
         <div
             className={`pointer-events-auto ${FLOATING_BAR_SURFACE} rounded-full px-2 py-1.5 flex items-center gap-1 transform transition-all ${INTERACTION_DURATION}`}

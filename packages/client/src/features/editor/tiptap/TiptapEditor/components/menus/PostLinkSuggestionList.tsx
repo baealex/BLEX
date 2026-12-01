@@ -78,7 +78,7 @@ const PostLinkSuggestionList = ({ ref, items, loading, failed, command }: PostLi
     })();
 
     return (
-        <div className="w-80 max-w-[calc(100vw-2rem)] floating-glass-surface rounded-xl p-1.5">
+        <div className="w-80 max-w-[calc(100vw-32px)] floating-glass-surface rounded-xl p-1.5">
             {items.length > 0 && (
                 <div
                     role="listbox"

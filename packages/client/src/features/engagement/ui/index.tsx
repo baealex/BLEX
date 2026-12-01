@@ -18,24 +18,24 @@ export interface AuthorHeaderProps {
 }
 
 const styles = `
-  .reader-actions { display: grid; gap: 1.25rem; margin: 3.5rem 0; color: CanvasText; }
-  .reader-card { overflow: hidden; border: 1px solid color-mix(in srgb, CanvasText 14%, Canvas); border-radius: 1rem; background: color-mix(in srgb, Canvas 97%, CanvasText); }
-  .reader-author-cover { width: 100%; max-height: 15rem; aspect-ratio: 3 / 1; object-fit: cover; }
-  .reader-author { display: flex; align-items: flex-start; gap: 1rem; padding: 1.2rem; }
-  .reader-author-avatar { width: 4rem; height: 4rem; flex: 0 0 auto; object-fit: cover; border: 2px solid color-mix(in srgb, CanvasText 16%, Canvas); border-radius: 50%; background: color-mix(in srgb, CanvasText 7%, Canvas); }
+  .reader-actions { display: grid; gap: 20px; margin: 56px 0; color: CanvasText; }
+  .reader-card { overflow: hidden; border: 1px solid color-mix(in srgb, CanvasText 14%, Canvas); border-radius: 16px; background: color-mix(in srgb, Canvas 97%, CanvasText); }
+  .reader-author-cover { width: 100%; max-height: 240px; aspect-ratio: 3 / 1; object-fit: cover; }
+  .reader-author { display: flex; align-items: flex-start; gap: 16px; padding: 19.2px; }
+  .reader-author-avatar { width: 64px; height: 64px; flex: 0 0 auto; object-fit: cover; border: 2px solid color-mix(in srgb, CanvasText 16%, Canvas); border-radius: 50%; background: color-mix(in srgb, CanvasText 7%, Canvas); }
   .reader-author-copy { min-width: 0; flex: 1; }
   .reader-author-name { font-weight: 750; font-size: 1.08rem; text-decoration: none; }
-  .reader-author-bio { color: GrayText; margin: .25rem 0 .6rem; white-space: pre-wrap; }
-  .reader-author-links { display: flex; flex-wrap: wrap; gap: .6rem; font-size: .88rem; }
+  .reader-author-bio { color: GrayText; margin: 4px 0 9.6px; white-space: pre-wrap; }
+  .reader-author-links { display: flex; flex-wrap: wrap; gap: 9.6px; font-size: .88rem; }
   .reader-actions a { color: inherit; text-underline-offset: .18em; }
-  .reader-card button { min-height: 2.5rem; padding: .45rem .8rem; border: 1px solid color-mix(in srgb, CanvasText 22%, Canvas); border-radius: .65rem; background: Canvas; color: CanvasText; cursor: pointer; font: inherit; font-weight: 650; }
+  .reader-card button { min-height: 40px; padding: 7.2px 12.8px; border: 1px solid color-mix(in srgb, CanvasText 22%, Canvas); border-radius: 10.4px; background: Canvas; color: CanvasText; cursor: pointer; font: inherit; font-weight: 650; }
   .reader-card button:hover { background: color-mix(in srgb, CanvasText 6%, Canvas); }
   .reader-card button[aria-pressed="true"] { border-color: color-mix(in srgb, #2563eb 48%, Canvas); color: #2563eb; }
   .reader-actions form { margin: 0; }
   .reader-action-button { flex: 0 0 auto; white-space: nowrap; }
-  .reader-post-like { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; padding: 1rem 1.2rem; }
+  .reader-post-like { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12.8px; padding: 16px 19.2px; }
   .reader-count { color: GrayText; font-size: .92rem; }
-  @media (max-width: 34rem) { .reader-author { align-items: flex-start; flex-wrap: wrap; } .reader-author .reader-action-button { width: 100%; } }
+  @media (max-width: 544px) { .reader-author { align-items: flex-start; flex-wrap: wrap; } .reader-author .reader-action-button { width: 100%; } }
 `;
 
 function hiddenCsrf(token: string) {

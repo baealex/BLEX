@@ -76,7 +76,7 @@ function NoticeBody({ notice, position }: { notice: AuthorNoticeView; position: 
                 <h3 className="truncate text-base font-semibold leading-snug text-content">{notice.title}</h3>
             </div>
             <div className="flex shrink-0 items-center gap-2 text-content-secondary">
-                {position ? <span className="text-[11px] font-medium tabular-nums">{position}</span> : null}
+                {position ? <span className="text-[0.6875rem] font-medium tabular-nums">{position}</span> : null}
                 <SiteIcon name="arrow-right" className="text-xs" />
             </div>
         </div>
@@ -129,10 +129,10 @@ function SeriesSection({ series, all }: { series: NonNullable<AuthorOverviewData
                 {series.map((item) => (
                     <li key={item.href} className="border-b border-line-light">
                         <a href={item.href} className="group flex min-h-13 items-center justify-between gap-4 py-3">
-                            <span className="truncate text-[15px] font-semibold text-content transition-colors duration-150 group-hover:text-content-secondary">
+                            <span className="truncate text-[0.9375rem] font-semibold text-content transition-colors duration-150 group-hover:text-content-secondary">
                                 {item.name}
                             </span>
-                            <span className="shrink-0 text-[13px] text-content-secondary">
+                            <span className="shrink-0 text-[0.8125rem] text-content-secondary">
                                 {ui('{value0, plural, one{# post} other{# posts}}', { value0: item.postCount })}
                             </span>
                         </a>

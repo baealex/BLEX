@@ -10,7 +10,7 @@ export function SignupPage({ data, footer }: { data: SignupPageData; footer: Rea
     const { query } = data;
     return (
         <>
-            <main className="flex min-h-[calc(100vh-10.5rem)] justify-center px-4 py-16 md:px-6">
+            <main className="flex min-h-[calc(100vh-168px)] justify-center px-4 py-16 md:px-6">
                 <div className="w-full max-w-[420px]">
                     <AuthPanel
                         title={ui('Sign up')}

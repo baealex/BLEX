@@ -36,7 +36,7 @@ const dayPickerClassNames = {
     chevron: 'h-4 w-4',
     month_grid: 'mt-3 w-full border-collapse',
     weekdays: 'border-b border-line-light',
-    weekday: 'h-8 text-center text-[11px] font-semibold text-content-hint',
+    weekday: 'h-8 text-center text-[0.6875rem] font-semibold text-content-hint',
     week: '',
     day: 'p-0 text-center align-middle',
     day_button:
@@ -156,7 +156,7 @@ const SchedulePicker = ({ value, onChange, allowClear = true }: SchedulePickerPr
                         side="bottom"
                         align="start"
                         sideOffset={8}
-                        className="z-[70] w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface-elevated p-4 shadow-2xl outline-none"
+                        className="z-[70] w-[min(352px,calc(100vw-32px))] rounded-2xl border border-line bg-surface-elevated p-4 shadow-2xl outline-none"
                     >
                         <DayPicker
                             mode="single"

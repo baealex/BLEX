@@ -7,7 +7,7 @@ const pageButton =
 
 export function NotFoundPage() {
     return (
-        <main className="min-h-[calc(100vh-10.5rem)]">
+        <main className="min-h-[calc(100vh-168px)]">
             <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-surface-page">
                 <div className="pointer-events-none absolute inset-0 overflow-hidden">
                     <div className="blex-float absolute -top-[20%] -left-[10%] h-[70%] w-[70%] rounded-full bg-line/30 blur-3xl" />

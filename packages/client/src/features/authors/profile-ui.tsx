@@ -33,7 +33,7 @@ export const authorTextLink =
     'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary';
 
 const quietSubscribe =
-    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98] sm:w-auto';
+    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[0.8125rem] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98] sm:w-auto';
 
 export function SubscriptionControl({
     username,
@@ -201,7 +201,7 @@ export function ProfileHeader({
                 <div className="relative mx-auto max-w-xl rounded-2xl bg-surface p-6 shadow-floating ring-1 ring-line/60 sm:px-8 sm:py-7">
                     <div className="flex items-start justify-between gap-4">
                         <img
-                            className={`size-[4.5rem] rounded-full object-cover ring-4 ring-surface sm:size-[4.75rem] ${avatarTransition}`}
+                            className={`size-[72px] rounded-full object-cover ring-4 ring-surface sm:size-[76px] ${avatarTransition}`}
                             src={avatar}
                             alt={username}
                         />
@@ -276,7 +276,7 @@ export function AuthorTabs({
     ];
     return (
         <nav
-            className="-mx-1 flex gap-5 overflow-x-auto bg-[linear-gradient(var(--color-line),var(--color-line))] bg-[length:calc(100%-0.5rem)_1px] bg-bottom bg-no-repeat [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="-mx-1 flex gap-5 overflow-x-auto bg-[linear-gradient(var(--color-line),var(--color-line))] bg-[length:calc(100%-8px)_1px] bg-bottom bg-no-repeat [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label={ui('Author menu')}
         >
             {tabs.map((tab) => (
@@ -284,11 +284,11 @@ export function AuthorTabs({
                     href={tab.href}
                     key={tab.key}
                     aria-current={active === tab.key ? 'page' : undefined}
-                    className={`relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-1 text-[15px] font-semibold transition-colors duration-150 focus-visible:-outline-offset-2 ${active === tab.key ? 'text-content after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-content' : 'text-content-secondary hover:text-content'}`}
+                    className={`relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-1 text-[0.9375rem] font-semibold transition-colors duration-150 focus-visible:-outline-offset-2 ${active === tab.key ? 'text-content after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-content' : 'text-content-secondary hover:text-content'}`}
                 >
                     {tab.label}
                     {tab.count !== undefined ? (
-                        <span className="text-[13px] font-medium tabular-nums text-content-secondary">
+                        <span className="text-[0.8125rem] font-medium tabular-nums text-content-secondary">
                             {String(tab.count)}
                         </span>
                     ) : null}

@@ -34,6 +34,10 @@ jobs:
         run: |
           pnpm check:comments
           node --test .github/scripts/check-comments.test.mjs
+      - name: Check style units in source
+        run: |
+          pnpm check:style-units
+          node --test .github/scripts/check-style-units.test.mjs
       - name: Check test changes
         if: github.event_name == 'pull_request'
         run: pnpm check:test-changes HEAD^1
@@ -52,6 +56,7 @@ jobs:
           pnpm type-check
           pnpm test:client
           pnpm build:client
+          pnpm check:style-units --built
           pnpm check:entry-budgets
       - name: Install the smoke test browser
         run: pnpm --filter @blex/client exec playwright install --with-deps --only-shell chromium

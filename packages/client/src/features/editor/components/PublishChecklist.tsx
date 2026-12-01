@@ -81,7 +81,7 @@ const PublishChecklist = ({ isOpen, result, isSubmitting, onClose, onConfirm }: 
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2">
                                         <span className="text-sm font-semibold">{item.label}</span>
-                                        <span className="rounded-md border border-line px-1.5 py-0.5 text-[10px] text-content-hint">
+                                        <span className="rounded-md border border-line px-1.5 py-0.5 text-[0.625rem] text-content-hint">
                                             {item.severity === 'required' ? (
                                                 <Trans id="editor.publish.required">Required</Trans>
                                             ) : (

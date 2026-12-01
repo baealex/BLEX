@@ -453,7 +453,7 @@ const SearchPage = ({ username }: SearchPageProps) => {
                                             message: `Remove “${{ query: recentSearch }}” from recent searches`
                                         })}
                                     >
-                                        <InlineIcon icon={X} className="text-[10px]" />
+                                        <InlineIcon icon={X} className="text-[0.625rem]" />
                                     </button>
                                 </div>
                             ))}

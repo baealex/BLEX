@@ -20,7 +20,7 @@ export function WorkLogMain({
 }) {
     return (
         <>
-            <main className="min-h-[calc(100vh-10.5rem)]">
+            <main className="min-h-[calc(100vh-168px)]">
                 <div className={className}>{children}</div>
             </main>
             <SiteFooter brand={data.brand} year={data.copyrightYear} />
@@ -52,7 +52,7 @@ export function Pager({ links, anchor }: { links: PagerView; anchor?: string }) 
 }
 
 export function WorkLogMedia({ media, label, lazy = false }: { media: MediaView; label: string; lazy?: boolean }) {
-    const className = 'block max-h-[34rem] w-full bg-surface-subtle object-contain';
+    const className = 'block max-h-[544px] w-full bg-surface-subtle object-contain';
     return media.video ? (
         <video src={media.url} controls playsInline preload="metadata" aria-label={label} className={className} />
     ) : (

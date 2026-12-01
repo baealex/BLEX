@@ -55,13 +55,13 @@ export function TelegramHint({ raised, onClose }: TelegramHintProps) {
         <div
             id="blex-subscription-telegram-hint-root"
             className="pointer-events-none fixed inset-x-0 z-40 flex justify-end px-4 sm:px-6"
-            style={{ bottom: `calc(${raised ? '7rem' : '1.5rem'} + env(safe-area-inset-bottom))` }}
+            style={{ bottom: `calc(${raised ? '112px' : '24px'} + env(safe-area-inset-bottom))` }}
         >
             <aside
                 role="status"
                 aria-live="polite"
                 aria-label={ui('Telegram connection reminder')}
-                className={`pointer-events-auto relative w-full max-w-[22rem] rounded-2xl border border-line bg-surface-elevated p-4 text-content shadow-floating animate-in fade-in-0 ${ENTRANCE_DURATION}`}
+                className={`pointer-events-auto relative w-full max-w-[352px] rounded-2xl border border-line bg-surface-elevated p-4 text-content shadow-floating animate-in fade-in-0 ${ENTRANCE_DURATION}`}
             >
                 <button
                     type="button"

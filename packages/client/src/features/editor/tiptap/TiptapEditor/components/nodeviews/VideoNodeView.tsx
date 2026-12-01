@@ -143,7 +143,7 @@ export const VideoNodeView = ({ node, selected, editor, getPos }: NodeViewProps)
                                 zIndex: 11,
                                 padding: '2px 8px',
                                 borderRadius: 4,
-                                fontSize: 11,
+                                fontSize: '0.6875rem',
                                 fontWeight: 600,
                                 background:
                                     playMode === 'gif' ? 'rgba(139, 92, 246, 0.85)' : 'rgba(59, 130, 246, 0.85)',
@@ -159,7 +159,7 @@ export const VideoNodeView = ({ node, selected, editor, getPos }: NodeViewProps)
                     <figcaption
                         style={{
                             marginTop: 8,
-                            fontSize: 14,
+                            fontSize: '0.875rem',
                             color: '#666',
                             textAlign: 'center'
                         }}

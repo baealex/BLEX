@@ -71,7 +71,7 @@ export function LoginPromptDialog({ action, next, onClose }: LoginPromptDialogPr
             id="blex-login-prompt"
             aria-labelledby="blex-login-prompt-title"
             aria-describedby="blex-login-prompt-description"
-            className="fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-8 text-center text-content shadow-xl backdrop:bg-black/50"
+            className="fixed inset-0 m-auto h-fit w-[calc(100%-32px)] max-w-sm rounded-2xl border border-line bg-surface p-8 text-center text-content shadow-xl backdrop:bg-black/50"
             onClose={onClose}
             onClick={(event) => {
                 if (event.target === event.currentTarget) event.currentTarget.close();

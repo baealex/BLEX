@@ -429,7 +429,7 @@ const PostRevisionDialog = ({
                                                                         message: 'Untitled'
                                                                     })}
                                                             </span>
-                                                            <span className="shrink-0 rounded-full bg-line-light px-2 py-0.5 text-[11px] font-medium text-content-secondary">
+                                                            <span className="shrink-0 rounded-full bg-line-light px-2 py-0.5 text-[0.6875rem] font-medium text-content-secondary">
                                                                 {changeTypeLabels[revision.changeType]}
                                                             </span>
                                                         </div>
@@ -440,7 +440,7 @@ const PostRevisionDialog = ({
                                                                     message: 'No content preview'
                                                                 })}
                                                         </p>
-                                                        <span className="mt-2 flex items-center gap-1 text-[11px] text-content-hint">
+                                                        <span className="mt-2 flex items-center gap-1 text-[0.6875rem] text-content-hint">
                                                             <Clock className="h-3 w-3" aria-hidden="true" />
                                                             {formatRevisionDate(revision.createdDate)}
                                                         </span>
@@ -547,7 +547,7 @@ const PostRevisionDialog = ({
                                             <h4 className="text-xs font-semibold uppercase tracking-wide text-content-hint">
                                                 <Trans id="editor.fields.content">Content</Trans>
                                             </h4>
-                                            <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-content">
+                                            <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-[2] text-content">
                                                 {selectedRevision.contentText ||
                                                     t({
                                                         id: 'editor.revisions.no_content',

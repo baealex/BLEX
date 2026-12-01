@@ -16,11 +16,11 @@ function NoticeSlideBody({ title, position }: { title: string; position: string 
             </div>
             <div className="min-w-0 flex-1">
                 <div className="mb-1.5 flex items-center gap-2">
-                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-content-hint">
+                    <span className="rounded-full px-2 py-0.5 text-[0.625rem] font-bold tracking-wider text-content-hint">
                         {ui('Site notice')}
                     </span>
                     {position ? (
-                        <span className="text-[10px] font-medium tabular-nums text-content-hint">{position}</span>
+                        <span className="text-[0.625rem] font-medium tabular-nums text-content-hint">{position}</span>
                     ) : null}
                 </div>
                 <h2 className="truncate text-base font-semibold leading-snug text-content">{title}</h2>
