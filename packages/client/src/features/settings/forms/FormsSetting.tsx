@@ -316,9 +316,16 @@ const FormsManagement = () => {
                                     message: 'Content'
                                 })}
                             </p>
-                            <div>
+                            <div
+                                className={`rounded-lg border bg-surface-elevated px-4 pt-2 pb-4 transition-all motion-interaction focus-within:ring-1 sm:px-6 ${
+                                    errors.content?.message
+                                        ? 'border-danger-line focus-within:border-danger focus-within:ring-danger'
+                                        : 'border-line focus-within:border-content-hint focus-within:ring-content-hint'
+                                }`}
+                            >
                                 <TiptapEditor
                                     key={editingForm?.id ?? 'new'}
+                                    height="240px"
                                     name="templateContent"
                                     content={getValues('content')}
                                     locale={i18n.locale}
