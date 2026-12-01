@@ -38,6 +38,7 @@ import {
   localDateTime,
   notFound,
   queryObject,
+  editableDescription,
   readableDescription,
 } from '../shared.js';
 
@@ -140,7 +141,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           if (viewer?.role !== 'EDITOR' || viewer.id !== post.authorId) return notFound(reply);
           const content = sanitizePostHtml(post.contentHtml);
           const tags = await postTags(db, post.id);
-          return done({ ...apiPostBase(post, content), tags });
+          return done({ ...apiPostBase(post, content), description: editableDescription(post.description), tags });
         }
         if (mode !== 'view' || (!postPublic(post) && viewer?.id !== post.authorId)) return notFound(reply);
         const tags = await postTags(db, post.id);
@@ -294,7 +295,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           textMd: sanitizePostHtml(post.contentHtml),
           rawContent: sanitizePostHtml(post.contentHtml),
           tags: tags.join(','),
-          description: readableDescription(post.description),
+          description: editableDescription(post.description),
           image: mediaUrl(post.image),
           coverLayout: post.coverLayout,
           coverImagePosition: post.coverImagePosition,
