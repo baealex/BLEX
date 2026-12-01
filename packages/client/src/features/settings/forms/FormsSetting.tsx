@@ -316,11 +316,7 @@ const FormsManagement = () => {
                                     message: 'Content'
                                 })}
                             </p>
-                            <div
-                                className={`rounded-lg border bg-surface-elevated px-4 py-3 ${
-                                    errors.content ? 'border-danger-line' : 'border-line'
-                                }`}
-                            >
+                            <div>
                                 <TiptapEditor
                                     key={editingForm?.id ?? 'new'}
                                     name="templateContent"
