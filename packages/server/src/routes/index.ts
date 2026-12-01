@@ -59,7 +59,7 @@ export async function registerRoutes(
   { db, siteUrl, auth, mediaRoot, currentUser }: RouteContext,
 ) {
   await registerDeveloperOpenApi(app);
-  registerApiMessages(app, db, { currentUser });
+  registerApiMessages(app);
   const routeOptions = {
     currentUser,
     validateCsrf: (request: FastifyRequest) => validCsrf(request, siteUrl),

@@ -7806,19 +7806,24 @@ msgid "settings.profile.update_success"
 msgstr "Profile updated."
 
 #. js-lingui-explicit-id
+#: src/features/settings/account/components/RegionalPreferencesSection.tsx:78
+msgid "settings.regional_preferences.browser_default"
+msgstr "Follow browser language"
+
+#. js-lingui-explicit-id
 #: src/features/settings/account/components/RegionalPreferencesSection.tsx:64
 msgid "settings.regional_preferences.language"
 msgstr "Language"
 
 #. js-lingui-explicit-id
+#: src/features/settings/account/components/RegionalPreferencesSection.tsx:86
+msgid "settings.regional_preferences.recommended_language"
+msgstr "{label} (site recommendation)"
+
+#. js-lingui-explicit-id
 #: src/features/settings/account/components/RegionalPreferencesSection.tsx:36
 msgid "settings.regional_preferences.save_failed"
 msgstr "Could not save your regional preferences."
-
-#. js-lingui-explicit-id
-#: src/features/settings/account/components/RegionalPreferencesSection.tsx:71
-msgid "settings.regional_preferences.site_default"
-msgstr "Site default ({defaultLanguageLabel})"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: preferences.defaultTimeZone

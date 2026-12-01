@@ -19,21 +19,16 @@ import {
 } from './fixtures/migrated-database.js';
 
 function configureLanguages(t: TestContext) {
-  for (const key of ['ENABLE_ENGLISH_UI', 'DEBUG', 'BLEX_DEFAULT_LANGUAGE']) {
-    const original = process.env[key];
-    t.after(() => {
-      if (original === undefined) delete process.env[key];
-      else process.env[key] = original;
-    });
-  }
-  process.env.ENABLE_ENGLISH_UI = 'TRUE';
-  process.env.DEBUG = 'FALSE';
+  const original = process.env.BLEX_DEFAULT_LANGUAGE;
+  t.after(() => {
+    if (original === undefined) delete process.env.BLEX_DEFAULT_LANGUAGE;
+    else process.env.BLEX_DEFAULT_LANGUAGE = original;
+  });
   process.env.BLEX_DEFAULT_LANGUAGE = 'en';
 }
 
-test('starts in Korean and honors an English preference without a feature flag', (t) => {
+test('offers every built-in language and falls back to Korean without a site recommendation', (t) => {
   configureLanguages(t);
-  delete process.env.ENABLE_ENGLISH_UI;
   delete process.env.BLEX_DEFAULT_LANGUAGE;
 
   assert.deepEqual(
@@ -44,28 +39,26 @@ test('starts in Korean and honors an English preference without a feature flag',
   assert.equal(resolveUiLocale('en'), 'en');
 });
 
-test('uses a supported user language before the site default and safely handles unavailable defaults', (t) => {
+test('prioritizes account, weighted browser preferences, and the site recommendation', (t) => {
   configureLanguages(t);
-  assert.equal(resolveUiLocale('ko'), 'ko');
-  assert.equal(resolveUiLocale(' EN_us '), 'en');
-  for (const language of [null, undefined, '', 'fr']) assert.equal(resolveUiLocale(language), 'en');
+  assert.equal(resolveUiLocale('ko', 'en-US'), 'ko');
+  assert.equal(resolveUiLocale(' EN_us ', 'ko-KR'), 'en');
+  for (const language of [null, undefined, '', 'fr']) {
+    assert.equal(resolveUiLocale(language, 'fr, en-US;q=0.5, ko-KR;q=0.8'), 'ko');
+  }
+  assert.equal(resolveUiLocale(null, 'ko;q=0, en;q=0.5'), 'en');
+  assert.equal(resolveUiLocale(null, 'ko;q=invalid, fr, *;q=0.8'), 'en');
+  assert.equal(resolveUiLocale(null, 'ko;q=1.9, fr'), 'en');
+  assert.equal(resolveUiLocale(null, 'ko;q=0.5, en;q=0.5'), 'ko');
 
   process.env.BLEX_DEFAULT_LANGUAGE = 'fr';
   assert.equal(defaultUiLocale(), 'ko');
   assert.equal(resolveUiLocale('en'), 'en');
   delete process.env.BLEX_DEFAULT_LANGUAGE;
   assert.equal(defaultUiLocale(), 'ko');
-
-  process.env.BLEX_DEFAULT_LANGUAGE = 'en';
-  process.env.ENABLE_ENGLISH_UI = 'FALSE';
-  assert.equal(resolveUiLocale('en'), 'ko');
-  assert.equal(defaultUiLocale(), 'ko');
-  process.env.DEBUG = 'TRUE';
-  assert.equal(resolveUiLocale('en'), 'en');
-  assert.equal(defaultUiLocale(), 'en');
 });
 
-test('new accounts inherit the site default unless a supported language was explicitly chosen', (t) => {
+test('new accounts follow the browser unless a legacy cookie has an explicit language', (t) => {
   configureLanguages(t);
   const request = { cookies: {}, headers: { 'accept-language': 'ko-KR' } } as FastifyRequest;
   assert.deepEqual(signupRegion(request, 'Asia/Seoul'), { language: '', timeZone: 'Asia/Seoul' });
@@ -77,7 +70,7 @@ test('new accounts inherit the site default unless a supported language was expl
   assert.equal(signupRegion(request, '').language, '');
 });
 
-test('keeps web screens, API messages, notifications, and Telegram on the same language priority', async (t) => {
+test('uses browser preferences for requests and the site recommendation for background delivery', async (t) => {
   configureLanguages(t);
   const fixture = await createMigratedDatabase();
   const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
@@ -125,84 +118,77 @@ test('keeps web screens, API messages, notifications, and Telegram on the same l
   const headers = signIn(fixture.db, 1);
 
   for (const scenario of [
-    { user: 'ko', system: 'en', expected: 'ko' },
-    { user: 'en', system: 'ko', expected: 'en' },
-    { user: 'EN_us', system: 'ko', expected: 'en' },
-    { user: null, system: 'en', expected: 'en' },
-    { user: '', system: 'en', expected: 'en' },
-    { user: 'fr', system: 'en', expected: 'en' },
-    { user: undefined, system: 'en', expected: 'en' },
-    { user: 'en', system: 'en', expected: 'ko', disabled: true },
-    { user: 'en', system: 'en', expected: 'en', disabled: true, debug: true },
+    { user: 'ko', site: 'en', browser: 'en-US', expected: 'ko', delivery: 'ko' },
+    { user: 'EN_us', site: 'ko', browser: 'ko-KR', expected: 'en', delivery: 'en' },
+    { user: null, site: 'en', browser: 'ko-KR', expected: 'ko', delivery: 'en' },
+    { user: '', site: 'ko', browser: 'ja,en-US;q=0.8', expected: 'en', delivery: 'ko' },
+    { user: undefined, site: 'en', browser: 'fr', expected: 'en', delivery: 'en' },
   ]) {
-    await t.test(
-      `user=${scenario.user}, site=${scenario.system}, disabled=${Boolean(scenario.disabled)}, debug=${Boolean(scenario.debug)}`,
-      async () => {
-        process.env.BLEX_DEFAULT_LANGUAGE = scenario.system;
-        process.env.ENABLE_ENGLISH_UI = scenario.disabled ? 'FALSE' : 'TRUE';
-        process.env.DEBUG = scenario.debug ? 'TRUE' : 'FALSE';
-        if (scenario.user === undefined) await db.userPreference.deleteMany({ where: { userId: 1 } });
-        else
-          await db.userPreference.upsert({
-            where: { userId: 1 },
-            create: { userId: 1, language: scenario.user },
-            update: { language: scenario.user },
-          });
-        const browser = scenario.expected === 'ko' ? 'en-US' : 'ko-KR';
-        const requestHeaders = { ...headers, 'accept-language': browser };
-        const screen = await app.inject({ url: '/settings/account', headers: requestHeaders });
-        assert.equal(screen.statusCode, 200, screen.body);
-        assert.equal(screen.headers['content-language'], scenario.expected);
-        assert.match(screen.body, new RegExp(`<html lang="${scenario.expected}"`));
-
-        const missingSeries = await app.inject({ url: '/v1/series/999', headers: requestHeaders });
-        assert.equal(
-          missingSeries.json().errorMessage,
-          scenario.expected === 'en' ? 'Series not found.' : '시리즈를 찾을 수 없습니다.',
-        );
-        const account = await app.inject({ url: '/v1/setting/account', headers: requestHeaders });
-        if (scenario.user === 'EN_us') assert.equal(account.json().body.regionalPreferences.language, 'en');
-        assert.equal(
-          account.json().body.regionalPreferences.defaultLanguage,
-          scenario.disabled && !scenario.debug ? 'ko' : scenario.system,
-        );
-
-        const inbox = await app.inject({ url: '/v1/setting/notify', headers: requestHeaders });
-        const expectedText =
-          scenario.expected === 'en'
-            ? '@author published a new post: "Original 사용자 글".'
-            : '@author님이 새 글을 발행했습니다: "Original 사용자 글"';
-        assert.equal(inbox.json().body.notify[0].content, expectedText);
-        await db.notificationDelivery.create({ data: { notificationId: 1, availableAt: new Date(0) } });
-        let sentText = '';
-        await deliverTelegramNotification(
-          db,
-          testSiteUrl,
-          testCipherKey,
-          async (_url, init) => {
-            sentText = JSON.parse(String(init?.body)).text;
-            return Response.json({ ok: true });
-          },
-          new AbortController().signal,
-        );
-        assert.equal(sentText, `${new URL('/@author/original', testSiteUrl).href}\n${expectedText}`);
-
-        const missingPost = await app.inject({
-          url: '/api/developer/v1/posts/999',
-          headers: { authorization: `Bearer ${token}`, 'accept-language': browser },
+    await t.test(`user=${scenario.user}, browser=${scenario.browser}, site=${scenario.site}`, async () => {
+      process.env.BLEX_DEFAULT_LANGUAGE = scenario.site;
+      if (scenario.user === undefined) await db.userPreference.deleteMany({ where: { userId: 1 } });
+      else
+        await db.userPreference.upsert({
+          where: { userId: 1 },
+          create: { userId: 1, language: scenario.user },
+          update: { language: scenario.user },
         });
-        assert.equal(missingPost.statusCode, 404, missingPost.body);
-        assert.equal(
-          missingPost.json().error.message,
-          scenario.expected === 'en' ? 'Post not found.' : '포스트를 찾을 수 없습니다.',
-        );
-      },
-    );
+      const browser = scenario.browser;
+      const requestHeaders = { ...headers, 'accept-language': browser };
+      const screen = await app.inject({ url: '/settings/account', headers: requestHeaders });
+      assert.equal(screen.statusCode, 200, screen.body);
+      assert.equal(screen.headers['content-language'], scenario.expected);
+      assert.match(screen.body, new RegExp(`<html lang="${scenario.expected}"`));
+      assert.match(String(screen.headers.vary), /Accept-Language/i);
+
+      const missingSeries = await app.inject({ url: '/v1/series/999', headers: requestHeaders });
+      assert.equal(
+        missingSeries.json().errorMessage,
+        scenario.expected === 'en' ? 'Series not found.' : '시리즈를 찾을 수 없습니다.',
+      );
+      const account = await app.inject({ url: '/v1/setting/account', headers: requestHeaders });
+      if (scenario.user === 'EN_us') assert.equal(account.json().body.regionalPreferences.language, 'en');
+      assert.equal(account.json().body.regionalPreferences.defaultLanguage, scenario.site);
+
+      const inbox = await app.inject({ url: '/v1/setting/notify', headers: requestHeaders });
+      const expectedText =
+        scenario.expected === 'en'
+          ? '@author published a new post: "Original 사용자 글".'
+          : '@author님이 새 글을 발행했습니다: "Original 사용자 글"';
+      assert.equal(inbox.json().body.notify[0].content, expectedText);
+      await db.notificationDelivery.create({ data: { notificationId: 1, availableAt: new Date(0) } });
+      let sentText = '';
+      await deliverTelegramNotification(
+        db,
+        testSiteUrl,
+        testCipherKey,
+        async (_url, init) => {
+          sentText = JSON.parse(String(init?.body)).text;
+          return Response.json({ ok: true });
+        },
+        new AbortController().signal,
+      );
+      const deliveryText =
+        scenario.delivery === 'en'
+          ? '@author published a new post: "Original 사용자 글".'
+          : '@author님이 새 글을 발행했습니다: "Original 사용자 글"';
+      assert.equal(sentText, `${new URL('/@author/original', testSiteUrl).href}\n${deliveryText}`);
+
+      const missingPost = await app.inject({
+        url: '/api/developer/v1/posts/999',
+        headers: { authorization: `Bearer ${token}`, 'accept-language': browser },
+      });
+      assert.equal(missingPost.statusCode, 404, missingPost.body);
+      assert.equal(
+        missingPost.json().error.message,
+        scenario.expected === 'en' ? 'Post not found.' : '포스트를 찾을 수 없습니다.',
+      );
+    });
   }
 
   process.env.BLEX_DEFAULT_LANGUAGE = 'en';
-  process.env.ENABLE_ENGLISH_UI = 'TRUE';
   const anonymous = await app.inject({ url: '/search', headers: { 'accept-language': 'ko-KR' } });
-  assert.equal(anonymous.headers['content-language'], 'en');
-  assert.match(anonymous.body, /<html lang="en"/);
+  assert.equal(anonymous.headers['content-language'], 'ko');
+  assert.match(anonymous.body, /<html lang="ko"/);
+  assert.match(String(anonymous.headers.vary), /Cookie.*Accept-Language/i);
 });

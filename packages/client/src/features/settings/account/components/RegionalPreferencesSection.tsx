@@ -19,12 +19,8 @@ const RegionalPreferencesSection = ({ preferences }: RegionalPreferencesSectionP
     const [timeZone, setTimeZone] = useState(preferences.timeZone);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState('');
-    const defaultLanguageLabel =
-        preferences.languages.find(({ code }) => code === preferences.defaultLanguage)?.label ||
-        preferences.defaultLanguage;
     const languageLabel = t({ id: 'settings.regional_preferences.language', message: 'Language' });
-    const canChooseLanguage = preferences.languages.length > 1;
-    const languageChanged = canChooseLanguage && language !== (preferences.language ?? '');
+    const languageChanged = language !== (preferences.language ?? '');
 
     const save = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -69,33 +65,33 @@ const RegionalPreferencesSection = ({ preferences }: RegionalPreferencesSectionP
             <form onSubmit={save}>
                 <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
                     <div className="min-w-0 text-sm font-medium text-content-secondary">
-                        {canChooseLanguage ? (
-                            <>
-                                <label htmlFor={languageId}>{languageLabel}</label>
-                                <Select
-                                    id={languageId}
-                                    className="mt-2 min-h-12"
-                                    disabled={isSaving}
-                                    value={language}
-                                    onValueChange={setLanguage}
-                                    items={[
-                                        {
-                                            value: '',
-                                            label: t({
-                                                id: 'settings.regional_preferences.site_default',
-                                                message: `Site default (${defaultLanguageLabel})`
-                                            })
-                                        },
-                                        ...preferences.languages.map(({ code, label }) => ({ value: code, label }))
-                                    ]}
-                                />
-                            </>
-                        ) : (
-                            <>
-                                <p>{languageLabel}</p>
-                                <p className="mt-2 flex min-h-12 items-center text-content">{defaultLanguageLabel}</p>
-                            </>
-                        )}
+                        <label htmlFor={languageId}>{languageLabel}</label>
+                        <Select
+                            id={languageId}
+                            className="mt-2 min-h-12"
+                            disabled={isSaving}
+                            value={language}
+                            onValueChange={setLanguage}
+                            items={[
+                                {
+                                    value: '',
+                                    label: t({
+                                        id: 'settings.regional_preferences.browser_default',
+                                        message: 'Follow browser language'
+                                    })
+                                },
+                                ...preferences.languages.map(({ code, label }) => ({
+                                    value: code,
+                                    label:
+                                        code === preferences.defaultLanguage
+                                            ? t({
+                                                  id: 'settings.regional_preferences.recommended_language',
+                                                  message: `${label} (site recommendation)`
+                                              })
+                                            : label
+                                }))
+                            ]}
+                        />
                     </div>
                     <label className="min-w-0 text-sm font-medium text-content-secondary">
                         <Trans id="settings.regional_preferences.time_zone">Time zone</Trans>

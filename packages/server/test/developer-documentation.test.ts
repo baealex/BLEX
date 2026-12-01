@@ -324,36 +324,29 @@ test('uses one locale for documentation, OpenAPI, and API errors without transla
   }
 });
 
-test('follows the shared saved-language and site-default policy instead of browser headers', async (t) => {
-  englishUi(t);
+test('prefers the saved locale, then the request language, then the site recommendation', async (t) => {
   const previousDefault = process.env.BLEX_DEFAULT_LANGUAGE;
-  const previousDebug = process.env.DEBUG;
   t.after(() => {
     if (previousDefault === undefined) delete process.env.BLEX_DEFAULT_LANGUAGE;
     else process.env.BLEX_DEFAULT_LANGUAGE = previousDefault;
-    if (previousDebug === undefined) delete process.env.DEBUG;
-    else process.env.DEBUG = previousDebug;
   });
-  process.env.DEBUG = 'FALSE';
   const fixture = await documentationApp();
   try {
     insertRow(fixture.db, 'UserPreference', { userId: 1, language: 'en' });
-    for (const [enabled, site, saved, expected] of [
-      ['TRUE', 'ko', 'en', 'en'],
-      ['TRUE', 'en', 'ko', 'ko'],
-      ['TRUE', 'en', '', 'en'],
-      ['TRUE', 'ko', null, 'ko'],
-      ['FALSE', 'en', 'en', 'ko'],
-      ['TRUE', 'fr', '', 'ko'],
+    for (const [site, saved, browser, expected] of [
+      ['ko', 'en', 'ko-KR', 'en'],
+      ['en', 'ko', 'en-US', 'ko'],
+      ['en', '', 'ko-KR', 'ko'],
+      ['ko', null, 'en-US', 'en'],
+      ['fr', '', 'es', 'ko'],
     ] as const) {
-      process.env.ENABLE_ENGLISH_UI = enabled;
       process.env.BLEX_DEFAULT_LANGUAGE = site;
       fixture.db.prepare('UPDATE UserPreference SET language = ? WHERE userId = 1').run(saved);
       const response = await fixture.app.inject({
         url: `${root}/openapi.json`,
         headers: {
           ...fixture.editor,
-          'accept-language': expected === 'en' ? 'ko' : 'en',
+          'accept-language': browser,
           cookie: `${fixture.editor.cookie}; django_language=${expected === 'en' ? 'ko' : 'en'}`,
         },
       });

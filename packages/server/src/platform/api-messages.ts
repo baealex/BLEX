@@ -1,7 +1,6 @@
-import type { PrismaClient } from '@prisma/client';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { readFileSync } from 'node:fs';
-import { resolveUiLocale } from './locale.js';
+import { requestLocale } from './request-locale.js';
 
 const koreanMessages = JSON.parse(
   readFileSync(new URL('../../../data/api-messages.ko.json', import.meta.url), 'utf8'),
@@ -10,23 +9,7 @@ const loginMessages = new Set(['', 'Login required.', 'Log in to continue.']);
 const silentLoginPaths =
   /^\/v1\/(?:setting\/(?!trash-posts)|subscriptions|global-(?:banners|notices)|admin\/|site-settings|login-settings|integration-settings|static-pages|utilities)/;
 
-async function prefersEnglish(
-  request: FastifyRequest,
-  db: PrismaClient,
-  currentUser: ApiMessageOptions['currentUser'],
-) {
-  const user = await currentUser(request);
-  const config = user
-    ? await db.userPreference.findUnique({ where: { userId: user.id }, select: { language: true } })
-    : null;
-  return resolveUiLocale(config?.language) === 'en';
-}
-
-export interface ApiMessageOptions {
-  currentUser(request: FastifyRequest): Promise<{ id: number } | null>;
-}
-
-export function registerApiMessages(app: FastifyInstance, db: PrismaClient, options: ApiMessageOptions) {
+export function registerApiMessages(app: FastifyInstance) {
   app.addHook('preSerialization', async (request, _reply, payload) => {
     if (!request.url.startsWith('/v1/') || payload === null || typeof payload !== 'object' || Array.isArray(payload))
       return payload;
@@ -40,7 +23,7 @@ export function registerApiMessages(app: FastifyInstance, db: PrismaClient, opti
       status === 'ERROR' &&
       typeof response.errorMessage === 'string' &&
       koreanMessages[response.errorMessage] &&
-      !(await prefersEnglish(request, db, options.currentUser))
+      requestLocale() === 'ko'
     ) {
       response.errorMessage = koreanMessages[response.errorMessage];
     }
@@ -49,7 +32,7 @@ export function registerApiMessages(app: FastifyInstance, db: PrismaClient, opti
       status === 'DONE' &&
       typeof result?.message === 'string' &&
       koreanMessages[result.message] &&
-      !(await prefersEnglish(request, db, options.currentUser))
+      requestLocale() === 'ko'
     ) {
       response.body = { ...result, message: koreanMessages[result.message] };
     }
