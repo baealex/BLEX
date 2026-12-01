@@ -196,7 +196,7 @@ export function createDetailData(props: WorkLogDetailProps): WorkLogDetailData {
         shareError: props.shareError ?? '',
         timeline: props.timeline.map((entry) => ({
             id: entry.id,
-            date: dateView(entry.createdAt),
+            date: { iso: entry.createdAt, text: koreanDateTime(entry.createdAt) },
             media: mediaView(entry, props.mediaUrl)
         })),
         selector: props.selector.map(({ id }) => ({ id, checked: props.selectedIds.includes(id) })),
