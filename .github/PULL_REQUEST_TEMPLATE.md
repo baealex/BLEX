@@ -19,6 +19,19 @@
 ### Expected result
 - 
 
+### Test coverage
+
+For behavior changes or test changes, use the review criteria in `docs/TESTING_GUIDE.md`.
+
+- Name the regression or behavior, its observable outcome, and the test or manual check that covers it.
+
+### Browser test evidence
+
+- **Scenario and outcome**
+- **Test layer**
+- **Broken behavior check**
+- **Passing check**
+
 ## ✅ Checklist
 - [ ] Lint completed
 - [ ] Type-check completed

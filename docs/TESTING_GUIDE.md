@@ -2,6 +2,34 @@
 
 Test behavior that can break: persistence, permissions, visibility, state transitions, and error handling. Test through HTTP routes using a temporary SQLite database where possible. Mock external network services rather than internal business logic.
 
+## Review test coverage
+
+1. Name the regression and its observable consequence. Identify the assertion that would fail when the behavior breaks.
+2. Check existing coverage of that failure. Extend a nearby test when it can cover the new case. Use existing coverage for refactors that preserve the contract.
+3. Choose the smallest test layer that can reproduce the failure and observe its consequence.
+
+| Layer | What it should prove | BLEX example |
+| --- | --- | --- |
+| Unit | An input, transformation, or state transition has the expected result | Setting a theme writes the correct cookie scope, lifetime, and security attributes |
+| API or integration | A request enforces a contract or leaves the correct state in SQLite | A request from another account cannot read or modify a private post |
+| Browser | An outcome depends on real browser behavior or a critical journey across the client and server | Text typed while an autosave is pending is still there after reloading the editor |
+
+Keep browser checks focused on outcomes such as visible content, keyboard focus, navigation, and data recovered on reload. For a browser test about persistence or authorization, use the real local server and database. Use an intercepted response when a specific delay or failure is part of the scenario, and wait for an observable event or state.
+
+For new or expanded browser scenarios, show which assertion fails against the known broken version or after temporarily reintroducing the fault in a local copy. Keep the test and its fixtures the same across both runs. Record that result and the passing result in the PR. For a case that is impractical to reproduce, state the limitation and describe the evidence available. A startup or fixture failure does not demonstrate a regression in the feature.
+
+The required application check rejects browser test changes when the PR's **Browser test evidence** section has unfilled fields. Describe the observable outcome, why it needs a browser, the assertion that fails on broken behavior, and the passing check. For removals, identify the retained coverage or the retired requirement. Editing the PR description reruns the check.
+
+`pnpm check:test-changes` checks local changes for added `waitForTimeout()` calls in browser tests. Pass a Git base such as `pnpm check:test-changes origin/main` to include branch commits. Wait for an observable state or response. `pnpm lint` rejects focused and skipped tests in the test suites.
+
+When reviewing existing tests, classify each scenario by the failure it catches:
+
+- **Keep** when it catches a meaningful failure without duplicating another test at the same boundary.
+- **Narrow or move** when a smaller scenario or a lower layer can detect the same failure. Keep any browser assertion that still proves a distinct user-visible outcome.
+- **Merge or remove** when a retained test already fails for the same regression, or the tested requirement was retired. Name the retained test or the retired requirement in the review.
+
+Keep the browser check that a theme preference survives navigation and reload. The unit test owns the exact cookie attributes. [Browser theme check](../packages/client/scripts/browser-smoke.mjs), [theme cookie unit test](../packages/client/test/themeCookie.test.mjs).
+
 ## Server tests
 
 The suite lives in `packages/server/test/` and uses Node's test runner, Fastify `app.inject`, and SQLite fixtures.

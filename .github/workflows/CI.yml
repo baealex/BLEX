@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, reopened, synchronize, edited]
   workflow_dispatch:
   workflow_call:
 
@@ -20,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v6
         with:
           node-version: '24.22.1'
@@ -31,6 +34,11 @@ jobs:
         run: |
           pnpm check:comments
           node --test .github/scripts/check-comments.test.mjs
+      - name: Check test changes
+        if: github.event_name == 'pull_request'
+        run: pnpm check:test-changes HEAD^1
+      - name: Test the test change gate
+        run: node --test .github/scripts/check-test-changes.test.mjs
       - run: pnpm audit --prod --audit-level=high
       - run: pnpm test
       - name: Validate Prisma schema

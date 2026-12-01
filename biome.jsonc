@@ -73,6 +73,10 @@
   },
   "overrides": [
     {
+      "includes": ["packages/**/test/**", "packages/client/scripts/*smoke*.mjs", ".github/scripts/*.test.mjs"],
+      "linter": { "rules": { "suspicious": { "noFocusedTests": "error", "noSkippedTests": "error" } } }
+    },
+    {
       "includes": ["packages/client/src/appearance/quick-search.tsx"],
       "linter": { "rules": { "correctness": { "useExhaustiveDependencies": "off" } } }
     },
