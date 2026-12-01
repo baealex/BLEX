@@ -6,6 +6,7 @@ import { formInput } from '../../platform/csrf.js';
 import { markdownToHtml } from './authoring/markdown.js';
 import { isoLocalMillis } from '../../platform/date-format.js';
 import { sanitizePostHtml } from './post-html.js';
+import { plainText } from './services/post-content.js';
 import { done, failure } from '../../platform/response.js';
 
 interface FormViewer {
@@ -25,6 +26,7 @@ interface FormOptions {
 
 const bodyLimit = 1024 * 1024;
 const titleLimit = 50;
+const previewLimit = 120;
 
 type TemplateFormat = 'markdown' | 'html';
 
@@ -42,6 +44,16 @@ function hasTemplateContent(html: string): boolean {
 
 function templateHtml(template: { content: string; contentFormat: string }): string {
   return template.contentFormat === 'html' ? sanitizePostHtml(template.content) : markdownToHtml(template.content);
+}
+
+function templatePreview(template: { content: string; contentFormat: string }): string {
+  const characters = Array.from(plainText(templateHtml(template)));
+  return characters.length > previewLimit
+    ? `${characters
+        .slice(0, previewLimit - 1)
+        .join('')
+        .trimEnd()}…`
+    : characters.join('');
 }
 
 function readFormFields(input: Record<string, unknown>, partial: boolean): FormFields | string {
@@ -95,15 +107,16 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
         db.formTemplate.findMany({
           where: { userId: editor.id },
           orderBy: { id: 'asc' },
-          select: { id: true, title: true, createdAt: true },
+          select: { id: true, title: true, content: true, contentFormat: true, createdAt: true },
         });
       if (request.method === 'GET') {
         if (selected) return done({ id: selected.id, title: selected.title, content: templateHtml(selected) });
         return done({
-          forms: (await forms()).map(({ id, title, createdAt }) => ({
-            id,
-            title,
-            createdDate: isoLocalMillis(createdAt),
+          forms: (await forms()).map((form) => ({
+            id: form.id,
+            title: form.title,
+            preview: templatePreview(form),
+            createdDate: isoLocalMillis(form.createdAt),
           })),
         });
       }

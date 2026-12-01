@@ -3,6 +3,7 @@ import { http, type Response } from '../http.module';
 export interface Form {
     id: number;
     title: string;
+    preview: string;
     createdDate: string;
 }
 

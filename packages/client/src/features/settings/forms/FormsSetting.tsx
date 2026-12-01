@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { toast } from '~/utils/toast';
 import { useSuspenseQuery } from '@tanstack/react-query';
@@ -260,6 +260,129 @@ const FormsManagement = () => {
         </SettingsHeaderAction>
     );
 
+    const editorCard = showForm ? (
+        <form
+            className="bg-surface-subtle border border-line rounded-2xl p-6 animate-in fade-in-0 slide-in-from-top-2 motion-interaction"
+            onSubmit={handleSubmit(onSubmit)}
+        >
+            <h3 className="text-base font-semibold text-content mb-4">
+                {editingForm
+                    ? t({
+                          id: 'settings.forms.editor.edit_title',
+                          message: 'Edit form'
+                      })
+                    : t({
+                          id: 'settings.forms.editor.add_title',
+                          message: 'Add form'
+                      })}
+            </h3>
+            <div className="space-y-4">
+                <Input
+                    density="compact"
+                    label={t({
+                        id: 'settings.forms.fields.title',
+                        message: 'Title'
+                    })}
+                    type="text"
+                    placeholder={t({
+                        id: 'settings.forms.fields.title_placeholder',
+                        message: 'Enter a form title'
+                    })}
+                    error={errors.title?.message}
+                    {...register('title')}
+                />
+
+                <div>
+                    <p className="mb-1.5 ml-1 text-sm font-medium text-content-secondary">
+                        {t({
+                            id: 'settings.forms.fields.content',
+                            message: 'Content'
+                        })}
+                    </p>
+                    <div
+                        className={`rounded-lg border bg-surface-elevated px-4 pt-2 pb-4 transition-all motion-interaction focus-within:ring-1 sm:px-6 ${
+                            errors.content?.message
+                                ? 'border-danger-line focus-within:border-danger focus-within:ring-danger'
+                                : 'border-line focus-within:border-content-hint focus-within:ring-content-hint'
+                        }`}
+                    >
+                        <TiptapEditor
+                            key={editingForm?.id ?? 'new'}
+                            height="240px"
+                            name="templateContent"
+                            content={getValues('content')}
+                            locale={i18n.locale}
+                            ariaLabel={t({
+                                id: 'settings.forms.fields.content',
+                                message: 'Content'
+                            })}
+                            placeholder={t({
+                                id: 'settings.forms.fields.content_placeholder',
+                                message: 'Write the content to reuse'
+                            })}
+                            onChange={(html) =>
+                                setValue('content', html, { shouldDirty: true, shouldValidate: isSubmitted })
+                            }
+                            onImageUpload={handleEditorImageUpload}
+                            onImageUploadError={(errorMessage) => toast.error(errorMessage)}
+                            showTemplates={false}
+                        />
+                    </div>
+                    {errors.content?.message && (
+                        <p role="alert" className="mt-1.5 ml-1 flex items-center gap-1.5 text-sm text-danger">
+                            <AlertCircle aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                            {errors.content.message}
+                        </p>
+                    )}
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                    <Button
+                        density="compact"
+                        type="button"
+                        variant="ghost"
+                        size="md"
+                        className="min-h-11! [@media(pointer:fine)]:min-h-10!"
+                        onClick={closeForm}
+                        disabled={isSubmitting}
+                    >
+                        <Trans id="common.cancel">Cancel</Trans>
+                    </Button>
+                    <div className="flex items-center gap-3">
+                        <Button
+                            density="compact"
+                            type="submit"
+                            variant="primary"
+                            size="md"
+                            className="min-h-11! [@media(pointer:fine)]:min-h-10!"
+                            isLoading={isSubmitting}
+                        >
+                            {isSubmitting
+                                ? editingForm
+                                    ? t({
+                                          id: 'settings.forms.update.updating',
+                                          message: 'Updating...'
+                                      })
+                                    : t({
+                                          id: 'settings.forms.create.creating',
+                                          message: 'Creating...'
+                                      })
+                                : editingForm
+                                  ? t({
+                                        id: 'settings.forms.update.action',
+                                        message: 'Update form'
+                                    })
+                                  : t({
+                                        id: 'settings.forms.create.action',
+                                        message: 'Create form'
+                                    })}
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    ) : null;
+
     return (
         <div>
             <SettingsHeader
@@ -277,173 +400,60 @@ const FormsManagement = () => {
                 action={forms.length > 0 ? createAction : undefined}
             />
 
-            {showForm && (
-                <form
-                    className="mb-6 bg-surface-subtle border border-line rounded-2xl p-6 animate-in fade-in-0 slide-in-from-top-2 motion-interaction"
-                    onSubmit={handleSubmit(onSubmit)}
-                >
-                    <h3 className="text-base font-semibold text-content mb-4">
-                        {editingForm
-                            ? t({
-                                  id: 'settings.forms.editor.edit_title',
-                                  message: 'Edit form'
-                              })
-                            : t({
-                                  id: 'settings.forms.editor.add_title',
-                                  message: 'Add form'
-                              })}
-                    </h3>
-                    <div className="space-y-4">
-                        <Input
-                            density="compact"
-                            label={t({
-                                id: 'settings.forms.fields.title',
-                                message: 'Title'
-                            })}
-                            type="text"
-                            placeholder={t({
-                                id: 'settings.forms.fields.title_placeholder',
-                                message: 'Enter a form title'
-                            })}
-                            error={errors.title?.message}
-                            {...register('title')}
-                        />
-
-                        <div>
-                            <p className="mb-1.5 ml-1 text-sm font-medium text-content-secondary">
-                                {t({
-                                    id: 'settings.forms.fields.content',
-                                    message: 'Content'
-                                })}
-                            </p>
-                            <div
-                                className={`rounded-lg border bg-surface-elevated px-4 pt-2 pb-4 transition-all motion-interaction focus-within:ring-1 sm:px-6 ${
-                                    errors.content?.message
-                                        ? 'border-danger-line focus-within:border-danger focus-within:ring-danger'
-                                        : 'border-line focus-within:border-content-hint focus-within:ring-content-hint'
-                                }`}
-                            >
-                                <TiptapEditor
-                                    key={editingForm?.id ?? 'new'}
-                                    height="240px"
-                                    name="templateContent"
-                                    content={getValues('content')}
-                                    locale={i18n.locale}
-                                    ariaLabel={t({
-                                        id: 'settings.forms.fields.content',
-                                        message: 'Content'
-                                    })}
-                                    placeholder={t({
-                                        id: 'settings.forms.fields.content_placeholder',
-                                        message: 'Write the content to reuse'
-                                    })}
-                                    onChange={(html) =>
-                                        setValue('content', html, { shouldDirty: true, shouldValidate: isSubmitted })
-                                    }
-                                    onImageUpload={handleEditorImageUpload}
-                                    onImageUploadError={(errorMessage) => toast.error(errorMessage)}
-                                    showTemplates={false}
-                                />
-                            </div>
-                            {errors.content?.message && (
-                                <p role="alert" className="mt-1.5 ml-1 flex items-center gap-1.5 text-sm text-danger">
-                                    <AlertCircle aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                                    {errors.content.message}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3">
-                            <Button
-                                density="compact"
-                                type="button"
-                                variant="ghost"
-                                size="md"
-                                className="min-h-11! [@media(pointer:fine)]:min-h-10!"
-                                onClick={closeForm}
-                                disabled={isSubmitting}
-                            >
-                                <Trans id="common.cancel">Cancel</Trans>
-                            </Button>
-                            <div className="flex items-center gap-3">
-                                <Button
-                                    density="compact"
-                                    type="submit"
-                                    variant="primary"
-                                    size="md"
-                                    className="min-h-11! [@media(pointer:fine)]:min-h-10!"
-                                    isLoading={isSubmitting}
-                                >
-                                    {isSubmitting
-                                        ? editingForm
-                                            ? t({
-                                                  id: 'settings.forms.update.updating',
-                                                  message: 'Updating...'
-                                              })
-                                            : t({
-                                                  id: 'settings.forms.create.creating',
-                                                  message: 'Creating...'
-                                              })
-                                        : editingForm
-                                          ? t({
-                                                id: 'settings.forms.update.action',
-                                                message: 'Update form'
-                                            })
-                                          : t({
-                                                id: 'settings.forms.create.action',
-                                                message: 'Create form'
-                                            })}
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            )}
+            {showForm && !editingForm && <div className="mb-6">{editorCard}</div>}
 
             {forms.length > 0 ? (
                 <div className="space-y-3">
-                    {forms.map((form) => (
-                        <SettingsListItem
-                            key={form.id}
-                            left={
-                                <div className={getSettingsIconClass('default')}>
-                                    <FileText aria-hidden className="h-4 w-4" />
-                                </div>
-                            }
-                            actions={
-                                <Dropdown
-                                    density="compact"
-                                    triggerAriaLabel={i18n._({
-                                        id: 'settings.forms.open_menu',
-                                        message: 'Open form menu: {title}',
-                                        values: { title: form.title }
-                                    })}
-                                    triggerClassName="min-h-11 min-w-11 [@media(pointer:fine)]:min-h-9 [@media(pointer:fine)]:min-w-9"
-                                    items={[
-                                        {
-                                            label: t({
-                                                id: 'common.edit',
-                                                message: 'Edit'
-                                            }),
-                                            icon: <Pencil aria-hidden className="h-4 w-4" />,
-                                            onClick: () => handleEditForm(form.id)
-                                        },
-                                        {
-                                            label: t({
-                                                id: 'common.delete',
-                                                message: 'Delete'
-                                            }),
-                                            icon: <Trash2 aria-hidden className="h-4 w-4" />,
-                                            onClick: () => handleDeleteForm(form),
-                                            variant: 'danger'
-                                        }
-                                    ]}
-                                />
-                            }
-                        >
-                            <h3 className={SETTINGS_LIST_TITLE}>{form.title}</h3>
-                        </SettingsListItem>
-                    ))}
+                    {forms.map((form) =>
+                        editingForm?.id === form.id ? (
+                            <Fragment key={form.id}>{editorCard}</Fragment>
+                        ) : (
+                            <SettingsListItem
+                                key={form.id}
+                                onClick={() => handleEditForm(form.id)}
+                                left={
+                                    <div className={getSettingsIconClass('default')}>
+                                        <FileText aria-hidden className="h-4 w-4" />
+                                    </div>
+                                }
+                                actions={
+                                    <Dropdown
+                                        density="compact"
+                                        triggerAriaLabel={i18n._({
+                                            id: 'settings.forms.open_menu',
+                                            message: 'Open form menu: {title}',
+                                            values: { title: form.title }
+                                        })}
+                                        triggerClassName="min-h-11 min-w-11 [@media(pointer:fine)]:min-h-9 [@media(pointer:fine)]:min-w-9"
+                                        items={[
+                                            {
+                                                label: t({
+                                                    id: 'common.edit',
+                                                    message: 'Edit'
+                                                }),
+                                                icon: <Pencil aria-hidden className="h-4 w-4" />,
+                                                onClick: () => handleEditForm(form.id)
+                                            },
+                                            {
+                                                label: t({
+                                                    id: 'common.delete',
+                                                    message: 'Delete'
+                                                }),
+                                                icon: <Trash2 aria-hidden className="h-4 w-4" />,
+                                                onClick: () => handleDeleteForm(form),
+                                                variant: 'danger'
+                                            }
+                                        ]}
+                                    />
+                                }
+                            >
+                                <h3 className={SETTINGS_LIST_TITLE}>{form.title}</h3>
+                                {form.preview && (
+                                    <p className="mt-1 truncate text-sm text-content-secondary">{form.preview}</p>
+                                )}
+                            </SettingsListItem>
+                        )
+                    )}
                 </div>
             ) : !showForm ? (
                 <SettingsEmptyState
