@@ -15,6 +15,7 @@ import {
     ChevronRight,
     Code,
     FileText,
+    Image,
     Layers3,
     LogIn,
     Megaphone,
@@ -335,6 +336,16 @@ const adminNavigationSections: NavigationSection[] = [
                 path: '/admin-settings/moderation/comments',
                 icon: MessageCircle,
                 requiresStaff: true
+            },
+            {
+                name: msg({
+                    id: 'settings.navigation.media_library',
+                    message: 'Media library'
+                }),
+                path: '/admin-settings/media',
+                icon: Image,
+                requiresStaff: true,
+                requiresAdminCapability: 'canManageMedia'
             }
         ]
     }

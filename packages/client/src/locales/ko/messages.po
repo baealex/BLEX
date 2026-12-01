@@ -6036,6 +6036,246 @@ msgid "settings.login.welcome_url.label"
 msgstr "환영 알림 클릭 URL"
 
 #. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:158
+msgid "settings.media.action_failed"
+msgstr "이 작업을 완료하지 못했습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:372
+msgid "settings.media.checked"
+msgstr "마지막 확인: {time}."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:537
+msgid "settings.media.delete"
+msgstr "삭제"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:257
+msgid "settings.media.delete_confirm"
+msgstr "삭제"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:248
+msgid "settings.media.delete_message"
+msgstr "{count, plural, other {파일 #개}}({size})를 삭제할까요? 저장소에서 지워지며 되돌릴 수 없습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:404
+msgid "settings.media.delete_selected"
+msgstr "선택한 파일 삭제 ({count})"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:244
+msgid "settings.media.delete_title"
+msgstr "안 쓰는 파일 삭제"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:196
+msgid "settings.media.deleted"
+msgstr "{count, plural, other {파일 #개}}({size})를 삭제했습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:310
+msgid "settings.media.description"
+msgstr "업로드한 이미지와 영상이 어디에 쓰이는지 확인하고, 아무 데도 쓰이지 않는 파일을 지웁니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:565
+msgid "settings.media.empty"
+msgstr "조건에 맞는 파일이 없습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:344
+msgid "settings.media.filter_label"
+msgstr "사용 여부로 미디어 필터"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:28
+msgid "settings.media.filter.all"
+msgstr "전체 파일"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:42
+msgid "settings.media.filter.unused"
+msgstr "사용 안 함"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:35
+msgid "settings.media.filter.used"
+msgstr "사용 중"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:208
+msgid "settings.media.kept"
+msgstr "{count, plural, other {파일 #개}}는 사용 중이거나, 최근에 업로드했거나, 이미 지워져서 삭제하지 않았습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:318
+msgid "settings.media.list_title"
+msgstr "업로드한 미디어"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:557
+msgid "settings.media.load_failed"
+msgstr "미디어 라이브러리를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:548
+msgid "settings.media.loading"
+msgstr "미디어 파일을 확인하는 중…"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:464
+msgid "settings.media.meta"
+msgstr "{size} · {uploader} · {date}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:446
+msgid "settings.media.open_file"
+msgstr "{name} 열기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:575
+msgid "settings.media.pagination"
+msgstr "미디어 페이지"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:377
+msgid "settings.media.protection"
+msgstr "최근 {hours}시간 안에 업로드한 파일은 아직 지울 수 없습니다. 작성 중인 글의 이미지가 사라지지 않게 하기 위해서입니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:366
+msgid "settings.media.refresh"
+msgstr "다시 확인"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:435
+msgid "settings.media.select_file"
+msgstr "{name} 선택"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:394
+msgid "settings.media.select_page"
+msgstr "이 페이지의 안 쓰는 파일 모두 선택"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:290
+msgid "settings.media.status.recent"
+msgstr "최근 업로드"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:295
+msgid "settings.media.status.unused"
+msgstr "사용 안 함"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:284
+msgid "settings.media.status.used"
+msgstr "사용 중"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:324
+msgid "settings.media.summary"
+msgstr "{total, plural, other {파일 #개}}({size}) · 사용 중 {used}개 · 사용 안 함 {unused}개({unusedSize})"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:306
+msgid "settings.media.title"
+msgstr "미디어 라이브러리"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:471
+msgid "settings.media.unknown_uploader"
+msgstr "올린 사람 알 수 없음"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:415
+msgid "settings.media.updating"
+msgstr "목록을 업데이트하는 중…"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:82
+msgid "settings.media.usage.banner"
+msgstr "배너"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:58
+msgid "settings.media.usage.comment"
+msgstr "댓글"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:74
+msgid "settings.media.usage.form_template"
+msgstr "서식"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:516
+msgid "settings.media.usage.more"
+msgstr "외 {count}곳"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:78
+msgid "settings.media.usage.notice"
+msgstr "공지"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:50
+msgid "settings.media.usage.post"
+msgstr "포스트"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:54
+msgid "settings.media.usage.post_history"
+msgstr "포스트 수정 이력"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:62
+msgid "settings.media.usage.profile"
+msgstr "프로필"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:66
+msgid "settings.media.usage.series"
+msgstr "시리즈"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:90
+msgid "settings.media.usage.site_script"
+msgstr "사이트 헤더·푸터 스크립트"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:97
+msgid "settings.media.usage.state.draft"
+msgstr "임시 포스트"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:105
+msgid "settings.media.usage.state.hidden"
+msgstr "숨김"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:101
+msgid "settings.media.usage.state.scheduled"
+msgstr "예약 포스트"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:109
+msgid "settings.media.usage.state.trash"
+msgstr "휴지통"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:70
+msgid "settings.media.usage.static_page"
+msgstr "정적 페이지"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:86
+msgid "settings.media.usage.work_log"
+msgstr "작업 일지"
+
+#. js-lingui-explicit-id
 #: src/features/settings/moderation-comments/index.tsx:21
 #: src/features/settings/moderation-posts/index.tsx:75
 msgid "settings.moderation.action_failed"
@@ -6296,6 +6536,11 @@ msgstr "전역 웹훅 연동"
 #: src/features/settings/layout/SettingsNavigation.tsx:220
 msgid "settings.navigation.login_management"
 msgstr "로그인 관리"
+
+#. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:341
+msgid "settings.navigation.media_library"
+msgstr "미디어 라이브러리"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:545

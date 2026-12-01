@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, mkdtemp, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rename, rm, stat, unlink, utimes, writeFile } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import sharp from 'sharp';
 import { failure } from '../../platform/response.js';
@@ -70,11 +70,14 @@ function contained(parent: string, child: string) {
   return path !== '' && path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path);
 }
 
-async function pathExists(root: string, path: string) {
+async function reuseStoredFile(root: string, path: string) {
   if (!path || path.includes('\\') || path.split('/').some((part) => !part || part.startsWith('.'))) return false;
   try {
     const actual = await realpath(resolve(root, path));
-    return contained(root, actual) && (await stat(actual)).isFile();
+    if (!contained(root, actual) || !(await stat(actual)).isFile()) return false;
+    const now = new Date();
+    await utimes(actual, now, now);
+    return true;
   } catch {
     return false;
   }
@@ -238,7 +241,7 @@ async function storeContent(
     const root = await realpath(mediaRoot);
     const key = createHash('sha256').update(file.buffer).digest('base64');
     const cached = await db.uploadedImage.findUnique({ where: { key }, select: { path: true } });
-    if (cached && (await pathExists(root, cached.path))) return contentUploadUrl(cached.path);
+    if (cached && (await reuseStoredFile(root, cached.path))) return contentUploadUrl(cached.path);
     const extension = extname(file.filename).slice(1).toLowerCase();
     if (!supported.has(extension))
       throw new ContentUploadError('image.invalid_extension', 'This file extension is not allowed.', 400);

@@ -141,6 +141,8 @@
   "server.@{actor} replied to your comment on \"{title}\". #{comment}": "\"{title}\" 글에 작성한 회원님의 댓글에 @{actor}님이 답글을 남겼습니다. #{comment}",
   "server.@{actor} liked \"{title}\".": "\"{title}\" 글을 @{actor}님이 추천했습니다.",
   "server.@{actor} published a new post: \"{title}\".": "@{actor}님이 새 글을 발행했습니다: \"{title}\"",
+  "server.Media storage is unavailable.": "미디어 저장소를 사용할 수 없습니다.",
+  "server.Choose up to {value0} media files to delete.": "삭제할 미디어 파일을 {value0}개 이하로 선택해 주세요.",
   "developer.BLEX Developer API": "BLEX 개발자 API",
   "developer.Token management": "토큰 관리",
   "developer.Account": "계정",

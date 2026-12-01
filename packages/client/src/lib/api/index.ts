@@ -6,3 +6,4 @@ export * from './forms';
 export * from './search';
 export * from './author';
 export * from './telegram';
+export * from './media';

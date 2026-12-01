@@ -6036,6 +6036,246 @@ msgid "settings.login.welcome_url.label"
 msgstr "Welcome notification URL"
 
 #. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:158
+msgid "settings.media.action_failed"
+msgstr "Could not complete this action."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:372
+msgid "settings.media.checked"
+msgstr "Checked {time}."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:537
+msgid "settings.media.delete"
+msgstr "Delete"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:257
+msgid "settings.media.delete_confirm"
+msgstr "Delete"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:248
+msgid "settings.media.delete_message"
+msgstr "Delete {count, plural, one {# file} other {# files}} ({size})? They are removed from storage and cannot be restored."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:404
+msgid "settings.media.delete_selected"
+msgstr "Delete selected ({count})"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:244
+msgid "settings.media.delete_title"
+msgstr "Delete unused files"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:196
+msgid "settings.media.deleted"
+msgstr "Deleted {count, plural, one {# file} other {# files}} ({size})."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:310
+msgid "settings.media.description"
+msgstr "Review uploaded images and videos, see where each one is used, and delete files that nothing uses."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:565
+msgid "settings.media.empty"
+msgstr "No files match this filter."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:344
+msgid "settings.media.filter_label"
+msgstr "Filter media by use"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:28
+msgid "settings.media.filter.all"
+msgstr "All files"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:42
+msgid "settings.media.filter.unused"
+msgstr "Not in use"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:35
+msgid "settings.media.filter.used"
+msgstr "In use"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:208
+msgid "settings.media.kept"
+msgstr "Kept {count, plural, one {# file} other {# files}} that {count, plural, one {is} other {are}} in use, recently uploaded, or already gone."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:318
+msgid "settings.media.list_title"
+msgstr "Uploaded media"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:557
+msgid "settings.media.load_failed"
+msgstr "Could not load the media library. Try again shortly."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:548
+msgid "settings.media.loading"
+msgstr "Checking media files…"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:464
+msgid "settings.media.meta"
+msgstr "{size} · {uploader} · {date}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:446
+msgid "settings.media.open_file"
+msgstr "Open {name}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:575
+msgid "settings.media.pagination"
+msgstr "Media pages"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:377
+msgid "settings.media.protection"
+msgstr "Files uploaded in the last {hours} hours cannot be deleted yet, so posts being written keep their images."
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:366
+msgid "settings.media.refresh"
+msgstr "Check again"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:435
+msgid "settings.media.select_file"
+msgstr "Select {name}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:394
+msgid "settings.media.select_page"
+msgstr "Select unused files on this page"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:290
+msgid "settings.media.status.recent"
+msgstr "Recently uploaded"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:295
+msgid "settings.media.status.unused"
+msgstr "Not in use"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:284
+msgid "settings.media.status.used"
+msgstr "In use"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:324
+msgid "settings.media.summary"
+msgstr "{total, plural, one {# file} other {# files}} ({size}) · {used} in use · {unused} not in use ({unusedSize})"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:306
+msgid "settings.media.title"
+msgstr "Media library"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:471
+msgid "settings.media.unknown_uploader"
+msgstr "Unknown uploader"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:415
+msgid "settings.media.updating"
+msgstr "Updating the list…"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:82
+msgid "settings.media.usage.banner"
+msgstr "Banner"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:58
+msgid "settings.media.usage.comment"
+msgstr "Comment"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:74
+msgid "settings.media.usage.form_template"
+msgstr "Template"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:516
+msgid "settings.media.usage.more"
+msgstr "And {count} more"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:78
+msgid "settings.media.usage.notice"
+msgstr "Notice"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:50
+msgid "settings.media.usage.post"
+msgstr "Post"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:54
+msgid "settings.media.usage.post_history"
+msgstr "Post history"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:62
+msgid "settings.media.usage.profile"
+msgstr "Profile"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:66
+msgid "settings.media.usage.series"
+msgstr "Series"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:90
+msgid "settings.media.usage.site_script"
+msgstr "Site header or footer script"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:97
+msgid "settings.media.usage.state.draft"
+msgstr "Draft"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:105
+msgid "settings.media.usage.state.hidden"
+msgstr "Hidden"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:101
+msgid "settings.media.usage.state.scheduled"
+msgstr "Scheduled"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:109
+msgid "settings.media.usage.state.trash"
+msgstr "Trash"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:70
+msgid "settings.media.usage.static_page"
+msgstr "Static page"
+
+#. js-lingui-explicit-id
+#: src/features/settings/media-library/index.tsx:86
+msgid "settings.media.usage.work_log"
+msgstr "Work log"
+
+#. js-lingui-explicit-id
 #: src/features/settings/moderation-comments/index.tsx:21
 #: src/features/settings/moderation-posts/index.tsx:75
 msgid "settings.moderation.action_failed"
@@ -6296,6 +6536,11 @@ msgstr "Global webhook integration"
 #: src/features/settings/layout/SettingsNavigation.tsx:220
 msgid "settings.navigation.login_management"
 msgstr "Login management"
+
+#. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:341
+msgid "settings.navigation.media_library"
+msgstr "Media library"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:545
