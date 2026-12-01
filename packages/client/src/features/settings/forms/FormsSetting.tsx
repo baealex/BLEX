@@ -49,7 +49,7 @@ const FormsManagement = () => {
                     hasPublishableContent,
                     t({
                         id: 'settings.forms.validation.content_required',
-                        message: 'Enter template content.'
+                        message: 'Enter form content.'
                     })
                 )
             }),
@@ -96,7 +96,7 @@ const FormsManagement = () => {
         const confirmed = await confirm({
             title: t({
                 id: 'settings.forms.delete.title',
-                message: 'Delete template'
+                message: 'Delete form'
             }),
             message: i18n._({
                 id: 'settings.forms.delete.message',
@@ -119,7 +119,7 @@ const FormsManagement = () => {
                 toast.success(
                     t({
                         id: 'settings.forms.delete.success',
-                        message: 'Template deleted.'
+                        message: 'Form deleted.'
                     })
                 );
                 refetch();
@@ -128,7 +128,7 @@ const FormsManagement = () => {
                     data.errorMessage ||
                         t({
                             id: 'settings.forms.delete.failed',
-                            message: 'Could not delete the template.'
+                            message: 'Could not delete the form.'
                         })
                 );
             }
@@ -166,7 +166,7 @@ const FormsManagement = () => {
                     data.errorMessage ||
                         t({
                             id: 'settings.forms.load_detail_failed',
-                            message: 'Could not load the template.'
+                            message: 'Could not load the form.'
                         })
                 );
             }
@@ -193,7 +193,7 @@ const FormsManagement = () => {
                     toast.success(
                         t({
                             id: 'settings.forms.update.success',
-                            message: 'Template updated.'
+                            message: 'Form updated.'
                         })
                     );
                     closeForm();
@@ -203,7 +203,7 @@ const FormsManagement = () => {
                         data.errorMessage ||
                             t({
                                 id: 'settings.forms.update.failed',
-                                message: 'Could not update the template.'
+                                message: 'Could not update the form.'
                             })
                     );
                 }
@@ -217,7 +217,7 @@ const FormsManagement = () => {
                     toast.success(
                         t({
                             id: 'settings.forms.create.success',
-                            message: 'Template created.'
+                            message: 'Form created.'
                         })
                     );
                     closeForm();
@@ -227,7 +227,7 @@ const FormsManagement = () => {
                         data.errorMessage ||
                             t({
                                 id: 'settings.forms.create.failed',
-                                message: 'Could not create the template.'
+                                message: 'Could not create the form.'
                             })
                     );
                 }
@@ -256,7 +256,7 @@ const FormsManagement = () => {
     const forms = formsData?.forms || [];
     const createAction = (
         <SettingsHeaderAction variant="primary" onClick={handleCreateForm}>
-            <Trans id="settings.forms.add">Add template</Trans>
+            <Trans id="settings.forms.add">Add form</Trans>
         </SettingsHeaderAction>
     );
 
@@ -265,13 +265,13 @@ const FormsManagement = () => {
             <SettingsHeader
                 title={i18n._({
                     id: 'settings.forms.title_count',
-                    message: 'Templates ({count})',
+                    message: 'Forms ({count})',
                     values: { count: forms.length }
                 })}
                 description={t({
                     id: 'settings.forms.description',
                     message:
-                        'Save content you reuse in posts. In the post editor, type / and choose a template to insert it.'
+                        'Save content you reuse in posts. In the post editor, type / and choose a form to insert it.'
                 })}
                 actionPosition="right"
                 action={forms.length > 0 ? createAction : undefined}
@@ -286,11 +286,11 @@ const FormsManagement = () => {
                         {editingForm
                             ? t({
                                   id: 'settings.forms.editor.edit_title',
-                                  message: 'Edit template'
+                                  message: 'Edit form'
                               })
                             : t({
                                   id: 'settings.forms.editor.add_title',
-                                  message: 'Add template'
+                                  message: 'Add form'
                               })}
                     </h3>
                     <div className="space-y-4">
@@ -303,7 +303,7 @@ const FormsManagement = () => {
                             type="text"
                             placeholder={t({
                                 id: 'settings.forms.fields.title_placeholder',
-                                message: 'Enter a template title'
+                                message: 'Enter a form title'
                             })}
                             error={errors.title?.message}
                             {...register('title')}
@@ -380,11 +380,11 @@ const FormsManagement = () => {
                                         : editingForm
                                           ? t({
                                                 id: 'settings.forms.update.action',
-                                                message: 'Update template'
+                                                message: 'Update form'
                                             })
                                           : t({
                                                 id: 'settings.forms.create.action',
-                                                message: 'Create template'
+                                                message: 'Create form'
                                             })}
                                 </Button>
                             </div>
@@ -408,7 +408,7 @@ const FormsManagement = () => {
                                     density="compact"
                                     triggerAriaLabel={i18n._({
                                         id: 'settings.forms.open_menu',
-                                        message: 'Open template menu: {title}',
+                                        message: 'Open form menu: {title}',
                                         values: { title: form.title }
                                     })}
                                     triggerClassName="min-h-11 min-w-11 [@media(pointer:fine)]:min-h-9 [@media(pointer:fine)]:min-w-9"
@@ -443,7 +443,7 @@ const FormsManagement = () => {
                     icon={<FileText aria-hidden className="h-5 w-5" />}
                     title={t({
                         id: 'settings.forms.empty',
-                        message: 'No templates yet'
+                        message: 'No forms yet'
                     })}
                     action={createAction}
                 />

@@ -48,25 +48,25 @@ function readFormFields(input: Record<string, unknown>, partial: boolean): FormF
   const fields: FormFields = {};
   if (!partial || input.title !== undefined) {
     const title = input.title ?? '';
-    if (typeof title !== 'string') return systemMessage('Check the post template.');
-    if (!title.trim()) return systemMessage('Enter a template title.');
-    if (title.length > titleLimit) return systemMessage('Template titles must be 50 characters or fewer.');
+    if (typeof title !== 'string') return systemMessage('Check the form.');
+    if (!title.trim()) return systemMessage('Enter a form title.');
+    if (title.length > titleLimit) return systemMessage('Form titles must be 50 characters or fewer.');
     fields.title = title;
   }
   if (!partial || input.content !== undefined) {
     const content = input.content ?? '';
     const contentFormat = input.contentFormat ?? 'markdown';
     if (typeof content !== 'string' || (contentFormat !== 'markdown' && contentFormat !== 'html')) {
-      return systemMessage('Check the post template.');
+      return systemMessage('Check the form.');
     }
     const stored = contentFormat === 'html' ? sanitizePostHtml(content) : content;
     if (!hasTemplateContent(templateHtml({ content: stored, contentFormat }))) {
-      return systemMessage('Enter template content.');
+      return systemMessage('Enter form content.');
     }
     fields.content = stored;
     fields.contentFormat = contentFormat;
   }
-  if (fields.title === undefined && fields.content === undefined) return systemMessage('Check the post template.');
+  if (fields.title === undefined && fields.content === undefined) return systemMessage('Check the form.');
   return fields;
 }
 

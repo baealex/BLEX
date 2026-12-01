@@ -136,7 +136,7 @@ const userNavigationSections: NavigationSection[] = [
             {
                 name: msg({
                     id: 'settings.navigation.forms',
-                    message: 'Templates'
+                    message: 'Forms'
                 }),
                 path: '/settings/forms',
                 icon: AlignLeft,

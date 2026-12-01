@@ -73,7 +73,7 @@ const usageLabels: Record<MediaUsageType, MessageDescriptor> = {
     }),
     formTemplate: msg({
         id: 'settings.media.usage.form_template',
-        message: 'Template'
+        message: 'Form'
     }),
     notice: msg({
         id: 'settings.media.usage.notice',
