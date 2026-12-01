@@ -20,6 +20,7 @@
         "type-check": "turbo run type-check",
         "i18n:check": "pnpm --filter @blex/client run i18n:check && pnpm --filter @blex/server run i18n:check",
         "check:comments": "node .github/scripts/check-comments.mjs",
+        "check:test-changes": "node .github/scripts/check-test-changes.mjs",
         "check:entry-budgets": "pnpm --filter @blex/client run check:entry-budgets",
         "db:migrate": "pnpm --filter @blex/server run db:migrate",
         "format": "biome check --write"
