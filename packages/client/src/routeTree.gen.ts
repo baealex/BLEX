@@ -21,7 +21,6 @@ import { Route as AdminSettingsLayoutSeoAeoRouteImport } from './routes/admin-se
 import { Route as AdminSettingsLayoutSiteSettingsRouteImport } from './routes/admin-settings/_layout/site-settings';
 import { Route as AdminSettingsLayoutStaticPagesRouteImport } from './routes/admin-settings/_layout/static-pages';
 import { Route as AdminSettingsLayoutUsersRouteImport } from './routes/admin-settings/_layout/users';
-import { Route as AdminSettingsLayoutUtilitiesRouteImport } from './routes/admin-settings/_layout/utilities';
 import { Route as AdminSettingsGlobalBannersCreateRouteImport } from './routes/admin-settings/global-banners/create';
 import { Route as AdminSettingsStaticPagesCreateRouteImport } from './routes/admin-settings/static-pages/create';
 import { Route as SettingsLayoutIndexRouteImport } from './routes/settings/_layout/index';
@@ -117,12 +116,6 @@ const AdminSettingsLayoutUsersRoute =
   AdminSettingsLayoutUsersRouteImport.update({
     id: '/users',
     path: '/users',
-    getParentRoute: () => AdminSettingsLayoutRoute,
-  } as any);
-const AdminSettingsLayoutUtilitiesRoute =
-  AdminSettingsLayoutUtilitiesRouteImport.update({
-    id: '/utilities',
-    path: '/utilities',
     getParentRoute: () => AdminSettingsLayoutRoute,
   } as any);
 const AdminSettingsGlobalBannersCreateRoute =
@@ -281,7 +274,6 @@ export interface FileRoutesByFullPath {
   '/admin-settings/site-settings': typeof AdminSettingsLayoutSiteSettingsRoute;
   '/admin-settings/static-pages': typeof AdminSettingsLayoutStaticPagesRoute;
   '/admin-settings/users': typeof AdminSettingsLayoutUsersRoute;
-  '/admin-settings/utilities': typeof AdminSettingsLayoutUtilitiesRoute;
   '/admin-settings/global-banners/create': typeof AdminSettingsGlobalBannersCreateRoute;
   '/admin-settings/static-pages/create': typeof AdminSettingsStaticPagesCreateRoute;
   '/settings/account': typeof SettingsLayoutAccountRoute;
@@ -320,7 +312,6 @@ export interface FileRoutesByTo {
   '/admin-settings/site-settings': typeof AdminSettingsLayoutSiteSettingsRoute;
   '/admin-settings/static-pages': typeof AdminSettingsLayoutStaticPagesRoute;
   '/admin-settings/users': typeof AdminSettingsLayoutUsersRoute;
-  '/admin-settings/utilities': typeof AdminSettingsLayoutUtilitiesRoute;
   '/admin-settings/global-banners/create': typeof AdminSettingsGlobalBannersCreateRoute;
   '/admin-settings/static-pages/create': typeof AdminSettingsStaticPagesCreateRoute;
   '/settings/account': typeof SettingsLayoutAccountRoute;
@@ -362,7 +353,6 @@ export interface FileRoutesById {
   '/admin-settings/_layout/site-settings': typeof AdminSettingsLayoutSiteSettingsRoute;
   '/admin-settings/_layout/static-pages': typeof AdminSettingsLayoutStaticPagesRoute;
   '/admin-settings/_layout/users': typeof AdminSettingsLayoutUsersRoute;
-  '/admin-settings/_layout/utilities': typeof AdminSettingsLayoutUtilitiesRoute;
   '/admin-settings/global-banners/create': typeof AdminSettingsGlobalBannersCreateRoute;
   '/admin-settings/static-pages/create': typeof AdminSettingsStaticPagesCreateRoute;
   '/settings/_layout/account': typeof SettingsLayoutAccountRoute;
@@ -405,7 +395,6 @@ export interface FileRouteTypes {
     | '/admin-settings/site-settings'
     | '/admin-settings/static-pages'
     | '/admin-settings/users'
-    | '/admin-settings/utilities'
     | '/admin-settings/global-banners/create'
     | '/admin-settings/static-pages/create'
     | '/settings/account'
@@ -444,7 +433,6 @@ export interface FileRouteTypes {
     | '/admin-settings/site-settings'
     | '/admin-settings/static-pages'
     | '/admin-settings/users'
-    | '/admin-settings/utilities'
     | '/admin-settings/global-banners/create'
     | '/admin-settings/static-pages/create'
     | '/settings/account'
@@ -485,7 +473,6 @@ export interface FileRouteTypes {
     | '/admin-settings/_layout/site-settings'
     | '/admin-settings/_layout/static-pages'
     | '/admin-settings/_layout/users'
-    | '/admin-settings/_layout/utilities'
     | '/admin-settings/global-banners/create'
     | '/admin-settings/static-pages/create'
     | '/settings/_layout/account'
@@ -612,13 +599,6 @@ declare module '@tanstack/react-router' {
       path: '/users';
       fullPath: '/admin-settings/users';
       preLoaderRoute: typeof AdminSettingsLayoutUsersRouteImport;
-      parentRoute: typeof AdminSettingsLayoutRoute;
-    };
-    '/admin-settings/_layout/utilities': {
-      id: '/admin-settings/_layout/utilities';
-      path: '/utilities';
-      fullPath: '/admin-settings/utilities';
-      preLoaderRoute: typeof AdminSettingsLayoutUtilitiesRouteImport;
       parentRoute: typeof AdminSettingsLayoutRoute;
     };
     '/admin-settings/global-banners/create': {
@@ -816,7 +796,6 @@ interface AdminSettingsLayoutRouteChildren {
   AdminSettingsLayoutSiteSettingsRoute: typeof AdminSettingsLayoutSiteSettingsRoute;
   AdminSettingsLayoutStaticPagesRoute: typeof AdminSettingsLayoutStaticPagesRoute;
   AdminSettingsLayoutUsersRoute: typeof AdminSettingsLayoutUsersRoute;
-  AdminSettingsLayoutUtilitiesRoute: typeof AdminSettingsLayoutUtilitiesRoute;
   AdminSettingsLayoutIndexRoute: typeof AdminSettingsLayoutIndexRoute;
   AdminSettingsLayoutModerationCommentsRoute: typeof AdminSettingsLayoutModerationCommentsRoute;
   AdminSettingsLayoutModerationPostsRoute: typeof AdminSettingsLayoutModerationPostsRoute;
@@ -832,7 +811,6 @@ const AdminSettingsLayoutRouteChildren: AdminSettingsLayoutRouteChildren = {
   AdminSettingsLayoutSiteSettingsRoute: AdminSettingsLayoutSiteSettingsRoute,
   AdminSettingsLayoutStaticPagesRoute: AdminSettingsLayoutStaticPagesRoute,
   AdminSettingsLayoutUsersRoute: AdminSettingsLayoutUsersRoute,
-  AdminSettingsLayoutUtilitiesRoute: AdminSettingsLayoutUtilitiesRoute,
   AdminSettingsLayoutIndexRoute: AdminSettingsLayoutIndexRoute,
   AdminSettingsLayoutModerationCommentsRoute:
     AdminSettingsLayoutModerationCommentsRoute,

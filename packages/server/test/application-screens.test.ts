@@ -217,7 +217,6 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
           '/v1/global-notices',
           '/v1/global-notices/1',
           '/v1/webhook/global-channels',
-          '/v1/utilities/stats',
         ],
       },
     ];
@@ -492,7 +491,6 @@ test('passes each role its settings capabilities', async () => {
       canManageSiteSettings: true,
       canManageLoginSettings: true,
       canManageIntegrationSettings: true,
-      canManageUtilities: true,
     });
     const delegate = screenProps(
       (await fixture.app.inject({ url: '/admin-settings/users', headers: signIn(fixture.db, 8) })).body,
@@ -501,7 +499,6 @@ test('passes each role its settings capabilities', async () => {
       canManageSiteSettings: false,
       canManageLoginSettings: false,
       canManageIntegrationSettings: false,
-      canManageUtilities: false,
     });
   } finally {
     await fixture.close();

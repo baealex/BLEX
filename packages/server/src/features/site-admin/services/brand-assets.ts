@@ -376,7 +376,7 @@ function isManagedBrandPath(path: string): boolean {
   );
 }
 
-export async function mediaRootRealPath(mediaRoot: string | undefined): Promise<string> {
+async function mediaRootRealPath(mediaRoot: string | undefined): Promise<string> {
   if (!mediaRoot) throw new BrandAssetValidationError('Brand asset storage is unavailable.');
   const root = await realpath(mediaRoot);
   if (!(await stat(root)).isDirectory()) throw new BrandAssetValidationError('Brand asset storage is unavailable.');

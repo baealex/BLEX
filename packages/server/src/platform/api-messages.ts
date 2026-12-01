@@ -7,7 +7,7 @@ const koreanMessages = JSON.parse(
 ) as Record<string, string>;
 const loginMessages = new Set(['', 'Login required.', 'Log in to continue.']);
 const silentLoginPaths =
-  /^\/v1\/(?:setting\/(?!trash-posts)|subscriptions|global-(?:banners|notices)|admin\/|site-settings|login-settings|integration-settings|static-pages|utilities)/;
+  /^\/v1\/(?:setting\/(?!trash-posts)|subscriptions|global-(?:banners|notices)|admin\/|site-settings|login-settings|integration-settings|static-pages)/;
 
 export function registerApiMessages(app: FastifyInstance) {
   app.addHook('preSerialization', async (request, _reply, payload) => {
