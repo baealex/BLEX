@@ -6,6 +6,7 @@ import { formInput } from '../../platform/csrf.js';
 import { markdownToHtml } from './authoring/markdown.js';
 import { isoLocalMillis } from '../../platform/date-format.js';
 import { sanitizePostHtml } from './post-html.js';
+import { plainText } from './services/post-content.js';
 import { done, failure } from '../../platform/response.js';
 
 interface FormViewer {
@@ -25,6 +26,7 @@ interface FormOptions {
 
 const bodyLimit = 1024 * 1024;
 const titleLimit = 50;
+const previewLimit = 120;
 
 type TemplateFormat = 'markdown' | 'html';
 
@@ -44,11 +46,21 @@ function templateHtml(template: { content: string; contentFormat: string }): str
   return template.contentFormat === 'html' ? sanitizePostHtml(template.content) : markdownToHtml(template.content);
 }
 
+function templatePreview(template: { content: string; contentFormat: string }): string {
+  const characters = Array.from(plainText(templateHtml(template)));
+  return characters.length > previewLimit
+    ? `${characters
+        .slice(0, previewLimit - 1)
+        .join('')
+        .trimEnd()}…`
+    : characters.join('');
+}
+
 function readFormFields(input: Record<string, unknown>, partial: boolean): FormFields | string {
   const fields: FormFields = {};
   if (!partial || input.title !== undefined) {
     const title = input.title ?? '';
-    if (typeof title !== 'string') return systemMessage('Check the post template.');
+    if (typeof title !== 'string') return systemMessage('Check the template.');
     if (!title.trim()) return systemMessage('Enter a template title.');
     if (title.length > titleLimit) return systemMessage('Template titles must be 50 characters or fewer.');
     fields.title = title;
@@ -57,7 +69,7 @@ function readFormFields(input: Record<string, unknown>, partial: boolean): FormF
     const content = input.content ?? '';
     const contentFormat = input.contentFormat ?? 'markdown';
     if (typeof content !== 'string' || (contentFormat !== 'markdown' && contentFormat !== 'html')) {
-      return systemMessage('Check the post template.');
+      return systemMessage('Check the template.');
     }
     const stored = contentFormat === 'html' ? sanitizePostHtml(content) : content;
     if (!hasTemplateContent(templateHtml({ content: stored, contentFormat }))) {
@@ -66,7 +78,7 @@ function readFormFields(input: Record<string, unknown>, partial: boolean): FormF
     fields.content = stored;
     fields.contentFormat = contentFormat;
   }
-  if (fields.title === undefined && fields.content === undefined) return systemMessage('Check the post template.');
+  if (fields.title === undefined && fields.content === undefined) return systemMessage('Check the template.');
   return fields;
 }
 
@@ -95,15 +107,16 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
         db.formTemplate.findMany({
           where: { userId: editor.id },
           orderBy: { id: 'asc' },
-          select: { id: true, title: true, createdAt: true },
+          select: { id: true, title: true, content: true, contentFormat: true, createdAt: true },
         });
       if (request.method === 'GET') {
         if (selected) return done({ id: selected.id, title: selected.title, content: templateHtml(selected) });
         return done({
-          forms: (await forms()).map(({ id, title, createdAt }) => ({
-            id,
-            title,
-            createdDate: isoLocalMillis(createdAt),
+          forms: (await forms()).map((form) => ({
+            id: form.id,
+            title: form.title,
+            preview: templatePreview(form),
+            createdDate: isoLocalMillis(form.createdAt),
           })),
         });
       }

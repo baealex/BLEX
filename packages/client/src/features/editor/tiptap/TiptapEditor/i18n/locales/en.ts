@@ -155,5 +155,5 @@ export const enEditorMessages = {
     'slash.template.manage': 'Manage templates',
     'slash.template.start': 'Start from a template',
     'slash.template.description': 'Insert a saved template',
-    'slash.template.keywords': 'template,saved form'
+    'slash.template.keywords': 'template,form,saved template'
 } as const;

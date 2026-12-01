@@ -213,3 +213,30 @@ test('renders Markdown by default and sanitizes HTML when sourceType asks for it
   assert.ok(html.includes('**kept**'));
   assert.ok(!html.includes('<script'));
 });
+
+test('lists a short plain-text preview of each form', async () => {
+  const created = await app.inject({
+    method: 'POST',
+    url: '/v1/forms',
+    headers: apiHeaders,
+    payload: {
+      title: '미리보기 서식',
+      content: `<h2>이번 주</h2><ul><li><p>항목 &amp; 메모</p></li></ul><p>${'긴 문장 '.repeat(40)}</p>`,
+      contentFormat: 'html',
+    },
+  });
+  assert.equal(created.json().status, 'DONE', created.body);
+  const legacy = await db.formTemplate.create({
+    data: { userId: 1, title: '마크다운 미리보기', content: '## 회고\n\n- **잘한 점**' },
+  });
+
+  const forms: { title: string; preview: string }[] = (
+    await app.inject({ url: '/v1/forms', headers: writerHeaders })
+  ).json().body.forms;
+  const html = forms.find((form) => form.title === '미리보기 서식');
+  assert.match(html?.preview ?? '', /^이번 주 항목 & 메모 긴 문장 긴 문장/);
+  assert.ok(html?.preview.endsWith('…'));
+  assert.ok(Array.from(html?.preview ?? '').length <= 120);
+  const markdown = forms.find((form) => form.title === legacy.title);
+  assert.equal(markdown?.preview, '회고 잘한 점');
+});

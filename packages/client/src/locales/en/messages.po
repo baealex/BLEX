@@ -6518,7 +6518,7 @@ msgstr "Developer API"
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:136
 msgid "settings.navigation.forms"
-msgstr "Forms"
+msgstr "Templates"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:267
@@ -6673,16 +6673,6 @@ msgid "settings.navigation.webhook_integration"
 msgstr "Webhook integration"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:463
-msgid "settings.notices.action.activate"
-msgstr "Activate"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:459
-msgid "settings.notices.action.deactivate"
-msgstr "Deactivate"
-
-#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:292
 msgid "settings.notices.create_action"
 msgstr "Add notice"
@@ -6768,6 +6758,11 @@ msgid "settings.notices.global.description"
 msgstr "Active notices are shown across the entire site."
 
 #. js-lingui-explicit-id
+#: src/features/settings/shared/NoticeSettingBase.tsx:455
+msgid "settings.notices.list.active_label"
+msgstr "Show “{title}”"
+
+#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:444
 msgid "settings.notices.list.global_menu_label"
 msgstr "Open menu for global notice “{title}”"
@@ -6783,16 +6778,6 @@ msgid "settings.notices.load_failed"
 msgstr "Could not load notices."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:498
-msgid "settings.notices.status.active"
-msgstr "Active"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:500
-msgid "settings.notices.status.inactive"
-msgstr "Inactive"
-
-#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:299
 msgid "settings.notices.title_count"
 msgstr "{scope, select, global {Global notices ({count})} other {Notices ({count})}}"
@@ -6806,6 +6791,11 @@ msgstr "{scope, select, global {Could not update the global notice.} other {Coul
 #: src/features/settings/shared/NoticeSettingBase.tsx:175
 msgid "settings.notices.update.success"
 msgstr "{scope, select, global {Global notice updated.} other {Notice updated.}}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/NoticeSettingBase.tsx:423
+msgid "settings.notices.user.description"
+msgstr "Active notices appear on the Overview tab of your blog. Selecting one opens its URL."
 
 #. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:85

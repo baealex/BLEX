@@ -6673,16 +6673,6 @@ msgid "settings.navigation.webhook_integration"
 msgstr "웹훅 연동"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:463
-msgid "settings.notices.action.activate"
-msgstr "활성화"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:459
-msgid "settings.notices.action.deactivate"
-msgstr "비활성화"
-
-#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:292
 msgid "settings.notices.create_action"
 msgstr "새 공지 추가"
@@ -6768,6 +6758,11 @@ msgid "settings.notices.global.description"
 msgstr "활성 공지는 사이트 전체에 표시됩니다."
 
 #. js-lingui-explicit-id
+#: src/features/settings/shared/NoticeSettingBase.tsx:455
+msgid "settings.notices.list.active_label"
+msgstr "“{title}” 공지 표시"
+
+#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:444
 msgid "settings.notices.list.global_menu_label"
 msgstr "전역 공지 “{title}” 메뉴 열기"
@@ -6783,16 +6778,6 @@ msgid "settings.notices.load_failed"
 msgstr "공지 목록을 불러오는데 실패했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:498
-msgid "settings.notices.status.active"
-msgstr "활성"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:500
-msgid "settings.notices.status.inactive"
-msgstr "비활성"
-
-#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:299
 msgid "settings.notices.title_count"
 msgstr "{scope, select, global {전역 공지 ({count})} other {공지 ({count})}}"
@@ -6806,6 +6791,11 @@ msgstr "{scope, select, global {전역 공지 수정에 실패했습니다.} oth
 #: src/features/settings/shared/NoticeSettingBase.tsx:175
 msgid "settings.notices.update.success"
 msgstr "{scope, select, global {전역 공지가 수정되었습니다.} other {공지가 수정되었습니다.}}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/NoticeSettingBase.tsx:423
+msgid "settings.notices.user.description"
+msgstr "활성 공지는 블로그의 개요 탭에 표시됩니다. 공지를 누르면 연결한 URL로 이동합니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:85
