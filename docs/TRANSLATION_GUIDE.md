@@ -29,14 +29,15 @@ English is the source language for catalogs. Korean and English catalogs are inc
 
 The server selects the UI language through `packages/server/src/platform/locale.ts`:
 
-1. Use the user's saved language when it is supported and enabled.
-2. Otherwise use the site's `BLEX_DEFAULT_LANGUAGE`, falling back to Korean if it is unset or unavailable.
+1. Use the user's saved language when it is supported.
+2. Follow the highest-priority supported language in the request's `Accept-Language` header.
+3. Use the site's recommended `BLEX_DEFAULT_LANGUAGE`, falling back to Korean if it is unset or unavailable.
 
-Both `null` and an empty saved language inherit the site default. The language selector exposes this as **Site default**; existing `null` preferences continue to work. Browser language headers do not override these choices. New accounts inherit the site default unless an explicit language cookie supplies a supported choice.
+Both `null` and an empty saved language mean **Follow browser language**. New accounts follow the browser unless a legacy language cookie supplies an explicit supported choice. Account settings list every built-in language and mark the site recommendation alongside its name.
 
-The request locale is resolved after cookies are parsed, before page or API handlers run. AsyncLocalStorage isolates concurrent requests. Developer API requests use the token owner's preference. SSR passes that locale to the view renderer; browser entry points activate its catalog before hydration, and internal navigation activates the destination language before rendering. Telegram and personal webhook delivery resolve the recipient or channel owner's preference at delivery time.
+The request locale is resolved after cookies are parsed, before page or API handlers run. AsyncLocalStorage isolates concurrent requests. Developer API requests use the token owner's preference before the request header. SSR passes the resolved locale to the view renderer. Browser entry points activate its catalog before hydration, and internal navigation activates the destination language before rendering. Background Telegram and webhook deliveries use the recipient or channel owner's saved language and fall back to the site recommendation.
 
-`ENABLE_ENGLISH_UI=TRUE` or `DEBUG=TRUE` enables English choices and resolution in the server features that support it. Set `BLEX_DEFAULT_LANGUAGE=en` with either flag to make English the site default. User-authored content is never translated by these flags.
+Set `BLEX_DEFAULT_LANGUAGE=en` to recommend English. Korean and English are available on every installation. User-authored content remains in its original language.
 
 ## Update translations
 

@@ -7806,19 +7806,24 @@ msgid "settings.profile.update_success"
 msgstr "프로필을 업데이트했습니다."
 
 #. js-lingui-explicit-id
+#: src/features/settings/account/components/RegionalPreferencesSection.tsx:78
+msgid "settings.regional_preferences.browser_default"
+msgstr "브라우저 언어 사용"
+
+#. js-lingui-explicit-id
 #: src/features/settings/account/components/RegionalPreferencesSection.tsx:64
 msgid "settings.regional_preferences.language"
 msgstr "언어"
 
 #. js-lingui-explicit-id
+#: src/features/settings/account/components/RegionalPreferencesSection.tsx:86
+msgid "settings.regional_preferences.recommended_language"
+msgstr "{label} (사이트 권장)"
+
+#. js-lingui-explicit-id
 #: src/features/settings/account/components/RegionalPreferencesSection.tsx:36
 msgid "settings.regional_preferences.save_failed"
 msgstr "언어 및 시간대 설정을 저장하지 못했습니다."
-
-#. js-lingui-explicit-id
-#: src/features/settings/account/components/RegionalPreferencesSection.tsx:71
-msgid "settings.regional_preferences.site_default"
-msgstr "사이트 기본값 ({defaultLanguageLabel})"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: preferences.defaultTimeZone

@@ -17,7 +17,7 @@ if (!setupToken) {
 
 const failures = [];
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const page = await browser.newPage({ locale: 'ko-KR', viewport: { width: 1280, height: 900 } });
 
 page.on('pageerror', (error) => failures.push(`Page error: ${error.message}`));
 page.on('dialog', (dialog) => {
@@ -84,6 +84,39 @@ const logIn = async () => {
     await password.fill(account.password);
     await password.press('Enter');
     await page.waitForURL((url) => url.pathname !== '/login');
+};
+
+const chooseAccountLanguage = async () => {
+    const englishPage = await browser.newPage({ locale: 'en-US', storageState: await page.context().storageState() });
+    try {
+        const root = englishPage.locator('html');
+        await englishPage.goto(`${origin}/settings/account`);
+        await expect(root).toHaveAttribute('lang', 'en');
+
+        const englishPicker = englishPage.getByRole('combobox', { name: 'Language', exact: true });
+        await englishPicker.press('Enter');
+        await englishPage.getByRole('option', { name: '한국어 (site recommendation)', exact: true }).click();
+        await englishPage
+            .locator('form')
+            .filter({ has: englishPicker })
+            .getByRole('button', { name: 'Save', exact: true })
+            .click();
+        await expect(root).toHaveAttribute('lang', 'ko');
+
+        const koreanPicker = englishPage.getByRole('combobox', { name: '언어', exact: true });
+        await koreanPicker.click();
+        await englishPage.getByRole('option', { name: '브라우저 언어 사용', exact: true }).click();
+        await englishPage
+            .locator('form')
+            .filter({ has: koreanPicker })
+            .getByRole('button', { name: '저장', exact: true })
+            .click();
+        await expect(root).toHaveAttribute('lang', 'en');
+    } finally {
+        await englishPage.close();
+    }
+    await open('/settings/account');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
 };
 
 const recoverFromFailedCatalog = async () => {
@@ -1379,6 +1412,7 @@ try {
         ['first admin, typed before the setup form hydrates', createFirstAdmin],
         ['account menu and logout', logOutFromAccountMenu],
         ['login', logIn],
+        ['account language follows the browser until explicitly changed', chooseAccountLanguage],
         ['saved footnote links work below the header after the post is edited', keepSavedFootnotes],
         ['a failed translation file recovers with one reload', recoverFromFailedCatalog],
         ['mobile menu', openMobileMenu],

@@ -14,9 +14,7 @@ import {
 
 function configureEnglish(t: TestContext) {
   for (const [key, value] of Object.entries({
-    ENABLE_ENGLISH_UI: 'TRUE',
     BLEX_DEFAULT_LANGUAGE: 'en',
-    DEBUG: 'FALSE',
   })) {
     const previous = process.env[key];
     process.env[key] = value;
@@ -147,4 +145,23 @@ test('concurrent Korean and English pages keep their own language and a later pr
   const inherited = await app.inject({ url: '/tags', headers: english });
   assert.equal(inherited.headers['content-language'], 'ko');
   assert.match(inherited.body, /태그 클라우드/);
+});
+
+test('saving a time zone keeps the saved language preference', async (t) => {
+  const { app, db } = await englishApp(t);
+  seedEditor(db, 1, 'writer');
+  insertRow(db, 'UserPreference', { userId: 1, language: 'en' });
+  const headers = signIn(db, 1);
+
+  const saved = await app.inject({
+    url: '/v1/setting/regional-preferences',
+    method: 'PUT',
+    headers,
+    payload: { timeZone: 'UTC' },
+  });
+  assert.deepEqual(saved.json(), { status: 'DONE', body: {} });
+
+  const restored = await app.inject({ url: '/v1/setting/account', headers });
+  assert.equal(restored.json().body.regionalPreferences.language, 'en');
+  assert.equal(restored.json().body.regionalPreferences.timeZone, 'UTC');
 });

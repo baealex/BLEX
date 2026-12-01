@@ -7802,18 +7802,23 @@ msgid "settings.profile.update_success"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/account/components/RegionalPreferencesSection.tsx:78
+msgid "settings.regional_preferences.browser_default"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/account/components/RegionalPreferencesSection.tsx:64
 msgid "settings.regional_preferences.language"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/account/components/RegionalPreferencesSection.tsx:36
-msgid "settings.regional_preferences.save_failed"
+#: src/features/settings/account/components/RegionalPreferencesSection.tsx:86
+msgid "settings.regional_preferences.recommended_language"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/account/components/RegionalPreferencesSection.tsx:71
-msgid "settings.regional_preferences.site_default"
+#: src/features/settings/account/components/RegionalPreferencesSection.tsx:36
+msgid "settings.regional_preferences.save_failed"
 msgstr ""
 
 #. js-lingui-explicit-id

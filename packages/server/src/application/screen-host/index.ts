@@ -10,7 +10,7 @@ import { safeReturnPath } from '../../features/auth/oauth.js';
 import { createToken } from '../../features/auth/session.js';
 import { hasAdministrator } from '../../features/auth/setup.js';
 import { readPublicSiteBrand } from '../../features/discovery/http/pages.js';
-import { resolveUiLocale } from '../../platform/locale.js';
+import { requestLocale } from '../../platform/request-locale.js';
 import { readUiFile } from '../../platform/ui-assets.js';
 
 export interface ScreenHostOptions {
@@ -118,7 +118,7 @@ export function registerScreenHost(app: FastifyInstance, db: PrismaClient, optio
       csrf = createToken();
       reply.setCookie(csrfCookie, csrf, authCookieOptions(options.siteUrl));
     }
-    const locale = resolveUiLocale(viewer?.state.language);
+    const locale = requestLocale();
     const robots = page.robots ?? 'noindex,nofollow';
     const html = renderPage('screen-host', {
       lang: locale,

@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Clock } from '~/ui/icons';
 import { Button, Card } from '~/components/shared';
 import { updateRegionalPreferences, type RegionalPreferences } from '~/lib/api/settings';
+import { Select } from '~/ui/select';
 
 interface RegionalPreferencesSectionProps {
     preferences: RegionalPreferences;
@@ -13,20 +14,23 @@ const selectClassName =
 
 const RegionalPreferencesSection = ({ preferences }: RegionalPreferencesSectionProps) => {
     const { t } = useLingui();
-    const [language, setLanguage] = useState(preferences.language);
+    const languageId = useId();
+    const [language, setLanguage] = useState(preferences.language ?? '');
     const [timeZone, setTimeZone] = useState(preferences.timeZone);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState('');
-    const defaultLanguageLabel =
-        preferences.languages.find(({ code }) => code === preferences.defaultLanguage)?.label ||
-        preferences.defaultLanguage;
+    const languageLabel = t({ id: 'settings.regional_preferences.language', message: 'Language' });
+    const languageChanged = language !== (preferences.language ?? '');
 
     const save = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setIsSaving(true);
         setError('');
         try {
-            const { data } = await updateRegionalPreferences(language, timeZone);
+            const { data } = await updateRegionalPreferences({
+                language: languageChanged ? language : undefined,
+                timeZone
+            });
             if (data.status === 'DONE') {
                 window.location.reload();
                 return;
@@ -60,25 +64,35 @@ const RegionalPreferencesSection = ({ preferences }: RegionalPreferencesSectionP
         >
             <form onSubmit={save}>
                 <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
-                    <label className="min-w-0 text-sm font-medium text-content-secondary">
-                        <Trans id="settings.regional_preferences.language">Language</Trans>
-                        <select
-                            className={selectClassName}
-                            value={language ?? ''}
-                            onChange={(event) => setLanguage(event.target.value)}
-                        >
-                            <option value="">
-                                <Trans id="settings.regional_preferences.site_default">
-                                    Site default ({defaultLanguageLabel})
-                                </Trans>
-                            </option>
-                            {preferences.languages.map(({ code, label }) => (
-                                <option key={code} value={code}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                    <div className="min-w-0 text-sm font-medium text-content-secondary">
+                        <label htmlFor={languageId}>{languageLabel}</label>
+                        <Select
+                            id={languageId}
+                            className="mt-2 min-h-12"
+                            disabled={isSaving}
+                            value={language}
+                            onValueChange={setLanguage}
+                            items={[
+                                {
+                                    value: '',
+                                    label: t({
+                                        id: 'settings.regional_preferences.browser_default',
+                                        message: 'Follow browser language'
+                                    })
+                                },
+                                ...preferences.languages.map(({ code, label }) => ({
+                                    value: code,
+                                    label:
+                                        code === preferences.defaultLanguage
+                                            ? t({
+                                                  id: 'settings.regional_preferences.recommended_language',
+                                                  message: `${label} (site recommendation)`
+                                              })
+                                            : label
+                                }))
+                            ]}
+                        />
+                    </div>
                     <label className="min-w-0 text-sm font-medium text-content-secondary">
                         <Trans id="settings.regional_preferences.time_zone">Time zone</Trans>
                         <select
@@ -110,7 +124,7 @@ const RegionalPreferencesSection = ({ preferences }: RegionalPreferencesSectionP
                         density="compact"
                         variant="primary"
                         isLoading={isSaving}
-                        disabled={isSaving || (language === preferences.language && timeZone === preferences.timeZone)}
+                        disabled={isSaving || (!languageChanged && timeZone === preferences.timeZone)}
                     >
                         <Trans id="common.save">Save</Trans>
                     </Button>

@@ -11,12 +11,12 @@ const serverEnglish = new Map(Object.entries(serverKorean).map(([english, korean
 
 export async function readDeveloperLocale(
   db: PrismaClient,
-  _request: FastifyRequest,
+  request: FastifyRequest,
   userId?: number,
 ): Promise<DeveloperLocale> {
   const preference =
     userId === undefined ? null : await db.userPreference.findUnique({ where: { userId }, select: { language: true } });
-  return resolveUiLocale(preference?.language);
+  return resolveUiLocale(preference?.language, request.headers['accept-language']);
 }
 
 export function developerLanguageHeaders(reply: FastifyReply, locale: DeveloperLocale) {
