@@ -74,7 +74,7 @@ export function editorPublishingChecks({ page, open, username }) {
             data: { title: 'Writing test', content: `${body}\n\n- [ ] Review\n\nEnd` }
         });
         assert.equal((await template.json()).status, 'DONE');
-        await page.getByRole('button', { name: '양식으로 시작' }).click();
+        await page.getByRole('button', { name: '서식으로 시작' }).click();
         await page.getByRole('button', { name: /Writing test/ }).click();
         await editor.getByRole('checkbox', { name: /Review/ }).check();
         await expect(editor.getByRole('checkbox', { name: /Review/ })).toBeChecked();
