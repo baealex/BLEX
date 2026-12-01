@@ -1,7 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import markdownItCjkFriendly from 'markdown-it-cjk-friendly';
 import markdownItDeflist from 'markdown-it-deflist';
-import markdownItFootnote from 'markdown-it-footnote';
 import markdownItMark from 'markdown-it-mark';
 import markdownItSub from 'markdown-it-sub';
 import { legacySyntax } from './markdown-syntax.js';
@@ -59,7 +58,7 @@ function uploadedVideoFigure(caption: string, video: { url: string; type: string
 }
 
 const parser = new MarkdownIt({ html: false, breaks: true });
-parser.use(markdownItCjkFriendly).use(markdownItFootnote).use(markdownItDeflist).use(markdownItMark).use(markdownItSub);
+parser.use(markdownItCjkFriendly).use(markdownItDeflist).use(markdownItMark).use(markdownItSub);
 parser.use(legacySyntax);
 parser.validateLink = () => true;
 parser.core.ruler.push('blex_blocks', (state) => {

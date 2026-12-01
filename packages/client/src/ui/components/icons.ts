@@ -1,3 +1,4 @@
+export { default as TextColor } from '@tabler/icons-react/icons/IconTextColor';
 export { default as Ad } from '@tabler/icons-react/icons/IconAd';
 export { default as AlertCircle } from '@tabler/icons-react/icons/IconAlertCircle';
 export { default as AlertTriangle } from '@tabler/icons-react/icons/IconAlertTriangle';

@@ -9,6 +9,9 @@ const mediaSchemes = ['http', 'https'];
 const lengthValue = /^(?:0|\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw))$/i;
 const boxLengths = /^(?:0|\d+(?:\.\d+)?(?:px|rem|em|%))(?:\s+(?:0|\d+(?:\.\d+)?(?:px|rem|em|%))){0,3}$/i;
 const colorValue = /^(?:#[a-f\d]{3,8}|[a-z]{1,24}|rgba?\([\d.,% /]+\))$/i;
+const textPaletteValue = /^var\(--post-text-(?:gray|red|orange|yellow|green|teal|blue|purple|pink),\s*#[a-f\d]{6}\)$/i;
+const highlightPaletteValue =
+  /^var\(--post-highlight-(?:gray|red|orange|yellow|green|teal|blue|purple|pink),\s*#[a-f\d]{6}\)$/i;
 const autoOrLength = /^(?:auto|0|\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw))$/i;
 const gridColumns = /^\d+(?:\.\d+)?fr(?:\s+\d+(?:\.\d+)?fr){0,5}$/i;
 const themedColor = String.raw`(?:#[a-f\d]{3,8}|rgba?\([\d.,% /]+\)|var\(--color-[a-z-]+,\s*(?:#[a-f\d]{3,8}|rgba?\([\d.,% /]+\))\))`;
@@ -33,7 +36,7 @@ const iframeFeatures = new Set([
 
 function mediaUrl(value: string | undefined): string | undefined {
   const input = value?.trim();
-  if (!input || /^[\/\\]{2}/.test(input) || /[\\\u0000-\u001f\u007f]/.test(input)) return;
+  if (!input || /^[/\\]{2}/.test(input) || /[\\\u0000-\u001f\u007f]/.test(input)) return;
 
   const url = URL.parse(input, 'https://blex.invalid');
   if (url?.protocol === 'http:' || url?.protocol === 'https:') return input;
@@ -64,6 +67,13 @@ const postHtmlOptions: sanitizeHtml.IOptions = {
     'br',
     'code',
     'del',
+    'dl',
+    'dt',
+    'dd',
+    'details',
+    'summary',
+    'aside',
+    'kbd',
     'div',
     'em',
     'figcaption',
@@ -104,6 +114,10 @@ const postHtmlOptions: sanitizeHtml.IOptions = {
   allowedAttributes: {
     '*': ['class'],
     a: ['href', 'title', 'target', 'rel'],
+    aside: [{ name: 'data-callout', values: ['info', 'warning', 'danger'] }],
+    mark: ['style'],
+    sup: ['id'],
+    li: ['id', { name: 'data-checked', values: ['true', 'false'] }],
     div: ['id', 'style', 'data-type', 'data-layout'],
     figure: ['style', ...editorDataAttributes],
     figcaption: ['style'],
@@ -149,6 +163,8 @@ const postHtmlOptions: sanitizeHtml.IOptions = {
     ],
   },
   allowedStyles: {
+    mark: { 'background-color': [highlightPaletteValue] },
+    span: { color: [textPaletteValue] },
     '*': {
       'align-items': [/^(?:start|end|center|flex-start|flex-end|stretch|baseline)$/],
       'aspect-ratio': [/^\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?$/],

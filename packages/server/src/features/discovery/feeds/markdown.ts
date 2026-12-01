@@ -224,13 +224,24 @@ function htmlNodeToMarkdown(node: HtmlNode): string {
       .replace(/^\n+|(?<!\n)\n+$/g, '');
     return text ? `\`\`\`${language}\n${text}\n\`\`\`` : '';
   }
+  if (name === 'ol' && node.children.some((item) => item.attrs.id?.startsWith('fn:'))) return rawHtml(node);
   if (name === 'ul' || name === 'ol') {
     const items = node.children.filter((child) => child.tag === 'li');
     return items
       .map((item, index) => {
         const prefix = name === 'ol' ? `${index + 1}. ` : '- ';
-        const content = childrenToMarkdown(item).trim();
-        return content ? `${prefix}${content.replace(/\n/g, '\n  ')}` : '';
+        const content = normalizeInlineSpacing(
+          item.children
+            .map((child) => {
+              const text = htmlNodeToMarkdown(child);
+              return child.tag === 'ol' || child.tag === 'ul' ? `\n${text}` : text;
+            })
+            .filter(Boolean)
+            .join(' '),
+        ).replace(/ +\n/g, '\n');
+        const checked = item.attrs['data-checked'];
+        const marker = checked === 'true' ? '[x] ' : checked === 'false' ? '[ ] ' : '';
+        return content || marker ? `${prefix}${marker}${content.replace(/\n/g, `\n${' '.repeat(prefix.length)}`)}` : '';
       })
       .filter(Boolean)
       .join('\n');

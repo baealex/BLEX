@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import type { Editor } from '@tiptap/react';
 import { Popover } from '~/ui/popover';
 import ToolbarButton from '../ui/ToolbarButton';
+import { textColors } from '../../config/textColors';
 import { useEditorI18n } from '../../i18n';
-import { InlineIcon, Bold, Italic, Underline, Strikethrough, Highlighter, Link } from '~/ui/icons';
+import { InlineIcon, Ban, Bold, Italic, Underline, Strikethrough, Highlighter, Link, TextColor } from '~/ui/icons';
+
+type Palette = 'text' | 'highlight';
 
 interface FloatingMenuBarProps {
     editor: Editor | null;
@@ -12,6 +15,7 @@ interface FloatingMenuBarProps {
 const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
     const { t } = useEditorI18n();
     const [isOpen, setIsOpen] = useState(false);
+    const [palette, setPalette] = useState<Palette | null>(null);
     const [virtualElement, setVirtualElement] = useState<HTMLElement | null>(null);
 
     useEffect(() => {
@@ -24,6 +28,7 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
 
             if (empty) {
                 setIsOpen(false);
+                setPalette(null);
                 setVirtualElement(null);
                 return;
             }
@@ -31,6 +36,7 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
             const node = state.doc.nodeAt(from);
             if (node && (node.type.name === 'image' || node.type.name === 'video')) {
                 setIsOpen(false);
+                setPalette(null);
                 setVirtualElement(null);
                 return;
             }
@@ -73,8 +79,29 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
 
     if (!editor || !isOpen || !virtualElement) return null;
 
+    const togglePalette = (next: Palette) => setPalette((current) => (current === next ? null : next));
+    const paletteTitle = t(palette === 'highlight' ? 'toolbar.highlight_color' : 'toolbar.text_color');
+    const chooseColor = (value: string | null) => {
+        const chain = editor.chain().focus();
+        if (palette === 'highlight') {
+            if (value) chain.setHighlight({ color: value }).run();
+            else chain.unsetHighlight().run();
+        } else if (value) {
+            chain.setColor(value).run();
+        } else {
+            chain.unsetColor().run();
+        }
+        setPalette(null);
+    };
+
     return (
-        <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+        <Popover.Root
+            open={isOpen}
+            onOpenChange={(open) => {
+                setIsOpen(open);
+                if (!open) setPalette(null);
+            }}
+        >
             <Popover.Anchor virtualRef={{ current: virtualElement }} />
             <Popover.Portal>
                 <Popover.Content
@@ -84,7 +111,7 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
                     onOpenAutoFocus={(e) => e.preventDefault()}
                     onCloseAutoFocus={(e) => e.preventDefault()}
                 >
-                    <div className="flex gap-1">
+                    <div className="flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-1">
                         <ToolbarButton
                             onClick={() => editor.chain().focus().toggleBold().run()}
                             isActive={editor.isActive('bold')}
@@ -114,11 +141,20 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
                             <InlineIcon icon={Strikethrough} className="text-sm" />
                         </ToolbarButton>
                         <ToolbarButton
-                            onClick={() => editor.chain().focus().toggleHighlight().run()}
+                            onClick={() => togglePalette('highlight')}
                             isActive={editor.isActive('highlight')}
+                            expanded={palette === 'highlight'}
                             title={t('toolbar.highlight')}
                         >
                             <InlineIcon icon={Highlighter} className="text-sm" />
+                        </ToolbarButton>
+                        <ToolbarButton
+                            onClick={() => togglePalette('text')}
+                            isActive={Boolean(editor.getAttributes('textStyle').color)}
+                            expanded={palette === 'text'}
+                            title={t('toolbar.text_color')}
+                        >
+                            <InlineIcon icon={TextColor} className="text-sm" />
                         </ToolbarButton>
 
                         <div className="w-px bg-line mx-1" />
@@ -136,6 +172,48 @@ const FloatingMenuBar = ({ editor }: FloatingMenuBarProps) => {
                             <InlineIcon icon={Link} className="text-sm" />
                         </ToolbarButton>
                     </div>
+                    {palette && (
+                        <fieldset className="mt-2 min-w-0 border-t border-line px-1">
+                            <legend className="mb-1 pr-2 text-xs font-medium text-content-secondary">
+                                {paletteTitle}
+                            </legend>
+                            <div className="grid w-fit grid-cols-5 gap-1">
+                                {textColors.map(({ name, ...colors }) => {
+                                    const value = `var(--post-${palette}-${name}, ${colors[palette]})`;
+                                    const selected =
+                                        palette === 'highlight'
+                                            ? editor.isActive('highlight', { color: value }) ||
+                                              (name === 'yellow' && editor.isActive('highlight', { color: null }))
+                                            : editor.isActive('textStyle', { color: value });
+                                    const label = t(`palette.${name}`);
+                                    return (
+                                        <button
+                                            key={name}
+                                            type="button"
+                                            className={`grid size-10 place-items-center rounded-lg border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${selected ? 'border-current' : 'border-line'}`}
+                                            style={
+                                                palette === 'highlight' ? { backgroundColor: value } : { color: value }
+                                            }
+                                            title={label}
+                                            aria-label={label}
+                                            aria-pressed={selected}
+                                            onMouseDown={(event) => event.preventDefault()}
+                                            onClick={() => chooseColor(value)}
+                                        >
+                                            <span aria-hidden="true">Aa</span>
+                                        </button>
+                                    );
+                                })}
+                                <ToolbarButton
+                                    onClick={() => chooseColor(null)}
+                                    title={t('palette.clear')}
+                                    className="size-10"
+                                >
+                                    <InlineIcon icon={Ban} className="text-sm" />
+                                </ToolbarButton>
+                            </div>
+                        </fieldset>
+                    )}
                 </Popover.Content>
             </Popover.Portal>
         </Popover.Root>

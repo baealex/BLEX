@@ -82,6 +82,10 @@ const TiptapEditorContent = ({
                 videoLabel: t('upload.placeholder.video'),
                 progressTemplate: t('upload.placeholder.progress')
             },
+            {
+                variants: { info: t('callout.info'), warning: t('callout.warning'), danger: t('callout.danger') },
+                trigger: (variant) => t('callout.change', { type: t(`callout.${variant}`) })
+            },
             postLinkSearch
         ),
         content,

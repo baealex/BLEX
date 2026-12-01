@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Editor } from '@tiptap/react';
+import { useEditorState, type Editor } from '@tiptap/react';
+import { useEditorI18n } from '../../i18n';
 import YoutubeModal from '../modals/YoutubeModal';
 import FloatingMenuBar from './FloatingMenuBar';
 import MediaFloatingMenu from './MediaFloatingMenu';
@@ -26,6 +27,9 @@ const MenuBar = ({
     showPostLinkHelp = false
 }: MenuBarProps) => {
     const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
+    const { t } = useEditorI18n();
+    const isEmpty = useEditorState({ editor, selector: ({ editor }) => editor?.isEmpty ?? false });
+    const [templateAnchor, setTemplateAnchor] = useState<HTMLButtonElement | null>(null);
     const imageInput = useRef<HTMLInputElement>(null);
     const videoInput = useRef<HTMLInputElement>(null);
     const { handleImageUpload, handleVideoUpload, isUploading } = useImageUpload({
@@ -83,6 +87,16 @@ const MenuBar = ({
 
             <EditorHelpText showPostLinkHelp={showPostLinkHelp} />
 
+            {isEmpty && (
+                <button
+                    type="button"
+                    className="mb-3 rounded-lg border border-line px-3 py-2 text-sm text-content"
+                    onClick={(event) => setTemplateAnchor(event.currentTarget)}
+                >
+                    {t('slash.template.start')}
+                </button>
+            )}
+
             <FloatingMenuBar editor={editor} />
 
             <MediaFloatingMenu editor={editor} />
@@ -91,9 +105,13 @@ const MenuBar = ({
 
             <SlashCommandMenu
                 editor={editor}
-                isVisible={isSlashMenuVisible}
+                isVisible={isSlashMenuVisible || Boolean(templateAnchor)}
+                templateAnchor={templateAnchor}
                 slashPos={slashPos}
-                onClose={closeMenu}
+                onClose={() => {
+                    setTemplateAnchor(null);
+                    closeMenu();
+                }}
                 onImageUpload={() => {
                     closeMenu();
                     imageInput.current?.click();

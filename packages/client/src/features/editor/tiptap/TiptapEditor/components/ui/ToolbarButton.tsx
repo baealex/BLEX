@@ -1,6 +1,7 @@
 interface ToolbarButtonProps {
     onClick: () => void;
     isActive?: boolean;
+    expanded?: boolean;
     disabled?: boolean;
     title: string;
     children: React.ReactNode;
@@ -10,6 +11,7 @@ interface ToolbarButtonProps {
 const ToolbarButton = ({
     onClick,
     isActive = false,
+    expanded,
     disabled = false,
     title,
     children,
@@ -18,13 +20,15 @@ const ToolbarButton = ({
     <button
         type="button"
         onClick={onClick}
+        onMouseDown={(event) => event.preventDefault()}
         disabled={disabled}
         title={title}
         aria-label={title}
-        aria-pressed={isActive}
+        aria-pressed={expanded === undefined ? isActive : undefined}
+        aria-expanded={expanded}
         className={`
             p-2 rounded-md transition-colors duration-200 min-w-[36px] h-9 flex items-center justify-center
-            ${isActive ? 'bg-action text-content-inverted' : 'text-content-secondary hover:bg-floating-glass-hover hover:text-content'}
+            ${isActive || expanded ? 'bg-action text-content-inverted' : 'text-content-secondary hover:bg-floating-glass-hover hover:text-content'}
             ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
             ${className}
         `}

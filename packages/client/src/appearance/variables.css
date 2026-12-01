@@ -132,6 +132,25 @@
         --color-prose-quote-surface: #242426;
         --color-prose-quote-line: #484848;
 
+        --post-text-gray: #d1d5db;
+        --post-text-red: #fca5a5;
+        --post-text-orange: #fdba74;
+        --post-text-yellow: #fde047;
+        --post-text-green: #86efac;
+        --post-text-teal: #5eead4;
+        --post-text-blue: #93c5fd;
+        --post-text-purple: #d8b4fe;
+        --post-text-pink: #f9a8d4;
+        --post-highlight-gray: #363b45;
+        --post-highlight-red: #472b32;
+        --post-highlight-orange: #493324;
+        --post-highlight-yellow: #453b20;
+        --post-highlight-green: #203d30;
+        --post-highlight-teal: #1f3c3b;
+        --post-highlight-blue: #283751;
+        --post-highlight-purple: #3a2b4d;
+        --post-highlight-pink: #452942;
+
         --color-shadow-sm: rgb(0 0 0 / 0.28);
         --color-shadow-md: rgb(0 0 0 / 0.36);
         --color-shadow-lg: rgb(0 0 0 / 0.48);

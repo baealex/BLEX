@@ -1,0 +1,15 @@
+{
+  "tasks": "<ul class=\"task-list\">\n<li class=\"task-list-item\" data-checked=\"false\"> todo</li>\n<li class=\"task-list-item\" data-checked=\"true\"> done</li>\n<li>plain</li>\n</ul>",
+  "footnote": "<p>text[^1] and[^n]</p>\n<p>[^1]: note<br>\n[^n]: second <strong>b</strong></p>",
+  "deflist": "<dl>\n<dt>term</dt>\n<dd>def one</dd>\n<dd>def two</dd>\n</dl>",
+  "task-upper": "<ul class=\"task-list\">\n<li class=\"task-list-item\" data-checked=\"true\"> a</li>\n</ul>",
+  "task-loose": "<ul class=\"task-list\">\n<li class=\"task-list-item\" data-checked=\"false\">\n<p> a</p>\n</li>\n<li class=\"task-list-item\" data-checked=\"true\">\n<p> b</p>\n</li>\n</ul>",
+  "task-ol": "<ol class=\"task-list\">\n<li class=\"task-list-item\" data-checked=\"false\"> a</li>\n</ol>",
+  "task-nested": "<ul class=\"task-list\">\n<li class=\"task-list-item\" data-checked=\"false\"> a\n<ul class=\"task-list\">\n<li class=\"task-list-item\" data-checked=\"true\"> b</li>\n</ul>\n</li>\n</ul>",
+  "task-empty": "<ul class=\"task-list\">\n<li class=\"task-list-item\" data-checked=\"false\"> </li>\n</ul>",
+  "fn-repeat": "<p>a[^1] b[^1]</p>\n<p>[^1]: n</p>",
+  "fn-order": "<p>a[^b] c[^a]</p>\n<p>[^a]: first<br>\n[^b]: second</p>",
+  "fn-multi": "<p>a[^1]</p>\n<p>[^1]: p1</p>\n<pre><code>p2\n</code></pre>",
+  "fn-unused": "<p>a</p>\n<p>[^1]: n</p>",
+  "def-multi": "<dl>\n<dt>t1</dt>\n<dd>d1</dd>\n<dt>t2</dt>\n<dd>d2</dd>\n</dl>"
+}

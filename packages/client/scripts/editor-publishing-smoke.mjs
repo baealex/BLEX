@@ -22,11 +22,22 @@ export function editorPublishingChecks({ page, open, username }) {
     let imageSrc;
     let coverSrc;
 
+    const assertFormatting = async (content) => {
+        await expect(content.locator('aside.post-callout')).toHaveAttribute('data-callout', 'danger');
+        await expect(content.locator('mark')).toHaveCSS('background-color', 'rgb(220, 252, 231)');
+        await expect(content.locator('span[style*="--post-text-purple"]')).toHaveCSS('color', 'rgb(107, 33, 168)');
+    };
+
     const assertEditorContent = async (expectedTitle, edited = false) => {
         await expect(page.getByPlaceholder('제목을 입력하세요')).toHaveValue(expectedTitle);
         await expect(page.locator('input[name=subtitle]')).toHaveValue(subtitle);
         for (const paragraph of paragraphs) await expect(editor).toContainText(paragraph);
         if (edited) await expect(editor).toContainText(addedText);
+        await expect(editor.getByRole('checkbox', { name: /Review/ })).toBeChecked();
+        await expect(editor.getByRole('checkbox', { name: /Review/ })).toHaveCSS('appearance', 'none');
+        await expect(editor.locator('aside.post-callout')).toContainText('참고 박스 본문');
+        await assertFormatting(editor);
+        await expect(editor.locator('details')).toContainText('접기 본문');
         await expect(editor.locator('img')).toHaveAttribute('src', imageSrc);
     };
 
@@ -35,6 +46,11 @@ export function editorPublishingChecks({ page, open, username }) {
         const content = page.locator('.blog-post-content');
         for (const paragraph of paragraphs) await expect(content).toContainText(paragraph);
         if (edited) await expect(content).toContainText(addedText);
+        await expect(content.locator('aside.post-callout')).toContainText('참고 박스 본문');
+        await expect(content.locator('.callout-type-trigger')).toHaveCount(0);
+        await assertFormatting(content);
+        await expect(content.locator('details')).toContainText('접기 본문');
+        await expect(content.locator('li[data-checked=true]')).toContainText('Review');
         await expect(content.locator('img')).toHaveAttribute('src', imageSrc);
         await expect.poll(() => content.locator('img').evaluate((element) => element.naturalWidth)).toBeGreaterThan(0);
         const cover = page.locator('img[itemprop=image]');
@@ -50,8 +66,64 @@ export function editorPublishingChecks({ page, open, username }) {
         await open('/write');
         await page.getByPlaceholder('제목을 입력하세요').fill(title);
         await page.locator('input[name=subtitle]').fill(subtitle);
-        await editor.click();
-        await page.keyboard.insertText(body);
+        const origin = new URL(page.url()).origin;
+        const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+        assert.ok(csrf);
+        const template = await page.request.post(`${origin}/v1/forms`, {
+            headers: { origin, 'x-csrftoken': csrf },
+            data: { title: 'Writing test', content: `${body}\n\n- [ ] Review\n\nEnd` }
+        });
+        assert.equal((await template.json()).status, 'DONE');
+        await page.getByRole('button', { name: '양식으로 시작' }).click();
+        await page.getByRole('button', { name: /Writing test/ }).click();
+        await editor.getByRole('checkbox', { name: /Review/ }).check();
+        await expect(editor.getByRole('checkbox', { name: /Review/ })).toBeChecked();
+        for (const [command, selector] of [
+            ['참고 박스', 'aside.post-callout'],
+            ['접기', 'details']
+        ]) {
+            await editor.getByText('End', { exact: true }).click();
+            await page.keyboard.press('End');
+            await page.keyboard.press('Enter');
+            await page.keyboard.press('/');
+            await page.getByRole('button', { name: new RegExp('^' + command) }).click();
+            await expect(editor.locator(selector)).toBeVisible();
+            await editor.locator(selector).locator('p').first().click();
+            await page.keyboard.insertText(command + ' 본문');
+            await expect(editor.locator(selector)).toContainText(command + ' 본문');
+        }
+        await editor.getByRole('combobox', { name: '박스 유형: 참고' }).selectOption('warning');
+        await expect(editor.locator('aside.post-callout')).toHaveAttribute('data-callout', 'warning');
+        await editor.getByRole('combobox', { name: '박스 유형: 주의' }).selectOption('danger');
+
+        const paragraph = editor.getByText(body, { exact: true });
+        await paragraph.click();
+        await paragraph.evaluate((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        });
+        await page.getByRole('button', { name: '형광펜', exact: true }).click();
+        const highlight = page.getByRole('group', { name: '형광펜 색상' });
+        await expect(highlight.getByRole('button', { name: '파랑' })).toBeVisible();
+        await highlight.getByRole('button', { name: '초록' }).click();
+        await page.getByRole('button', { name: '글자색', exact: true }).click();
+        await page.getByRole('group', { name: '글자색' }).getByRole('button', { name: '보라' }).click();
+        await assertFormatting(editor);
+
+        const end = editor.getByText('End', { exact: true });
+        await end.click();
+        await expect
+            .poll(() =>
+                editor.evaluate((element) => {
+                    const { selection } = element.editor.state;
+                    return selection.empty && selection.$from.parent.textContent === 'End';
+                })
+            )
+            .toBe(true);
+        await page.keyboard.press('End');
         await page.keyboard.press('Enter');
         await page.locator('input[type=file][multiple][accept*="image/"]').setInputFiles(image);
         await expect(editor.locator('img')).toBeVisible();
@@ -59,6 +131,7 @@ export function editorPublishingChecks({ page, open, username }) {
         assert.ok(imageSrc);
         await page.locator('input[name=image]').setInputFiles(image);
 
+        await expect(editor.locator('aside.post-callout')).toContainText('참고 박스 본문');
         const save = page.getByRole('button', { name: '임시 저장', exact: true });
         await expect(save).toBeEnabled();
         const response = page.waitForResponse(
@@ -75,6 +148,13 @@ export function editorPublishingChecks({ page, open, username }) {
 
         await page.reload({ waitUntil: 'networkidle' });
         await assertEditorContent(title);
+        await page.getByRole('button', { name: '포스트 미리보기', exact: true }).click();
+        const preview = page.getByRole('dialog');
+        await preview.getByRole('button', { name: '모바일', exact: true }).click();
+        const previewFrame = preview.frameLocator('iframe');
+        await expect(previewFrame.locator('li[data-checked=true]')).toContainText('Review');
+        await assertFormatting(previewFrame.locator('.blog-post-content'));
+        await preview.getByRole('button', { name: '미리보기 닫기' }).click();
     };
 
     const saveWhileTyping = async () => {

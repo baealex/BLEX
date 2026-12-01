@@ -52,7 +52,7 @@ ${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', '
     UPDATE "Post" SET isHidden = 1 WHERE id = 6;
     UPDATE "Post" SET isHidden = 0 WHERE id = 7;
   INSERT INTO "PostContent" ("postId", "html") VALUES
-    (1, '<h2>Outcome</h2><p>Agents <strong>parse</strong> links <a href="/source">source</a>.</p><script>unsafe()</script>'),
+    (1, '<h2>Outcome</h2><p>Agents <strong>parse</strong> links <a href="/source">source</a>.</p><aside class="post-callout" data-callout="warning"><p>Note</p></aside><details><summary>Steps</summary><ul><li data-checked="true">Done</li><li data-checked="false">Next</li></ul></details><ul><li data-checked="true">Reviewed<ul><li data-checked="false">Follow up</li></ul></li></ul><p>Saved reference<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup></p><div class="footnote"><hr><ol><li id="fn:1">Saved note <a class="footnote-backref" href="#fnref:1">↩</a></li></ol></div><p><mark style="background-color:var(--post-highlight-green, #dcfce7);color:inherit"><span style="color:var(--post-text-purple, #6b21a8)">Styled</span></mark></p><script>unsafe()</script>'),
     (2, '<p>Hidden body</p>'),
     (6, '<p>Hidden series member</p>');
   INSERT INTO "Tag" ("id", "name") VALUES
@@ -164,6 +164,13 @@ test('serves public Markdown exports, converts HTML, and hides private content',
   assert.match(post.body, /Source: https:\/\/blog\.example\/@writer\/public/);
   assert.match(post.body, /Tags: agents/);
   assert.match(post.body, /## Outcome\n\nAgents \*\*parse\*\* links \[source\]\(\/source\)\./);
+  assert.ok(post.body.includes('<aside class="post-callout" data-callout="warning"><p>Note</p></aside>'));
+  assert.ok(post.body.includes('background-color:var(--post-highlight-green, #dcfce7)'));
+  assert.ok(post.body.includes('color:var(--post-text-purple, #6b21a8)'));
+  assert.ok(post.body.includes('<details><summary>Steps</summary>'));
+  assert.ok(post.body.includes('- [x] Reviewed\n  - [ ] Follow up'));
+  assert.ok(post.body.includes('id="fnref:1"><a class="footnote-ref" href="#fn:1"'));
+  assert.ok(post.body.includes('href="#fnref:1">↩</a>'));
   assert.doesNotMatch(post.body, /<h2>|unsafe\(\)/);
 
   const oldUsername = await app.inject('/@old-writer/public.md');

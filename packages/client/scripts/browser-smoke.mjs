@@ -187,6 +187,70 @@ const useSiteControlsBeforeHydration = async () => {
     });
 };
 
+const keepSavedFootnotes = async () => {
+    const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+    expect(csrf).toBeTruthy();
+    const created = await (
+        await page.request.post(`${origin}/v1/posts`, {
+            headers: { origin, 'x-csrftoken': csrf },
+            data: {
+                title: 'Saved footnote navigation',
+                contentHtml: [
+                    '<p>A paragraph before the reference.</p>',
+                    '<p>Read the footnote.<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup></p>',
+                    '<p>A paragraph after the reference.</p>',
+                    '<div class="footnote"><hr><ol><li id="fn:1">',
+                    '<p>An explanation and a link back. <a class="footnote-backref" href="#fnref:1">↩</a></p>',
+                    '</li></ol></div>'
+                ].join('')
+            }
+        })
+    ).json();
+    expect(created.status).toBe('DONE');
+    const path = `/@${account.username}/${created.body.url}`;
+    const url = `${origin}${path}`;
+    await open(`${path}/edit`);
+    const firstParagraph = page.locator('.ProseMirror > p').first();
+    await expect(firstParagraph).toContainText('A paragraph before the reference.');
+    await expect(page.getByRole('button', { name: '각주 추가', exact: true })).toHaveCount(0);
+    await firstParagraph.click();
+    await page.keyboard.press('End');
+    await page.keyboard.insertText(' Edited.');
+    await page.locator('[data-tour=post-publish]').click();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('.blog-post-content')).toContainText('Edited.');
+    for (const viewport of [
+        { width: 1280, height: 900 },
+        { width: 390, height: 844 }
+    ]) {
+        const reader = await browser.newPage({ viewport });
+        const expectTargetBelowHeader = async (id) => {
+            await expect(reader).toHaveURL(`${url}#${id}`);
+            await expect
+                .poll(() =>
+                    reader.evaluate((targetId) => {
+                        const target = document.getElementById(targetId);
+                        const header = document.querySelector('[data-site-header]');
+                        if (!target || !header) return false;
+                        const gap = target.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+                        return gap >= 16 && gap <= 80;
+                    }, id)
+                )
+                .toBe(true);
+        };
+        try {
+            await reader.goto(`${url}#fnref:1`, { waitUntil: 'networkidle' });
+            await expectTargetBelowHeader('fnref:1');
+            await reader.locator('.footnote-ref').click();
+            await expectTargetBelowHeader('fn:1');
+            await reader.locator('.footnote-backref').click();
+            await expectTargetBelowHeader('fnref:1');
+        } finally {
+            await reader.close();
+        }
+    }
+};
+
 const keepPostMarkupWhenItsCodeFails = async () => {
     await open('/');
     const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
@@ -1315,6 +1379,7 @@ try {
         ['first admin, typed before the setup form hydrates', createFirstAdmin],
         ['account menu and logout', logOutFromAccountMenu],
         ['login', logIn],
+        ['saved footnote links work below the header after the post is edited', keepSavedFootnotes],
         ['a failed translation file recovers with one reload', recoverFromFailedCatalog],
         ['mobile menu', openMobileMenu],
         [
