@@ -86,6 +86,28 @@ const logIn = async () => {
     await page.waitForURL((url) => url.pathname !== '/login');
 };
 
+const chooseAccountLanguage = async () => {
+    await open('/settings/account');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('lang', 'ko');
+
+    const koreanPicker = page.getByRole('combobox', { name: '언어', exact: true });
+    await koreanPicker.press('Enter');
+    await page.getByRole('option', { name: 'English', exact: true }).click();
+    await page.locator('form').filter({ has: koreanPicker }).getByRole('button', { name: '저장', exact: true }).click();
+    await expect(root).toHaveAttribute('lang', 'en');
+
+    const englishPicker = page.getByRole('combobox', { name: 'Language', exact: true });
+    await englishPicker.click();
+    await page.getByRole('option', { name: 'Site default (한국어)', exact: true }).click();
+    await page
+        .locator('form')
+        .filter({ has: englishPicker })
+        .getByRole('button', { name: 'Save', exact: true })
+        .click();
+    await expect(root).toHaveAttribute('lang', 'ko');
+};
+
 const recoverFromFailedCatalog = async () => {
     const catalog = /\/messages[-.][^/]*\.js/;
     let documents = 0;
@@ -1379,6 +1401,7 @@ try {
         ['first admin, typed before the setup form hydrates', createFirstAdmin],
         ['account menu and logout', logOutFromAccountMenu],
         ['login', logIn],
+        ['account language switches to English and back to the site default', chooseAccountLanguage],
         ['saved footnote links work below the header after the post is edited', keepSavedFootnotes],
         ['a failed translation file recovers with one reload', recoverFromFailedCatalog],
         ['mobile menu', openMobileMenu],

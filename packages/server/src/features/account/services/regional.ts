@@ -88,6 +88,7 @@ export async function updateRegionalPreferences(db: PrismaClient, userId: number
   const timeZone = body.timeZone;
   const languages = uiLanguageChoices();
   if (
+    language !== undefined &&
     language !== null &&
     language !== '' &&
     (typeof language !== 'string' || !languages.some(({ code }) => code === language))
@@ -97,7 +98,7 @@ export async function updateRegionalPreferences(db: PrismaClient, userId: number
   if (typeof timeZone !== 'string' || (timeZone !== '' && !isSupportedTimeZone(timeZone))) {
     return regionalError('timeZone');
   }
-  const preference = { language: language as string | null, timeZone };
+  const preference = language === undefined ? { timeZone } : { language, timeZone };
   await db.userPreference.upsert({
     where: { userId },
     create: { userId, ...preference },

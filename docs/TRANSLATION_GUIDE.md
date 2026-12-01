@@ -36,7 +36,7 @@ Both `null` and an empty saved language inherit the site default. The language s
 
 The request locale is resolved after cookies are parsed, before page or API handlers run. AsyncLocalStorage isolates concurrent requests. Developer API requests use the token owner's preference. SSR passes that locale to the view renderer; browser entry points activate its catalog before hydration, and internal navigation activates the destination language before rendering. Telegram and personal webhook delivery resolve the recipient or channel owner's preference at delivery time.
 
-`ENABLE_ENGLISH_UI=TRUE` or `DEBUG=TRUE` enables English choices and resolution in the server features that support it. Set `BLEX_DEFAULT_LANGUAGE=en` with either flag to make English the site default. User-authored content is never translated by these flags.
+Users can choose Korean or English from account settings by default. Set `BLEX_DEFAULT_LANGUAGE=en` to make English the site default. Set `ENABLE_ENGLISH_UI=FALSE` to restrict the site to Korean. `DEBUG=TRUE` keeps English available for testing. User-authored content remains in its original language.
 
 ## Update translations
 

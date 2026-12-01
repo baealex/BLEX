@@ -6,7 +6,7 @@ const languages = [
 ] satisfies Array<{ code: UiLocale; label: string }>;
 
 export function uiLanguageChoices(): Array<{ code: UiLocale; label: string }> {
-  return process.env.ENABLE_ENGLISH_UI === 'TRUE' || process.env.DEBUG === 'TRUE' ? languages : languages.slice(0, 1);
+  return process.env.ENABLE_ENGLISH_UI !== 'FALSE' || process.env.DEBUG === 'TRUE' ? languages : languages.slice(0, 1);
 }
 
 export function supportedUiLocale(value: string | null | undefined): UiLocale | undefined {

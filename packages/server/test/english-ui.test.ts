@@ -148,3 +148,27 @@ test('concurrent Korean and English pages keep their own language and a later pr
   assert.equal(inherited.headers['content-language'], 'ko');
   assert.match(inherited.body, /태그 클라우드/);
 });
+
+test('saving a time zone while English is disabled keeps the saved English preference', async (t) => {
+  const { app, db } = await englishApp(t);
+  seedEditor(db, 1, 'writer');
+  insertRow(db, 'UserPreference', { userId: 1, language: 'en' });
+  const headers = signIn(db, 1);
+  process.env.ENABLE_ENGLISH_UI = 'FALSE';
+
+  const settings = await app.inject({ url: '/v1/setting/account', headers });
+  assert.deepEqual(settings.json().body.regionalPreferences.languages, [{ code: 'ko', label: '한국어' }]);
+
+  const saved = await app.inject({
+    url: '/v1/setting/regional-preferences',
+    method: 'PUT',
+    headers,
+    payload: { timeZone: 'UTC' },
+  });
+  assert.deepEqual(saved.json(), { status: 'DONE', body: {} });
+
+  delete process.env.ENABLE_ENGLISH_UI;
+  const restored = await app.inject({ url: '/v1/setting/account', headers });
+  assert.equal(restored.json().body.regionalPreferences.language, 'en');
+  assert.equal(restored.json().body.regionalPreferences.timeZone, 'UTC');
+});

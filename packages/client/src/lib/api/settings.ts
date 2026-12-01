@@ -19,11 +19,8 @@ export interface RegionalPreferences {
     timeZones: string[];
 }
 
-export const updateRegionalPreferences = (language: string | null, timeZone: string) =>
-    http.put<Response<Record<string, never>>>('v1/setting/regional-preferences', {
-        language,
-        timeZone
-    });
+export const updateRegionalPreferences = (preferences: { language?: string; timeZone: string }) =>
+    http.put<Response<Record<string, never>>>('v1/setting/regional-preferences', preferences);
 
 export interface AccountUpdateData {
     username?: string;

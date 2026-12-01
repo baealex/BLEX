@@ -7,7 +7,7 @@ import { buildApp } from '../src/app.js';
 import { signupRegion } from '../src/features/auth/account-validation.js';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { deliverTelegramNotification } from '../src/features/notifications/delivery.js';
-import { defaultUiLocale, resolveUiLocale } from '../src/platform/locale.js';
+import { defaultUiLocale, resolveUiLocale, uiLanguageChoices } from '../src/platform/locale.js';
 import {
   createMigratedDatabase,
   insertRow,
@@ -30,6 +30,19 @@ function configureLanguages(t: TestContext) {
   process.env.DEBUG = 'FALSE';
   process.env.BLEX_DEFAULT_LANGUAGE = 'en';
 }
+
+test('starts in Korean and honors an English preference without a feature flag', (t) => {
+  configureLanguages(t);
+  delete process.env.ENABLE_ENGLISH_UI;
+  delete process.env.BLEX_DEFAULT_LANGUAGE;
+
+  assert.deepEqual(
+    uiLanguageChoices().map(({ code }) => code),
+    ['ko', 'en'],
+  );
+  assert.equal(resolveUiLocale(null), 'ko');
+  assert.equal(resolveUiLocale('en'), 'en');
+});
 
 test('uses a supported user language before the site default and safely handles unavailable defaults', (t) => {
   configureLanguages(t);
