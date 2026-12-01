@@ -44,6 +44,7 @@ export default function IntroductionEditor({
                 content={html}
                 locale={locale}
                 ariaLabel={label}
+                contentClassName="prose blog-post-content"
                 placeholder={placeholder}
                 onChange={onChange}
                 onImageUpload={(file) => uploadImage(file, uploadFailed)}

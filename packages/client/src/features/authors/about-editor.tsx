@@ -182,7 +182,7 @@ export function AboutEditor({ aboutHtml, editPath }: { aboutHtml: string; editPa
             <div data-about-actions="" hidden={editing || !hasContent} className="mt-6">
                 {editLink(ui('Edit introduction'))}
             </div>
-            <div data-about-form="" hidden={!editing} className="rounded-2xl border border-line bg-surface p-4">
+            <div data-about-form="" hidden={!editing}>
                 {editing &&
                     (Editor ? (
                         <LoadedEditor
@@ -256,11 +256,11 @@ export function AboutPageEditor({
             <div
                 data-about-preview=""
                 hidden={Boolean(Editor)}
-                className="prose blog-post-content min-h-64 rounded-lg border border-line p-4"
+                className="prose blog-post-content"
                 dangerouslySetInnerHTML={{ __html: aboutHtml }}
             />
             {Editor ? (
-                <div className="min-h-64 rounded-lg border border-line p-4">
+                <div>
                     <LoadedEditor
                         Editor={Editor}
                         html={aboutHtml}

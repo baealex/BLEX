@@ -39,7 +39,7 @@ export const koEditorMessages = {
     'code.copy': '코드 복사',
     'code.copied': '복사 완료!',
     'code.language.plain_text': '일반 텍스트',
-    'help.title': '✨ 에디터 사용법',
+    'help.title': '에디터 사용법',
     'help.slash.title': '슬래시 명령어',
     'help.slash.description': '제목, 목록, 코드 블록 등을 빠르게 추가해요',
     'help.post_link.title': '글 링크',

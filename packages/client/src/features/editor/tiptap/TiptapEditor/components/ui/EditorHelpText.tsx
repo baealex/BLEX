@@ -1,91 +1,72 @@
-import { useId, useState } from 'react';
-import { useEditorI18n } from '../../i18n';
+import { type ReactNode, useId, useState } from 'react';
+import { type EditorMessageKey, useEditorI18n } from '../../i18n';
 import { InlineIcon, Wand, MousePointer, Upload, ChevronUp, ChevronDown } from '~/ui/icons';
 
 interface EditorHelpTextProps {
     showPostLinkHelp?: boolean;
 }
 
+const keyClass =
+    'inline-flex min-w-6 items-center justify-center rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-content';
+
 const EditorHelpText = ({ showPostLinkHelp = false }: EditorHelpTextProps) => {
     const { t } = useEditorI18n();
     const [isExpanded, setIsExpanded] = useState(false);
     const triggerId = useId();
     const panelId = useId();
+    const tips: Array<{ title: EditorMessageKey; description: EditorMessageKey; marker: ReactNode }> = [
+        { title: 'help.slash.title', description: 'help.slash.description', marker: <kbd className={keyClass}>/</kbd> },
+        ...(showPostLinkHelp
+            ? [
+                  {
+                      title: 'help.post_link.title' as const,
+                      description: 'help.post_link.description' as const,
+                      marker: <kbd className={keyClass}>[</kbd>
+                  }
+              ]
+            : []),
+        {
+            title: 'help.selection.title',
+            description: 'help.selection.description',
+            marker: <InlineIcon icon={MousePointer} className="text-content-hint w-4" />
+        },
+        {
+            title: 'help.drop.title',
+            description: 'help.drop.description',
+            marker: <InlineIcon icon={Upload} className="text-content-hint w-4" />
+        }
+    ];
 
     return (
-        <div className="bg-surface-subtle mb-6 rounded-xl border border-line-light shadow-sm overflow-hidden">
+        <div className="mb-4">
             <button
                 id={triggerId}
                 type="button"
                 aria-controls={panelId}
                 aria-expanded={isExpanded}
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="w-full px-6 py-4 flex items-center justify-between hover:bg-line-light transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-xs font-medium text-content-secondary transition-colors hover:text-content [@media(pointer:fine)]:min-h-7"
             >
-                <div className="flex items-center gap-3">
-                    <div className="flex-shrink-0 w-8 h-8 bg-surface rounded-full flex items-center justify-center border border-line-light">
-                        <InlineIcon icon={Wand} className="text-content-secondary text-sm" />
-                    </div>
-                    <span className="text-sm font-semibold text-content flex items-center gap-2">
-                        {t('help.title')}
-                    </span>
-                </div>
-                <InlineIcon
-                    icon={isExpanded ? ChevronUp : ChevronDown}
-                    className="text-content-hint text-sm transition-transform"
-                />
+                <InlineIcon icon={Wand} className="text-content-hint" />
+                {t('help.title')}
+                <InlineIcon icon={isExpanded ? ChevronUp : ChevronDown} className="text-content-hint" />
             </button>
 
             {isExpanded && (
-                <section id={panelId} aria-labelledby={triggerId} className="px-6 pb-4 pt-2 border-t border-line">
-                    <div className="space-y-2">
-                        <div className="flex items-center gap-3 text-sm text-content-secondary">
-                            <div className="flex items-center gap-2">
-                                <kbd className="px-2 py-1 text-xs font-medium bg-action text-content-inverted rounded shadow-sm">
-                                    /
-                                </kbd>
-                                <span className="font-medium text-content">{t('help.slash.title')}</span>
-                            </div>
-                            <span aria-hidden="true" className="text-content-hint">
-                                →
-                            </span>
-                            <span>{t('help.slash.description')}</span>
-                        </div>
-                        {showPostLinkHelp && (
-                            <div className="flex items-center gap-3 text-sm text-content-secondary">
-                                <div className="flex items-center gap-2">
-                                    <kbd className="px-2 py-1 text-xs font-medium bg-action text-content-inverted rounded shadow-sm">
-                                        [
-                                    </kbd>
-                                    <span className="font-medium text-content">{t('help.post_link.title')}</span>
-                                </div>
-                                <span aria-hidden="true" className="text-content-hint">
-                                    →
-                                </span>
-                                <span>{t('help.post_link.description')}</span>
-                            </div>
-                        )}
-                        <div className="flex items-center gap-3 text-sm text-content-secondary">
-                            <div className="flex items-center gap-2">
-                                <InlineIcon icon={MousePointer} className="text-content-hint w-4" />
-                                <span className="font-medium text-content">{t('help.selection.title')}</span>
-                            </div>
-                            <span aria-hidden="true" className="text-content-hint">
-                                →
-                            </span>
-                            <span>{t('help.selection.description')}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-sm text-content-secondary">
-                            <div className="flex items-center gap-2">
-                                <InlineIcon icon={Upload} className="text-content-hint w-4" />
-                                <span className="font-medium text-content">{t('help.drop.title')}</span>
-                            </div>
-                            <span aria-hidden="true" className="text-content-hint">
-                                →
-                            </span>
-                            <span>{t('help.drop.description')}</span>
-                        </div>
-                    </div>
+                <section
+                    id={panelId}
+                    aria-labelledby={triggerId}
+                    className="mt-1 rounded-lg bg-surface-subtle px-3 py-2"
+                >
+                    <ul className="space-y-1.5">
+                        {tips.map(({ title, description, marker }) => (
+                            <li key={title} className="flex items-baseline gap-2 text-xs text-content-secondary">
+                                <span className="flex w-6 shrink-0 justify-center">{marker}</span>
+                                <span className="font-medium text-content">{t(title)}</span>
+                                <span>{t(description)}</span>
+                            </li>
+                        ))}
+                    </ul>
                 </section>
             )}
         </div>

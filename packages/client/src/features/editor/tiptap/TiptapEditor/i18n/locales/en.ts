@@ -35,7 +35,7 @@ export const enEditorMessages = {
     'code.copy': 'Copy code',
     'code.copied': 'Copied!',
     'code.language.plain_text': 'Plain text',
-    'help.title': '✨ Editor tips',
+    'help.title': 'Editor tips',
     'help.slash.title': 'Slash commands',
     'help.slash.description': 'Quickly add headings, lists, code blocks, and more',
     'help.post_link.title': 'Link a post',
