@@ -71,7 +71,7 @@ test('protects the form API by login, editor role, CSRF, and field limits', asyn
   });
   assert.equal(tooLong.json().errorCode, 'error:IP');
   const stored = await app.inject({ url: '/v1/forms/1', headers: writerHeaders });
-  assert.deepEqual(stored.json().body, { id: 1, title: '첫 서식', content: '첫 번째 문단' });
+  assert.deepEqual(stored.json().body, { id: 1, title: '첫 서식', content: '<p>첫 번째 문단</p>' });
 });
 
 test('preserves legacy form API envelopes and owner checks', async () => {
@@ -84,14 +84,14 @@ test('preserves legacy form API envelopes and owner checks', async () => {
     method: 'POST',
     url: '/v1/forms',
     headers: apiHeaders,
-    payload: { title: '새 포스트 서식', content: '## 시작' },
+    payload: { title: '새 포스트 서식', content: '<h2>시작</h2>' },
   });
   assert.equal(created.json().status, 'DONE', created.body);
   const id = Number(created.json().body.id);
   assert.ok(id > 1);
 
   const detail = await app.inject({ url: `/v1/forms/${id}`, headers: writerHeaders });
-  assert.deepEqual(detail.json().body, { id, title: '새 포스트 서식', content: '## 시작' });
+  assert.deepEqual(detail.json().body, { id, title: '새 포스트 서식', content: '<h2>시작</h2>' });
   const readerDetail = await app.inject({ url: `/v1/forms/${id}`, headers: { 'x-test-user': '2' } });
   assert.equal(readerDetail.json().errorCode, 'error:RJ', readerDetail.body);
 
@@ -121,42 +121,64 @@ test('preserves legacy form API envelopes and owner checks', async () => {
   assert.equal((await app.inject({ url: `/v1/forms/${id}`, headers: writerHeaders })).statusCode, 404);
 });
 
-test('updates only the sent form fields, refreshes the update time, and rejects blank fields', async () => {
+test('stores editor HTML, converts legacy Markdown on read, updates only sent fields, and rejects blank fields', async () => {
   const send = (method: 'POST' | 'PUT', url: string, payload: object) =>
     app.inject({ method, url, headers: apiHeaders, payload });
-  const created = await send('POST', '/v1/forms', { title: '회고 서식', content: '## 잘한 점' });
-  const id = Number(created.json().body.id);
-  const earlier = new Date(Date.UTC(2024, 0, 1));
-  await db.formTemplate.update({ where: { id }, data: { updatedAt: earlier } });
+  const read = async (id: number) => (await app.inject({ url: `/v1/forms/${id}`, headers: writerHeaders })).json().body;
 
-  assert.equal((await send('PUT', `/v1/forms/${id}`, { content: '## 아쉬운 점' })).json().status, 'DONE');
-  let stored = await db.formTemplate.findUniqueOrThrow({ where: { id } });
-  assert.equal(stored.title, '회고 서식');
-  assert.equal(stored.content, '## 아쉬운 점');
+  const legacy = await db.formTemplate.create({
+    data: { userId: 1, title: '예전 서식', content: '## 회고\n\n- **잘한 점**' },
+  });
+  assert.equal(legacy.contentFormat, 'markdown');
+  assert.equal(
+    (await read(legacy.id)).content,
+    '<h2 id="회고">회고</h2>\n<ul>\n<li><strong>잘한 점</strong></li>\n</ul>',
+  );
+  const earlier = new Date(Date.UTC(2024, 0, 1));
+  await db.formTemplate.update({ where: { id: legacy.id }, data: { updatedAt: earlier } });
+
+  assert.equal((await send('PUT', `/v1/forms/${legacy.id}`, { title: '주간 회고' })).json().status, 'DONE');
+  let stored = await db.formTemplate.findUniqueOrThrow({ where: { id: legacy.id } });
+  assert.equal(stored.title, '주간 회고');
+  assert.equal(stored.contentFormat, 'markdown');
+  assert.equal(stored.content, '## 회고\n\n- **잘한 점**');
   assert.ok(stored.updatedAt.getTime() > earlier.getTime());
 
-  assert.equal((await send('PUT', `/v1/forms/${id}`, { title: '주간 회고' })).json().status, 'DONE');
-  stored = await db.formTemplate.findUniqueOrThrow({ where: { id } });
+  const edited = '<h2>아쉬운 점</h2><p>다음 주에 <strong>고칠 것</strong></p><script>alert(1)</script>';
+  assert.equal((await send('PUT', `/v1/forms/${legacy.id}`, { content: edited })).json().status, 'DONE');
+  stored = await db.formTemplate.findUniqueOrThrow({ where: { id: legacy.id } });
   assert.equal(stored.title, '주간 회고');
-  assert.equal(stored.content, '## 아쉬운 점');
+  assert.equal(stored.contentFormat, 'html');
+  assert.equal(stored.content, '<h2>아쉬운 점</h2><p>다음 주에 <strong>고칠 것</strong></p>');
+  assert.equal((await read(legacy.id)).content, stored.content);
+
+  const imageOnly = await send('POST', '/v1/forms', {
+    title: '사진 서식',
+    content: '<p><img src="/resources/media/images/content/2026/12/1/photo.png"></p>',
+  });
+  assert.equal(imageOnly.json().status, 'DONE', imageOnly.body);
 
   const rejected = [
-    [await send('POST', '/v1/forms', { title: '   ', content: '내용' }), '서식 제목을 입력해 주세요.'],
-    [await send('POST', '/v1/forms', { title: '제목만', content: '' }), '내용을 입력해주세요.'],
+    [await send('POST', '/v1/forms', { title: '   ', content: '<p>내용</p>' }), '서식 제목을 입력해 주세요.'],
+    [await send('POST', '/v1/forms', { title: '제목만', content: '<p></p>' }), '내용을 입력해주세요.'],
+    [
+      await send('POST', '/v1/forms', { title: '제목만', content: '<p>&nbsp;</p><script>x</script>' }),
+      '내용을 입력해주세요.',
+    ],
     [await send('POST', '/v1/forms', { title: '제목만' }), '내용을 입력해주세요.'],
-    [await send('PUT', `/v1/forms/${id}`, { title: '' }), '서식 제목을 입력해 주세요.'],
-    [await send('PUT', `/v1/forms/${id}`, { content: '  \n' }), '내용을 입력해주세요.'],
-    [await send('PUT', `/v1/forms/${id}`, {}), '글 양식을 확인해 주세요.'],
-    [await send('PUT', `/v1/forms/${id}`, { title: 'x'.repeat(51) }), '서식 제목은 50자 이내로 입력해 주세요.'],
+    [await send('PUT', `/v1/forms/${legacy.id}`, { title: '' }), '서식 제목을 입력해 주세요.'],
+    [await send('PUT', `/v1/forms/${legacy.id}`, { content: '<p> </p>' }), '내용을 입력해주세요.'],
+    [await send('PUT', `/v1/forms/${legacy.id}`, {}), '글 양식을 확인해 주세요.'],
+    [await send('PUT', `/v1/forms/${legacy.id}`, { title: 'x'.repeat(51) }), '서식 제목은 50자 이내로 입력해 주세요.'],
   ] as const;
   for (const [response, message] of rejected) {
     assert.equal(response.json().errorCode, 'error:IP', response.body);
     assert.equal(response.json().errorMessage, message);
   }
   assert.equal(await db.formTemplate.count({ where: { userId: 1, title: { in: ['   ', '제목만'] } } }), 0);
-  stored = await db.formTemplate.findUniqueOrThrow({ where: { id } });
+  stored = await db.formTemplate.findUniqueOrThrow({ where: { id: legacy.id } });
   assert.equal(stored.title, '주간 회고');
-  assert.equal(stored.content, '## 아쉬운 점');
+  assert.equal(stored.content, '<h2>아쉬운 점</h2><p>다음 주에 <strong>고칠 것</strong></p>');
 });
 
 test('renders Markdown by default and sanitizes HTML when sourceType asks for it', async () => {

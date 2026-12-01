@@ -1,17 +1,17 @@
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { toast } from '~/utils/toast';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FileText, Pencil, Trash2 } from '~/ui/icons';
+import { AlertCircle, FileText, Pencil, Trash2 } from '~/ui/icons';
 import { SettingsEmptyState, SettingsHeader, SettingsHeaderAction, SettingsListItem } from '../layout';
-import { Button, Input, Dropdown } from '~/components/shared';
+import { Button, Input, Dropdown, TiptapEditor, api } from '~/components/shared';
 import { getSettingsIconClass, SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
 import { useConfirm } from '~/hooks/useConfirm';
-import { getForms, getForm, createForm, updateForm, deleteForm, previewFormContent } from '~/lib/api/forms';
-import { useSanitizedPreview } from '../shared/useSanitizedPreview';
+import { getForms, getForm, createForm, updateForm, deleteForm } from '~/lib/api/forms';
+import { hasPublishableContent } from '~/features/editor/utils/publishChecklist';
 
 interface FormItem {
     id: number;
@@ -46,7 +46,7 @@ const FormsManagement = () => {
                         })
                     ),
                 content: z.string().refine(
-                    (value) => value.trim().length > 0,
+                    hasPublishableContent,
                     t({
                         id: 'settings.forms.validation.content_required',
                         message: 'Enter template content.'
@@ -59,23 +59,27 @@ const FormsManagement = () => {
     const [showForm, setShowForm] = useState(false);
     const [editingForm, setEditingForm] = useState<FormItem | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [contentPanel, setContentPanel] = useState<'write' | 'preview'>('write');
-    const contentId = useId();
 
     const {
         register,
         handleSubmit,
         reset,
-        watch,
-        formState: { errors }
+        getValues,
+        setValue,
+        formState: { errors, isSubmitted }
     } = useForm<FormInputs>({ resolver: zodResolver(formSchema) });
-    const content = watch('content') ?? '';
-    const renderPreview = useCallback(async (markdown: string) => {
-        const { data } = await previewFormContent(markdown);
-        if (data.status !== 'DONE') throw new Error(data.errorMessage);
-        return data.body.html;
-    }, []);
-    const previewHtml = useSanitizedPreview(content, renderPreview, showForm && contentPanel === 'preview');
+
+    const handleEditorImageUpload = async (file: File) => {
+        const uploadFailed = t({
+            id: 'editor.media.error.upload',
+            message: 'File upload failed.'
+        });
+        const { data } = await api.uploadImage(file).catch(() => {
+            throw new Error(uploadFailed);
+        });
+        if (data.status === 'DONE') return data.body.url;
+        throw new Error(data.errorMessage || uploadFailed);
+    };
 
     const { data: formsData, refetch } = useSuspenseQuery({
         queryKey: ['forms'],
@@ -140,7 +144,6 @@ const FormsManagement = () => {
 
     const handleCreateForm = () => {
         setEditingForm(null);
-        setContentPanel('write');
         reset({
             title: '',
             content: ''
@@ -153,7 +156,6 @@ const FormsManagement = () => {
             const { data } = await getForm(formId);
             if (data.status === 'DONE') {
                 setEditingForm(data.body);
-                setContentPanel('write');
                 reset({
                     title: data.body.title,
                     content: data.body.content || ''
@@ -243,7 +245,6 @@ const FormsManagement = () => {
     const closeForm = () => {
         setShowForm(false);
         setEditingForm(null);
-        setContentPanel('write');
         reset({
             title: '',
             content: ''
@@ -268,7 +269,7 @@ const FormsManagement = () => {
                 description={t({
                     id: 'settings.forms.description',
                     message:
-                        'Save reusable Markdown content. In the post editor, type / and choose a template to insert it.'
+                        'Save content you reuse in posts. In the post editor, type / and choose a template to insert it.'
                 })}
                 actionPosition="right"
                 action={forms.length > 0 ? createAction : undefined}
@@ -277,9 +278,7 @@ const FormsManagement = () => {
             {showForm && (
                 <form
                     className="mb-6 bg-surface-subtle border border-line rounded-2xl p-6 animate-in fade-in-0 slide-in-from-top-2 motion-interaction"
-                    onSubmit={handleSubmit(onSubmit, (invalid) => {
-                        if (invalid.content) setContentPanel('write');
-                    })}
+                    onSubmit={handleSubmit(onSubmit)}
                 >
                     <h3 className="text-base font-semibold text-content mb-4">
                         {editingForm
@@ -309,68 +308,43 @@ const FormsManagement = () => {
                         />
 
                         <div>
-                            <div className="mb-1.5 ml-1 flex items-center justify-between gap-3">
-                                <label htmlFor={contentId} className="text-sm font-medium text-content-secondary">
-                                    {t({
+                            <p className="mb-1.5 ml-1 text-sm font-medium text-content-secondary">
+                                {t({
+                                    id: 'settings.forms.fields.content',
+                                    message: 'Content'
+                                })}
+                            </p>
+                            <div
+                                className={`rounded-lg border bg-surface-elevated px-4 py-3 ${
+                                    errors.content ? 'border-danger-line' : 'border-line'
+                                }`}
+                            >
+                                <TiptapEditor
+                                    key={editingForm?.id ?? 'new'}
+                                    name="templateContent"
+                                    content={getValues('content')}
+                                    locale={i18n.locale}
+                                    ariaLabel={t({
                                         id: 'settings.forms.fields.content',
                                         message: 'Content'
                                     })}
-                                </label>
-                                <div className="inline-flex rounded-lg border border-line bg-surface p-1">
-                                    {(['write', 'preview'] as const).map((panel) => (
-                                        <button
-                                            key={panel}
-                                            type="button"
-                                            aria-pressed={contentPanel === panel}
-                                            onClick={() => setContentPanel(panel)}
-                                            className={`inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors [@media(pointer:fine)]:min-h-8 ${
-                                                contentPanel === panel
-                                                    ? 'bg-surface-subtle text-content'
-                                                    : 'text-content-secondary hover:text-content'
-                                            }`}
-                                        >
-                                            {panel === 'write'
-                                                ? t({
-                                                      id: 'settings.forms.fields.write',
-                                                      message: 'Write'
-                                                  })
-                                                : t({
-                                                      id: 'common.preview',
-                                                      message: 'Preview'
-                                                  })}
-                                        </button>
-                                    ))}
-                                </div>
+                                    placeholder={t({
+                                        id: 'settings.forms.fields.content_placeholder',
+                                        message: 'Write the content to reuse'
+                                    })}
+                                    onChange={(html) =>
+                                        setValue('content', html, { shouldDirty: true, shouldValidate: isSubmitted })
+                                    }
+                                    onImageUpload={handleEditorImageUpload}
+                                    onImageUploadError={(errorMessage) => toast.error(errorMessage)}
+                                    showTemplates={false}
+                                />
                             </div>
-                            <Input
-                                id={contentId}
-                                density="compact"
-                                multiline
-                                rows={8}
-                                className={contentPanel === 'preview' ? 'hidden' : ''}
-                                placeholder={t({
-                                    id: 'settings.forms.fields.content_placeholder',
-                                    message: 'Write in Markdown, for example: ## Summary'
-                                })}
-                                error={errors.content?.message}
-                                {...register('content')}
-                            />
-                            {contentPanel === 'preview' && (
-                                <div className="min-h-[204px] overflow-auto rounded-lg border border-line bg-surface-elevated px-4 py-3">
-                                    {content.trim() ? (
-                                        <div
-                                            className="prose blog-post-content"
-                                            dangerouslySetInnerHTML={{ __html: previewHtml }}
-                                        />
-                                    ) : (
-                                        <p className="text-sm text-content-hint">
-                                            {t({
-                                                id: 'settings.forms.preview.empty',
-                                                message: 'Enter content to see a preview.'
-                                            })}
-                                        </p>
-                                    )}
-                                </div>
+                            {errors.content?.message && (
+                                <p role="alert" className="mt-1.5 ml-1 flex items-center gap-1.5 text-sm text-danger">
+                                    <AlertCircle aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                                    {errors.content.message}
+                                </p>
                             )}
                         </div>
 

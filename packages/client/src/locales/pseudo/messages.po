@@ -1312,10 +1312,11 @@ msgid "editor.loading_post"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/editor/EditPostEditor.tsx:445
 #: src/features/editor/EditPostEditor.tsx:458
-#: src/features/editor/NewPostEditor.tsx:173
-#: src/features/editor/NewPostEditor.tsx:186
+#: src/features/editor/EditPostEditor.tsx:471
+#: src/features/editor/NewPostEditor.tsx:170
+#: src/features/editor/NewPostEditor.tsx:183
+#: src/features/settings/forms/FormsSetting.tsx:73
 msgid "editor.media.error.upload"
 msgstr ""
 
@@ -3792,7 +3793,8 @@ msgid "public.Setup token"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/posts/post-page.tsx:706
+#: src/features/posts/post-page.tsx:702
+#: src/features/work-logs/detail-page.tsx:189
 msgid "public.Share"
 msgstr ""
 
@@ -5762,7 +5764,8 @@ msgid "settings.forms.empty"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:296
+#: src/features/settings/forms/FormsSetting.tsx:312
+#: src/features/settings/forms/FormsSetting.tsx:327
 msgid "settings.forms.fields.content"
 msgstr ""
 
@@ -5782,11 +5785,6 @@ msgid "settings.forms.fields.title_placeholder"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:333
-msgid "settings.forms.fields.write"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:152
 msgid "settings.forms.load_detail_failed"
 msgstr ""
@@ -5794,11 +5792,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:370
 msgid "settings.forms.open_menu"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:367
-msgid "settings.forms.preview.empty"
 msgstr ""
 
 #. js-lingui-explicit-id

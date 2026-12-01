@@ -1312,10 +1312,11 @@ msgid "editor.loading_post"
 msgstr "Loading post..."
 
 #. js-lingui-explicit-id
-#: src/features/editor/EditPostEditor.tsx:445
 #: src/features/editor/EditPostEditor.tsx:458
-#: src/features/editor/NewPostEditor.tsx:173
-#: src/features/editor/NewPostEditor.tsx:186
+#: src/features/editor/EditPostEditor.tsx:471
+#: src/features/editor/NewPostEditor.tsx:170
+#: src/features/editor/NewPostEditor.tsx:183
+#: src/features/settings/forms/FormsSetting.tsx:73
 msgid "editor.media.error.upload"
 msgstr "File upload failed."
 
@@ -3792,7 +3793,8 @@ msgid "public.Setup token"
 msgstr "Setup token"
 
 #. js-lingui-explicit-id
-#: src/features/posts/post-page.tsx:706
+#: src/features/posts/post-page.tsx:702
+#: src/features/work-logs/detail-page.tsx:189
 msgid "public.Share"
 msgstr "Share"
 
@@ -5748,7 +5750,7 @@ msgstr "Delete template"
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:254
 msgid "settings.forms.description"
-msgstr "Save reusable Markdown content. In the post editor, type / and choose a template to insert it."
+msgstr "Save content you reuse in posts. In the post editor, type / and choose a template to insert it."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:273
@@ -5766,14 +5768,15 @@ msgid "settings.forms.empty"
 msgstr "No templates yet"
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:296
+#: src/features/settings/forms/FormsSetting.tsx:312
+#: src/features/settings/forms/FormsSetting.tsx:327
 msgid "settings.forms.fields.content"
 msgstr "Content"
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:302
 msgid "settings.forms.fields.content_placeholder"
-msgstr "Write in Markdown, for example: ## Summary"
+msgstr "Write the content to reuse"
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:281
@@ -5786,11 +5789,6 @@ msgid "settings.forms.fields.title_placeholder"
 msgstr "Enter a template title"
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:333
-msgid "settings.forms.fields.write"
-msgstr "Write"
-
-#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:152
 msgid "settings.forms.load_detail_failed"
 msgstr "Could not load the template."
@@ -5799,11 +5797,6 @@ msgstr "Could not load the template."
 #: src/features/settings/forms/FormsSetting.tsx:370
 msgid "settings.forms.open_menu"
 msgstr "Open template menu: {title}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:367
-msgid "settings.forms.preview.empty"
-msgstr "Enter content to see a preview."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:249

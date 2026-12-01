@@ -28,6 +28,20 @@ const titleLimit = 50;
 
 type FormFields = { title?: string; content?: string };
 
+function hasTemplateContent(html: string): boolean {
+  if (/<(img|video|iframe|table|pre)\b/i.test(html)) return true;
+  return (
+    html
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .trim().length > 0
+  );
+}
+
+function templateHtml(template: { content: string; contentFormat: string }): string {
+  return template.contentFormat === 'html' ? sanitizePostHtml(template.content) : markdownToHtml(template.content);
+}
+
 function readFormFields(input: Record<string, unknown>, partial: boolean): FormFields | string {
   const fields: FormFields = {};
   if (!partial || input.title !== undefined) {
@@ -40,8 +54,9 @@ function readFormFields(input: Record<string, unknown>, partial: boolean): FormF
   if (!partial || input.content !== undefined) {
     const content = input.content ?? '';
     if (typeof content !== 'string') return systemMessage('Check the post template.');
-    if (!content.trim()) return systemMessage('Enter template content.');
-    fields.content = content;
+    const html = sanitizePostHtml(content);
+    if (!hasTemplateContent(html)) return systemMessage('Enter template content.');
+    fields.content = html;
   }
   if (fields.title === undefined && fields.content === undefined) return systemMessage('Check the post template.');
   return fields;
@@ -64,7 +79,7 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
       const selected = id
         ? await db.formTemplate.findFirst({
             where: { id, userId: editor.id },
-            select: { id: true, title: true, content: true },
+            select: { id: true, title: true, content: true, contentFormat: true },
           })
         : null;
       if (id && !selected) return reply.code(404).send('Not found');
@@ -75,7 +90,7 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
           select: { id: true, title: true, createdAt: true },
         });
       if (request.method === 'GET') {
-        if (selected) return done(selected);
+        if (selected) return done({ id: selected.id, title: selected.title, content: templateHtml(selected) });
         return done({
           forms: (await forms()).map(({ id, title, createdAt }) => ({
             id,
@@ -94,12 +109,19 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
         if (id) {
           await db.formTemplate.updateMany({
             where: { id, userId: editor.id },
-            data: { ...fields, updatedAt: new Date() },
+            data: {
+              ...fields,
+              ...(fields.content === undefined ? {} : { contentFormat: 'html' as const }),
+              updatedAt: new Date(),
+            },
           });
         } else {
           const { title = '', content = '' } = fields;
           return done(
-            await db.formTemplate.create({ data: { title, content, userId: editor.id }, select: { id: true } }),
+            await db.formTemplate.create({
+              data: { title, content, contentFormat: 'html', userId: editor.id },
+              select: { id: true },
+            }),
           );
         }
       }
