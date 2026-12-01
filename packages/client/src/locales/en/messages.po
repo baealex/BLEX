@@ -6236,196 +6236,191 @@ msgid "settings.moderation.updating"
 msgstr "Updating the list…"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:86
+#: src/features/settings/layout/SettingsNavigation.tsx:85
 msgid "settings.navigation.account"
 msgstr "Account"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:406
-#: src/features/settings/layout/SettingsNavigation.tsx:440
-#: src/features/settings/layout/SettingsNavigation.tsx:608
+#: src/features/settings/layout/SettingsNavigation.tsx:395
+#: src/features/settings/layout/SettingsNavigation.tsx:429
+#: src/features/settings/layout/SettingsNavigation.tsx:597
 msgid "settings.navigation.admin_settings"
 msgstr "Admin settings"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:512
+#: src/features/settings/layout/SettingsNavigation.tsx:501
 msgid "settings.navigation.aria_label"
 msgstr "{settings} navigation"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:402
+#: src/features/settings/layout/SettingsNavigation.tsx:391
 msgid "settings.navigation.back_to_personal"
 msgstr "Back to my settings"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:155
+#: src/features/settings/layout/SettingsNavigation.tsx:154
 msgid "settings.navigation.banners"
 msgstr "Banners"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:567
+#: src/features/settings/layout/SettingsNavigation.tsx:556
 msgid "settings.navigation.close_menu"
 msgstr "Close {settings} menu"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:190
+#: src/features/settings/layout/SettingsNavigation.tsx:189
 msgid "settings.navigation.developer_api"
 msgstr "Developer API"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:137
+#: src/features/settings/layout/SettingsNavigation.tsx:136
 msgid "settings.navigation.forms"
 msgstr "Forms"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:268
+#: src/features/settings/layout/SettingsNavigation.tsx:267
 msgid "settings.navigation.global_banners"
 msgstr "Global banners"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:259
+#: src/features/settings/layout/SettingsNavigation.tsx:258
 msgid "settings.navigation.global_notices"
 msgstr "Global notices"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:277
+#: src/features/settings/layout/SettingsNavigation.tsx:276
 msgid "settings.navigation.global_webhook_integration"
 msgstr "Global webhook integration"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:221
+#: src/features/settings/layout/SettingsNavigation.tsx:220
 msgid "settings.navigation.login_management"
 msgstr "Login management"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:556
+#: src/features/settings/layout/SettingsNavigation.tsx:545
 msgid "settings.navigation.menu_title"
 msgstr "{settings} menu"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:332
+#: src/features/settings/layout/SettingsNavigation.tsx:331
 msgid "settings.navigation.moderation_comments"
 msgstr "All comments"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:323
+#: src/features/settings/layout/SettingsNavigation.tsx:322
 msgid "settings.navigation.moderation_posts"
 msgstr "All posts"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:146
+#: src/features/settings/layout/SettingsNavigation.tsx:145
 msgid "settings.navigation.notices"
 msgstr "Notices"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:70
+#: src/features/settings/layout/SettingsNavigation.tsx:69
 msgid "settings.navigation.notifications"
 msgstr "Notifications"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:524
+#: src/features/settings/layout/SettingsNavigation.tsx:513
 msgid "settings.navigation.open_menu"
 msgstr "Open {settings} menu, current page: {current}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:119
+#: src/features/settings/layout/SettingsNavigation.tsx:118
 msgid "settings.navigation.posts"
 msgstr "Posts"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:94
+#: src/features/settings/layout/SettingsNavigation.tsx:93
 msgid "settings.navigation.profile"
 msgstr "Profile"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:307
+#: src/features/settings/layout/SettingsNavigation.tsx:306
 msgid "settings.navigation.section.administration"
 msgstr "Administration"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:112
+#: src/features/settings/layout/SettingsNavigation.tsx:111
 msgid "settings.navigation.section.blog"
 msgstr "Blog"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:166
-#: src/features/settings/layout/SettingsNavigation.tsx:288
+#: src/features/settings/layout/SettingsNavigation.tsx:165
+#: src/features/settings/layout/SettingsNavigation.tsx:287
 msgid "settings.navigation.section.extensions"
 msgstr "Extensions"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:64
+#: src/features/settings/layout/SettingsNavigation.tsx:63
 msgid "settings.navigation.section.general"
 msgstr "General"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:252
+#: src/features/settings/layout/SettingsNavigation.tsx:251
 msgid "settings.navigation.section.operations"
 msgstr "Operations"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:204
+#: src/features/settings/layout/SettingsNavigation.tsx:203
 msgid "settings.navigation.section.site"
 msgstr "Site"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:231
+#: src/features/settings/layout/SettingsNavigation.tsx:230
 msgid "settings.navigation.seo_aeo"
 msgstr "SEO/AEO"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:128
+#: src/features/settings/layout/SettingsNavigation.tsx:127
 msgid "settings.navigation.series"
 msgstr "Series"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:444
-#: src/features/settings/layout/SettingsNavigation.tsx:612
+#: src/features/settings/layout/SettingsNavigation.tsx:433
+#: src/features/settings/layout/SettingsNavigation.tsx:601
 msgid "settings.navigation.settings"
 msgstr "Settings"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:211
+#: src/features/settings/layout/SettingsNavigation.tsx:210
 msgid "settings.navigation.site_customization"
 msgstr "Blog customization"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:102
+#: src/features/settings/layout/SettingsNavigation.tsx:101
 msgid "settings.navigation.social_links"
 msgstr "Social links"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:241
+#: src/features/settings/layout/SettingsNavigation.tsx:240
 msgid "settings.navigation.static_pages"
 msgstr "Static pages"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:78
+#: src/features/settings/layout/SettingsNavigation.tsx:77
 msgid "settings.navigation.subscriptions"
 msgstr "Subscriptions"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:295
+#: src/features/settings/layout/SettingsNavigation.tsx:294
 msgid "settings.navigation.telegram"
 msgstr "Telegram"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:172
+#: src/features/settings/layout/SettingsNavigation.tsx:171
 msgid "settings.navigation.telegram_integration"
 msgstr "Telegram integration"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:314
+#: src/features/settings/layout/SettingsNavigation.tsx:313
 msgid "settings.navigation.user_permissions"
 msgstr "User permissions"
 
 #. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:341
-msgid "settings.navigation.utilities"
-msgstr "Utilities"
-
-#. js-lingui-explicit-id
-#: src/features/settings/layout/SettingsNavigation.tsx:181
+#: src/features/settings/layout/SettingsNavigation.tsx:180
 msgid "settings.navigation.webhook_integration"
 msgstr "Webhook integration"
 
@@ -9825,462 +9820,6 @@ msgstr "Superuser"
 #: src/features/settings/users/index.tsx:624
 msgid "settings.users.title"
 msgstr "User roles"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:949
-#: src/features/settings/utilities/UtilitySetting.tsx:1134
-#: src/features/settings/utilities/UtilitySetting.tsx:1216
-msgid "settings.utility.action.preview"
-msgstr "Review cleanup"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:858
-msgid "settings.utility.description"
-msgstr "Run a cleanup within five minutes of reviewing its preview."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1220
-msgid "settings.utility.images.action.delete"
-msgstr "Delete selected images and caches"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:835
-msgid "settings.utility.images.confirm.action"
-msgstr "Delete selected images and caches"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:826
-msgid "settings.utility.images.confirm.message"
-msgstr "Permanently delete {count} unused images and the related caches confirmed in the preview. Estimated space reclaimed: {size} MB."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:816
-msgid "settings.utility.images.confirm.message_with_duplicates"
-msgstr "Permanently delete {unusedCount} unused images, {duplicateCount} duplicate title images, and the related caches confirmed in the preview. Estimated space reclaimed: {size} MB."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:810
-msgid "settings.utility.images.confirm.title"
-msgstr "Delete image files"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1163
-msgid "settings.utility.images.description"
-msgstr "Find and delete unused image files in the selected area."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1206
-msgid "settings.utility.images.duplicates.description"
-msgstr "When cleaning all images or title images, also delete identical files."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1202
-msgid "settings.utility.images.duplicates.label"
-msgstr "Also delete duplicate title images"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:628
-#: src/features/settings/utilities/UtilitySetting.tsx:664
-msgid "settings.utility.images.error"
-msgstr "Failed to clean up images."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:641
-msgid "settings.utility.images.partial_failure"
-msgstr "Image deletion finished, but some files could not be processed."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:382
-msgid "settings.utility.images.result.duplicate_alt"
-msgstr "Ready for deletion"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:367
-msgid "settings.utility.images.result.duplicate_files"
-msgstr "Duplicate files ({count})"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:307
-msgid "settings.utility.images.result.duplicates"
-msgstr "Duplicate files: {count} ({size} MB)"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:396
-msgid "settings.utility.images.result.original_alt"
-msgstr "Original to keep"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:278
-msgid "settings.utility.images.result.partial_failure_title"
-msgstr "Some images could not be processed"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:318
-msgid "settings.utility.images.result.saved_space"
-msgstr "Space reclaimed: {size} MB"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:285
-msgid "settings.utility.images.result.success_title"
-msgstr "Images deleted"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:296
-msgid "settings.utility.images.result.unused"
-msgstr "Unused files: {count} ({size} MB)"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:343
-msgid "settings.utility.images.result.unused_files"
-msgstr "Images ready for deletion ({count})"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:335
-msgid "settings.utility.images.result.unused_files_partial"
-msgstr "Images ready for deletion ({shown} of {total})"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:648
-msgid "settings.utility.images.success"
-msgstr "Deleted {count} images and reclaimed {size} MB."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:428
-msgid "settings.utility.images.target.all"
-msgstr "All images"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:449
-msgid "settings.utility.images.target.avatar"
-msgstr "Avatar images"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:435
-msgid "settings.utility.images.target.content"
-msgstr "Content images"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1173
-#: src/features/settings/utilities/UtilitySetting.tsx:1181
-msgid "settings.utility.images.target.label"
-msgstr "Cleanup target"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:442
-msgid "settings.utility.images.target.title"
-msgstr "Title images"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1159
-msgid "settings.utility.images.title"
-msgstr "Image cleanup"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1138
-msgid "settings.utility.logs.action.delete"
-msgstr "Delete selected logs"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:792
-msgid "settings.utility.logs.confirm.action"
-msgstr "Delete {count, plural, one {# log} other {# logs}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:781
-msgid "settings.utility.logs.confirm.message"
-msgstr "Permanently delete {adminCount} admin activity logs older than {adminDays} days and {developerCount} developer API request logs older than {developerDays} days."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:777
-msgid "settings.utility.logs.confirm.title"
-msgstr "Delete system logs"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1108
-msgid "settings.utility.logs.description"
-msgstr "Delete only admin activity and developer API request logs beyond their retention periods."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:576
-#: src/features/settings/utilities/UtilitySetting.tsx:601
-msgid "settings.utility.logs.error"
-msgstr "Failed to clean up logs."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:233
-msgid "settings.utility.logs.result.admin"
-msgstr "Admin activity logs older than {days} days: {count}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:243
-msgid "settings.utility.logs.result.developer"
-msgstr "Developer API request logs older than {days} days: {count}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:226
-msgid "settings.utility.logs.result.success_title"
-msgstr "Logs deleted"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1118
-msgid "settings.utility.logs.stats.admin"
-msgstr "Admin logs: {count}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1125
-msgid "settings.utility.logs.stats.developer"
-msgstr "API request logs: {count}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:586
-msgid "settings.utility.logs.success"
-msgstr "Deleted {adminCount} expired admin activity logs and {developerCount} expired developer API request logs."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1104
-msgid "settings.utility.logs.title"
-msgstr "Log cleanup"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:107
-#: src/features/settings/utilities/UtilitySetting.tsx:222
-#: src/features/settings/utilities/UtilitySetting.tsx:270
-msgid "settings.utility.result.preview_title"
-msgstr "Cleanup preview"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1070
-msgid "settings.utility.sessions.all.action.delete"
-msgstr "Delete all sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1066
-msgid "settings.utility.sessions.all.action.preview"
-msgstr "Review all sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:758
-msgid "settings.utility.sessions.all.confirm.action"
-msgstr "Delete all {count} sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:752
-msgid "settings.utility.sessions.all.confirm.message"
-msgstr "Delete all {count} sessions, including the current administrator session. Every user will be logged out immediately."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:748
-msgid "settings.utility.sessions.all.confirm.title"
-msgstr "Delete all user sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1058
-msgid "settings.utility.sessions.all.description"
-msgstr "Immediately log out every user, including the current administrator."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1052
-msgid "settings.utility.sessions.all.title"
-msgstr "All user sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:540
-#: src/features/settings/utilities/UtilitySetting.tsx:561
-msgid "settings.utility.sessions.error"
-msgstr "Failed to clean up sessions."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1020
-msgid "settings.utility.sessions.expired.action.delete"
-msgstr "Delete expired sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1016
-msgid "settings.utility.sessions.expired.action.preview"
-msgstr "Review expired sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:729
-msgid "settings.utility.sessions.expired.confirm.action"
-msgstr "Delete {count, plural, one {# expired session} other {# expired sessions}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:723
-msgid "settings.utility.sessions.expired.confirm.message"
-msgstr "Delete {count, plural, one {# expired session} other {# expired sessions}} confirmed in the preview. Active user sessions will be kept."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:719
-msgid "settings.utility.sessions.expired.confirm.title"
-msgstr "Delete expired sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1008
-msgid "settings.utility.sessions.expired.description"
-msgstr "Delete only expired login sessions and keep active users signed in."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:1002
-msgid "settings.utility.sessions.expired.title"
-msgstr "Expired sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:182
-msgid "settings.utility.sessions.result.all_preview"
-msgstr "{count, plural, one {# session, including the current administrator session, will be deleted.} other {All # sessions, including the current administrator session, will be deleted.}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:178
-msgid "settings.utility.sessions.result.all_preview_title"
-msgstr "All sessions ready for deletion"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:195
-msgid "settings.utility.sessions.result.expired_preview"
-msgstr "{count, plural, one {# expired session will be deleted. Active sessions will be kept.} other {# expired sessions will be deleted. Active sessions will be kept.}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:191
-msgid "settings.utility.sessions.result.expired_preview_title"
-msgstr "Expired sessions ready for deletion"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:169
-#: src/features/settings/utilities/UtilitySetting.tsx:550
-msgid "settings.utility.sessions.result.success"
-msgstr "{count, plural, one {Deleted # session.} other {Deleted # sessions.}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:165
-msgid "settings.utility.sessions.result.success_title"
-msgstr "Sessions deleted"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:990
-msgid "settings.utility.sessions.stats.expired"
-msgstr "Expired: {count}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:983
-msgid "settings.utility.sessions.stats.total"
-msgstr "Total: {count}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:974
-msgid "settings.utility.sessions.title"
-msgstr "Session cleanup"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:902
-msgid "settings.utility.stats.comments"
-msgstr "Comments"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:923
-msgid "settings.utility.stats.db_size"
-msgstr "Database size"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:465
-msgid "settings.utility.stats.load_error"
-msgstr "Failed to load utility statistics."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:888
-msgid "settings.utility.stats.posts"
-msgstr "Posts"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:870
-msgid "settings.utility.stats.refresh"
-msgstr "Refresh statistics"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:909
-msgid "settings.utility.stats.series"
-msgstr "Series"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:916
-msgid "settings.utility.stats.sessions"
-msgstr "Sessions"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:880
-msgid "settings.utility.stats.title"
-msgstr "Database statistics"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:895
-msgid "settings.utility.stats.users"
-msgstr "Users"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:953
-msgid "settings.utility.tags.action.delete"
-msgstr "Delete unused tags"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:701
-msgid "settings.utility.tags.confirm.action"
-msgstr "Delete {count, plural, one {# tag} other {# tags}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:695
-msgid "settings.utility.tags.confirm.message"
-msgstr "Permanently delete {count, plural, one {# unused tag} other {# unused tags}} confirmed in the preview. The final count may change before execution."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:691
-msgid "settings.utility.tags.confirm.title"
-msgstr "Delete unused tags"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:940
-msgid "settings.utility.tags.description"
-msgstr "Find and delete tags that are not used by any post."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:497
-#: src/features/settings/utilities/UtilitySetting.tsx:518
-msgid "settings.utility.tags.error"
-msgstr "Failed to clean up tags."
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:119
-msgid "settings.utility.tags.result.preview"
-msgstr "{count, plural, one {# unused tag is ready for deletion.} other {# unused tags are ready for deletion.}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:145
-msgid "settings.utility.tags.result.show_names"
-msgstr "{count, plural, one {Show # unused tag name} other {Show # unused tag names}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:132
-msgid "settings.utility.tags.result.stats"
-msgstr "{total} total · {used} in use"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:125
-#: src/features/settings/utilities/UtilitySetting.tsx:507
-msgid "settings.utility.tags.result.success"
-msgstr "{count, plural, one {Deleted # unused tag.} other {Deleted # unused tags.}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:111
-msgid "settings.utility.tags.result.success_title"
-msgstr "Tags deleted"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:936
-msgid "settings.utility.tags.title"
-msgstr "Tag cleanup"
-
-#. js-lingui-explicit-id
-#: src/features/settings/utilities/UtilitySetting.tsx:854
-msgid "settings.utility.title"
-msgstr "Utilities"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/WebhookChannelManager.tsx:534

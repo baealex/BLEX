@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { PrismaClient } from '@prisma/client';
 import { buildApp } from '../src/app.js';
-import { buildImageCleanupPlan, executeImageCleanupPlan } from '../src/features/site-admin/services/image-cleanup.js';
 import { deleteModeratedComment } from '../src/features/site-admin/services/moderation.js';
 import {
   createMigratedDatabase,
@@ -102,11 +100,6 @@ test('a soft-deleted comment stays stored but never reaches readers', async () =
       assert.ok(row.deletedAt);
       assert.match(row.markdown, /010-1234-5678/);
     }
-
-    const plan = await buildImageCleanupPlan(db, fixture.mediaRoot, { target: 'content' });
-    assert.equal(plan.unusedFiles.length, 0);
-    await executeImageCleanupPlan(db, fixture.mediaRoot, plan);
-    for (const file of [own, moderated]) assert.equal(existsSync(file.path), true);
   });
 });
 

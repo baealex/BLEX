@@ -20,7 +20,7 @@ describe('screen bootstrap props', () => {
                     isStaff: true,
                     isSuperuser: false,
                     canUseTelegramIntegration: true,
-                    adminCapabilities: { canManageSiteSettings: true, canManageUtilities: false }
+                    adminCapabilities: { canManageSiteSettings: true, canManageLoginSettings: false }
                 }
             ]
         ]) {
@@ -65,7 +65,7 @@ describe('screen bootstrap props', () => {
             { canUseTelegramIntegration: 1 },
             { adminCapabilities: [] },
             { adminCapabilities: null },
-            { adminCapabilities: { canManageUtilities: 'false' } }
+            { adminCapabilities: { canManageLoginSettings: 'false' } }
         ]) {
             assert.equal(parseScreen('SettingsApp', { isEditor: false, isStaff: false, ...invalid }), null);
         }

@@ -28,7 +28,6 @@ import {
     UserCog,
     UserRound,
     Users,
-    Wrench,
     X,
     Zap,
     type IconComponent
@@ -336,16 +335,6 @@ const adminNavigationSections: NavigationSection[] = [
                 path: '/admin-settings/moderation/comments',
                 icon: MessageCircle,
                 requiresStaff: true
-            },
-            {
-                name: msg({
-                    id: 'settings.navigation.utilities',
-                    message: 'Utilities'
-                }),
-                path: '/admin-settings/utilities',
-                icon: Wrench,
-                requiresStaff: true,
-                requiresAdminCapability: 'canManageUtilities'
             }
         ]
     }

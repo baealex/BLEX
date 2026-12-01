@@ -27,7 +27,6 @@ const adminPrefixes = [
   'global-banners',
   'global-webhook',
   'integrations',
-  'utilities',
   'users',
   'moderation',
 ];
@@ -244,7 +243,6 @@ export function registerScreenHost(app: FastifyInstance, db: PrismaClient, optio
           canManageSiteSettings: isStaff && canManageSiteSettings,
           canManageLoginSettings: isStaff && isSuperuser,
           canManageIntegrationSettings: isStaff && isSuperuser,
-          canManageUtilities: isStaff && isSuperuser,
         },
       }),
       `${mode === 'admin' ? systemMessage('Admin settings') : systemMessage('Settings')} | {site}`,
