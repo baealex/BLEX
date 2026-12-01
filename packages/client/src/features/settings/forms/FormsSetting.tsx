@@ -262,7 +262,7 @@ const FormsManagement = () => {
 
     const editorCard = showForm ? (
         <form
-            className="bg-surface-subtle border border-line rounded-2xl p-6 animate-in fade-in-0 slide-in-from-top-2 motion-interaction"
+            className="bg-surface ring-1 ring-line rounded-2xl p-6 shadow-subtle animate-in fade-in-0 slide-in-from-top-2 motion-interaction"
             onSubmit={handleSubmit(onSubmit)}
         >
             <h3 className="text-base font-semibold text-content mb-4">
