@@ -6669,16 +6669,6 @@ msgid "settings.navigation.webhook_integration"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:463
-msgid "settings.notices.action.activate"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:459
-msgid "settings.notices.action.deactivate"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:292
 msgid "settings.notices.create_action"
 msgstr ""
@@ -6764,6 +6754,11 @@ msgid "settings.notices.global.description"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/shared/NoticeSettingBase.tsx:455
+msgid "settings.notices.list.active_label"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:444
 msgid "settings.notices.list.global_menu_label"
 msgstr ""
@@ -6779,16 +6774,6 @@ msgid "settings.notices.load_failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:498
-msgid "settings.notices.status.active"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/NoticeSettingBase.tsx:500
-msgid "settings.notices.status.inactive"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:299
 msgid "settings.notices.title_count"
 msgstr ""
@@ -6801,6 +6786,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/shared/NoticeSettingBase.tsx:175
 msgid "settings.notices.update.success"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/NoticeSettingBase.tsx:423
+msgid "settings.notices.user.description"
 msgstr ""
 
 #. js-lingui-explicit-id
