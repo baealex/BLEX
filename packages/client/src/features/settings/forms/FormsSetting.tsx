@@ -186,7 +186,8 @@ const FormsManagement = () => {
             if (editingForm) {
                 const { data } = await updateForm(editingForm.id, {
                     title: formData.title,
-                    content: formData.content
+                    content: formData.content,
+                    contentFormat: 'html'
                 });
                 if (data.status === 'DONE') {
                     toast.success(
@@ -209,7 +210,8 @@ const FormsManagement = () => {
             } else {
                 const { data } = await createForm({
                     title: formData.title,
-                    content: formData.content
+                    content: formData.content,
+                    contentFormat: 'html'
                 });
                 if (data.status === 'DONE') {
                     toast.success(

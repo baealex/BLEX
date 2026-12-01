@@ -84,14 +84,15 @@ test('preserves legacy form API envelopes and owner checks', async () => {
     method: 'POST',
     url: '/v1/forms',
     headers: apiHeaders,
-    payload: { title: '새 포스트 서식', content: '<h2>시작</h2>' },
+    payload: { title: '새 포스트 서식', content: '## 시작' },
   });
   assert.equal(created.json().status, 'DONE', created.body);
   const id = Number(created.json().body.id);
   assert.ok(id > 1);
 
   const detail = await app.inject({ url: `/v1/forms/${id}`, headers: writerHeaders });
-  assert.deepEqual(detail.json().body, { id, title: '새 포스트 서식', content: '<h2>시작</h2>' });
+  assert.deepEqual(detail.json().body, { id, title: '새 포스트 서식', content: '<h2 id="시작">시작</h2>' });
+  assert.equal((await db.formTemplate.findUniqueOrThrow({ where: { id } })).contentFormat, 'markdown');
   const readerDetail = await app.inject({ url: `/v1/forms/${id}`, headers: { 'x-test-user': '2' } });
   assert.equal(readerDetail.json().errorCode, 'error:RJ', readerDetail.body);
 
@@ -145,7 +146,10 @@ test('stores editor HTML, converts legacy Markdown on read, updates only sent fi
   assert.ok(stored.updatedAt.getTime() > earlier.getTime());
 
   const edited = '<h2>아쉬운 점</h2><p>다음 주에 <strong>고칠 것</strong></p><script>alert(1)</script>';
-  assert.equal((await send('PUT', `/v1/forms/${legacy.id}`, { content: edited })).json().status, 'DONE');
+  assert.equal(
+    (await send('PUT', `/v1/forms/${legacy.id}`, { content: edited, contentFormat: 'html' })).json().status,
+    'DONE',
+  );
   stored = await db.formTemplate.findUniqueOrThrow({ where: { id: legacy.id } });
   assert.equal(stored.title, '주간 회고');
   assert.equal(stored.contentFormat, 'html');
@@ -155,19 +159,38 @@ test('stores editor HTML, converts legacy Markdown on read, updates only sent fi
   const imageOnly = await send('POST', '/v1/forms', {
     title: '사진 서식',
     content: '<p><img src="/resources/media/images/content/2026/12/1/photo.png"></p>',
+    contentFormat: 'html',
   });
   assert.equal(imageOnly.json().status, 'DONE', imageOnly.body);
 
   const rejected = [
-    [await send('POST', '/v1/forms', { title: '   ', content: '<p>내용</p>' }), '서식 제목을 입력해 주세요.'],
-    [await send('POST', '/v1/forms', { title: '제목만', content: '<p></p>' }), '내용을 입력해주세요.'],
     [
-      await send('POST', '/v1/forms', { title: '제목만', content: '<p>&nbsp;</p><script>x</script>' }),
+      await send('POST', '/v1/forms', { title: '   ', content: '<p>내용</p>', contentFormat: 'html' }),
+      '서식 제목을 입력해 주세요.',
+    ],
+    [
+      await send('POST', '/v1/forms', { title: '제목만', content: '<p></p>', contentFormat: 'html' }),
+      '내용을 입력해주세요.',
+    ],
+    [await send('POST', '/v1/forms', { title: '제목만', content: '  \n' }), '내용을 입력해주세요.'],
+    [
+      await send('POST', '/v1/forms', { title: '제목만', content: '내용', contentFormat: 'docx' }),
+      '글 양식을 확인해 주세요.',
+    ],
+    [
+      await send('POST', '/v1/forms', {
+        title: '제목만',
+        content: '<p>&nbsp;</p><script>x</script>',
+        contentFormat: 'html',
+      }),
       '내용을 입력해주세요.',
     ],
     [await send('POST', '/v1/forms', { title: '제목만' }), '내용을 입력해주세요.'],
     [await send('PUT', `/v1/forms/${legacy.id}`, { title: '' }), '서식 제목을 입력해 주세요.'],
-    [await send('PUT', `/v1/forms/${legacy.id}`, { content: '<p> </p>' }), '내용을 입력해주세요.'],
+    [
+      await send('PUT', `/v1/forms/${legacy.id}`, { content: '<p> </p>', contentFormat: 'html' }),
+      '내용을 입력해주세요.',
+    ],
     [await send('PUT', `/v1/forms/${legacy.id}`, {}), '글 양식을 확인해 주세요.'],
     [await send('PUT', `/v1/forms/${legacy.id}`, { title: 'x'.repeat(51) }), '서식 제목은 50자 이내로 입력해 주세요.'],
   ] as const;

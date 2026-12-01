@@ -26,7 +26,9 @@ interface FormOptions {
 const bodyLimit = 1024 * 1024;
 const titleLimit = 50;
 
-type FormFields = { title?: string; content?: string };
+type TemplateFormat = 'markdown' | 'html';
+
+type FormFields = { title?: string; content?: string; contentFormat?: TemplateFormat };
 
 function hasTemplateContent(html: string): boolean {
   if (/<(img|video|iframe|table|pre)\b/i.test(html)) return true;
@@ -53,10 +55,16 @@ function readFormFields(input: Record<string, unknown>, partial: boolean): FormF
   }
   if (!partial || input.content !== undefined) {
     const content = input.content ?? '';
-    if (typeof content !== 'string') return systemMessage('Check the post template.');
-    const html = sanitizePostHtml(content);
-    if (!hasTemplateContent(html)) return systemMessage('Enter template content.');
-    fields.content = html;
+    const contentFormat = input.contentFormat ?? 'markdown';
+    if (typeof content !== 'string' || (contentFormat !== 'markdown' && contentFormat !== 'html')) {
+      return systemMessage('Check the post template.');
+    }
+    const stored = contentFormat === 'html' ? sanitizePostHtml(content) : content;
+    if (!hasTemplateContent(templateHtml({ content: stored, contentFormat }))) {
+      return systemMessage('Enter template content.');
+    }
+    fields.content = stored;
+    fields.contentFormat = contentFormat;
   }
   if (fields.title === undefined && fields.content === undefined) return systemMessage('Check the post template.');
   return fields;
@@ -109,17 +117,13 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
         if (id) {
           await db.formTemplate.updateMany({
             where: { id, userId: editor.id },
-            data: {
-              ...fields,
-              ...(fields.content === undefined ? {} : { contentFormat: 'html' as const }),
-              updatedAt: new Date(),
-            },
+            data: { ...fields, updatedAt: new Date() },
           });
         } else {
-          const { title = '', content = '' } = fields;
+          const { title = '', content = '', contentFormat = 'markdown' } = fields;
           return done(
             await db.formTemplate.create({
-              data: { title, content, contentFormat: 'html', userId: editor.id },
+              data: { title, content, contentFormat, userId: editor.id },
               select: { id: true },
             }),
           );
