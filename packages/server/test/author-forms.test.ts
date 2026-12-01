@@ -121,6 +121,44 @@ test('preserves legacy form API envelopes and owner checks', async () => {
   assert.equal((await app.inject({ url: `/v1/forms/${id}`, headers: writerHeaders })).statusCode, 404);
 });
 
+test('updates only the sent form fields, refreshes the update time, and rejects blank fields', async () => {
+  const send = (method: 'POST' | 'PUT', url: string, payload: object) =>
+    app.inject({ method, url, headers: apiHeaders, payload });
+  const created = await send('POST', '/v1/forms', { title: '회고 서식', content: '## 잘한 점' });
+  const id = Number(created.json().body.id);
+  const earlier = new Date(Date.UTC(2024, 0, 1));
+  await db.formTemplate.update({ where: { id }, data: { updatedAt: earlier } });
+
+  assert.equal((await send('PUT', `/v1/forms/${id}`, { content: '## 아쉬운 점' })).json().status, 'DONE');
+  let stored = await db.formTemplate.findUniqueOrThrow({ where: { id } });
+  assert.equal(stored.title, '회고 서식');
+  assert.equal(stored.content, '## 아쉬운 점');
+  assert.ok(stored.updatedAt.getTime() > earlier.getTime());
+
+  assert.equal((await send('PUT', `/v1/forms/${id}`, { title: '주간 회고' })).json().status, 'DONE');
+  stored = await db.formTemplate.findUniqueOrThrow({ where: { id } });
+  assert.equal(stored.title, '주간 회고');
+  assert.equal(stored.content, '## 아쉬운 점');
+
+  const rejected = [
+    [await send('POST', '/v1/forms', { title: '   ', content: '내용' }), '서식 제목을 입력해 주세요.'],
+    [await send('POST', '/v1/forms', { title: '제목만', content: '' }), '내용을 입력해주세요.'],
+    [await send('POST', '/v1/forms', { title: '제목만' }), '내용을 입력해주세요.'],
+    [await send('PUT', `/v1/forms/${id}`, { title: '' }), '서식 제목을 입력해 주세요.'],
+    [await send('PUT', `/v1/forms/${id}`, { content: '  \n' }), '내용을 입력해주세요.'],
+    [await send('PUT', `/v1/forms/${id}`, {}), '글 양식을 확인해 주세요.'],
+    [await send('PUT', `/v1/forms/${id}`, { title: 'x'.repeat(51) }), '서식 제목은 50자 이내로 입력해 주세요.'],
+  ] as const;
+  for (const [response, message] of rejected) {
+    assert.equal(response.json().errorCode, 'error:IP', response.body);
+    assert.equal(response.json().errorMessage, message);
+  }
+  assert.equal(await db.formTemplate.count({ where: { userId: 1, title: { in: ['   ', '제목만'] } } }), 0);
+  stored = await db.formTemplate.findUniqueOrThrow({ where: { id } });
+  assert.equal(stored.title, '주간 회고');
+  assert.equal(stored.content, '## 아쉬운 점');
+});
+
 test('renders Markdown by default and sanitizes HTML when sourceType asks for it', async () => {
   const render = async (payload: object) =>
     (await app.inject({ method: 'POST', url: '/v1/markdown', headers: apiHeaders, payload })).json().body

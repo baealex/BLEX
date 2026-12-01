@@ -5782,6 +5782,11 @@ msgid "settings.forms.fields.title_placeholder"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/forms/FormsSetting.tsx:333
+msgid "settings.forms.fields.write"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:152
 msgid "settings.forms.load_detail_failed"
 msgstr ""
@@ -5789,6 +5794,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:370
 msgid "settings.forms.open_menu"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/forms/FormsSetting.tsx:367
+msgid "settings.forms.preview.empty"
 msgstr ""
 
 #. js-lingui-explicit-id

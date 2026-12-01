@@ -892,6 +892,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 onImageUpload={handleImageUpload}
                 onEditorImageUpload={handleEditorImageUpload}
                 onEditorImageUploadError={(errorMessage) => toast.error(errorMessage)}
+                onEditorTemplateError={(errorMessage) => toast.error(errorMessage)}
                 onEditorUploadStateChange={setIsEditorMediaUploading}
                 onRemoveImage={handleRemoveImage}
             />

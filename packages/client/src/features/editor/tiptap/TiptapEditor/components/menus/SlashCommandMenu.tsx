@@ -30,6 +30,7 @@ interface SlashCommandMenuProps {
     onImageUpload: () => void;
     onVideoUpload: () => void;
     onYoutubeUpload: () => void;
+    onTemplateError?: (errorMessage: string) => void;
 }
 
 interface CommandItem {
@@ -70,7 +71,8 @@ const SlashCommandMenu = ({
     onClose,
     onImageUpload,
     onVideoUpload,
-    onYoutubeUpload
+    onYoutubeUpload,
+    onTemplateError
 }: SlashCommandMenuProps) => {
     const { t } = useEditorI18n();
     const [selectedIndex, setSelectedIndex] = useState(0);
@@ -112,14 +114,20 @@ const SlashCommandMenu = ({
     const handleFormInsert = async (formId: number) => {
         if (!editor) return;
 
+        const fail = (key: EditorMessageKey) => onTemplateError?.(t(key));
+
         try {
             const response = await fetch(`/v1/forms/${formId}`);
-            if (!response.ok) return;
+            const data = response.ok ? await response.json() : null;
+            if (data?.status !== 'DONE') {
+                fail('slash.template.insert_failed');
+                return;
+            }
 
-            const data = await response.json();
-            const markdown = data.body?.content || '';
+            const markdown: string = data.body?.content || '';
 
             if (!markdown.trim()) {
+                fail('slash.template.empty');
                 return;
             }
 
@@ -132,16 +140,18 @@ const SlashCommandMenu = ({
                 body: JSON.stringify({ text: markdown })
             });
 
-            if (!htmlResponse.ok) {
-                editor.chain().focus().insertContent(markdown).run();
+            const htmlData = htmlResponse.ok ? await htmlResponse.json() : null;
+            const html: string = htmlData?.status === 'DONE' ? htmlData.body?.html || '' : '';
+
+            if (!html) {
+                fail('slash.template.insert_failed');
                 return;
             }
 
-            const htmlData = await htmlResponse.json();
-            const html = htmlData.body?.html || '';
-
             editor.chain().focus().insertContent(html).run();
-        } catch {}
+        } catch {
+            fail('slash.template.insert_failed');
+        }
     };
 
     const commandItems: CommandItem[] = [

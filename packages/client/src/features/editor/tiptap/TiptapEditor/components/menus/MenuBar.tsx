@@ -15,6 +15,7 @@ interface MenuBarProps {
     editor: Editor | null;
     onImageUpload?: (file: File) => Promise<string | undefined>;
     onImageUploadError?: (errorMessage: string) => void;
+    onTemplateError?: (errorMessage: string) => void;
     onUploadStateChange?: (isUploading: boolean) => void;
     showPostLinkHelp?: boolean;
 }
@@ -23,6 +24,7 @@ const MenuBar = ({
     editor,
     onImageUpload,
     onImageUploadError,
+    onTemplateError,
     onUploadStateChange,
     showPostLinkHelp = false
 }: MenuBarProps) => {
@@ -120,6 +122,7 @@ const MenuBar = ({
                     closeMenu();
                     videoInput.current?.click();
                 }}
+                onTemplateError={onTemplateError}
                 onYoutubeUpload={() => {
                     closeMenu();
                     setIsYoutubeModalOpen(true);

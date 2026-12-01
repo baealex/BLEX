@@ -5748,7 +5748,7 @@ msgstr "Delete template"
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:254
 msgid "settings.forms.description"
-msgstr "Save reusable content to insert into new posts."
+msgstr "Save reusable Markdown content. In the post editor, type / and choose a template to insert it."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:273
@@ -5773,7 +5773,7 @@ msgstr "Content"
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:302
 msgid "settings.forms.fields.content_placeholder"
-msgstr "Enter reusable content"
+msgstr "Write in Markdown, for example: ## Summary"
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:281
@@ -5786,6 +5786,11 @@ msgid "settings.forms.fields.title_placeholder"
 msgstr "Enter a template title"
 
 #. js-lingui-explicit-id
+#: src/features/settings/forms/FormsSetting.tsx:333
+msgid "settings.forms.fields.write"
+msgstr "Write"
+
+#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:152
 msgid "settings.forms.load_detail_failed"
 msgstr "Could not load the template."
@@ -5794,6 +5799,11 @@ msgstr "Could not load the template."
 #: src/features/settings/forms/FormsSetting.tsx:370
 msgid "settings.forms.open_menu"
 msgstr "Open template menu: {title}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/forms/FormsSetting.tsx:367
+msgid "settings.forms.preview.empty"
+msgstr "Enter content to see a preview."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:249
@@ -5828,7 +5838,7 @@ msgstr "Enter template content."
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:42
 msgid "settings.forms.validation.title_max_length"
-msgstr "Title must be 100 characters or fewer."
+msgstr "Title must be 50 characters or fewer."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:35

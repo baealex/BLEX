@@ -19,6 +19,7 @@ export interface TiptapEditorProps {
     ariaLabel?: string;
     onImageUpload?: (file: File) => Promise<string | undefined>;
     onImageUploadError?: (errorMessage: string) => void;
+    onTemplateError?: (errorMessage: string) => void;
     onUploadStateChange?: (isUploading: boolean) => void;
     onSearchPostLinks?: PostLinkSearch;
     locale?: string;
@@ -44,6 +45,7 @@ const TiptapEditorContent = ({
     ariaLabel,
     onImageUpload,
     onImageUploadError,
+    onTemplateError,
     onUploadStateChange,
     onSearchPostLinks
 }: TiptapEditorProps) => {
@@ -262,6 +264,7 @@ const TiptapEditorContent = ({
                     editor={editor}
                     onImageUpload={onImageUpload}
                     onImageUploadError={onImageUploadError}
+                    onTemplateError={onTemplateError}
                     onUploadStateChange={setIsMenuUploading}
                     showPostLinkHelp={Boolean(postLinkSearch)}
                 />

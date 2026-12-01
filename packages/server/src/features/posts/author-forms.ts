@@ -24,6 +24,28 @@ interface FormOptions {
 }
 
 const bodyLimit = 1024 * 1024;
+const titleLimit = 50;
+
+type FormFields = { title?: string; content?: string };
+
+function readFormFields(input: Record<string, unknown>, partial: boolean): FormFields | string {
+  const fields: FormFields = {};
+  if (!partial || input.title !== undefined) {
+    const title = input.title ?? '';
+    if (typeof title !== 'string') return systemMessage('Check the post template.');
+    if (!title.trim()) return systemMessage('Enter a template title.');
+    if (title.length > titleLimit) return systemMessage('Template titles must be 50 characters or fewer.');
+    fields.title = title;
+  }
+  if (!partial || input.content !== undefined) {
+    const content = input.content ?? '';
+    if (typeof content !== 'string') return systemMessage('Check the post template.');
+    if (!content.trim()) return systemMessage('Enter template content.');
+    fields.content = content;
+  }
+  if (fields.title === undefined && fields.content === undefined) return systemMessage('Check the post template.');
+  return fields;
+}
 
 export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, options: FormOptions) {
   app.register(async (routes) => {
@@ -67,16 +89,19 @@ export function registerAuthorForms(app: FastifyInstance, db: PrismaClient, opti
         if (!id) return reply.code(404).send('Not found');
         await db.formTemplate.deleteMany({ where: { id, userId: editor.id } });
       } else {
-        const title = input.title ?? '';
-        const content = input.content ?? '';
-        if (typeof title !== 'string' || title.length > 50 || typeof content !== 'string') {
-          return failure('IP', systemMessage('Check the post template.'));
-        }
-        if (id) await db.formTemplate.updateMany({ where: { id, userId: editor.id }, data: { title, content } });
-        else
+        const fields = readFormFields(input, Boolean(id));
+        if (typeof fields === 'string') return failure('IP', fields);
+        if (id) {
+          await db.formTemplate.updateMany({
+            where: { id, userId: editor.id },
+            data: { ...fields, updatedAt: new Date() },
+          });
+        } else {
+          const { title = '', content = '' } = fields;
           return done(
             await db.formTemplate.create({ data: { title, content, userId: editor.id }, select: { id: true } }),
           );
+        }
       }
       return done();
     };

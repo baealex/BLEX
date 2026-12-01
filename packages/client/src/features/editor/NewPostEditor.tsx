@@ -663,6 +663,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 onImageUpload={handleImageUpload}
                 onEditorImageUpload={handleEditorImageUpload}
                 onEditorImageUploadError={(errorMessage) => toast.error(errorMessage)}
+                onEditorTemplateError={(errorMessage) => toast.error(errorMessage)}
                 onEditorUploadStateChange={setIsEditorMediaUploading}
                 onRemoveImage={handleRemoveImage}
             />

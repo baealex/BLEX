@@ -150,6 +150,8 @@ export const enEditorMessages = {
     'slash.columns3.keywords': 'columns,three column,layout',
     'slash.template.loading': 'Loading templates…',
     'slash.template.error': 'Could not load templates',
+    'slash.template.insert_failed': 'Could not insert the template. Try again.',
+    'slash.template.empty': 'This template is empty. Add content in template settings.',
     'slash.template.manage': 'Manage templates',
     'slash.template.start': 'Start from a template',
     'slash.template.description': 'Insert a saved template',

@@ -30,6 +30,10 @@ interface FormActionResponse {
     success: boolean;
 }
 
+interface FormPreviewResponse {
+    html: string;
+}
+
 export const getForms = async () => {
     return http.get<Response<FormsListResponse>>('/v1/forms');
 };
@@ -44,6 +48,10 @@ export const createForm = async (data: CreateFormData) => {
 
 export const updateForm = async (formId: number, data: UpdateFormData) => {
     return http.put<Response<FormActionResponse>>(`/v1/forms/${formId}`, data);
+};
+
+export const previewFormContent = async (text: string) => {
+    return http.post<Response<FormPreviewResponse>>('/v1/markdown', { text });
 };
 
 export const deleteForm = async (formId: number) => {
