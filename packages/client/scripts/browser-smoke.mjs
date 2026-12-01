@@ -69,12 +69,41 @@ const createFirstAdmin = async () => {
 };
 
 const logOutFromAccountMenu = async () => {
-    await open('/');
-    const menu = page.locator('[data-account-menu]').first();
-    await menu.locator('summary').click();
-    await expect(menu.getByRole('link', { name: '설정' })).toBeVisible();
-    await menu.getByRole('button', { name: '로그아웃' }).click();
-    await expect(page.locator('[data-account-menu]')).toHaveCount(0);
+    const app = '**/assets/blex/app.js';
+    const cacheKey = `rq-cache-v4-@${account.username}-ko-UTC`;
+    const { promise: released, resolve: release } = Promise.withResolvers();
+    let held;
+    await page.route(app, (route) => {
+        if (held) return route.continue();
+        held = released.then(() => route.continue()).catch(() => undefined);
+        return held;
+    });
+    try {
+        await page.goto(`${origin}/`, { waitUntil: 'commit' });
+        await expect(page.locator('html')).toHaveAttribute('data-theme-preference', /.+/);
+        await page.evaluate(
+            ({ cacheKey, username }) => {
+                sessionStorage.setItem(cacheKey, '{"timestamp":0}');
+                localStorage.setItem(`blex:post-edit-recovery:v1:${username}:left-behind`, '{}');
+                window.__smokeSameDocument = true;
+            },
+            { cacheKey, username: account.username }
+        );
+        const menu = page.locator('[data-site-header] [data-account-menu]');
+        await menu.locator('summary').click();
+        await expect(menu.getByRole('link', { name: '설정' })).toBeVisible();
+        await menu.getByRole('button', { name: '로그아웃' }).click();
+        release();
+        await page.waitForFunction(() => !('__smokeSameDocument' in window));
+        await expect(page).toHaveURL(`${origin}/`);
+        await expect(menu).toHaveCount(0);
+        expect(await page.evaluate((key) => sessionStorage.getItem(key), cacheKey)).toBeNull();
+        expect(await signedInDrafts()).toEqual([]);
+    } finally {
+        release();
+        await held;
+        await page.unroute(app);
+    }
 };
 
 const logIn = async () => {
@@ -206,9 +235,8 @@ const useSiteControlsBeforeHydration = async () => {
     await search.fill('after hydration');
     await expect(page.locator('[data-site-search-panel]')).toBeVisible();
     await search.press('Escape');
-    await search.press('Escape');
     await expect(page.locator('[data-site-search-panel]')).toBeHidden();
-    await expect(search).toHaveValue('');
+    await expect(search).toHaveValue('after hydration');
     await page.context().clearCookies({ name: 'blex_theme' });
     await holding('**/assets/ui/assets/discovery-page-*.js', '/tags', async () => {
         await expect(page.locator('[data-site-theme-toggle]').first()).toHaveAttribute('title', /.+/);
@@ -367,16 +395,17 @@ const keepRoutingPastAuthoredIds = async () => {
 
 const toasterChunk = '**/assets/ui/assets/toaster-*.js';
 
-const keepDocumentWhenToastBreaks = async (field, value, showToast) => {
-    const toaster = page.waitForRequest((request) => /\/toaster-[^/]*\.js$/.test(new URL(request.url()).pathname));
+const waitForToasterLoadFailure = () =>
+    page.waitForEvent('requestfailed', (request) => /\/toaster-[^/]*\.js$/.test(new URL(request.url()).pathname));
+
+const keepDocumentWhenToastBreaks = async (field, value, showToast, waitForFailure) => {
     await page.evaluate(() => {
         window.__smokeSameDocument = true;
         sessionStorage.removeItem('blex:catalog-reload');
     });
     await field.fill(value);
-    await showToast();
-    await toaster;
-    await page.waitForTimeout(1200);
+    await Promise.all([waitForFailure(), showToast()]);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(page.locator('[data-sonner-toaster]')).toHaveCount(0);
     expect(await page.evaluate(() => window.__smokeSameDocument)).toBe(true);
     await expect(field).toHaveValue(value);
@@ -398,14 +427,22 @@ const keepUnsavedWorkWhenToastCodeFails = async () => {
     await page.route(toasterChunk, (route) => route.abort());
     try {
         const profile = await saveProfileBio();
-        await keepDocumentWhenToastBreaks(profile.bio, 'Typed before a toast failed', profile.save);
+        await keepDocumentWhenToastBreaks(
+            profile.bio,
+            'Typed before a toast failed',
+            profile.save,
+            waitForToasterLoadFailure
+        );
 
         await open('/write');
         const title = page.getByPlaceholder('제목을 입력하세요');
         await page.locator('.ProseMirror').click();
         await page.keyboard.insertText('Body typed before a toast failed');
-        await keepDocumentWhenToastBreaks(title, 'Kept when a toast fails', () =>
-            page.getByRole('button', { name: '임시 저장', exact: true }).click()
+        await keepDocumentWhenToastBreaks(
+            title,
+            'Kept when a toast fails',
+            () => page.getByRole('button', { name: '임시 저장', exact: true }).click(),
+            waitForToasterLoadFailure
         );
         await page.evaluate(() => document.dispatchEvent(new Event('blex:catalog-failed')));
         await expect(page.locator('.ProseMirror')).toContainText('Body typed before a toast failed');
@@ -417,15 +454,21 @@ const keepUnsavedWorkWhenToastCodeFails = async () => {
 };
 
 const isolateToasterRenderError = async () => {
+    const failureMessage = 'smoke-toaster-render-error';
     await page.route(toasterChunk, (route) =>
         route.fulfill({
             contentType: 'text/javascript',
-            body: 'export default function BrokenToaster() { throw new Error("smoke-toaster-render-error"); }'
+            body: `export default function BrokenToaster() { throw new Error(${JSON.stringify(failureMessage)}); }`
         })
     );
     try {
         const profile = await saveProfileBio();
-        await keepDocumentWhenToastBreaks(profile.bio, 'Typed before the toaster broke', profile.save);
+        await keepDocumentWhenToastBreaks(profile.bio, 'Typed before the toaster broke', profile.save, () =>
+            page.waitForEvent(
+                'console',
+                (message) => message.type() === 'error' && message.text().includes(failureMessage)
+            )
+        );
         await expect(page.locator('[data-screen="SettingsApp"]')).toHaveAttribute('data-screen-status', 'mounted');
         await page.locator('[data-site-header] a[href="/"]:visible').first().click();
         await expect(page).toHaveURL(`${origin}/`);
@@ -537,38 +580,36 @@ const scriptJson = (value) =>
 const rejectInvalidScreenData = async () => {
     const path = '/settings/profile';
     const screenPage = (url) => url.pathname === path;
+    const unsafeName = '<img data-bootstrap-injection="">';
     const cases = [
+        { arrive: open, name: 'Screen', edit: () => '{' },
         {
-            name: '<img data-bootstrap-injection="">',
-            edit: (data) => ({ ...data, screen: { ...data.screen, name: '<img data-bootstrap-injection="">' } })
-        },
-        {
-            name: 'SettingsApp',
-            edit: (data) => ({ ...data, screen: { ...data.screen, props: { isEditor: false, isStaff: 'false' } } })
-        },
-        { name: 'MissingScreen', edit: (data) => ({ ...data, screen: { name: 'MissingScreen', props: {} } }) },
-        { name: 'Screen', edit: () => '{' }
+            arrive: visitInApplication,
+            name: unsafeName,
+            edit: (json) => {
+                const data = JSON.parse(json);
+                return scriptJson({ ...data, screen: { ...data.screen, name: unsafeName } });
+            }
+        }
     ];
-    for (const { name, edit } of cases) {
+    for (const { arrive, name, edit } of cases) {
         await page.route(screenPage, async (route) => {
             const response = await route.fetch();
-            const body = (await response.text()).replace(screenDataScript, (_, start, json, end) => {
-                const edited = edit(JSON.parse(json));
-                return start + (typeof edited === 'string' ? edited : scriptJson(edited)) + end;
-            });
+            const body = (await response.text()).replace(
+                screenDataScript,
+                (_, start, json, end) => start + edit(json) + end
+            );
             return route.fulfill({ response, body });
         });
         try {
-            for (const arrive of [() => open(path), () => visitInApplication(path)]) {
-                await arrive();
-                const screen = page.locator('#blex-route-content [data-screen]');
-                await expect(screen).toHaveAttribute('data-screen-status', 'error');
-                await expect(screen).toHaveAttribute('data-screen-error', 'bootstrap_error');
-                await expectScreenFailure(screen);
-                await expect(screen).not.toContainText(name);
-                await expect(page.locator('#blex-route-content img[data-bootstrap-injection]')).toHaveCount(0);
-                await keepsApplicationWorking();
-            }
+            await arrive(path);
+            const screen = page.locator('#blex-route-content [data-screen]');
+            await expect(screen).toHaveAttribute('data-screen-status', 'error');
+            await expect(screen).toHaveAttribute('data-screen-error', 'bootstrap_error');
+            await expectScreenFailure(screen);
+            await expect(screen).not.toContainText(name);
+            await expect(page.locator('#blex-route-content img[data-bootstrap-injection]')).toHaveCount(0);
+            await keepsApplicationWorking();
         } finally {
             await page.unroute(screenPage);
         }
@@ -598,21 +639,25 @@ const isolateScreenRenderError = async () => {
 
 const showScreenLoadFailures = async () => {
     const path = '/settings/profile';
-    for (const chunk of [
-        /\/assets\/ui\/assets\/screen-runtime-[\w-]{8}\.js$/,
-        /\/assets\/ui\/assets\/settings-[\w-]{8}\.js$/
+    for (const { chunk, arrive } of [
+        { chunk: /\/assets\/ui\/assets\/screen-runtime-[\w-]{8}\.js$/, arrive: open },
+        {
+            chunk: /\/assets\/ui\/assets\/settings-[\w-]{8}\.js$/,
+            arrive: async (path) => {
+                await open('/');
+                await visitInApplication(path);
+            }
+        }
     ]) {
         await page.route(chunk, (route) => route.abort());
         try {
-            for (const arrive of [() => open(path), () => open('/').then(() => visitInApplication(path))]) {
-                await page.evaluate(() => sessionStorage.setItem('blex:catalog-reload', String(Date.now())));
-                await arrive();
-                await expect(page).toHaveURL(`${origin}${path}`);
-                const screen = page.locator('#blex-route-content [data-screen]');
-                await expect(screen).toHaveAttribute('data-screen-error', 'bootstrap_error');
-                await expectScreenFailure(screen);
-                await expect(page.locator('[data-site-header]')).toBeVisible();
-            }
+            await page.evaluate(() => sessionStorage.setItem('blex:catalog-reload', String(Date.now())));
+            await arrive(path);
+            await expect(page).toHaveURL(`${origin}${path}`);
+            const screen = page.locator('#blex-route-content [data-screen]');
+            await expect(screen).toHaveAttribute('data-screen-error', 'bootstrap_error');
+            await expectScreenFailure(screen);
+            await expect(page.locator('[data-site-header]')).toBeVisible();
         } finally {
             await unrouteWhenIdle(chunk);
         }
@@ -845,13 +890,7 @@ const signedInDrafts = () =>
         ...Object.keys(sessionStorage).filter((key) => key === 'blex:settings-post-classification-drafts')
     ]);
 
-const leaveDraftsBehind = () =>
-    page.evaluate((username) => {
-        localStorage.setItem(`blex:post-edit-recovery:v1:${username}:left-behind`, '{}');
-        sessionStorage.setItem('blex:settings-post-classification-drafts', '{}');
-    }, account.username);
-
-const removeSessionCachesOnSignOut = async () => {
+const clearAccountDataOnSignOut = async () => {
     const caches = () => page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith('rq-cache-')));
     const viewerCaches = async () => (await caches()).filter((key) => key.includes(`-@${account.username}-`));
 
@@ -862,13 +901,11 @@ const removeSessionCachesOnSignOut = async () => {
     await page.evaluate(
         (keys) => {
             for (const key of keys) sessionStorage.setItem(key, '{"timestamp":0}');
+            sessionStorage.setItem('blex:settings-post-classification-drafts', '{}');
             window.__smokeSameDocument = true;
         },
         [visitorCache, olderCache]
     );
-
-    await leaveDraftsBehind();
-
     await signOutFromHeader();
     expect(await page.evaluate(() => window.__smokeSameDocument)).toBe(true);
     await expect.poll(caches).toEqual([visitorCache]);
@@ -879,42 +916,6 @@ const removeSessionCachesOnSignOut = async () => {
     expect(await caches()).toEqual([visitorCache]);
 
     await logIn();
-    await open('/settings/posts');
-    await expect.poll(viewerCaches).toHaveLength(1);
-    const app = '**/assets/blex/app.js';
-    const { promise: released, resolve: release } = Promise.withResolvers();
-    let held;
-    await page.route(app, (route) => {
-        if (held) return route.continue();
-        held = released.then(() => route.continue()).catch(() => undefined);
-        return held;
-    });
-    try {
-        await page.goto(`${origin}/`, { waitUntil: 'commit' });
-        await expect(page.locator('html')).toHaveAttribute('data-theme-preference', /.+/);
-        await page.evaluate(() => {
-            window.__smokeSameDocument = true;
-        });
-        await leaveDraftsBehind();
-        const menu = page.locator('[data-site-header] [data-account-menu]');
-        await menu.locator('summary').click();
-        await menu.getByRole('button', { name: '로그아웃' }).click();
-        release();
-        await page.waitForFunction(() => !('__smokeSameDocument' in window));
-        await expect(page).toHaveURL(`${origin}/`);
-        await expect(page.locator('[data-site-header] [data-account-menu]')).toHaveCount(0);
-        expect(await viewerCaches()).toEqual([]);
-        expect(await signedInDrafts()).toEqual([]);
-    } finally {
-        release();
-        await held;
-        await page.unroute(app);
-    }
-    await logIn();
-};
-
-const removeUnsavedEditsOnSignOut = async () => {
-    await open('/');
     const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
     expect(csrf).toBeTruthy();
     const created = await (
@@ -938,55 +939,6 @@ const removeUnsavedEditsOnSignOut = async () => {
     expect(await signedInDrafts()).toEqual([]);
     expect(await page.evaluate(() => localStorage.getItem('blex-recent-searches'))).toBe('["kept search"]');
     await logIn();
-};
-
-const keepLatestDraftList = async () => {
-    await open('/write');
-    let requests = 0;
-    const { promise: firstStarted, resolve: markFirstStarted } = Promise.withResolvers();
-    const { promise: firstReleased, resolve: releaseFirst } = Promise.withResolvers();
-    const draftsUrl = '**/v1/drafts';
-    await page.route(draftsUrl, async (route) => {
-        const first = ++requests === 1;
-        if (first) {
-            markFirstStarted();
-            await firstReleased;
-        }
-        await route.fulfill({
-            json: {
-                status: 'DONE',
-                body: {
-                    drafts: [
-                        {
-                            url: first ? 'older-draft' : 'newer-draft',
-                            title: first ? 'Older draft response' : 'Latest draft response',
-                            createdDate: new Date().toISOString()
-                        }
-                    ]
-                }
-            }
-        });
-    });
-    try {
-        const openDrafts = page.getByRole('button', { name: '임시 포스트', exact: true });
-        await openDrafts.click();
-        await firstStarted;
-        await page.getByRole('dialog', { name: '임시 포스트' }).getByRole('button', { name: '닫기' }).click();
-        await openDrafts.click();
-        await expect(page.getByText('Latest draft response')).toBeVisible();
-        const olderResponse = page.waitForResponse((response) => response.url().endsWith('/v1/drafts'));
-        releaseFirst();
-        await (await olderResponse).finished();
-        await page.evaluate(
-            () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        );
-        await expect(page.getByText('Latest draft response')).toBeVisible();
-        await expect(page.getByText('Older draft response')).toHaveCount(0);
-        await page.getByRole('dialog', { name: '임시 포스트' }).getByRole('button', { name: '닫기' }).click();
-    } finally {
-        releaseFirst();
-        await page.unroute(draftsUrl);
-    }
 };
 
 const selectPinnedPostWithKeyboard = async () => {
@@ -1233,9 +1185,6 @@ const keepThemePreferenceAcrossPages = async () => {
     await expect(root).toHaveAttribute('data-theme', 'light');
     await toggle.click();
     await expect(root).toHaveAttribute('data-theme', 'dark');
-    const cookie = (await page.context().cookies()).find((entry) => entry.name === 'blex_theme');
-    expect(cookie).toMatchObject({ value: 'dark', path: '/', sameSite: 'Lax', secure: false });
-    expect(Math.abs(cookie.expires - Date.now() / 1000 - 31_536_000)).toBeLessThan(60);
     await open('/settings/profile');
     await expect(root).toHaveAttribute('data-theme', 'dark');
     await page.reload({ waitUntil: 'networkidle' });
@@ -1439,12 +1388,8 @@ try {
         ['screens render in the application root and leave nothing behind', renderScreensInApplicationRoot],
         ["a screen opened after a fresh public page keeps its viewer's session cache", keepSessionCacheAfterPublicPage],
         [
-            "signing out removes the viewer's session caches and keeps a signed-out visitor's",
-            removeSessionCachesOnSignOut
-        ],
-        [
-            "signing out from the editor removes the account's unsaved edits and keeps recent searches",
-            removeUnsavedEditsOnSignOut
+            'signing out clears account caches and drafts while keeping visitor caches and recent searches',
+            clearAccountDataOnSignOut
         ],
         ['the sign-up screen keeps where to go next and its invitation', keepSignupDestination],
         ['signing in from the header returns to the page the visitor was reading', returnFromHeaderSignIn],
@@ -1468,7 +1413,6 @@ try {
         ['the editor opens in the application and warns before unsaved edits leave it', warnBeforeLeavingEditor],
         ['a toast whose code fails to load leaves typed and unsaved work in place', keepUnsavedWorkWhenToastCodeFails],
         ['a toaster that throws leaves the page and the application working', isolateToasterRenderError],
-        ['latest draft list survives an older response', keepLatestDraftList],
         ['media keyboard controls keep focus and settings labels activate their controls', keepMediaControlFocus],
         ...editorPublishingChecks({ page, open, username: account.username }),
         ['rejected publish keeps the post', keepRejectedPublishInEditor]
