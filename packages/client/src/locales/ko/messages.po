@@ -89,9 +89,9 @@ msgid "common.copy_success"
 msgstr "복사했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:658
-#: src/features/settings/shared/NoticeSettingBase.tsx:425
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:528
+#: src/features/settings/shared/BannerEditorBase.tsx:863
+#: src/features/settings/shared/NoticeSettingBase.tsx:398
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:526
 msgid "common.create"
 msgstr "생성"
 
@@ -100,10 +100,10 @@ msgstr "생성"
 #: src/features/editor/components/PostRevisionDialog.tsx:684
 #: src/features/settings/account/AccountSetting.tsx:309
 #: src/features/settings/account/components/SecuritySection.tsx:88
-#: src/features/settings/banners/components/BannerList.tsx:101
-#: src/features/settings/forms/FormsSetting.tsx:91
-#: src/features/settings/forms/FormsSetting.tsx:386
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:101
+#: src/features/settings/banners/components/BannerList.tsx:102
+#: src/features/settings/forms/FormsSetting.tsx:106
+#: src/features/settings/forms/FormsSetting.tsx:438
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:102
 #: src/features/settings/layout/WebhookChannelManager.tsx:343
 #: src/features/settings/layout/WebhookChannelManager.tsx:576
 #: src/features/settings/moderation-comments/index.tsx:67
@@ -113,15 +113,15 @@ msgstr "생성"
 #: src/features/settings/series/components/SeriesEditor.tsx:594
 #: src/features/settings/series/SeriesSetting.tsx:71
 #: src/features/settings/series/SeriesSetting.tsx:120
-#: src/features/settings/shared/BannerEditorBase.tsx:392
-#: src/features/settings/shared/BannerEditorBase.tsx:632
+#: src/features/settings/shared/BannerEditorBase.tsx:511
+#: src/features/settings/shared/BannerEditorBase.tsx:830
 #: src/features/settings/shared/BannerSettingBase.tsx:139
-#: src/features/settings/shared/NoticeSettingBase.tsx:249
-#: src/features/settings/shared/NoticeSettingBase.tsx:479
+#: src/features/settings/shared/NoticeSettingBase.tsx:252
+#: src/features/settings/shared/NoticeSettingBase.tsx:487
 #: src/features/settings/site-settings/SiteSettingSetting.tsx:208
 #: src/features/settings/site-settings/SiteSettingSetting.tsx:505
 #: src/features/settings/static-pages/components/StaticPageEditor.tsx:295
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:489
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:487
 #: src/features/settings/static-pages/components/StaticPageList.tsx:43
 #: src/features/settings/static-pages/StaticPagesSetting.tsx:72
 #: src/features/settings/users/index.tsx:609
@@ -148,10 +148,10 @@ msgid "common.done"
 msgstr "완료"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:93
-#: src/features/settings/forms/FormsSetting.tsx:378
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:93
-#: src/features/settings/shared/NoticeSettingBase.tsx:471
+#: src/features/settings/banners/components/BannerList.tsx:94
+#: src/features/settings/forms/FormsSetting.tsx:430
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:94
+#: src/features/settings/shared/NoticeSettingBase.tsx:479
 #: src/features/settings/static-pages/components/StaticPageList.tsx:35
 msgid "common.edit"
 msgstr "수정"
@@ -273,11 +273,11 @@ msgid "common.save"
 msgstr "저장"
 
 #. js-lingui-explicit-id
-#: src/features/settings/integrations/AdminIntegrationSetting.tsx:309
+#: src/features/settings/integrations/AdminIntegrationSetting.tsx:307
 #: src/features/settings/login/LoginSetting.tsx:826
-#: src/features/settings/shared/BannerEditorBase.tsx:654
-#: src/features/settings/shared/NoticeSettingBase.tsx:421
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:524
+#: src/features/settings/shared/BannerEditorBase.tsx:859
+#: src/features/settings/shared/NoticeSettingBase.tsx:394
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:522
 msgid "common.saving"
 msgstr "저장 중"
 
@@ -308,9 +308,9 @@ msgid "common.untitled"
 msgstr "제목 없음"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:656
-#: src/features/settings/shared/NoticeSettingBase.tsx:423
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:526
+#: src/features/settings/shared/BannerEditorBase.tsx:861
+#: src/features/settings/shared/NoticeSettingBase.tsx:396
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:524
 msgid "common.update"
 msgstr "수정"
 
@@ -4975,14 +4975,14 @@ msgid "settings.admin.telegram.title"
 msgstr "텔레그램"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:85
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:85
+#: src/features/settings/banners/components/BannerList.tsx:86
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:86
 msgid "settings.banners.action.activate"
 msgstr "활성화"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:81
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:81
+#: src/features/settings/banners/components/BannerList.tsx:82
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:82
 msgid "settings.banners.action.deactivate"
 msgstr "비활성화"
 
@@ -4992,13 +4992,13 @@ msgid "settings.banners.create_action"
 msgstr "새 배너 추가"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:233
-#: src/features/settings/shared/BannerEditorBase.tsx:256
+#: src/features/settings/shared/BannerEditorBase.tsx:310
+#: src/features/settings/shared/BannerEditorBase.tsx:333
 msgid "settings.banners.create.failed"
 msgstr "{scope, select, global {전역 배너 생성에 실패했습니다.} other {배너 생성에 실패했습니다.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:244
+#: src/features/settings/shared/BannerEditorBase.tsx:321
 msgid "settings.banners.create.success"
 msgstr "{scope, select, global {전역 배너가 생성되었습니다.} other {배너가 생성되었습니다.}}"
 
@@ -5008,20 +5008,20 @@ msgid "settings.banners.delete.confirm"
 msgstr "{scope, select, global {이 전역 배너를 삭제하시겠습니까?} other {이 배너를 삭제하시겠습니까?}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:325
-#: src/features/settings/shared/BannerEditorBase.tsx:348
+#: src/features/settings/shared/BannerEditorBase.tsx:400
+#: src/features/settings/shared/BannerEditorBase.tsx:423
 #: src/features/settings/shared/BannerSettingBase.tsx:92
 msgid "settings.banners.delete.failed"
 msgstr "{scope, select, global {전역 배너 삭제에 실패했습니다.} other {배너 삭제에 실패했습니다.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:336
+#: src/features/settings/shared/BannerEditorBase.tsx:411
 #: src/features/settings/shared/BannerSettingBase.tsx:82
 msgid "settings.banners.delete.success"
 msgstr "{scope, select, global {전역 배너가 삭제되었습니다.} other {배너가 삭제되었습니다.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:386
+#: src/features/settings/shared/BannerEditorBase.tsx:505
 #: src/features/settings/shared/BannerSettingBase.tsx:129
 msgid "settings.banners.delete.title"
 msgstr "{scope, select, global {전역 배너 삭제} other {배너 삭제}}"
@@ -5037,117 +5037,193 @@ msgid "settings.banners.description.user"
 msgstr "상단·하단·사이드바에 표시되며 드래그하여 순서를 조정할 수 있습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:528
-msgid "settings.banners.editor.active.description"
-msgstr "활성화된 배너만 노출"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:518
-msgid "settings.banners.editor.active.heading"
-msgstr "배너 활성화"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:524
-msgid "settings.banners.editor.active.label"
-msgstr "활성"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:586
+#: src/features/settings/shared/BannerEditorBase.tsx:574
 msgid "settings.banners.editor.back_to_list"
 msgstr "목록으로"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:599
+#: src/features/settings/shared/BannerEditorBase.tsx:587
 msgid "settings.banners.editor.create_title"
 msgstr "{scope, select, global {전역 배너 생성} other {배너 생성}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:380
+#: src/features/settings/shared/BannerEditorBase.tsx:499
 msgid "settings.banners.editor.delete.confirm"
 msgstr "이 배너를 삭제하시겠습니까?\n"
 "\n"
 "이 작업은 되돌릴 수 없습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:375
+#: src/features/settings/shared/BannerEditorBase.tsx:494
 msgid "settings.banners.editor.delete.confirm_named"
 msgstr "“{title}” 배너를 삭제하시겠습니까?\n"
 "\n"
 "이 작업은 되돌릴 수 없습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:594
+#: src/features/settings/shared/BannerEditorBase.tsx:582
 msgid "settings.banners.editor.edit_title"
 msgstr "{scope, select, global {전역 배너 수정} other {배너 수정}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:560
+#: src/features/settings/shared/BannerEditorBase.tsx:555
+msgid "settings.banners.editor.format.html"
+msgstr "HTML"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:626
+msgid "settings.banners.editor.format.html_note"
+msgstr "대부분의 배너는 이미지로 충분합니다. HTML로 만들면 휴대폰과 다크 모드에서 잘 보이는지 직접 확인해야 합니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:548
+msgid "settings.banners.editor.format.image"
+msgstr "이미지"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:599
+msgid "settings.banners.editor.format.label"
+msgstr "만드는 방식"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:802
 msgid "settings.banners.editor.html.global_help"
 msgstr "공개 페이지에 표시할 때 스크립트는 제거됩니다. 스크립트가 필요하면 사이트 설정의 전역 코드를 사용하세요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:539
-#: src/features/settings/shared/BannerEditorBase.tsx:546
+#: src/features/settings/shared/BannerEditorBase.tsx:781
+#: src/features/settings/shared/BannerEditorBase.tsx:788
 msgid "settings.banners.editor.html.label"
 msgstr "배너 HTML"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:565
+#: src/features/settings/shared/BannerEditorBase.tsx:807
 msgid "settings.banners.editor.html.user_help"
 msgstr "사용자 배너는 스크립트 사용이 제한됩니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:137
+#: src/features/settings/shared/BannerEditorBase.tsx:733
+msgid "settings.banners.editor.image_alt.helper"
+msgstr "이미지를 볼 수 없는 사람에게 읽어 주는 설명이며, 배너 목록에서 이름으로도 쓰입니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:725
+msgid "settings.banners.editor.image_alt.label"
+msgstr "이미지 설명"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:729
+msgid "settings.banners.editor.image_alt.placeholder"
+msgstr "예: 봄맞이 강의 30% 할인"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:102
+msgid "settings.banners.editor.image.choose"
+msgstr "이미지 고르기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:151
+msgid "settings.banners.editor.image.crop_title"
+msgstr "배너 이미지 자르기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:119
+msgid "settings.banners.editor.image.hint"
+msgstr "업로드하기 전에 이 모양에 맞게 이미지를 자릅니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:65
+msgid "settings.banners.editor.image.label"
+msgstr "이미지"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:128
+msgid "settings.banners.editor.image.ratio_mismatch"
+msgstr "이미지 비율이 이 위치와 달라 가운데 부분만 보입니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:138
+msgid "settings.banners.editor.image.recrop"
+msgstr "이 위치에 맞게 다시 자르기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:90
+#: src/features/settings/shared/BannerImageField.tsx:140
+msgid "settings.banners.editor.image.replace"
+msgstr "다른 이미지 고르기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:44
+msgid "settings.banners.editor.image.upload_failed"
+msgstr "이미지를 업로드하지 못했습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:753
+msgid "settings.banners.editor.link.helper"
+msgstr "배너를 누른 독자가 이 주소로 이동합니다. 비워 두면 이미지만 보여 줍니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:748
+msgid "settings.banners.editor.link.label"
+msgstr "링크 (선택)"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:218
 msgid "settings.banners.editor.load_failed"
 msgstr "{scope, select, global {전역 배너 정보를 불러오는데 실패했습니다.} other {배너 정보를 불러오는데 실패했습니다.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:491
+#: src/features/settings/shared/BannerEditorBase.tsx:766
 msgid "settings.banners.editor.name.label"
 msgstr "배너 이름"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:495
+#: src/features/settings/shared/BannerEditorBase.tsx:770
 msgid "settings.banners.editor.name.placeholder"
 msgstr "예: 메인 공지 배너"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:508
-msgid "settings.banners.editor.order.label"
-msgstr "노출 순서"
+#: src/features/settings/shared/BannerEditorBase.tsx:695
+msgid "settings.banners.editor.position.horizontal_note"
+msgstr "모든 화면 크기에서 본문 너비로 보입니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:483
-msgid "settings.banners.editor.position_help"
-msgstr "위치 선택 시 타입은 자동으로 맞춰집니다."
+#: src/features/settings/shared/BannerEditorBase.tsx:701
+msgid "settings.banners.editor.position.image_text_note"
+msgstr "휴대폰에서는 배너가 이 크기의 5분의 1 정도로 줄어드니, 이미지 속 글자는 크고 짧게 넣어 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:452
-msgid "settings.banners.editor.position_prompt.description"
-msgstr "상단, 하단, 좌측, 우측 중 하나를 누르면 타입과 위치가 자동 설정됩니다."
+#: src/features/settings/shared/BannerEditorBase.tsx:636
+msgid "settings.banners.editor.position.label"
+msgstr "보여 줄 위치"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:447
-msgid "settings.banners.editor.position_prompt.title"
-msgstr "먼저 배너의 위치를 선택하세요."
+#: src/features/settings/shared/BannerEditorBase.tsx:678
+msgid "settings.banners.editor.position.recommended_size"
+msgstr "권장 이미지: {sizeWidth} × {sizeHeight}px ({sizeRatio}). 고해상도 화면에서도 선명하도록 실제 표시 크기의 2배입니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:409
-msgid "settings.banners.editor.position_required"
-msgstr "배너 위치를 먼저 선택해주세요."
+#: src/features/settings/shared/BannerEditorBase.tsx:687
+msgid "settings.banners.editor.position.sidebar_note"
+msgstr "사이드 배너는 화면 폭이 {minWidth}px 이상일 때만 보입니다. 휴대폰과 태블릿에서는 보이지 않습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:208
+#: src/features/settings/shared/BannerEditorBase.tsx:846
+msgid "settings.banners.editor.preview"
+msgstr "미리보기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:288
 msgid "settings.banners.editor.unsaved.leave"
 msgstr "나가기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:204
+#: src/features/settings/shared/BannerEditorBase.tsx:284
 msgid "settings.banners.editor.unsaved.message"
 msgstr "변경사항이 저장되지 않았습니다. 페이지를 나갈까요?"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:200
+#: src/features/settings/shared/BannerEditorBase.tsx:280
 msgid "settings.banners.editor.unsaved.title"
 msgstr "저장되지 않은 변경사항"
 
@@ -5162,22 +5238,22 @@ msgid "settings.banners.empty.user"
 msgstr "등록된 배너가 없습니다"
 
 #. js-lingui-explicit-id
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:72
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:73
 msgid "settings.banners.list.global_menu_label"
 msgstr "전역 배너 “{title}” 메뉴 열기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:63
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:64
 msgid "settings.banners.list.global_reorder_label"
 msgstr "전역 배너 “{title}” 순서 변경"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:72
+#: src/features/settings/banners/components/BannerList.tsx:73
 msgid "settings.banners.list.user_menu_label"
 msgstr "배너 “{title}” 메뉴 열기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:63
+#: src/features/settings/banners/components/BannerList.tsx:64
 msgid "settings.banners.list.user_reorder_label"
 msgstr "배너 “{title}” 순서 변경"
 
@@ -5197,107 +5273,125 @@ msgid "settings.banners.order.success"
 msgstr "{scope, select, global {전역 배너 순서가 변경되었습니다.} other {배너 순서가 변경되었습니다.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:25
+#: src/features/settings/shared/bannerI18n.ts:35
 msgid "settings.banners.position.bottom"
 msgstr "하단"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:29
+#: src/features/settings/shared/bannerI18n.ts:54
+msgid "settings.banners.position.bottom_placement"
+msgstr "본문 아래"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:39
 msgid "settings.banners.position.left"
 msgstr "좌측"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:33
+#: src/features/settings/shared/bannerI18n.ts:58
+msgid "settings.banners.position.left_placement"
+msgstr "왼쪽 사이드"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:43
 msgid "settings.banners.position.right"
 msgstr "우측"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:21
+#: src/features/settings/shared/bannerI18n.ts:62
+msgid "settings.banners.position.right_placement"
+msgstr "오른쪽 사이드"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:31
 msgid "settings.banners.position.top"
 msgstr "상단"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:187
+#: src/features/settings/shared/bannerI18n.ts:50
+msgid "settings.banners.position.top_placement"
+msgstr "본문 위"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerPreviewDialog.tsx:151
 msgid "settings.banners.preview.author"
 msgstr "작성자"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:49
-#: src/features/settings/shared/BannerPreviewFrame.tsx:105
-msgid "settings.banners.preview.empty_slot"
-msgstr "{position, select, top {HTML을 입력하면 상단에 배너가 표시됩니다.} bottom {HTML을 입력하면 하단에 배너가 표시됩니다.} left {HTML을 입력하면 좌측 사이드바에 배너가 표시됩니다.} other {HTML을 입력하면 우측 사이드바에 배너가 표시됩니다.}}"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:74
+#: src/features/settings/shared/BannerPreviewDialog.tsx:78
+msgid "settings.banners.preview.close"
+msgstr "미리보기 닫기"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:160
-msgid "settings.banners.preview.example_post_aria"
-msgstr "예시 포스트"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:66
+msgid "settings.banners.preview.description"
+msgstr "예시 포스트 위에 독자가 보는 모습 그대로 배너를 보여 줍니다"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:153
-msgid "settings.banners.preview.layout_aria"
-msgstr "배너 배치 미리보기"
+#: src/features/settings/shared/BannerEditorBase.tsx:453
+msgid "settings.banners.preview.failed"
+msgstr "미리보기를 불러오지 못했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:38
-#: src/features/settings/shared/BannerPreviewFrame.tsx:94
-msgid "settings.banners.preview.position_selected"
-msgstr "{position, select, top {상단 위치 선택됨} bottom {하단 위치 선택됨} left {좌측 위치 선택됨} other {우측 위치 선택됨}}"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:104
+msgid "settings.banners.preview.loading"
+msgstr "미리보기 불러오는 중"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:178
+#: src/features/settings/shared/BannerPreviewDialog.tsx:143
 msgid "settings.banners.preview.post_subtitle"
 msgstr "포스트 서브타이틀 영역"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:175
+#: src/features/settings/shared/BannerPreviewDialog.tsx:138
 msgid "settings.banners.preview.post_title"
 msgstr "포스트 제목이 이 위치에 표시됩니다"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:193
+#: src/features/settings/shared/BannerPreviewDialog.tsx:157
 msgid "settings.banners.preview.reading_time"
 msgstr "5분 소요"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:229
-msgid "settings.banners.preview.right_sidebar"
-msgstr "TOC / 우측 사이드바"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:76
-#: src/features/settings/shared/BannerPreviewFrame.tsx:132
-msgid "settings.banners.preview.select_position"
-msgstr "{position, select, top {상단 위치 선택} bottom {하단 위치 선택} left {좌측 위치 선택} other {우측 위치 선택}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:169
+#: src/features/settings/shared/BannerPreviewDialog.tsx:133
 msgid "settings.banners.preview.series"
 msgstr "시리즈"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:210
+#: src/features/settings/shared/BannerPreviewDialog.tsx:93
+msgid "settings.banners.preview.sidebar_hidden"
+msgstr "사이드 배너는 화면 폭이 {minWidth}px 이상일 때만 보입니다. 창을 넓히면 이 배너를 볼 수 있습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerPreviewDialog.tsx:182
 msgid "settings.banners.preview.tag1"
 msgstr "#태그1"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:213
+#: src/features/settings/shared/BannerPreviewDialog.tsx:185
 msgid "settings.banners.preview.tag2"
 msgstr "#태그2"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:216
+#: src/features/settings/shared/BannerPreviewDialog.tsx:188
 msgid "settings.banners.preview.tag3"
 msgstr "#태그3"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:126
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:126
+#: src/features/settings/shared/BannerPreviewDialog.tsx:62
+msgid "settings.banners.preview.title"
+msgstr "배너 미리보기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/banners/components/BannerList.tsx:127
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:127
 msgid "settings.banners.status.active"
 msgstr "활성"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:128
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:128
+#: src/features/settings/banners/components/BannerList.tsx:129
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:129
 msgid "settings.banners.status.inactive"
 msgstr "비활성"
 
@@ -5307,44 +5401,59 @@ msgid "settings.banners.title_count"
 msgstr "{scope, select, global {전역 배너 ({count})} other {배너 ({count})}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:10
+#: src/features/settings/shared/bannerI18n.ts:20
 msgid "settings.banners.type.horizontal"
 msgstr "줄배너"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:14
+#: src/features/settings/shared/bannerI18n.ts:24
 msgid "settings.banners.type.sidebar"
 msgstr "사이드배너"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:280
-#: src/features/settings/shared/BannerEditorBase.tsx:303
+#: src/features/settings/shared/BannerEditorBase.tsx:355
+#: src/features/settings/shared/BannerEditorBase.tsx:378
 #: src/features/settings/shared/BannerSettingBase.tsx:68
 msgid "settings.banners.update.failed"
 msgstr "{scope, select, global {전역 배너 수정에 실패했습니다.} other {배너 수정에 실패했습니다.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:291
+#: src/features/settings/shared/BannerEditorBase.tsx:366
 msgid "settings.banners.update.success"
 msgstr "{scope, select, global {전역 배너가 수정되었습니다.} other {배너가 수정되었습니다.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:101
+#: src/features/settings/shared/BannerEditorBase.tsx:194
 msgid "settings.banners.validation.html_required"
 msgstr "배너 HTML을 입력해주세요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:114
-msgid "settings.banners.validation.order_min"
-msgstr "노출 순서는 0 이상이어야 합니다."
+#: src/features/settings/shared/BannerEditorBase.tsx:155
+msgid "settings.banners.validation.image_alt_max_length"
+msgstr "이미지 설명은 100자 이하로 입력해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:91
+#: src/features/settings/shared/BannerEditorBase.tsx:147
+msgid "settings.banners.validation.image_alt_required"
+msgstr "배너 이미지에 담긴 내용을 설명해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:137
+msgid "settings.banners.validation.image_required"
+msgstr "배너 이미지를 골라 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:164
+msgid "settings.banners.validation.link_invalid"
+msgstr "링크는 https://, http:// 또는 /로 시작해야 합니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:185
 msgid "settings.banners.validation.title_max_length"
 msgstr "배너 이름은 100자 이내여야 합니다."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:84
+#: src/features/settings/shared/BannerEditorBase.tsx:177
 msgid "settings.banners.validation.title_required"
 msgstr "배너 이름을 입력해주세요."
 

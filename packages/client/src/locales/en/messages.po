@@ -89,9 +89,9 @@ msgid "common.copy_success"
 msgstr "Copied."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:658
-#: src/features/settings/shared/NoticeSettingBase.tsx:425
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:528
+#: src/features/settings/shared/BannerEditorBase.tsx:863
+#: src/features/settings/shared/NoticeSettingBase.tsx:398
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:526
 msgid "common.create"
 msgstr "Create"
 
@@ -100,10 +100,10 @@ msgstr "Create"
 #: src/features/editor/components/PostRevisionDialog.tsx:684
 #: src/features/settings/account/AccountSetting.tsx:309
 #: src/features/settings/account/components/SecuritySection.tsx:88
-#: src/features/settings/banners/components/BannerList.tsx:101
-#: src/features/settings/forms/FormsSetting.tsx:91
-#: src/features/settings/forms/FormsSetting.tsx:386
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:101
+#: src/features/settings/banners/components/BannerList.tsx:102
+#: src/features/settings/forms/FormsSetting.tsx:106
+#: src/features/settings/forms/FormsSetting.tsx:438
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:102
 #: src/features/settings/layout/WebhookChannelManager.tsx:343
 #: src/features/settings/layout/WebhookChannelManager.tsx:576
 #: src/features/settings/moderation-comments/index.tsx:67
@@ -113,15 +113,15 @@ msgstr "Create"
 #: src/features/settings/series/components/SeriesEditor.tsx:594
 #: src/features/settings/series/SeriesSetting.tsx:71
 #: src/features/settings/series/SeriesSetting.tsx:120
-#: src/features/settings/shared/BannerEditorBase.tsx:392
-#: src/features/settings/shared/BannerEditorBase.tsx:632
+#: src/features/settings/shared/BannerEditorBase.tsx:511
+#: src/features/settings/shared/BannerEditorBase.tsx:830
 #: src/features/settings/shared/BannerSettingBase.tsx:139
-#: src/features/settings/shared/NoticeSettingBase.tsx:249
-#: src/features/settings/shared/NoticeSettingBase.tsx:479
+#: src/features/settings/shared/NoticeSettingBase.tsx:252
+#: src/features/settings/shared/NoticeSettingBase.tsx:487
 #: src/features/settings/site-settings/SiteSettingSetting.tsx:208
 #: src/features/settings/site-settings/SiteSettingSetting.tsx:505
 #: src/features/settings/static-pages/components/StaticPageEditor.tsx:295
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:489
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:487
 #: src/features/settings/static-pages/components/StaticPageList.tsx:43
 #: src/features/settings/static-pages/StaticPagesSetting.tsx:72
 #: src/features/settings/users/index.tsx:609
@@ -148,10 +148,10 @@ msgid "common.done"
 msgstr "Done"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:93
-#: src/features/settings/forms/FormsSetting.tsx:378
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:93
-#: src/features/settings/shared/NoticeSettingBase.tsx:471
+#: src/features/settings/banners/components/BannerList.tsx:94
+#: src/features/settings/forms/FormsSetting.tsx:430
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:94
+#: src/features/settings/shared/NoticeSettingBase.tsx:479
 #: src/features/settings/static-pages/components/StaticPageList.tsx:35
 msgid "common.edit"
 msgstr "Edit"
@@ -273,11 +273,11 @@ msgid "common.save"
 msgstr "Save"
 
 #. js-lingui-explicit-id
-#: src/features/settings/integrations/AdminIntegrationSetting.tsx:309
+#: src/features/settings/integrations/AdminIntegrationSetting.tsx:307
 #: src/features/settings/login/LoginSetting.tsx:826
-#: src/features/settings/shared/BannerEditorBase.tsx:654
-#: src/features/settings/shared/NoticeSettingBase.tsx:421
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:524
+#: src/features/settings/shared/BannerEditorBase.tsx:859
+#: src/features/settings/shared/NoticeSettingBase.tsx:394
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:522
 msgid "common.saving"
 msgstr "Saving"
 
@@ -308,9 +308,9 @@ msgid "common.untitled"
 msgstr "Untitled"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:656
-#: src/features/settings/shared/NoticeSettingBase.tsx:423
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:526
+#: src/features/settings/shared/BannerEditorBase.tsx:861
+#: src/features/settings/shared/NoticeSettingBase.tsx:396
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:524
 msgid "common.update"
 msgstr "Update"
 
@@ -4975,14 +4975,14 @@ msgid "settings.admin.telegram.title"
 msgstr "Telegram"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:85
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:85
+#: src/features/settings/banners/components/BannerList.tsx:86
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:86
 msgid "settings.banners.action.activate"
 msgstr "Activate"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:81
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:81
+#: src/features/settings/banners/components/BannerList.tsx:82
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:82
 msgid "settings.banners.action.deactivate"
 msgstr "Deactivate"
 
@@ -4992,13 +4992,13 @@ msgid "settings.banners.create_action"
 msgstr "Add banner"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:233
-#: src/features/settings/shared/BannerEditorBase.tsx:256
+#: src/features/settings/shared/BannerEditorBase.tsx:310
+#: src/features/settings/shared/BannerEditorBase.tsx:333
 msgid "settings.banners.create.failed"
 msgstr "{scope, select, global {Could not create the global banner.} other {Could not create the banner.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:244
+#: src/features/settings/shared/BannerEditorBase.tsx:321
 msgid "settings.banners.create.success"
 msgstr "{scope, select, global {Global banner created.} other {Banner created.}}"
 
@@ -5008,20 +5008,20 @@ msgid "settings.banners.delete.confirm"
 msgstr "{scope, select, global {Delete this global banner?} other {Delete this banner?}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:325
-#: src/features/settings/shared/BannerEditorBase.tsx:348
+#: src/features/settings/shared/BannerEditorBase.tsx:400
+#: src/features/settings/shared/BannerEditorBase.tsx:423
 #: src/features/settings/shared/BannerSettingBase.tsx:92
 msgid "settings.banners.delete.failed"
 msgstr "{scope, select, global {Could not delete the global banner.} other {Could not delete the banner.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:336
+#: src/features/settings/shared/BannerEditorBase.tsx:411
 #: src/features/settings/shared/BannerSettingBase.tsx:82
 msgid "settings.banners.delete.success"
 msgstr "{scope, select, global {Global banner deleted.} other {Banner deleted.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:386
+#: src/features/settings/shared/BannerEditorBase.tsx:505
 #: src/features/settings/shared/BannerSettingBase.tsx:129
 msgid "settings.banners.delete.title"
 msgstr "{scope, select, global {Delete global banner} other {Delete banner}}"
@@ -5037,117 +5037,193 @@ msgid "settings.banners.description.user"
 msgstr "Banners appear at the top, bottom, or in a sidebar. Drag the list to change their order."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:528
-msgid "settings.banners.editor.active.description"
-msgstr "Only active banners are displayed"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:518
-msgid "settings.banners.editor.active.heading"
-msgstr "Banner visibility"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:524
-msgid "settings.banners.editor.active.label"
-msgstr "Active"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:586
+#: src/features/settings/shared/BannerEditorBase.tsx:574
 msgid "settings.banners.editor.back_to_list"
 msgstr "Back to list"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:599
+#: src/features/settings/shared/BannerEditorBase.tsx:587
 msgid "settings.banners.editor.create_title"
 msgstr "{scope, select, global {Create global banner} other {Create banner}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:380
+#: src/features/settings/shared/BannerEditorBase.tsx:499
 msgid "settings.banners.editor.delete.confirm"
 msgstr "Delete this banner?\n"
 "\n"
 "This action cannot be undone."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:375
+#: src/features/settings/shared/BannerEditorBase.tsx:494
 msgid "settings.banners.editor.delete.confirm_named"
 msgstr "Delete banner “{title}”?\n"
 "\n"
 "This action cannot be undone."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:594
+#: src/features/settings/shared/BannerEditorBase.tsx:582
 msgid "settings.banners.editor.edit_title"
 msgstr "{scope, select, global {Edit global banner} other {Edit banner}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:560
+#: src/features/settings/shared/BannerEditorBase.tsx:555
+msgid "settings.banners.editor.format.html"
+msgstr "HTML"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:626
+msgid "settings.banners.editor.format.html_note"
+msgstr "Most banners only need an image. With HTML, you check for yourself that the banner looks right on phones and in dark mode."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:548
+msgid "settings.banners.editor.format.image"
+msgstr "Image"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:599
+msgid "settings.banners.editor.format.label"
+msgstr "Banner type"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:802
 msgid "settings.banners.editor.html.global_help"
 msgstr "Scripts are removed when this banner appears on public pages. To add scripts, use Global code in site settings."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:539
-#: src/features/settings/shared/BannerEditorBase.tsx:546
+#: src/features/settings/shared/BannerEditorBase.tsx:781
+#: src/features/settings/shared/BannerEditorBase.tsx:788
 msgid "settings.banners.editor.html.label"
 msgstr "Banner HTML"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:565
+#: src/features/settings/shared/BannerEditorBase.tsx:807
 msgid "settings.banners.editor.html.user_help"
 msgstr "Scripts are restricted in user banners."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:137
+#: src/features/settings/shared/BannerEditorBase.tsx:733
+msgid "settings.banners.editor.image_alt.helper"
+msgstr "Read aloud to people who cannot see the image, and used as the banner name in your list."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:725
+msgid "settings.banners.editor.image_alt.label"
+msgstr "Image description"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:729
+msgid "settings.banners.editor.image_alt.placeholder"
+msgstr "e.g. Spring sale, 30% off all courses"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:102
+msgid "settings.banners.editor.image.choose"
+msgstr "Choose an image"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:151
+msgid "settings.banners.editor.image.crop_title"
+msgstr "Crop banner image"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:119
+msgid "settings.banners.editor.image.hint"
+msgstr "You crop the image to this shape before it is uploaded."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:65
+msgid "settings.banners.editor.image.label"
+msgstr "Image"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:128
+msgid "settings.banners.editor.image.ratio_mismatch"
+msgstr "This image has a different shape, so only its center shows here."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:138
+msgid "settings.banners.editor.image.recrop"
+msgstr "Crop it again for this position"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:90
+#: src/features/settings/shared/BannerImageField.tsx:140
+msgid "settings.banners.editor.image.replace"
+msgstr "Choose another image"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:44
+msgid "settings.banners.editor.image.upload_failed"
+msgstr "Could not upload the image."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:753
+msgid "settings.banners.editor.link.helper"
+msgstr "Readers who select the banner go to this address. Leave it empty to show only the image."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:748
+msgid "settings.banners.editor.link.label"
+msgstr "Link (optional)"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:218
 msgid "settings.banners.editor.load_failed"
 msgstr "{scope, select, global {Could not load the global banner.} other {Could not load the banner.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:491
+#: src/features/settings/shared/BannerEditorBase.tsx:766
 msgid "settings.banners.editor.name.label"
 msgstr "Banner name"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:495
+#: src/features/settings/shared/BannerEditorBase.tsx:770
 msgid "settings.banners.editor.name.placeholder"
 msgstr "e.g. Main announcement banner"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:508
-msgid "settings.banners.editor.order.label"
-msgstr "Display order"
+#: src/features/settings/shared/BannerEditorBase.tsx:695
+msgid "settings.banners.editor.position.horizontal_note"
+msgstr "Shown on every screen size, as wide as the post."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:483
-msgid "settings.banners.editor.position_help"
-msgstr "The banner type is set automatically when you choose a position."
+#: src/features/settings/shared/BannerEditorBase.tsx:701
+msgid "settings.banners.editor.position.image_text_note"
+msgstr "On phones the banner shrinks to about a fifth of this size, so keep any text in the image large and short."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:452
-msgid "settings.banners.editor.position_prompt.description"
-msgstr "Select top, bottom, left, or right to set the type and position automatically."
+#: src/features/settings/shared/BannerEditorBase.tsx:636
+msgid "settings.banners.editor.position.label"
+msgstr "Where it appears"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:447
-msgid "settings.banners.editor.position_prompt.title"
-msgstr "Choose a banner position first."
+#: src/features/settings/shared/BannerEditorBase.tsx:678
+msgid "settings.banners.editor.position.recommended_size"
+msgstr "Recommended image: {sizeWidth} × {sizeHeight}px ({sizeRatio}). This is twice the displayed size so it stays sharp on high-resolution screens."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:409
-msgid "settings.banners.editor.position_required"
-msgstr "Select a banner position first."
+#: src/features/settings/shared/BannerEditorBase.tsx:687
+msgid "settings.banners.editor.position.sidebar_note"
+msgstr "Sidebar banners appear only on screens at least {minWidth}px wide. Phones and tablets do not show them."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:208
+#: src/features/settings/shared/BannerEditorBase.tsx:846
+msgid "settings.banners.editor.preview"
+msgstr "Preview"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:288
 msgid "settings.banners.editor.unsaved.leave"
 msgstr "Leave"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:204
+#: src/features/settings/shared/BannerEditorBase.tsx:284
 msgid "settings.banners.editor.unsaved.message"
 msgstr "Your changes have not been saved. Leave this page?"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:200
+#: src/features/settings/shared/BannerEditorBase.tsx:280
 msgid "settings.banners.editor.unsaved.title"
 msgstr "Unsaved changes"
 
@@ -5162,22 +5238,22 @@ msgid "settings.banners.empty.user"
 msgstr "No banners yet"
 
 #. js-lingui-explicit-id
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:72
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:73
 msgid "settings.banners.list.global_menu_label"
 msgstr "Open menu for global banner “{title}”"
 
 #. js-lingui-explicit-id
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:63
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:64
 msgid "settings.banners.list.global_reorder_label"
 msgstr "Reorder global banner “{title}”"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:72
+#: src/features/settings/banners/components/BannerList.tsx:73
 msgid "settings.banners.list.user_menu_label"
 msgstr "Open menu for banner “{title}”"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:63
+#: src/features/settings/banners/components/BannerList.tsx:64
 msgid "settings.banners.list.user_reorder_label"
 msgstr "Reorder banner “{title}”"
 
@@ -5197,107 +5273,125 @@ msgid "settings.banners.order.success"
 msgstr "{scope, select, global {Global banner order updated.} other {Banner order updated.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:25
+#: src/features/settings/shared/bannerI18n.ts:35
 msgid "settings.banners.position.bottom"
 msgstr "Bottom"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:29
+#: src/features/settings/shared/bannerI18n.ts:54
+msgid "settings.banners.position.bottom_placement"
+msgstr "Below the post"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:39
 msgid "settings.banners.position.left"
 msgstr "Left"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:33
+#: src/features/settings/shared/bannerI18n.ts:58
+msgid "settings.banners.position.left_placement"
+msgstr "Left sidebar"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:43
 msgid "settings.banners.position.right"
 msgstr "Right"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:21
+#: src/features/settings/shared/bannerI18n.ts:62
+msgid "settings.banners.position.right_placement"
+msgstr "Right sidebar"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:31
 msgid "settings.banners.position.top"
 msgstr "Top"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:187
+#: src/features/settings/shared/bannerI18n.ts:50
+msgid "settings.banners.position.top_placement"
+msgstr "Above the post"
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerPreviewDialog.tsx:151
 msgid "settings.banners.preview.author"
 msgstr "Author"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:49
-#: src/features/settings/shared/BannerPreviewFrame.tsx:105
-msgid "settings.banners.preview.empty_slot"
-msgstr "{position, select, top {Enter HTML to display the banner at the top.} bottom {Enter HTML to display the banner at the bottom.} left {Enter HTML to display the banner in the left sidebar.} other {Enter HTML to display the banner in the right sidebar.}}"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:74
+#: src/features/settings/shared/BannerPreviewDialog.tsx:78
+msgid "settings.banners.preview.close"
+msgstr "Close preview"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:160
-msgid "settings.banners.preview.example_post_aria"
-msgstr "Example post"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:66
+msgid "settings.banners.preview.description"
+msgstr "Shows the banner on a sample post the way readers see it"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:153
-msgid "settings.banners.preview.layout_aria"
-msgstr "Banner placement preview"
+#: src/features/settings/shared/BannerEditorBase.tsx:453
+msgid "settings.banners.preview.failed"
+msgstr "Could not load the preview."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:38
-#: src/features/settings/shared/BannerPreviewFrame.tsx:94
-msgid "settings.banners.preview.position_selected"
-msgstr "{position, select, top {Top position selected} bottom {Bottom position selected} left {Left position selected} other {Right position selected}}"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:104
+msgid "settings.banners.preview.loading"
+msgstr "Loading preview"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:178
+#: src/features/settings/shared/BannerPreviewDialog.tsx:143
 msgid "settings.banners.preview.post_subtitle"
 msgstr "Your post subtitle appears here"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:175
+#: src/features/settings/shared/BannerPreviewDialog.tsx:138
 msgid "settings.banners.preview.post_title"
 msgstr "Your post title appears here"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:193
+#: src/features/settings/shared/BannerPreviewDialog.tsx:157
 msgid "settings.banners.preview.reading_time"
 msgstr "5 min read"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:229
-msgid "settings.banners.preview.right_sidebar"
-msgstr "TOC / Right sidebar"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:76
-#: src/features/settings/shared/BannerPreviewFrame.tsx:132
-msgid "settings.banners.preview.select_position"
-msgstr "{position, select, top {Select top position} bottom {Select bottom position} left {Select left position} other {Select right position}}"
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:169
+#: src/features/settings/shared/BannerPreviewDialog.tsx:133
 msgid "settings.banners.preview.series"
 msgstr "Series"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:210
+#: src/features/settings/shared/BannerPreviewDialog.tsx:93
+msgid "settings.banners.preview.sidebar_hidden"
+msgstr "Sidebar banners appear only on screens at least {minWidth}px wide. Widen the window to see this banner."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerPreviewDialog.tsx:182
 msgid "settings.banners.preview.tag1"
 msgstr "#tag1"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:213
+#: src/features/settings/shared/BannerPreviewDialog.tsx:185
 msgid "settings.banners.preview.tag2"
 msgstr "#tag2"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:216
+#: src/features/settings/shared/BannerPreviewDialog.tsx:188
 msgid "settings.banners.preview.tag3"
 msgstr "#tag3"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:126
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:126
+#: src/features/settings/shared/BannerPreviewDialog.tsx:62
+msgid "settings.banners.preview.title"
+msgstr "Banner preview"
+
+#. js-lingui-explicit-id
+#: src/features/settings/banners/components/BannerList.tsx:127
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:127
 msgid "settings.banners.status.active"
 msgstr "Active"
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:128
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:128
+#: src/features/settings/banners/components/BannerList.tsx:129
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:129
 msgid "settings.banners.status.inactive"
 msgstr "Inactive"
 
@@ -5307,44 +5401,59 @@ msgid "settings.banners.title_count"
 msgstr "{scope, select, global {Global banners ({count})} other {Banners ({count})}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:10
+#: src/features/settings/shared/bannerI18n.ts:20
 msgid "settings.banners.type.horizontal"
 msgstr "Horizontal banner"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:14
+#: src/features/settings/shared/bannerI18n.ts:24
 msgid "settings.banners.type.sidebar"
 msgstr "Sidebar banner"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:280
-#: src/features/settings/shared/BannerEditorBase.tsx:303
+#: src/features/settings/shared/BannerEditorBase.tsx:355
+#: src/features/settings/shared/BannerEditorBase.tsx:378
 #: src/features/settings/shared/BannerSettingBase.tsx:68
 msgid "settings.banners.update.failed"
 msgstr "{scope, select, global {Could not update the global banner.} other {Could not update the banner.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:291
+#: src/features/settings/shared/BannerEditorBase.tsx:366
 msgid "settings.banners.update.success"
 msgstr "{scope, select, global {Global banner updated.} other {Banner updated.}}"
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:101
+#: src/features/settings/shared/BannerEditorBase.tsx:194
 msgid "settings.banners.validation.html_required"
 msgstr "Enter banner HTML."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:114
-msgid "settings.banners.validation.order_min"
-msgstr "Display order must be 0 or greater."
+#: src/features/settings/shared/BannerEditorBase.tsx:155
+msgid "settings.banners.validation.image_alt_max_length"
+msgstr "Image descriptions must be 100 characters or fewer."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:91
+#: src/features/settings/shared/BannerEditorBase.tsx:147
+msgid "settings.banners.validation.image_alt_required"
+msgstr "Describe what the banner image shows."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:137
+msgid "settings.banners.validation.image_required"
+msgstr "Choose a banner image."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:164
+msgid "settings.banners.validation.link_invalid"
+msgstr "Enter a link that starts with https://, http://, or /."
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:185
 msgid "settings.banners.validation.title_max_length"
 msgstr "Banner names must be 100 characters or fewer."
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:84
+#: src/features/settings/shared/BannerEditorBase.tsx:177
 msgid "settings.banners.validation.title_required"
 msgstr "Enter a banner name."
 
