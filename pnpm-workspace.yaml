@@ -13,6 +13,7 @@ minimumReleaseAgeExclude:
   - postcss@8.5.24
 
 overrides:
+  '@mapbox/node-pre-gyp@2.0.3>tar': '-'
   '@prisma/config>deepmerge-ts': 8.0.0
   '@prisma/config>effect': 3.22.1
   '@babel/core': 7.29.6

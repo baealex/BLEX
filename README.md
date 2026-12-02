@@ -48,7 +48,7 @@ Existing 3.x installations must follow the [upgrade guide](docs/UPGRADE_FROM_3.m
 
 ## Development
 
-Use Node.js 24 LTS (24.22.1+) or 26 (26.12.1+) and the pnpm version in `package.json`.
+Use Node.js 24 LTS (24.22.3+) or 26 (26.13.1+) and the pnpm version in `package.json`.
 
 ```sh
 pnpm install

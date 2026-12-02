@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
       - name: Resolve the release version and commit
         id: release
         env:
@@ -104,7 +104,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
       - run: npm install --global pnpm@11.17.0
       - run: pnpm install --frozen-lockfile --filter @blex/client
       - name: Install the smoke test browser
@@ -162,7 +162,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
