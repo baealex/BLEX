@@ -38,6 +38,8 @@ The data volume contains `db.sqlite3` and `media/`. Back up the database and med
 
 Work-log attachments are stored under `media/_work_logs/`. BLEX checks ownership or sharing permissions before serving them. Exclude this directory from public paths if you add a separate static file server.
 
+BLEX prunes administrator logs older than 365 days and Developer API request logs older than 30 days shortly after startup and every 24 hours.
+
 ## Run containers directly
 
 To run the container without Compose, build the image from the repository root.
@@ -83,7 +85,15 @@ Stop BLEX and save a copy of the current data. Restore the database and media ba
 
 Check migration compatibility before attempting to keep newer data. `0003_visit_counts` replaces `PostShareDailyCount`, which BLEX 4.3 still queries. Restore the pre-update backup when rolling back across that migration.
 
-Follow the procedure below if you need to keep 4.2 data when rolling back to 4.1.
+Follow the notes below for your release if you need to keep the current database.
+
+- **4.6 to 4.5:** BLEX 4.5 still selects `FormTemplate.isPublic`, so template queries fail on the 4.6 database. Stop BLEX, back up `db.sqlite3`, and run this before you start 4.5:
+
+  ```sql
+  ALTER TABLE "FormTemplate" ADD COLUMN "isPublic" BOOLEAN NOT NULL DEFAULT false;
+  ```
+
+  Existing templates receive `false`. Keep the `0007_drop_unused_schema` migration record. When returning to 4.6, stop BLEX and run `ALTER TABLE "FormTemplate" DROP COLUMN "isPublic";` before you start it again.
 
 - **4.2 to 4.1:** BLEX 4.2 keeps the author of a deleted comment and marks the comment with `deletedAt`. BLEX 4.1 does not read that column, so it would show those comments again with their author and text. Stop BLEX, back up `db.sqlite3`, and run this before you start 4.1:
 

@@ -104,7 +104,6 @@ model User {
   developerTokens      DeveloperToken[]
   developerRequests    DeveloperRequestLog[]
   workLogs             WorkLog[]
-  cleanupConfirmations CleanupConfirmation[]
 }
 
 model Profile {
@@ -528,7 +527,6 @@ model FormTemplate {
   userId        Int
   title         String
   content       String                @default("")
-  isPublic      Boolean               @default(false)
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @default(now())
   contentFormat TemplateContentFormat @default(markdown)
@@ -657,23 +655,6 @@ model AdminLog {
   @@index([createdAt])
 }
 
-model CleanupConfirmation {
-  id                 Int       @id @default(autoincrement())
-  userId             Int
-  tokenHash          String    @unique
-  action             String
-  sessionFingerprint String
-  expiresAt          DateTime
-  consumedAt         DateTime?
-  createdAt          DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([expiresAt])
-  @@index([userId])
-}
-
-
 model Notification {
   id            Int      @id @default(autoincrement())
   userId        Int
@@ -769,6 +750,7 @@ model DeveloperRequestLog {
 
   @@index([tokenId, createdAt])
   @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 

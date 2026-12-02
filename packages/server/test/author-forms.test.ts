@@ -20,8 +20,8 @@ database.exec(`
     (1, 'writer', '', '', 1577836800000),
     (2, 'other', '', '', 1577836800000),
     (3, 'third', '', '', 1577836800000);
-  INSERT INTO FormTemplate (id, title, content, isPublic, userId, createdAt, updatedAt)
-  VALUES (1, '첫 서식', '첫 번째 문단', 0, 1, ${Date.UTC(2024, 1, 1, 0, 30)}, ${Date.UTC(2024, 1, 1, 0, 30)});
+  INSERT INTO FormTemplate (id, title, content, userId, createdAt, updatedAt)
+  VALUES (1, '첫 서식', '첫 번째 문단', 1, ${Date.UTC(2024, 1, 1, 0, 30)}, ${Date.UTC(2024, 1, 1, 0, 30)});
 `);
 database.close();
 

@@ -259,9 +259,11 @@ test('imports a 3.14 installation once and leaves the original unchanged', async
     legacy.close();
     await writeFile(join(space.legacyRoot, 'resources', 'media', 'images', 'cover.png'), 'image');
     const before = await fileHash(source);
+    const logs: string[] = [];
 
-    await prepareDatabase(space.options);
+    await prepareDatabase({ ...space.options, log: (message) => logs.push(message) });
 
+    assert.ok(logs.includes('Imported 18 rows from BLEX 3.14.'), logs.join('\n'));
     assert.equal(await fileHash(source), before);
     assert.equal(existsSync(`${space.databasePath}.importing`), false);
     assert.equal(await readFile(join(space.mediaRoot, 'images', 'cover.png'), 'utf8'), 'image');
@@ -298,18 +300,19 @@ test('imports a 3.14 installation once and leaves the original unchanged', async
     assert.deepEqual({ ...imported.prepare('SELECT A, B FROM _WorkLogEntryToWorkLogShare').get() }, { A: 4, B: 5 });
     assert.deepEqual(
       {
-        ...imported
-          .prepare('SELECT userId, title, content, isPublic, createdAt, updatedAt FROM FormTemplate WHERE id = 2')
-          .get(),
+        ...imported.prepare('SELECT userId, title, content, createdAt, updatedAt FROM FormTemplate WHERE id = 2').get(),
       },
       {
         userId: 7,
         title: 'Template',
         content: 'Body',
-        isPublic: 1,
         createdAt: Date.UTC(2024, 2, 1, 1, 2, 3, 456),
         updatedAt: Date.UTC(2024, 2, 2, 1, 2, 3),
       },
+    );
+    assert.equal(
+      imported.prepare("SELECT 1 FROM pragma_table_info('FormTemplate') WHERE name = 'isPublic'").get(),
+      undefined,
     );
     assert.deepEqual(
       {
@@ -440,20 +443,7 @@ test('imports a 3.14 installation once and leaves the original unchanged', async
       ),
       70,
     );
-    assert.deepEqual(
-      {
-        ...imported
-          .prepare('SELECT userId, tokenHash, expiresAt, consumedAt, createdAt FROM CleanupConfirmation WHERE id = 3')
-          .get(),
-      },
-      {
-        userId: 7,
-        tokenHash: 'hash',
-        expiresAt: Date.UTC(2024, 3, 7),
-        consumedAt: Date.UTC(2024, 3, 7, 0, 1),
-        createdAt: Date.UTC(2024, 3, 6, 23, 55),
-      },
-    );
+    assert.equal(imported.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'CleanupConfirmation'").get(), undefined);
     assert.deepEqual(
       { ...imported.prepare('SELECT key, path, size, userId FROM UploadedImage WHERE id = 6').get() },
       { key: 'image-key', path: 'images/content/a.png', size: 12, userId: 7 },
