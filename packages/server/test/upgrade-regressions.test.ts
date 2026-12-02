@@ -4,6 +4,7 @@ import test from 'node:test';
 import { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import { buildApp } from '../src/app.js';
+import { processScheduledPublications } from '../src/features/notifications/model.js';
 import { createAuthorPost, publishAuthorDraft, updateAuthorPost } from '../src/features/posts/authoring/index.js';
 import { sanitizePostHtml } from '../src/features/posts/post-html.js';
 import { registerBodyGuard } from '../src/platform/request-body.js';
@@ -218,6 +219,8 @@ test('announces first publication but not hiding, unhiding, or restoring an old 
     const draft = await createAuthorPost(db, editor, { title: 'New', contentHtml: '<p>New</p>' }, true);
     assert.equal(await queued(), 0);
     await publishAuthorDraft(db, editor, draft.id, {});
+    assert.equal(await queued(), 0);
+    await processScheduledPublications(db);
     assert.equal(await queued(), 1);
   } finally {
     await db.$disconnect();

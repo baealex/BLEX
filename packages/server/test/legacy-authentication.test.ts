@@ -11,6 +11,7 @@ import { verifyPassword } from '../src/features/auth/password-hash.js';
 import { decryptSecret, encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { authenticatePassword } from '../src/features/auth/password-login.js';
 import { verifySecondFactor } from '../src/features/auth/two-factor.js';
+import { processScheduledPublications } from '../src/features/notifications/model.js';
 import { accountTables, insertRow, seedPost, migratedTableSql } from './fixtures/migrated-database.js';
 
 const password = 'compatibility-비밀번호-2026';
@@ -61,6 +62,7 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
 
   const siteUrl = new URL('https://blex.example');
   const app = await buildApp(path, siteUrl, { secretKey: 'signup-test-secret', cipherKey });
+  const db = new PrismaClient({ datasourceUrl: `file:${path}?connection_limit=1` });
   try {
     const loginPage = await app.inject('/login');
     assert.equal(loginPage.statusCode, 200, loginPage.body);
@@ -162,6 +164,8 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
     assert.equal(published.statusCode, 200, published.body);
     assert.equal(published.json().data.status, 'published');
     assert.equal((await app.inject('/@neweditor/developer-draft')).statusCode, 200);
+    assert.equal(await db.webhookDelivery.count(), 0);
+    await processScheduledPublications(db);
     const shareApi = '/v1/users/@neweditor/posts/developer-draft/share-links';
     const shared = await app.inject({
       method: 'POST',
@@ -239,6 +243,7 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
     check.close();
   } finally {
     await app.close();
+    await db.$disconnect();
     await rm(directory, { recursive: true });
   }
 });
