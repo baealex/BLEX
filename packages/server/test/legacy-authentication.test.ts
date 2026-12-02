@@ -654,16 +654,15 @@ test('account deletion checks recent proof, preserves other members, and protect
   insertRow(fixture, 'SiteBanner', { id: 1, userId: 2, scope: 'user', type: 'horizontal', position: 'top' });
   insertRow(fixture, 'SiteBanner', { id: 2, userId: 1, scope: 'global', type: 'sidebar', position: 'left' });
   insertRow(fixture, 'StaticPage', { id: 1, authorId: 2, slug: 'kept-page', title: 'Kept page' });
-  insertRow(fixture, 'AdminLog', { id: 1, userId: 2, action: 2, message: 'Deleted with its owner' });
-  insertRow(fixture, 'AdminLog', { id: 2, userId: 1, action: 2, message: 'Kept' });
-  insertRow(fixture, 'CleanupConfirmation', {
+  const loggedAt = Date.now();
+  insertRow(fixture, 'AdminLog', {
     id: 1,
     userId: 2,
-    tokenHash: 'deleted',
-    action: 'clean_tags',
-    sessionFingerprint: 'print',
-    expiresAt: 946684800000,
+    action: 2,
+    message: 'Deleted with its owner',
+    createdAt: loggedAt,
   });
+  insertRow(fixture, 'AdminLog', { id: 2, userId: 1, action: 2, message: 'Kept', createdAt: loggedAt });
   insertRow(fixture, 'UploadedImage', {
     id: 1,
     userId: 2,
@@ -747,7 +746,6 @@ test('account deletion checks recent proof, preserves other members, and protect
         .map((row) => row.id),
       [2],
     );
-    assert.equal(check.prepare('SELECT COUNT(*) AS rows FROM CleanupConfirmation').get()?.rows, 0);
     assert.equal(check.prepare('SELECT userId FROM UploadedImage WHERE id = 1').get()?.userId, null);
     assert.deepEqual(check.prepare('PRAGMA foreign_key_check').all(), []);
     check.close();

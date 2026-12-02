@@ -9,6 +9,7 @@ import { searchIndexingEnabled } from './features/discovery/feeds/index.js';
 import { renderForbiddenPage, renderNotFoundPage, wantsNotFoundPage } from './features/discovery/not-found.js';
 import { startNotificationWorker } from './features/notifications/delivery.js';
 import { readPublicPost } from './features/posts/public-post.js';
+import { startLogPruningWorker } from './features/site-admin/services/log-retention.js';
 import { csrfCookie, requestCookies, sessionCookie } from './platform/cookies.js';
 import { makeConnectionReadOnly } from './platform/data/read-only-connection.js';
 import { applySecurityHeaders } from './platform/security-headers.js';
@@ -97,8 +98,9 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
     return reply.code(500).send({ error: 'Could not complete the request' });
   });
   let stopDelivery: (() => Promise<void>) | undefined;
+  let stopLogPruning: (() => Promise<void>) | undefined;
   app.addHook('onClose', async () => {
-    await stopDelivery?.();
+    await Promise.all([stopDelivery?.(), stopLogPruning?.()]);
     await db.$disconnect();
   });
   app.addHook('onReady', async () => {
@@ -120,6 +122,7 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
       }
     } else await makeConnectionReadOnly(db);
     await readPublicPost(db, '__schema_check__', '__schema_check__');
+    if (auth) stopLogPruning = startLogPruningWorker(db);
     if (auth?.deliverNotifications)
       stopDelivery = startNotificationWorker(db, siteUrl, auth.cipherKey, auth.fetchProvider);
   });

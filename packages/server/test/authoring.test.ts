@@ -60,9 +60,9 @@ ${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', '
   INSERT INTO "Series" ("id", "order", "descriptionMarkdown", "descriptionHtml", "isHidden", "slug", "layout", "createdAt", "updatedAt", "ownerId", "name") VALUES
     (1, 1, '', '', 0, 'learning', '', ${prismaDate(now)}, ${prismaDate(now)}, 1, 'Learning'),
     (2, 1, '', '', 0, 'other-series', '', ${prismaDate(now)}, ${prismaDate(now)}, 2, 'Other series');
-  INSERT INTO FormTemplate (id, title, content, isPublic, createdAt, updatedAt, userId) VALUES
-    (1, 'Short form', '# Template body', 0, ${Date.now()}, ${Date.now()}, 1),
-    (2, 'Another writer form', 'Private form body', 0, ${Date.now()}, ${Date.now()}, 2);
+  INSERT INTO FormTemplate (id, title, content, createdAt, updatedAt, userId) VALUES
+    (1, 'Short form', '# Template body', ${Date.now()}, ${Date.now()}, 1),
+    (2, 'Another writer form', 'Private form body', ${Date.now()}, ${Date.now()}, 2);
   INSERT INTO UploadedImage (id, key, path, size, userId) VALUES
     (1, 'cover-hash', 'images/content/2026/11/21/cover-test.jpg', 12, 1);
   INSERT INTO "Post" ("id", "title", "subtitle", "slug", "image", "imageHash", "readTime", "createdAt", "updatedAt", "authorId", "seriesId", "description", "publishedAt", "deletedAt") VALUES

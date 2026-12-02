@@ -23,6 +23,8 @@ All test paths below are relative to `packages/server/test/`.
 
 These values are stored or already in use outside the application, so they keep their exact spelling: `pbkdf2_sha256$` password hashes, Fernet ciphertext and its key derivation, session and CSRF cookie names, the `X-CSRFToken` header, the `django_language` cookie, public URLs and their query parameters, and the notification `messageParams` keys `post_title` and `comment_id`, which feed the notification dedupe hash.
 
+BLEX 4.6 drops the retired `CleanupConfirmation` table and the unused `FormTemplate.isPublic` column. The 3.14 importer skips cleanup confirmation rows and copies form templates without their former visibility flag. See the [4.5 rollback procedure](SELF_HOSTING.md#roll-back-to-an-earlier-4x-release) if you need to use a 4.6 database with an older release.
+
 ## Verification
 
 Run focused tests while developing, then `pnpm test` and `pnpm type-check` before review. Commands and fixtures are described in the [Testing Guide](TESTING_GUIDE.md).
