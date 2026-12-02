@@ -5671,16 +5671,6 @@ msgid "settings.forms.add"
 msgstr "서식 추가"
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:346
-msgid "settings.forms.create.action"
-msgstr "서식 생성"
-
-#. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:337
-msgid "settings.forms.create.creating"
-msgstr "생성 중..."
-
-#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:211
 msgid "settings.forms.create.failed"
 msgstr "서식 생성에 실패했습니다."
@@ -5767,11 +5757,6 @@ msgid "settings.forms.title_count"
 msgstr "서식 ({count})"
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:342
-msgid "settings.forms.update.action"
-msgstr "서식 수정"
-
-#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:188
 msgid "settings.forms.update.failed"
 msgstr "서식 수정에 실패했습니다."
@@ -5780,11 +5765,6 @@ msgstr "서식 수정에 실패했습니다."
 #: src/features/settings/forms/FormsSetting.tsx:178
 msgid "settings.forms.update.success"
 msgstr "서식이 수정되었습니다."
-
-#. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:333
-msgid "settings.forms.update.updating"
-msgstr "수정 중..."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:49

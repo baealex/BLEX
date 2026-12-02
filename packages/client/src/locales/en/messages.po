@@ -5671,16 +5671,6 @@ msgid "settings.forms.add"
 msgstr "Add template"
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:346
-msgid "settings.forms.create.action"
-msgstr "Create template"
-
-#. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:337
-msgid "settings.forms.create.creating"
-msgstr "Creating..."
-
-#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:211
 msgid "settings.forms.create.failed"
 msgstr "Could not create the template."
@@ -5767,11 +5757,6 @@ msgid "settings.forms.title_count"
 msgstr "Templates ({count})"
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:342
-msgid "settings.forms.update.action"
-msgstr "Update template"
-
-#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:188
 msgid "settings.forms.update.failed"
 msgstr "Could not update the template."
@@ -5780,11 +5765,6 @@ msgstr "Could not update the template."
 #: src/features/settings/forms/FormsSetting.tsx:178
 msgid "settings.forms.update.success"
 msgstr "Template updated."
-
-#. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:333
-msgid "settings.forms.update.updating"
-msgstr "Updating..."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:49

@@ -145,7 +145,6 @@ const intentionalVariants: Record<string, string> = {
   'settings.posts.order.recently_updated': 'Post sort option; Korean sort options end in 순 (최근 수정순).',
   'settings.users.role.author': 'The account role is 작가; elsewhere Author is the writer of a post (작성자).',
   'settings.static_pages.editor.published': 'Static page visibility switch (공개); static pages are not posts.',
-  'settings.forms.update.updating': 'Repeats its button, 서식 수정, while account fields say 업데이트.',
 };
 
 test('each English source has one Korean translation across the server, /v1, and web catalogs', () => {
