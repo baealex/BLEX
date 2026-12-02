@@ -9,6 +9,7 @@ const account = {
     email: 'smoke@example.com',
     password: 'blex-Smoke-Test-2847!'
 };
+const footnotePostTitle = 'Saved footnote navigation 각주';
 
 if (!setupToken) {
     console.error('Set BLEX_SETUP_TOKEN to the token of a new BLEX instance.');
@@ -115,10 +116,31 @@ const logIn = async () => {
     await page.waitForURL((url) => url.pathname !== '/login');
 };
 
+const expectSearchLocale = async (searchPage, { language, titlePrefix, heading, resultCount, match }) => {
+    const query = 'footnote 각주';
+    await searchPage.goto(`${origin}/search?${new URLSearchParams({ q: query })}`);
+    await expect(searchPage.locator('html')).toHaveAttribute('lang', language);
+    await expect(searchPage).toHaveTitle(new RegExp(`^${titlePrefix}: ${query} - `));
+    const screen = searchPage.locator('[data-screen="SearchPage"]');
+    await expect(screen.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
+    await expect(screen.getByText(resultCount, { exact: true })).toBeVisible();
+    const result = screen
+        .getByRole('article')
+        .filter({ has: searchPage.getByRole('heading', { name: footnotePostTitle, exact: true }) });
+    await expect(result.getByText(match, { exact: true })).toBeVisible();
+};
+
 const chooseAccountLanguage = async () => {
     const englishPage = await browser.newPage({ locale: 'en-US', storageState: await page.context().storageState() });
     try {
         const root = englishPage.locator('html');
+        await expectSearchLocale(englishPage, {
+            language: 'en',
+            titlePrefix: 'Search',
+            heading: 'Search posts',
+            resultCount: '1 post',
+            match: 'Title'
+        });
         await englishPage.goto(`${origin}/settings/account`);
         await expect(root).toHaveAttribute('lang', 'en');
 
@@ -132,6 +154,14 @@ const chooseAccountLanguage = async () => {
             .click();
         await expect(root).toHaveAttribute('lang', 'ko');
 
+        await expectSearchLocale(englishPage, {
+            language: 'ko',
+            titlePrefix: '검색',
+            heading: '포스트 검색',
+            resultCount: '1개의 포스트',
+            match: '제목'
+        });
+        await englishPage.goto(`${origin}/settings/account`);
         const koreanPicker = englishPage.getByRole('combobox', { name: '언어', exact: true });
         await koreanPicker.click();
         await englishPage.getByRole('option', { name: '브라우저 언어 사용', exact: true }).click();
@@ -255,7 +285,8 @@ const keepSavedFootnotes = async () => {
         await page.request.post(`${origin}/v1/posts`, {
             headers: { origin, 'x-csrftoken': csrf },
             data: {
-                title: 'Saved footnote navigation',
+                title: footnotePostTitle,
+                url: 'saved-footnote-navigation',
                 contentHtml: [
                     '<p>A paragraph before the reference.</p>',
                     '<p>Read the footnote.<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup></p>',
@@ -335,7 +366,7 @@ const keepPostMarkupWhenItsCodeFails = async () => {
         failed = released.then(() => route.abort());
         return failed;
     });
-    const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const visitor = await browser.newPage({ locale: 'ko-KR', viewport: { width: 1280, height: 900 } });
     try {
         const loadFailed = page.waitForEvent('console', (message) =>
             message.text().includes('The page could not be loaded.')
@@ -365,6 +396,25 @@ const keepPostMarkupWhenItsCodeFails = async () => {
         await visitor.locator('.post-action-dock [data-blex-login-prompt="like"]').click();
         await expect(visitor.locator('#blex-login-prompt')).toBeVisible();
         await expect(visitor).toHaveURL(`${origin}${postPath}`);
+
+        await visitor.unroute(chunk);
+        await visitor.reload({ waitUntil: 'networkidle' });
+        const thread = visitor.locator('#post-comments [data-comment-id]').filter({ hasText: text });
+        const commentId = await thread.getAttribute('data-comment-id');
+        expect(commentId).toMatch(/^\d+$/);
+        await thread.getByRole('link', { name: '답글 작성', exact: true }).click();
+        const dialog = visitor.getByRole('dialog');
+        await dialog.locator('#blex-login-username').fill(account.email);
+        const password = dialog.locator('#blex-login-password');
+        await password.fill(account.password);
+        await password.press('Enter');
+        await expect(visitor).toHaveURL(`${origin}${postPath}?reply_to=${commentId}#post-comments`);
+        const reply = thread.getByPlaceholder('답글을 작성하세요...');
+        await expect(reply).toBeFocused();
+        const replyText = 'This reply was written after signing in.';
+        await reply.fill(replyText);
+        await thread.locator('form').getByRole('button', { name: '답글 작성', exact: true }).click();
+        await expect(thread.getByText(replyText, { exact: false })).toBeVisible();
     } finally {
         release();
         await failed;
@@ -751,13 +801,101 @@ const returnFromHeaderSignIn = async () => {
     }
 };
 
+const localizeAuthDialogValidation = async () => {
+    for (const locale of [
+        {
+            browser: 'en-US',
+            language: 'en',
+            signup: 'Sign up',
+            badCredentials: 'Check your username or email and password.',
+            recoveryHint:
+                'Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used.',
+            codeLabel: 'Authentication code',
+            badCode: 'Could not verify the request. Check your authentication code.',
+            badUsername: 'Use 4–15 lowercase letters or numbers.',
+            badPassword: 'Choose a password that meets every rule below the password field.'
+        },
+        {
+            browser: 'ko-KR',
+            language: 'ko',
+            signup: '회원가입',
+            badCredentials: '사용자 이름 또는 이메일과 비밀번호를 확인해 주세요.',
+            recoveryHint:
+                '인증 앱의 코드 또는 복구 코드를 사용할 수 있습니다. 복구 코드는 한 번만 쓸 수 있고, 사용하면 2단계 인증이 해제됩니다.',
+            codeLabel: '인증 코드',
+            badCode: '요청을 확인할 수 없습니다. 인증 코드를 다시 확인해 주세요.',
+            badUsername: '영어 소문자나 숫자로 4~15자를 입력해 주세요.',
+            badPassword: '비밀번호 칸 아래의 조건을 모두 맞춰 주세요.'
+        }
+    ]) {
+        const visitor = await browser.newPage({ locale: locale.browser, viewport: { width: 1280, height: 900 } });
+        const signIn = visitor.locator('[data-site-header] a[data-blex-login-prompt="login"]').first();
+        const dialog = visitor.locator('#blex-login-prompt');
+        const submit = dialog.locator('button[type=submit]');
+        const login = '**/v1/login';
+        try {
+            await visitor.goto(`${origin}/tags`, { waitUntil: 'networkidle' });
+            await expect(visitor.locator('html')).toHaveAttribute('lang', locale.language);
+            await signIn.click();
+            await dialog.locator('#blex-login-username').fill(account.email);
+            const password = dialog.locator('#blex-login-password');
+            await submit.click();
+            await expect(password).toBeFocused();
+            await password.fill('incorrect-password');
+            await submit.click();
+            await expect(dialog.getByRole('alert')).toContainText(locale.badCredentials);
+
+            await visitor.route(login, (route) => {
+                const { code } = route.request().postDataJSON();
+                return route.fulfill({
+                    json: code
+                        ? { status: 'ERROR', errorCode: 'error:RJ' }
+                        : { status: 'DONE', body: { security: true, username: account.username } }
+                });
+            });
+            await submit.click();
+            const code = dialog.getByLabel(locale.codeLabel, { exact: true });
+            await expect(code).toBeFocused();
+            await expect(code).toHaveAccessibleDescription(locale.recoveryHint);
+            await code.fill('invalid-recovery-code');
+            await submit.click();
+            await expect(dialog.getByRole('alert')).toContainText(locale.badCode);
+            await visitor.unroute(login);
+
+            await visitor.keyboard.press('Escape');
+            await expect(dialog).toBeHidden();
+            await signIn.click();
+            await dialog.getByRole('button', { name: locale.signup, exact: true }).click();
+            const username = dialog.locator('#blex-signup-username');
+            const email = dialog.locator('#blex-signup-email');
+            const signupPassword = dialog.locator('#blex-signup-password');
+            await username.fill('invalid!');
+            await email.fill('not-an-email');
+            await expect(username).toHaveAttribute('aria-invalid', 'true');
+            await expect(username).toHaveAccessibleDescription(locale.badUsername);
+            await expect(dialog.locator('#blex-signup-email:invalid')).toHaveCount(1);
+            await username.fill('localereader');
+            await email.fill('locale-reader@example.com');
+            await signupPassword.fill('12345678');
+            await submit.click();
+            await expect(dialog.getByRole('alert')).toHaveText(locale.badPassword);
+        } finally {
+            await visitor.close();
+        }
+    }
+};
+
 const signUpFromHeaderDialog = async () => {
-    const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const visitor = await browser.newPage({
+        locale: 'en-US',
+        timezoneId: 'America/Los_Angeles',
+        viewport: { width: 1280, height: 900 }
+    });
     try {
         await visitor.goto(`${origin}/tags`, { waitUntil: 'networkidle' });
         await visitor.locator('[data-site-header] a[data-blex-login-prompt="login"]').first().click();
         const dialog = visitor.locator('#blex-login-prompt');
-        await dialog.getByRole('button', { name: /^(회원가입|Sign up)$/ }).click();
+        await dialog.getByRole('button', { name: 'Sign up', exact: true }).click();
         const username = dialog.locator('#blex-signup-username');
         await expect(username).toBeFocused();
         await username.fill(account.username);
@@ -769,6 +907,26 @@ const signUpFromHeaderDialog = async () => {
         await dialog.locator('button[type=submit]').click();
         await expect(visitor.locator('[data-site-header] [data-account-menu]')).toHaveCount(1);
         await expect(visitor).toHaveURL(`${origin}/tags`);
+
+        await visitor.goto(`${origin}/settings/account`);
+        const root = visitor.locator('html');
+        const language = visitor.getByRole('combobox', { name: 'Language', exact: true });
+        const timeZone = visitor.getByRole('combobox', { name: 'Time zone', exact: true });
+        await expect(root).toHaveAttribute('lang', 'en');
+        await expect(language).toHaveText('Follow browser language');
+        await expect(timeZone).toHaveValue('America/Los_Angeles');
+
+        await language.click();
+        await visitor.getByRole('option', { name: '한국어 (site recommendation)', exact: true }).click();
+        await timeZone.selectOption('Asia/Seoul');
+        await visitor
+            .locator('form')
+            .filter({ has: timeZone })
+            .getByRole('button', { name: 'Save', exact: true })
+            .click();
+        await expect(root).toHaveAttribute('lang', 'ko');
+        await expect(visitor.getByRole('combobox', { name: '언어', exact: true })).toHaveText('한국어 (사이트 권장)');
+        await expect(visitor.getByRole('combobox', { name: '시간대', exact: true })).toHaveValue('Asia/Seoul');
     } finally {
         await visitor.close();
     }
@@ -1494,6 +1652,92 @@ const keepMediaControlFocus = async () => {
     await settings.getByRole('button', { name: '닫기' }).click();
 };
 
+const makeDropVideo = async () => {
+    const bytes = await page.evaluate(async () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 36;
+        const context = canvas.getContext('2d');
+        const stream = canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const recorded = new Promise((resolve) => {
+            recorder.addEventListener('dataavailable', (event) => resolve(event.data), { once: true });
+        });
+        try {
+            recorder.start();
+            for (const color of ['#000', '#fff']) {
+                context.fillStyle = color;
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            recorder.stop();
+            return Array.from(new Uint8Array(await (await recorded).arrayBuffer()));
+        } finally {
+            stream.getVideoTracks()[0].stop();
+        }
+    });
+    expect(bytes.slice(0, 4)).toEqual([0x1a, 0x45, 0xdf, 0xa3]);
+    return Buffer.from(bytes);
+};
+
+const dropAndMoveEditorMedia = async () => {
+    await open('/write');
+    const editor = page.locator('.ProseMirror');
+    const paragraphs = editor.locator(':scope > p');
+    await editor.click();
+    await page.keyboard.insertText('Alpha');
+    await page.keyboard.press('Enter');
+    await page.keyboard.insertText('Beta');
+    await page.keyboard.press('Enter');
+    await expect(paragraphs).toHaveText(['Alpha', 'Beta', '']);
+
+    const png = Buffer.from(await gradientImage(96, 64), 'base64');
+    const upload = '**/v1/image';
+    const { promise: released, resolve: release } = Promise.withResolvers();
+    let held;
+    await page.route(upload, (route) => {
+        held = released.then(() => route.continue());
+        return held;
+    });
+    const uploading = editor.locator('.media-upload-placeholder');
+    try {
+        await paragraphs.first().click();
+        await paragraphs.last().drop({ files: { name: 'drop.png', mimeType: 'image/png', buffer: png } });
+        await expect(uploading).toHaveAttribute('role', 'status');
+        await expect(uploading).toContainText('이미지 업로드 중');
+    } finally {
+        release();
+        await held;
+        await page.unroute(upload);
+    }
+
+    const image = editor.locator('figure img[alt="drop.png"]');
+    await expect(image).toBeVisible();
+    await expect(uploading).toHaveCount(0);
+    const blocks = () =>
+        editor
+            .locator(':scope > *')
+            .evaluateAll((nodes) =>
+                nodes.map((node) => (node.querySelector('figure img') ? 'drop.png' : node.textContent)).filter(Boolean)
+            );
+    await expect.poll(blocks).toEqual(['Alpha', 'Beta', 'drop.png']);
+
+    await editor.locator('figure [data-drag-handle]').dragTo(paragraphs.first(), { targetPosition: { x: 2, y: 4 } });
+    await expect.poll(blocks).toEqual(['drop.png', 'Alpha', 'Beta']);
+    await expect(page.getByText('이미지나 비디오는 파일로 내려놓아 주세요.', { exact: true })).toHaveCount(0);
+
+    const video = await makeDropVideo();
+    const url = `data:video/webm;base64,${video.toString('base64')}`;
+    await page.route(upload, (route) => route.fulfill({ json: { status: 'DONE', body: { url } } }), { times: 1 });
+    try {
+        await paragraphs.last().drop({ files: { name: 'drop.webm', mimeType: 'video/webm', buffer: video } });
+        await expect(editor.locator('figure video source')).toHaveAttribute('src', url);
+        await expect(uploading).toHaveCount(0);
+    } finally {
+        await page.unroute(upload);
+    }
+};
+
 const keepRejectedPublishInEditor = async () => {
     const body = 'This body must survive a rejected publish.';
     await open('/write');
@@ -1518,8 +1762,11 @@ try {
         ['first admin, typed before the setup form hydrates', createFirstAdmin],
         ['account menu and logout', logOutFromAccountMenu],
         ['login', logIn],
-        ['account language follows the browser until explicitly changed', chooseAccountLanguage],
         ['saved footnote links work below the header after the post is edited', keepSavedFootnotes],
+        [
+            'account language follows the browser until explicitly changed, and search results follow it',
+            chooseAccountLanguage
+        ],
         ['a failed translation file recovers with one reload', recoverFromFailedCatalog],
         ['mobile menu', openMobileMenu],
         [
@@ -1527,7 +1774,7 @@ try {
             useSiteControlsBeforeHydration
         ],
         [
-            'a post whose code fails to load keeps the typed comment, its open menu, and the login prompt',
+            'a post keeps its controls when code fails and restores the reply composer after sign-in',
             keepPostMarkupWhenItsCodeFails
         ],
         ['a post with an element named like an application global keeps in-app navigation', keepRoutingPastAuthoredIds],
@@ -1550,7 +1797,11 @@ try {
         ],
         ['the sign-up page keeps where to go next and its invitation', keepSignupDestination],
         ['signing in by email from the header dialog keeps the visitor on their page', returnFromHeaderSignIn],
-        ['signing up from the header dialog keeps the visitor on their page', signUpFromHeaderDialog],
+        ['sign-in, recovery code, and sign-up validation follow the dialog language', localizeAuthDialogValidation],
+        [
+            'signing up from the header dialog keeps the destination and applies regional preferences',
+            signUpFromHeaderDialog
+        ],
         ['the sign-up page and dialog draw one hCaptcha widget once its API has loaded', drawHcaptchaOnceReady],
         ['back and forward return to each fragment the reader followed', returnToFragmentPositions],
         ['the code block copy button speaks the page language once its translations load', translateCodeCopyButton],
@@ -1572,6 +1823,10 @@ try {
         ['a toast whose code fails to load leaves typed and unsaved work in place', keepUnsavedWorkWhenToastCodeFails],
         ['a toaster that throws leaves the page and the application working', isolateToasterRenderError],
         ['media keyboard controls keep focus and settings labels activate their controls', keepMediaControlFocus],
+        [
+            'editor file drops use the pointer position, insert video, and allow image reordering',
+            dropAndMoveEditorMedia
+        ],
         ['the image crop dialog uploads the region inside its frame', uploadTheFramedImageRegion],
         ...editorPublishingChecks({ page, open, username: account.username }),
         ['rejected publish keeps the post', keepRejectedPublishInEditor]
