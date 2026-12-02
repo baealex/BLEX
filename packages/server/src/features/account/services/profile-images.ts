@@ -22,7 +22,7 @@ function profileMediaPrefix(username: string): string {
 }
 
 function safeUsernamePathPart(username: string): boolean {
-  return /^[a-z0-9]{4,15}$/.test(username);
+  return /^[a-z0-9_-][a-z0-9_.-]{0,149}$/.test(username);
 }
 
 function isWithinDirectory(parent: string, child: string): boolean {
@@ -32,9 +32,7 @@ function isWithinDirectory(parent: string, child: string): boolean {
 
 function safeLegacyProfileImagePath(value: string | null, username: string, kind?: ProfileImageKind): string | null {
   if (!value || !safeUsernamePathPart(username) || value.includes('\\') || value.startsWith('/')) return null;
-  const match = value.match(
-    /^images\/avatar\/([a-f0-9]{2})\/([a-z0-9]{4,15})\/([ac][A-Za-z0-9]{4,32}\.(?:jpg|png|webp|gif))$/i,
-  );
+  const match = value.match(/^images\/avatar\/([a-f0-9]{2})\/([^/]+)\/([ac][A-Za-z0-9]{4,32}\.(?:jpg|png|webp|gif))$/i);
   if (!match || match[1].toLowerCase() !== profileMediaPrefix(username) || match[2] !== username) return null;
   if (kind === 'avatar' && !/^a/i.test(match[3])) return null;
   if (kind === 'cover' && !/^c/i.test(match[3])) return null;

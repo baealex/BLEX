@@ -153,6 +153,7 @@ export async function updateAuthorPost(
     allowEmptyBody: isDraft || !hasContent,
     clearContent: isDraft && hasContent && !input.text,
     updateDraft: isDraft,
+    preserveDraftSchedule: isDraft && !Object.hasOwn(body, 'reservedDate'),
     preserveTags: !Object.hasOwn(body, 'tags') && !Object.hasOwn(body, 'tag'),
     expectedUpdatedDate: expectedUpdatedAt === undefined ? undefined : post.updatedDate,
   });
