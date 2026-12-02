@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { randomBytes } from 'node:crypto';
-import { lstat, rename, unlink } from 'node:fs/promises';
+import { lstat, rename, rmdir, unlink } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { isoWithOffset } from '../../../platform/date-format.js';
 import { systemMessage } from '../../../platform/messages.js';
@@ -76,13 +76,14 @@ interface ClaimedGroup {
   claim: string;
 }
 
-export const maxDeletePaths = 100;
+const maxDeletePaths = 100;
 export const recentProtectionHours = 24;
 const recentProtectionMs = recentProtectionHours * 60 * 60 * 1000;
 const pageSize = 20;
 const indexLifetimeMs = 5 * 60 * 1000;
 const usagePreviewLimit = 3;
 const deleteBatchSize = 25;
+const categoryDirectoryDepth = 2;
 const imageExtensions = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'ico']);
 const videoExtensions = new Set(['mp4', 'webm', 'mov', 'm4v']);
 
@@ -249,6 +250,21 @@ async function restoreGroup(root: string, claimed: ClaimedGroup): Promise<void> 
   await rename(claimed.claim, resolve(root, ...claimed.group.path.split('/'))).catch(() => undefined);
 }
 
+async function removeEmptyDirectories(root: string, paths: string[]): Promise<void> {
+  const directories = new Set(paths.map((path) => path.split('/').slice(0, -1).join('/')));
+  for (const directory of directories) {
+    const parts = directory.split('/');
+    while (parts.length > categoryDirectoryDepth) {
+      const removed = await rmdir(resolve(root, ...parts)).then(
+        () => true,
+        () => false,
+      );
+      if (!removed) break;
+      parts.pop();
+    }
+  }
+}
+
 export function createMediaLibrary(db: PrismaClient, mediaRoot: string | undefined) {
   let cached: { index: MediaIndex; expiresAt: number } | null = null;
   let building: Promise<MediaIndex> | null = null;
@@ -390,6 +406,7 @@ export function createMediaLibrary(db: PrismaClient, mediaRoot: string | undefin
       for (const entry of claimed) await restoreGroup(root, entry);
       throw error;
     }
+    const deleted: string[] = [];
     for (const entry of claimed) {
       if (used.has(entry.group.key)) {
         await restoreGroup(root, entry);
@@ -403,7 +420,9 @@ export function createMediaLibrary(db: PrismaClient, mediaRoot: string | undefin
       result.deleted.push(entry.requested);
       result.deletedSize += entry.group.size;
       removed.add(entry.group.path);
+      deleted.push(entry.group.path);
     }
+    await removeEmptyDirectories(root, deleted);
   }
 
   async function remove(actorId: number, paths: string[]): Promise<ApiResult<AdminMediaDeletion>> {
@@ -445,10 +464,17 @@ export function parseMediaFilter(value: string | null): MediaFilter {
   return value === 'used' || value === 'unused' ? value : 'all';
 }
 
-export function parseDeletePaths(body: unknown): string[] | null {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || !('paths' in body)) return null;
-  const { paths } = body;
-  if (!Array.isArray(paths) || paths.length === 0 || paths.length > maxDeletePaths) return null;
+export function parseDeletePaths(body: unknown): ApiResult<string[]> {
+  const invalid = (message: string) => ({ ok: false as const, code: 'VA', message });
+  const paths = body && typeof body === 'object' && 'paths' in body ? body.paths : undefined;
+  if (!Array.isArray(paths)) return invalid(systemMessage('Send the media files to delete as a list of paths.'));
+  if (paths.length === 0) return invalid(systemMessage('Choose at least one media file to delete.'));
+  if (paths.length > maxDeletePaths) {
+    return invalid(systemMessage('Choose up to {value0} media files to delete.', { value0: maxDeletePaths }));
+  }
   const valid = paths.filter((path): path is string => parseMediaPath(path) !== null);
-  return valid.length === paths.length ? [...new Set(valid)] : null;
+  if (valid.length !== paths.length) {
+    return invalid(systemMessage('Media paths must be files in images/content, images/title, or images/avatar.'));
+  }
+  return { ok: true, body: [...new Set(valid)] };
 }

@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { systemMessage } from '../../../platform/messages.js';
 import { failure } from '../../../platform/response.js';
 import {
   type AdminSettingsOptions,
@@ -9,7 +8,7 @@ import {
   positiveInteger,
   sendApiResult,
 } from '../../site-admin/shared.js';
-import { createMediaLibrary, maxDeletePaths, parseDeletePaths, parseMediaFilter } from '../services/library.js';
+import { createMediaLibrary, parseDeletePaths, parseMediaFilter } from '../services/library.js';
 
 export function registerMediaLibraryRoutes(routes: FastifyInstance, db: PrismaClient, options: AdminSettingsOptions) {
   const library = createMediaLibrary(db, options.mediaRoot);
@@ -40,11 +39,7 @@ export function registerMediaLibraryRoutes(routes: FastifyInstance, db: PrismaCl
     const permission = await superuserAccess(request);
     if ('response' in permission) return reply.send(permission.response);
     const paths = parseDeletePaths(request.body);
-    if (!paths) {
-      return reply.send(
-        failure('VA', systemMessage('Choose up to {value0} media files to delete.', { value0: maxDeletePaths })),
-      );
-    }
-    return sendApiResult(reply, await library.remove(permission.user.id, paths));
+    if (!paths.ok) return sendApiResult(reply, paths);
+    return sendApiResult(reply, await library.remove(permission.user.id, paths.body));
   });
 }

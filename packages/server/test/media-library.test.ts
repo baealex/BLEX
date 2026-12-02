@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdir, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -418,9 +418,27 @@ test('limits the media library to superusers with a valid CSRF token and logs ea
     assert.equal(forged.statusCode, 403);
     assert.equal(existsSync(join(mediaRoot, first)), true);
 
-    for (const invalid of [[], ['../secret.png'], ['images/brand/logo.svg'], ['_work_logs/ab/private.png'], 'x']) {
-      assert.equal(((await fixture.remove(invalid)).json() as { errorCode: string }).errorCode, 'error:VA');
+    const notList = '삭제할 미디어 파일을 경로 목록으로 보내 주세요.';
+    const badPath = '미디어 경로는 images/content, images/title, images/avatar 안의 파일이어야 합니다.';
+    const rejections: Array<[unknown, string]> = [
+      ['x', notList],
+      [undefined, notList],
+      [[], '삭제할 미디어 파일을 하나 이상 선택해 주세요.'],
+      [
+        Array.from({ length: 101 }, (_, index) => `images/content/2026/5/5/${index}.png`),
+        '삭제할 미디어 파일을 100개 이하로 선택해 주세요.',
+      ],
+      [[first, '../secret.png'], badPath],
+      [[first, 'images/brand/logo.svg'], badPath],
+      [['_work_logs/ab/private.png'], badPath],
+      [['images/content/2026/5/5/.hidden.png'], badPath],
+      [[first, 42], badPath],
+    ];
+    for (const [paths, message] of rejections) {
+      const rejected = (await fixture.remove(paths)).json() as { errorCode: string; errorMessage: string };
+      assert.deepEqual([rejected.errorCode, rejected.errorMessage], ['error:VA', message], JSON.stringify(paths));
     }
+    assert.equal(existsSync(join(mediaRoot, first)), true);
 
     const result = (await fixture.remove([first, second])).json() as { status: string; body: Deletion };
     assert.equal(result.status, 'DONE');
@@ -431,6 +449,57 @@ test('limits the media library to superusers with a valid CSRF token and logs ea
     ]);
     const again = (await fixture.remove([first])).json() as { body: Deletion };
     assert.deepEqual(again.body.kept, [{ path: first, reason: 'missing' }]);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('removes date folders left empty by a deletion and keeps folders that still hold files', async () => {
+  const fixture = await libraryApp();
+  try {
+    const { db, mediaRoot } = fixture;
+    seedPost(db, 40, 1, 'kept-image');
+    db.prepare(`UPDATE PostContent SET html = ? WHERE postId = 40`).run(
+      '<img src="/resources/media/images/content/2024/7/9/used.png">',
+    );
+    await mediaFile(mediaRoot, 'images/content/2024/7/8/first.png');
+    await mediaFile(mediaRoot, 'images/content/2024/7/8/first.png.preview.jpg');
+    await mediaFile(mediaRoot, 'images/content/2024/7/8/second.png');
+    await mediaFile(mediaRoot, 'images/content/2024/7/9/used.png');
+    await mediaFile(mediaRoot, 'images/content/2023/1/1/old.png');
+    await mediaFile(mediaRoot, 'images/content/2023/1/2/uploading.png');
+    await mkdir(join(mediaRoot, 'images/content/2023/1/2/.upload-pending'));
+    await mediaFile(mediaRoot, 'images/content/2022/6/6/stale.png');
+    await mediaFile(mediaRoot, 'images/content/2022/6/6/new.png');
+    await utimes(join(mediaRoot, 'images/content/2022/6/6/new.png'), new Date(), new Date());
+    await mediaFile(mediaRoot, 'images/title/2019/3/3/only.png');
+    await mediaFile(mediaRoot, 'images/avatar/z/zed/old.png');
+
+    const result = (
+      await fixture.remove([
+        'images/content/2024/7/8/first.png',
+        'images/content/2024/7/8/second.png',
+        'images/content/2024/7/9/used.png',
+        'images/content/2023/1/1/old.png',
+        'images/content/2023/1/2/uploading.png',
+        'images/content/2022/6/6/stale.png',
+        'images/title/2019/3/3/only.png',
+        'images/avatar/z/zed/old.png',
+      ])
+    ).json() as { status: string; body: Deletion };
+    assert.equal(result.status, 'DONE');
+    assert.deepEqual(result.body.kept, [{ path: 'images/content/2024/7/9/used.png', reason: 'inUse' }]);
+
+    const listing = async (path: string) => (await readdir(join(mediaRoot, path))).sort();
+    assert.deepEqual(await listing('images/content/2024/7'), ['9']);
+    assert.deepEqual(await listing('images/content/2024/7/9'), ['used.png']);
+    assert.deepEqual(await listing('images/content/2023'), ['1']);
+    assert.deepEqual(await listing('images/content/2023/1'), ['2']);
+    assert.deepEqual(await listing('images/content/2023/1/2'), ['.upload-pending']);
+    assert.deepEqual(await listing('images/content/2022/6/6'), ['new.png']);
+    assert.deepEqual(await listing('images/title'), []);
+    assert.deepEqual(await listing('images/avatar'), []);
+    assert.deepEqual(await listing('images'), ['avatar', 'content', 'title']);
   } finally {
     await fixture.close();
   }
