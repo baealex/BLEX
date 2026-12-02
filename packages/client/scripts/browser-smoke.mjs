@@ -1349,6 +1349,117 @@ const translateCodeCopyButton = async () => {
     }
 };
 
+const gradientImage = (width, height) =>
+    page.evaluate(
+        ({ width, height }) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext('2d');
+            const pixels = context.createImageData(width, height);
+            for (let y = 0; y < height; y += 1) {
+                for (let x = 0; x < width; x += 1) {
+                    const index = (y * width + x) * 4;
+                    pixels.data[index] = Math.round((x * 255) / (width - 1));
+                    pixels.data[index + 1] = Math.round((y * 255) / (height - 1));
+                    pixels.data[index + 3] = 255;
+                }
+            }
+            context.putImageData(pixels, 0, 0);
+            return canvas.toDataURL('image/png').split(',')[1];
+        },
+        { width, height }
+    );
+
+const gradientRegion = (png, width, height) =>
+    page.evaluate(
+        async ({ base64, width, height }) => {
+            const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+            const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+            const canvas = document.createElement('canvas');
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            const context = canvas.getContext('2d');
+            context.drawImage(bitmap, 0, 0);
+            const channel = (x, y, offset) => context.getImageData(x, y, 1, 1).data[offset];
+            const sourceX = (column) => (channel(column, bitmap.height >> 1, 0) * (width - 1)) / 255 + 0.5;
+            const sourceY = (row) => (channel(bitmap.width >> 1, row, 1) * (height - 1)) / 255 + 0.5;
+            const inset = 4;
+            const lastColumn = bitmap.width - 1 - inset;
+            const lastRow = bitmap.height - 1 - inset;
+            const scaleX = (sourceX(lastColumn) - sourceX(inset)) / (lastColumn - inset);
+            const scaleY = (sourceY(lastRow) - sourceY(inset)) / (lastRow - inset);
+            const left = sourceX(inset) - (inset + 0.5) * scaleX;
+            const top = sourceY(inset) - (inset + 0.5) * scaleY;
+            return { left, top, right: left + bitmap.width * scaleX, bottom: top + bitmap.height * scaleY };
+        },
+        { base64: png.toString('base64'), width, height }
+    );
+
+const uploadTheFramedImageRegion = async () => {
+    const avatarUpload = '**/v1/setting/avatar';
+    let uploadBody;
+    await page.route(avatarUpload, (route) => {
+        uploadBody = route.request().postDataBuffer();
+        return route.fulfill({
+            json: { status: 'DONE', body: { url: '/resources/assets/images/default-avatar.jpg' } }
+        });
+    });
+    try {
+        await open('/settings/profile');
+        await expect(page.locator('[data-screen="SettingsApp"]')).toHaveAttribute('data-screen-status', 'mounted');
+        const width = 1020;
+        const height = 680;
+        await page.locator('#avatar-input').setInputFiles({
+            name: 'gradient.png',
+            mimeType: 'image/png',
+            buffer: Buffer.from(await gradientImage(width, height), 'base64')
+        });
+        const dialog = page.getByRole('dialog', { name: '프로필 이미지 자르기' });
+        const cropper = dialog.getByTestId('container');
+        await expect(cropper.locator('img')).toHaveJSProperty('complete', true);
+        await expect(dialog.getByTestId('cropper')).toBeVisible();
+        await cropper.evaluate((container) => {
+            const box = container.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            const y = box.top + box.height / 2;
+            const pointer = (clientX) => ({ bubbles: true, cancelable: true, button: 0, clientX, clientY: y });
+            container.dispatchEvent(new MouseEvent('mousedown', pointer(x)));
+            document.dispatchEvent(new MouseEvent('mousemove', pointer(x + 60)));
+            document.dispatchEvent(new MouseEvent('mouseup', pointer(x + 60)));
+        });
+        await dialog.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+        await page.evaluate(
+            () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        );
+        const framed = await cropper.evaluate(
+            (container, size) => {
+                const image = container.querySelector('img').getBoundingClientRect();
+                const frame = container.querySelector('[data-testid="cropper"]').getBoundingClientRect();
+                const scaleX = size.width / image.width;
+                const scaleY = size.height / image.height;
+                return {
+                    left: (frame.left - image.left) * scaleX,
+                    top: (frame.top - image.top) * scaleY,
+                    right: (frame.right - image.left) * scaleX,
+                    bottom: (frame.bottom - image.top) * scaleY
+                };
+            },
+            { width, height }
+        );
+        await dialog.getByRole('button', { name: '적용' }).click();
+        await expect(dialog).toHaveCount(0);
+        const start = uploadBody.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+        const end = uploadBody.indexOf(Buffer.from('IEND')) + 8;
+        const uploaded = await gradientRegion(uploadBody.subarray(start, end), width, height);
+        for (const edge of ['left', 'top', 'right', 'bottom']) {
+            expect(Math.abs(uploaded[edge] - framed[edge]), `${edge} edge of the uploaded image`).toBeLessThan(8);
+        }
+    } finally {
+        await page.unroute(avatarUpload);
+    }
+};
+
 const keepMediaControlFocus = async () => {
     await open('/write');
     const editor = page.locator('.ProseMirror');
@@ -1461,6 +1572,7 @@ try {
         ['a toast whose code fails to load leaves typed and unsaved work in place', keepUnsavedWorkWhenToastCodeFails],
         ['a toaster that throws leaves the page and the application working', isolateToasterRenderError],
         ['media keyboard controls keep focus and settings labels activate their controls', keepMediaControlFocus],
+        ['the image crop dialog uploads the region inside its frame', uploadTheFramedImageRegion],
         ...editorPublishingChecks({ page, open, username: account.username }),
         ['rejected publish keeps the post', keepRejectedPublishInEditor]
     ]) {

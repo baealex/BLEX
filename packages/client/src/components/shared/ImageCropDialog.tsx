@@ -40,6 +40,18 @@ const getCroppedFileName = (name: string, outputType: string) => {
     return `${baseName}-cropped.${extension}`;
 };
 
+const finishEnteringAnimations = (element: Element) => {
+    const animations: Animation[] = [];
+    for (let node: Element | null = element; node; node = node.parentElement) {
+        animations.push(
+            ...node
+                .getAnimations()
+                .filter((animation) => animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
+        );
+    }
+    return Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)));
+};
+
 const createImage = async (sourceUrl: string) =>
     new Promise<HTMLImageElement>((resolve, reject) => {
         const image = new Image();
@@ -114,6 +126,22 @@ export const ImageCropDialog = ({
     const [cropArea, setCropArea] = useState<Area | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+    const [settledFrame, setSettledFrame] = useState<HTMLDivElement | null>(null);
+    const isFrameSettled = frame !== null && frame === settledFrame;
+
+    useEffect(() => {
+        if (!frame) return undefined;
+
+        let isCurrent = true;
+        void finishEnteringAnimations(frame).then(() => {
+            if (isCurrent) setSettledFrame(frame);
+        });
+
+        return () => {
+            isCurrent = false;
+        };
+    }, [frame]);
 
     useEffect(() => {
         if (!isOpen || !file) {
@@ -176,13 +204,14 @@ export const ImageCropDialog = ({
         <Modal isOpen={isOpen} onClose={handleClose} title={title} maxWidth="3xl">
             <Modal.Body className="space-y-5">
                 <div
+                    ref={setFrame}
                     className={cx(
                         'relative mx-auto w-full overflow-hidden bg-line-light ring-1 ring-line',
                         'max-w-2xl rounded-2xl'
                     )}
                     style={{ aspectRatio }}
                 >
-                    {sourceUrl && (
+                    {sourceUrl && isFrameSettled && (
                         <Cropper
                             image={sourceUrl}
                             crop={crop}
@@ -193,7 +222,7 @@ export const ImageCropDialog = ({
                             cropShape="rect"
                             showGrid
                             onCropChange={setCrop}
-                            onCropComplete={(_, croppedAreaPixels) => setCropArea(croppedAreaPixels)}
+                            onCropAreaChange={(_, croppedAreaPixels) => setCropArea(croppedAreaPixels)}
                             onZoomChange={setZoom}
                             classes={{ cropAreaClassName: 'ring-content-inverted/80' }}
                         />
