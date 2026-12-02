@@ -1978,11 +1978,6 @@ msgid "public.{value0, plural, one{# part} other{# parts}}"
 msgstr "{value0}편"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/index.tsx:174
-msgid "public.{value0, plural, one{# person liked this post.} other{# people liked this post.}}"
-msgstr "{value0}명이 이 글에 공감했습니다."
-
-#. js-lingui-explicit-id
 #: src/features/authors/author-overview-page.tsx:141
 #: src/features/authors/author-series-detail-page.tsx:70
 msgid "public.{value0, plural, one{# post} other{# posts}}"
@@ -2049,11 +2044,6 @@ msgstr "403 - 접근 권한이 없습니다"
 #: src/routes/errors/not-found.page.tsx:19
 msgid "public.404 - Page not found"
 msgstr "404 - 페이지를 찾을 수 없습니다"
-
-#. js-lingui-explicit-id
-#: src/features/engagement/ui/index.tsx:104
-msgid "public.About {value0}"
-msgstr "{value0} 작성자 정보"
 
 #. js-lingui-explicit-id
 #: src/features/discovery/forbidden-page.tsx:24
@@ -2812,11 +2802,6 @@ msgid "public.Hide password"
 msgstr "비밀번호 숨기기"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/index.tsx:123
-msgid "public.Homepage"
-msgstr "홈페이지"
-
-#. js-lingui-explicit-id
 #: src/features/work-logs/shared-page.tsx:213
 msgid "public.How it was made"
 msgstr "이렇게 만들었어요"
@@ -2892,30 +2877,15 @@ msgid "public.Like"
 msgstr "좋아요"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/index.tsx:159
-msgid "public.Like · {value0}"
-msgstr "좋아요 · {value0}"
-
-#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:675
 msgid "public.Like ({value0})"
 msgstr "좋아요 ({value0})"
-
-#. js-lingui-explicit-id
-#: src/features/engagement/ui/index.tsx:172
-msgid "public.Like this post"
-msgstr "글 공감"
 
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:27
 #: src/features/discovery/discovery-page.tsx:195
 msgid "public.Liked posts"
 msgstr "관심 포스트"
-
-#. js-lingui-explicit-id
-#: src/features/engagement/ui/index.tsx:58
-msgid "public.Link"
-msgstr "링크"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/shared-page.tsx:118
@@ -3892,11 +3862,6 @@ msgstr "공유 중지"
 #: src/features/posts/post-page.tsx:404
 msgid "public.Subscribe"
 msgstr "구독"
-
-#. js-lingui-explicit-id
-#: src/features/engagement/ui/index.tsx:96
-msgid "public.Subscribe to {value0}"
-msgstr "{value0} 구독"
 
 #. js-lingui-explicit-id
 #: src/features/authors/profile-ui.tsx:51

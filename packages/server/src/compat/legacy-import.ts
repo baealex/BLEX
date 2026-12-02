@@ -1,6 +1,6 @@
-import { cp, lstat, rename, rm } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { access, cp, lstat, rename, rm, stat } from 'node:fs/promises';
+import { constants, existsSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { verifyLegacyDatabase } from './legacy-database.js';
 
@@ -741,10 +741,36 @@ async function copyMedia(legacyRoot: string, mediaRoot: string) {
       filter: async (path) => !(await lstat(path)).isSymbolicLink(),
     });
   } catch (error) {
-    const { code, path } = error as NodeJS.ErrnoException;
+    const { code, path, dest, syscall } = error as NodeJS.ErrnoException & { dest?: string };
     if (code !== 'EACCES' && code !== 'EPERM') throw error;
-    const folder = path ? relative(source, path).split(sep)[0] : '';
-    const hostPath = ['backend/src/resources/media', ...(folder && folder !== '..' ? [folder] : [])].join('/');
+    const sourceFolder = path ? relative(source, path).split(sep)[0] : '';
+    const destination =
+      syscall === 'copyfile' && dest && path
+        ? await access(path, constants.R_OK).then(
+            () => dest,
+            () => null,
+          )
+        : sourceFolder === '..'
+          ? path
+          : null;
+    if (destination) {
+      let folder = destination;
+      while (dirname(folder) !== folder && !(await stat(folder).catch(() => null))?.isDirectory()) {
+        folder = dirname(folder);
+      }
+      const quoted = `'${folder.replaceAll("'", "'\\''")}'`;
+      const command =
+        folder === '/var/lib/blex' || folder.startsWith('/var/lib/blex/')
+          ? `docker compose run --rm --no-deps --user 0 --entrypoint chown blex -R 1000:1000 ${quoted}`
+          : `sudo chown -R 1000:1000 ${quoted}`;
+      throw new Error(`BLEX 4 cannot write to ${folder}. On the host, run "${command}", then start BLEX again.`, {
+        cause: error,
+      });
+    }
+    const hostPath = [
+      'backend/src/resources/media',
+      ...(sourceFolder && sourceFolder !== '..' ? [sourceFolder] : []),
+    ].join('/');
     throw new Error(
       `BLEX 4 cannot read ${hostPath}. On the host, run "sudo chown -R 1000:1000 ${hostPath}", then start BLEX again.`,
       { cause: error },

@@ -8,7 +8,6 @@ import { DEFAULT_AVATAR, absoluteMediaUrl } from '../shared.js';
 
 export interface CommentRow {
   id: number;
-  markdown: string;
   html: string;
   isEdited: boolean;
   createdAt: Date;
@@ -24,6 +23,7 @@ export interface CommentRow {
 }
 
 interface PostCommentRow extends CommentRow {
+  markdown: string;
   postUsername: string;
   postTitle: string;
   postSlug: string;
@@ -63,7 +63,6 @@ export function commentHtml(text: string): string {
 function commentSelect(viewerId: number | null) {
   return {
     id: true,
-    markdown: true,
     html: true,
     isEdited: true,
     createdAt: true,
@@ -83,7 +82,6 @@ function commentRow(comment: SelectedComment, postPublic: boolean, postBlockComm
   const author = comment.deletedAt ? null : comment.author;
   return {
     id: comment.id,
-    markdown: comment.markdown,
     html: comment.html,
     isEdited: comment.isEdited,
     createdAt: comment.createdAt,
@@ -104,7 +102,10 @@ export async function commentForViewer(
   id: number,
   viewerId: number | null,
 ): Promise<PostCommentRow | null> {
-  const comment = await db.comment.findUnique({ where: { id }, select: commentSelect(viewerId) });
+  const comment = await db.comment.findUnique({
+    where: { id },
+    select: { ...commentSelect(viewerId), markdown: true },
+  });
   if (!comment) return null;
   const post = await db.post.findUnique({
     where: { id: comment.postId },
@@ -127,6 +128,7 @@ export async function commentForViewer(
     !post.isHidden;
   return {
     ...commentRow(comment, postPublic, post.commentsBlocked),
+    markdown: comment.markdown,
     postTitle: post.title,
     postSlug: post.slug,
     postUsername: post.author.username,
@@ -135,6 +137,7 @@ export async function commentForViewer(
 
 const COMMENT_PAGE_ROWS = 100;
 const COMMENT_PAGE_BYTES = 512 * 1024;
+const COMMENT_PAGE_ENVELOPE_BYTES = 256;
 const COMMENT_BATCH_ROWS = 20;
 
 export interface PublicCommentPage {
@@ -149,6 +152,7 @@ export async function publicComments(
   slug: string,
   viewerId: number | null,
   before: number | null = null,
+  targetId: number | null = null,
 ): Promise<PublicCommentPage> {
   const post = await db.post.findFirst({
     where: { slug, ...publicPostWhere() },
@@ -163,17 +167,18 @@ export async function publicComments(
   };
   const select = commentSelect(viewerId);
   const totalComments = await db.comment.count({ where });
-  const loaded = new Map<number, SelectedComment>();
-  let bytes = 0;
+  const loaded = new Map<number, { payload: CommentPayload; createdAt: Date }>();
+  const serialize = (comment: SelectedComment) => {
+    const payload = serializeComment(commentRow(comment, true, blocked), viewerId, !blocked);
+    if (comment.parentId === null) payload.replies = [];
+    return { payload, createdAt: comment.createdAt };
+  };
+  let bytes = COMMENT_PAGE_ENVELOPE_BYTES;
   let rows = 0;
   let cursor = before;
   let hasOlder = false;
-  const keep = (comment: SelectedComment) => {
-    if (loaded.has(comment.id)) return;
-    loaded.set(comment.id, comment);
-    bytes += comment.html.length;
-  };
-  do {
+
+  pages: do {
     const batch = await db.comment.findMany({
       where,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -183,38 +188,54 @@ export async function publicComments(
     });
     hasOlder = batch.length > COMMENT_BATCH_ROWS;
     const page = batch.slice(0, COMMENT_BATCH_ROWS);
-    page.forEach(keep);
-    rows += page.length;
+    const parentById = new Map(page.map((comment) => [comment.id, comment]));
     const parentIds = new Set(
-      page.flatMap(({ parentId }) => (parentId !== null && !loaded.has(parentId) ? [parentId] : [])),
+      page.flatMap(({ parentId }) =>
+        parentId !== null && !loaded.has(parentId) && !parentById.has(parentId) ? [parentId] : [],
+      ),
     );
     if (parentIds.size) {
       const parents = await db.comment.findMany({ where: { id: { in: [...parentIds] }, postId: post.id }, select });
-      parents.forEach(keep);
+      for (const parent of parents) parentById.set(parent.id, parent);
     }
-    cursor = page.at(-1)?.id ?? cursor;
+    for (const comment of page) {
+      const parent = comment.parentId === null ? undefined : parentById.get(comment.parentId);
+      const additions = (parent ? [parent, comment] : [comment]).filter(({ id }) => !loaded.has(id)).map(serialize);
+      const addedBytes = additions.reduce(
+        (size, { payload }) => size + Buffer.byteLength(JSON.stringify(payload)) + 1,
+        0,
+      );
+      if (rows > 0 && bytes + addedBytes > COMMENT_PAGE_BYTES) {
+        hasOlder = true;
+        break pages;
+      }
+      for (const entry of additions) loaded.set(entry.payload.id, entry);
+      bytes += addedBytes;
+      rows += 1;
+      cursor = comment.id;
+    }
   } while (hasOlder && rows < COMMENT_PAGE_ROWS && bytes < COMMENT_PAGE_BYTES);
 
-  const ordered = [...loaded.values()].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id - b.id);
-  const canAcceptReplies = !blocked;
-  const topLevel: CommentPayload[] = [];
-  const parents = new Map<number, CommentPayload>();
-
-  for (const row of ordered.map((comment) => commentRow(comment, true, blocked))) {
-    const payload = serializeComment(row, viewerId, canAcceptReplies);
-    if (row.parentId === null) {
-      payload.replies = [];
-      parents.set(row.id, payload);
-      topLevel.push(payload);
-    } else {
-      payload.parentId = row.parentId;
-      parents.get(row.parentId)?.replies?.push(payload);
+  if (targetId !== null && !loaded.has(targetId)) {
+    const target = await db.comment.findFirst({ where: { ...where, id: targetId }, select });
+    if (target) {
+      loaded.set(target.id, serialize(target));
+      if (target.parentId !== null && !loaded.has(target.parentId)) {
+        const parent = await db.comment.findFirst({ where: { ...where, id: target.parentId }, select });
+        if (parent) loaded.set(parent.id, serialize(parent));
+      }
     }
   }
 
+  const ordered = [...loaded.values()].sort(
+    (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.payload.id - b.payload.id,
+  );
+  for (const { payload } of ordered) {
+    if (payload.parentId !== undefined) loaded.get(payload.parentId)?.payload.replies?.push(payload);
+  }
   return {
-    canComment: canAcceptReplies,
-    comments: topLevel,
+    canComment: !blocked,
+    comments: ordered.flatMap(({ payload }) => (payload.parentId === undefined ? [payload] : [])),
     totalComments,
     olderCommentsCursor: hasOlder ? cursor : null,
   };

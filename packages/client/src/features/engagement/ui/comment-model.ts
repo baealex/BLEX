@@ -1,5 +1,35 @@
 import type { CommentPayload } from '@blex/contracts/engagement';
 
+export interface CommentPage {
+    comments: CommentPayload[];
+    totalComments: number;
+    olderCommentsCursor: number | null;
+}
+
+export interface CommentPageState {
+    comments: CommentPayload[];
+    hiddenCount: number;
+    olderCommentsCursor: number | null;
+}
+
+export async function loadOlderComments(
+    snapshot: CommentPageState,
+    requestPage: (before: number) => Promise<CommentPage>,
+    updatePage: (update: (current: CommentPageState) => CommentPageState) => void
+): Promise<void> {
+    if (snapshot.olderCommentsCursor === null) return;
+    const page = await requestPage(snapshot.olderCommentsCursor);
+    updatePage((current) => {
+        const comments = mergeOlderComments(current.comments, page.comments);
+        const total = Math.max(page.totalComments, countComments(current.comments) + current.hiddenCount);
+        return {
+            comments,
+            olderCommentsCursor: page.olderCommentsCursor,
+            hiddenCount: Math.max(0, total - countComments(comments))
+        };
+    });
+}
+
 const mentionStartBlockers = /[\p{L}\p{N}_@.+\-`*~]/u;
 const replyMentionSeparator = /[\s,!?;:()[\]{}]/;
 
