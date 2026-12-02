@@ -30,6 +30,7 @@ const adminPrefixes = [
 ];
 const editorPrefixes = [
   'posts',
+  'stats',
   'series',
   'pinned-posts',
   'drafts',

@@ -188,6 +188,8 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
           '/v1/setting/pinnable-posts',
           '/v1/setting/trash-posts',
           '/v1/setting/heatmap',
+          '/v1/setting/views',
+          '/v1/setting/views?period=all',
           '/v1/setting/integration-telegram',
           '/v1/drafts',
           '/v1/forms',
@@ -310,6 +312,9 @@ test('applies 3.x access rules before mounting settings', async () => {
     assert.match(String(anonymous.headers.location), /^\/login\?next=/);
     const reader = signIn(fixture.db, 2);
     assert.equal((await fixture.app.inject({ url: '/settings/series', headers: reader })).statusCode, 404);
+    assert.equal((await fixture.app.inject({ url: '/settings/stats', headers: reader })).statusCode, 404);
+    const stats = await fixture.app.inject({ url: '/settings/stats', headers: signIn(fixture.db, 1) });
+    assert.equal(screenProps(stats.body).name, 'SettingsApp');
     assert.equal((await fixture.app.inject({ url: '/admin-settings/', headers: reader })).statusCode, 404);
     const account = await fixture.app.inject({ url: '/settings/account', headers: reader });
     assert.equal(screenProps(account.body).name, 'SettingsApp');

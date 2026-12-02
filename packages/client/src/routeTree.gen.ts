@@ -38,6 +38,7 @@ import { Route as SettingsLayoutPostsRouteImport } from './routes/settings/_layo
 import { Route as SettingsLayoutProfileRouteImport } from './routes/settings/_layout/profile';
 import { Route as SettingsLayoutSeriesRouteImport } from './routes/settings/_layout/series';
 import { Route as SettingsLayoutSocialLinksRouteImport } from './routes/settings/_layout/social-links';
+import { Route as SettingsLayoutStatsRouteImport } from './routes/settings/_layout/stats';
 import { Route as SettingsLayoutSubscriptionsRouteImport } from './routes/settings/_layout/subscriptions';
 import { Route as SettingsLayoutWebhookRouteImport } from './routes/settings/_layout/webhook';
 import { Route as SettingsBannersCreateRouteImport } from './routes/settings/banners/create';
@@ -211,6 +212,11 @@ const SettingsLayoutSocialLinksRoute =
     path: '/social-links',
     getParentRoute: () => SettingsLayoutRoute,
   } as any);
+const SettingsLayoutStatsRoute = SettingsLayoutStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => SettingsLayoutRoute,
+} as any);
 const SettingsLayoutSubscriptionsRoute =
   SettingsLayoutSubscriptionsRouteImport.update({
     id: '/subscriptions',
@@ -297,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof SettingsLayoutProfileRoute;
   '/settings/series': typeof SettingsLayoutSeriesRoute;
   '/settings/social-links': typeof SettingsLayoutSocialLinksRoute;
+  '/settings/stats': typeof SettingsLayoutStatsRoute;
   '/settings/subscriptions': typeof SettingsLayoutSubscriptionsRoute;
   '/settings/webhook': typeof SettingsLayoutWebhookRoute;
   '/settings/banners/create': typeof SettingsBannersCreateRoute;
@@ -336,6 +343,7 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof SettingsLayoutProfileRoute;
   '/settings/series': typeof SettingsLayoutSeriesRoute;
   '/settings/social-links': typeof SettingsLayoutSocialLinksRoute;
+  '/settings/stats': typeof SettingsLayoutStatsRoute;
   '/settings/subscriptions': typeof SettingsLayoutSubscriptionsRoute;
   '/settings/webhook': typeof SettingsLayoutWebhookRoute;
   '/settings/banners/create': typeof SettingsBannersCreateRoute;
@@ -378,6 +386,7 @@ export interface FileRoutesById {
   '/settings/_layout/profile': typeof SettingsLayoutProfileRoute;
   '/settings/_layout/series': typeof SettingsLayoutSeriesRoute;
   '/settings/_layout/social-links': typeof SettingsLayoutSocialLinksRoute;
+  '/settings/_layout/stats': typeof SettingsLayoutStatsRoute;
   '/settings/_layout/subscriptions': typeof SettingsLayoutSubscriptionsRoute;
   '/settings/_layout/webhook': typeof SettingsLayoutWebhookRoute;
   '/settings/banners/create': typeof SettingsBannersCreateRoute;
@@ -421,6 +430,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/series'
     | '/settings/social-links'
+    | '/settings/stats'
     | '/settings/subscriptions'
     | '/settings/webhook'
     | '/settings/banners/create'
@@ -460,6 +470,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/series'
     | '/settings/social-links'
+    | '/settings/stats'
     | '/settings/subscriptions'
     | '/settings/webhook'
     | '/settings/banners/create'
@@ -501,6 +512,7 @@ export interface FileRouteTypes {
     | '/settings/_layout/profile'
     | '/settings/_layout/series'
     | '/settings/_layout/social-links'
+    | '/settings/_layout/stats'
     | '/settings/_layout/subscriptions'
     | '/settings/_layout/webhook'
     | '/settings/banners/create'
@@ -733,6 +745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsLayoutSocialLinksRouteImport;
       parentRoute: typeof SettingsLayoutRoute;
     };
+    '/settings/_layout/stats': {
+      id: '/settings/_layout/stats';
+      path: '/stats';
+      fullPath: '/settings/stats';
+      preLoaderRoute: typeof SettingsLayoutStatsRouteImport;
+      parentRoute: typeof SettingsLayoutRoute;
+    };
     '/settings/_layout/subscriptions': {
       id: '/settings/_layout/subscriptions';
       path: '/subscriptions';
@@ -857,6 +876,7 @@ interface SettingsLayoutRouteChildren {
   SettingsLayoutProfileRoute: typeof SettingsLayoutProfileRoute;
   SettingsLayoutSeriesRoute: typeof SettingsLayoutSeriesRoute;
   SettingsLayoutSocialLinksRoute: typeof SettingsLayoutSocialLinksRoute;
+  SettingsLayoutStatsRoute: typeof SettingsLayoutStatsRoute;
   SettingsLayoutSubscriptionsRoute: typeof SettingsLayoutSubscriptionsRoute;
   SettingsLayoutWebhookRoute: typeof SettingsLayoutWebhookRoute;
   SettingsLayoutIndexRoute: typeof SettingsLayoutIndexRoute;
@@ -876,6 +896,7 @@ const SettingsLayoutRouteChildren: SettingsLayoutRouteChildren = {
   SettingsLayoutProfileRoute: SettingsLayoutProfileRoute,
   SettingsLayoutSeriesRoute: SettingsLayoutSeriesRoute,
   SettingsLayoutSocialLinksRoute: SettingsLayoutSocialLinksRoute,
+  SettingsLayoutStatsRoute: SettingsLayoutStatsRoute,
   SettingsLayoutSubscriptionsRoute: SettingsLayoutSubscriptionsRoute,
   SettingsLayoutWebhookRoute: SettingsLayoutWebhookRoute,
   SettingsLayoutIndexRoute: SettingsLayoutIndexRoute,

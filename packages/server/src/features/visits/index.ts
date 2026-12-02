@@ -7,11 +7,12 @@ import { countedSource, visitStatsFor, visitWindowStart } from '../../platform/v
 import { done, failure } from '../../platform/response.js';
 import type { VisitStats } from '@blex/contracts/visits';
 import { publicPostWhere } from '../posts/data/visibility.js';
+import { authorVisitStats, visitPeriod } from './author-visits.js';
 
 interface ViewCountOptions {
   siteUrl: URL;
   tickets: ViewTickets;
-  currentUser: (request: FastifyRequest) => Promise<{ id: number; hasEditorRole: boolean } | null>;
+  currentUser: (request: FastifyRequest) => Promise<{ id: number; username: string; hasEditorRole: boolean } | null>;
 }
 
 const sourcesOf = (rows: Array<{ source: string }>) => new Set(rows.map((row) => row.source));
@@ -27,11 +28,18 @@ async function countView(db: PrismaClient, view: ReadView, readerId: number | un
     if (!post || post.authorId === readerId) return;
     const today = await db.postDailyVisit.findMany({ where: { postId: post.id, day }, select: { source: true } });
     const source = countedSource(view.source, sourcesOf(today));
-    await db.postDailyVisit.upsert({
-      where: { postId_day_source: { postId: post.id, day, source } },
-      create: { postId: post.id, day, source, count: 1 },
-      update: { count: { increment: 1 } },
-    });
+    await db.$transaction([
+      db.postDailyVisit.upsert({
+        where: { postId_day_source: { postId: post.id, day, source } },
+        create: { postId: post.id, day, source, count: 1 },
+        update: { count: { increment: 1 } },
+      }),
+      db.postVisitTotal.upsert({
+        where: { postId: post.id },
+        create: { postId: post.id, count: 1 },
+        update: { count: { increment: 1 } },
+      }),
+    ]);
     return;
   }
   const share = await db.workLogShare.findFirst({
@@ -104,4 +112,14 @@ export function registerViewCounts(app: FastifyInstance, db: PrismaClient, optio
       return done({ visits: await postVisits(db, post.id) });
     },
   );
+
+  app.get<{ Querystring: { period?: string } }>('/v1/setting/views', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const user = await options.currentUser(request);
+    if (!user) return failure('NL');
+    if (!user.hasEditorRole) return failure('AT');
+    const period = visitPeriod(request.query.period);
+    if (!period) return reply.code(404).send('Not found');
+    return done({ username: user.username, visits: await authorVisitStats(db, user.id, period) });
+  });
 }
