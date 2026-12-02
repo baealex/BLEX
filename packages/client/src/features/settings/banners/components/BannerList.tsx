@@ -25,6 +25,7 @@ import { SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
 import { SettingsListItem } from '../../layout';
 import type { BannerData } from '~/lib/api/settings';
 import { bannerPositionMessages, bannerTypeMessages } from '../../shared/bannerI18n';
+import BannerSummary from '../../shared/BannerSummary';
 
 interface BannerListProps {
     banners: BannerData[];
@@ -130,9 +131,7 @@ const SortableBannerItem = ({ banner, onEdit, onDelete, onToggleActive }: Sortab
                         </span>
                     </div>
 
-                    <p className="text-xs text-content-secondary leading-relaxed line-clamp-2 break-all">
-                        {banner.contentHtml}
-                    </p>
+                    <BannerSummary contentHtml={banner.contentHtml} bannerType={banner.bannerType} />
                 </div>
             </SettingsListItem>
         </div>

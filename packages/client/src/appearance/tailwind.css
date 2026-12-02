@@ -116,6 +116,34 @@
         min-width: 0;
     }
 
+    .image-banner {
+        display: block;
+        overflow: hidden;
+        border-radius: 16px;
+        background-color: var(--color-surface-subtle);
+        transition: opacity 150ms;
+    }
+
+    .image-banner img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 1;
+        object-fit: cover;
+    }
+
+    .post-detail-sidebar .image-banner img {
+        aspect-ratio: 4 / 5;
+    }
+
+    a.image-banner:hover {
+        opacity: 0.9;
+    }
+
+    a.image-banner:active {
+        opacity: 0.8;
+    }
+
     .post-detail-sidebar {
         display: none;
         width: 256px;

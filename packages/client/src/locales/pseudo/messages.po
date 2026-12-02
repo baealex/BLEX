@@ -89,9 +89,9 @@ msgid "common.copy_success"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:658
-#: src/features/settings/shared/NoticeSettingBase.tsx:425
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:528
+#: src/features/settings/shared/BannerEditorBase.tsx:863
+#: src/features/settings/shared/NoticeSettingBase.tsx:398
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:526
 msgid "common.create"
 msgstr ""
 
@@ -100,10 +100,10 @@ msgstr ""
 #: src/features/editor/components/PostRevisionDialog.tsx:684
 #: src/features/settings/account/AccountSetting.tsx:309
 #: src/features/settings/account/components/SecuritySection.tsx:88
-#: src/features/settings/banners/components/BannerList.tsx:101
-#: src/features/settings/forms/FormsSetting.tsx:91
-#: src/features/settings/forms/FormsSetting.tsx:386
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:101
+#: src/features/settings/banners/components/BannerList.tsx:102
+#: src/features/settings/forms/FormsSetting.tsx:106
+#: src/features/settings/forms/FormsSetting.tsx:438
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:102
 #: src/features/settings/layout/WebhookChannelManager.tsx:343
 #: src/features/settings/layout/WebhookChannelManager.tsx:576
 #: src/features/settings/moderation-comments/index.tsx:67
@@ -113,15 +113,15 @@ msgstr ""
 #: src/features/settings/series/components/SeriesEditor.tsx:594
 #: src/features/settings/series/SeriesSetting.tsx:71
 #: src/features/settings/series/SeriesSetting.tsx:120
-#: src/features/settings/shared/BannerEditorBase.tsx:392
-#: src/features/settings/shared/BannerEditorBase.tsx:632
+#: src/features/settings/shared/BannerEditorBase.tsx:511
+#: src/features/settings/shared/BannerEditorBase.tsx:830
 #: src/features/settings/shared/BannerSettingBase.tsx:139
-#: src/features/settings/shared/NoticeSettingBase.tsx:249
-#: src/features/settings/shared/NoticeSettingBase.tsx:479
+#: src/features/settings/shared/NoticeSettingBase.tsx:252
+#: src/features/settings/shared/NoticeSettingBase.tsx:487
 #: src/features/settings/site-settings/SiteSettingSetting.tsx:208
 #: src/features/settings/site-settings/SiteSettingSetting.tsx:505
 #: src/features/settings/static-pages/components/StaticPageEditor.tsx:295
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:489
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:487
 #: src/features/settings/static-pages/components/StaticPageList.tsx:43
 #: src/features/settings/static-pages/StaticPagesSetting.tsx:72
 #: src/features/settings/users/index.tsx:609
@@ -148,10 +148,10 @@ msgid "common.done"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:93
-#: src/features/settings/forms/FormsSetting.tsx:378
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:93
-#: src/features/settings/shared/NoticeSettingBase.tsx:471
+#: src/features/settings/banners/components/BannerList.tsx:94
+#: src/features/settings/forms/FormsSetting.tsx:430
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:94
+#: src/features/settings/shared/NoticeSettingBase.tsx:479
 #: src/features/settings/static-pages/components/StaticPageList.tsx:35
 msgid "common.edit"
 msgstr ""
@@ -273,11 +273,11 @@ msgid "common.save"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/integrations/AdminIntegrationSetting.tsx:309
+#: src/features/settings/integrations/AdminIntegrationSetting.tsx:307
 #: src/features/settings/login/LoginSetting.tsx:826
-#: src/features/settings/shared/BannerEditorBase.tsx:654
-#: src/features/settings/shared/NoticeSettingBase.tsx:421
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:524
+#: src/features/settings/shared/BannerEditorBase.tsx:859
+#: src/features/settings/shared/NoticeSettingBase.tsx:394
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:522
 msgid "common.saving"
 msgstr ""
 
@@ -308,9 +308,9 @@ msgid "common.untitled"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:656
-#: src/features/settings/shared/NoticeSettingBase.tsx:423
-#: src/features/settings/static-pages/components/StaticPageEditor.tsx:526
+#: src/features/settings/shared/BannerEditorBase.tsx:861
+#: src/features/settings/shared/NoticeSettingBase.tsx:396
+#: src/features/settings/static-pages/components/StaticPageEditor.tsx:524
 msgid "common.update"
 msgstr ""
 
@@ -4975,14 +4975,14 @@ msgid "settings.admin.telegram.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:85
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:85
+#: src/features/settings/banners/components/BannerList.tsx:86
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:86
 msgid "settings.banners.action.activate"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:81
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:81
+#: src/features/settings/banners/components/BannerList.tsx:82
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:82
 msgid "settings.banners.action.deactivate"
 msgstr ""
 
@@ -4992,13 +4992,13 @@ msgid "settings.banners.create_action"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:233
-#: src/features/settings/shared/BannerEditorBase.tsx:256
+#: src/features/settings/shared/BannerEditorBase.tsx:310
+#: src/features/settings/shared/BannerEditorBase.tsx:333
 msgid "settings.banners.create.failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:244
+#: src/features/settings/shared/BannerEditorBase.tsx:321
 msgid "settings.banners.create.success"
 msgstr ""
 
@@ -5008,20 +5008,20 @@ msgid "settings.banners.delete.confirm"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:325
-#: src/features/settings/shared/BannerEditorBase.tsx:348
+#: src/features/settings/shared/BannerEditorBase.tsx:400
+#: src/features/settings/shared/BannerEditorBase.tsx:423
 #: src/features/settings/shared/BannerSettingBase.tsx:92
 msgid "settings.banners.delete.failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:336
+#: src/features/settings/shared/BannerEditorBase.tsx:411
 #: src/features/settings/shared/BannerSettingBase.tsx:82
 msgid "settings.banners.delete.success"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:386
+#: src/features/settings/shared/BannerEditorBase.tsx:505
 #: src/features/settings/shared/BannerSettingBase.tsx:129
 msgid "settings.banners.delete.title"
 msgstr ""
@@ -5037,113 +5037,189 @@ msgid "settings.banners.description.user"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:528
-msgid "settings.banners.editor.active.description"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:518
-msgid "settings.banners.editor.active.heading"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:524
-msgid "settings.banners.editor.active.label"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:586
+#: src/features/settings/shared/BannerEditorBase.tsx:574
 msgid "settings.banners.editor.back_to_list"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:599
+#: src/features/settings/shared/BannerEditorBase.tsx:587
 msgid "settings.banners.editor.create_title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:380
+#: src/features/settings/shared/BannerEditorBase.tsx:499
 msgid "settings.banners.editor.delete.confirm"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:375
+#: src/features/settings/shared/BannerEditorBase.tsx:494
 msgid "settings.banners.editor.delete.confirm_named"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:594
+#: src/features/settings/shared/BannerEditorBase.tsx:582
 msgid "settings.banners.editor.edit_title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:560
+#: src/features/settings/shared/BannerEditorBase.tsx:555
+msgid "settings.banners.editor.format.html"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:626
+msgid "settings.banners.editor.format.html_note"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:548
+msgid "settings.banners.editor.format.image"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:599
+msgid "settings.banners.editor.format.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:802
 msgid "settings.banners.editor.html.global_help"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:539
-#: src/features/settings/shared/BannerEditorBase.tsx:546
+#: src/features/settings/shared/BannerEditorBase.tsx:781
+#: src/features/settings/shared/BannerEditorBase.tsx:788
 msgid "settings.banners.editor.html.label"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:565
+#: src/features/settings/shared/BannerEditorBase.tsx:807
 msgid "settings.banners.editor.html.user_help"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:137
+#: src/features/settings/shared/BannerEditorBase.tsx:733
+msgid "settings.banners.editor.image_alt.helper"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:725
+msgid "settings.banners.editor.image_alt.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:729
+msgid "settings.banners.editor.image_alt.placeholder"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:102
+msgid "settings.banners.editor.image.choose"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:151
+msgid "settings.banners.editor.image.crop_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:119
+msgid "settings.banners.editor.image.hint"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:65
+msgid "settings.banners.editor.image.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:128
+msgid "settings.banners.editor.image.ratio_mismatch"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:138
+msgid "settings.banners.editor.image.recrop"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:90
+#: src/features/settings/shared/BannerImageField.tsx:140
+msgid "settings.banners.editor.image.replace"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerImageField.tsx:44
+msgid "settings.banners.editor.image.upload_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:753
+msgid "settings.banners.editor.link.helper"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:748
+msgid "settings.banners.editor.link.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:218
 msgid "settings.banners.editor.load_failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:491
+#: src/features/settings/shared/BannerEditorBase.tsx:766
 msgid "settings.banners.editor.name.label"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:495
+#: src/features/settings/shared/BannerEditorBase.tsx:770
 msgid "settings.banners.editor.name.placeholder"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:508
-msgid "settings.banners.editor.order.label"
+#: src/features/settings/shared/BannerEditorBase.tsx:695
+msgid "settings.banners.editor.position.horizontal_note"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:483
-msgid "settings.banners.editor.position_help"
+#: src/features/settings/shared/BannerEditorBase.tsx:701
+msgid "settings.banners.editor.position.image_text_note"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:452
-msgid "settings.banners.editor.position_prompt.description"
+#: src/features/settings/shared/BannerEditorBase.tsx:636
+msgid "settings.banners.editor.position.label"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:447
-msgid "settings.banners.editor.position_prompt.title"
+#: src/features/settings/shared/BannerEditorBase.tsx:678
+msgid "settings.banners.editor.position.recommended_size"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:409
-msgid "settings.banners.editor.position_required"
+#: src/features/settings/shared/BannerEditorBase.tsx:687
+msgid "settings.banners.editor.position.sidebar_note"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:208
+#: src/features/settings/shared/BannerEditorBase.tsx:846
+msgid "settings.banners.editor.preview"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:288
 msgid "settings.banners.editor.unsaved.leave"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:204
+#: src/features/settings/shared/BannerEditorBase.tsx:284
 msgid "settings.banners.editor.unsaved.message"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:200
+#: src/features/settings/shared/BannerEditorBase.tsx:280
 msgid "settings.banners.editor.unsaved.title"
 msgstr ""
 
@@ -5158,22 +5234,22 @@ msgid "settings.banners.empty.user"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:72
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:73
 msgid "settings.banners.list.global_menu_label"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:63
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:64
 msgid "settings.banners.list.global_reorder_label"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:72
+#: src/features/settings/banners/components/BannerList.tsx:73
 msgid "settings.banners.list.user_menu_label"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:63
+#: src/features/settings/banners/components/BannerList.tsx:64
 msgid "settings.banners.list.user_reorder_label"
 msgstr ""
 
@@ -5193,107 +5269,125 @@ msgid "settings.banners.order.success"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:25
+#: src/features/settings/shared/bannerI18n.ts:35
 msgid "settings.banners.position.bottom"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:29
+#: src/features/settings/shared/bannerI18n.ts:54
+msgid "settings.banners.position.bottom_placement"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:39
 msgid "settings.banners.position.left"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:33
+#: src/features/settings/shared/bannerI18n.ts:58
+msgid "settings.banners.position.left_placement"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:43
 msgid "settings.banners.position.right"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:21
+#: src/features/settings/shared/bannerI18n.ts:62
+msgid "settings.banners.position.right_placement"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/bannerI18n.ts:31
 msgid "settings.banners.position.top"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:187
+#: src/features/settings/shared/bannerI18n.ts:50
+msgid "settings.banners.position.top_placement"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerPreviewDialog.tsx:151
 msgid "settings.banners.preview.author"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:49
-#: src/features/settings/shared/BannerPreviewFrame.tsx:105
-msgid "settings.banners.preview.empty_slot"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:74
+#: src/features/settings/shared/BannerPreviewDialog.tsx:78
+msgid "settings.banners.preview.close"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:160
-msgid "settings.banners.preview.example_post_aria"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:66
+msgid "settings.banners.preview.description"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:153
-msgid "settings.banners.preview.layout_aria"
+#: src/features/settings/shared/BannerEditorBase.tsx:453
+msgid "settings.banners.preview.failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:38
-#: src/features/settings/shared/BannerPreviewFrame.tsx:94
-msgid "settings.banners.preview.position_selected"
+#: src/features/settings/shared/BannerPreviewDialog.tsx:104
+msgid "settings.banners.preview.loading"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:178
+#: src/features/settings/shared/BannerPreviewDialog.tsx:143
 msgid "settings.banners.preview.post_subtitle"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:175
+#: src/features/settings/shared/BannerPreviewDialog.tsx:138
 msgid "settings.banners.preview.post_title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:193
+#: src/features/settings/shared/BannerPreviewDialog.tsx:157
 msgid "settings.banners.preview.reading_time"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:229
-msgid "settings.banners.preview.right_sidebar"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:76
-#: src/features/settings/shared/BannerPreviewFrame.tsx:132
-msgid "settings.banners.preview.select_position"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:169
+#: src/features/settings/shared/BannerPreviewDialog.tsx:133
 msgid "settings.banners.preview.series"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:210
+#: src/features/settings/shared/BannerPreviewDialog.tsx:93
+msgid "settings.banners.preview.sidebar_hidden"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerPreviewDialog.tsx:182
 msgid "settings.banners.preview.tag1"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:213
+#: src/features/settings/shared/BannerPreviewDialog.tsx:185
 msgid "settings.banners.preview.tag2"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerPreviewFrame.tsx:216
+#: src/features/settings/shared/BannerPreviewDialog.tsx:188
 msgid "settings.banners.preview.tag3"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:126
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:126
+#: src/features/settings/shared/BannerPreviewDialog.tsx:62
+msgid "settings.banners.preview.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/banners/components/BannerList.tsx:127
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:127
 msgid "settings.banners.status.active"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/banners/components/BannerList.tsx:128
-#: src/features/settings/global-banners/components/GlobalBannerList.tsx:128
+#: src/features/settings/banners/components/BannerList.tsx:129
+#: src/features/settings/global-banners/components/GlobalBannerList.tsx:129
 msgid "settings.banners.status.inactive"
 msgstr ""
 
@@ -5303,44 +5397,59 @@ msgid "settings.banners.title_count"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:10
+#: src/features/settings/shared/bannerI18n.ts:20
 msgid "settings.banners.type.horizontal"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/bannerI18n.ts:14
+#: src/features/settings/shared/bannerI18n.ts:24
 msgid "settings.banners.type.sidebar"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:280
-#: src/features/settings/shared/BannerEditorBase.tsx:303
+#: src/features/settings/shared/BannerEditorBase.tsx:355
+#: src/features/settings/shared/BannerEditorBase.tsx:378
 #: src/features/settings/shared/BannerSettingBase.tsx:68
 msgid "settings.banners.update.failed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:291
+#: src/features/settings/shared/BannerEditorBase.tsx:366
 msgid "settings.banners.update.success"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:101
+#: src/features/settings/shared/BannerEditorBase.tsx:194
 msgid "settings.banners.validation.html_required"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:114
-msgid "settings.banners.validation.order_min"
+#: src/features/settings/shared/BannerEditorBase.tsx:155
+msgid "settings.banners.validation.image_alt_max_length"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:91
+#: src/features/settings/shared/BannerEditorBase.tsx:147
+msgid "settings.banners.validation.image_alt_required"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:137
+msgid "settings.banners.validation.image_required"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:164
+msgid "settings.banners.validation.link_invalid"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/shared/BannerEditorBase.tsx:185
 msgid "settings.banners.validation.title_max_length"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/shared/BannerEditorBase.tsx:84
+#: src/features/settings/shared/BannerEditorBase.tsx:177
 msgid "settings.banners.validation.title_required"
 msgstr ""
 
