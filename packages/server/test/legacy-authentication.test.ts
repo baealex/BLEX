@@ -67,7 +67,7 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
     assert.match(loginPage.body, /<script type="application\/json" id="blex-login-page-data">/);
     const page = await app.inject('/sign?invite=synthetic-invite');
     assert.equal(page.statusCode, 200);
-    assert.match(page.body, /"inviteCode":"synthetic-invite"/);
+    assert.match(page.body, /"invite":"synthetic-invite"/);
     const captchaDb = new DatabaseSync(path);
     captchaDb
       .prepare('UPDATE LoginSetting SET hcaptchaEnabled = 1, hcaptchaSiteKey = ?, hcaptchaSecretKey = ? WHERE id = 1')
@@ -76,7 +76,7 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
     const captchaPage = await app.inject('/sign');
     assert.equal(captchaPage.statusCode, 200, captchaPage.body);
     assert.doesNotMatch(captchaPage.body, /js\.hcaptcha\.com/);
-    assert.match(captchaPage.body, /"hcaptchaSiteKey":"synthetic-site-key"/);
+    assert.match(captchaPage.body, /"captchaSiteKey":"synthetic-site-key"/);
     const resetCaptchaDb = new DatabaseSync(path);
     resetCaptchaDb.prepare('UPDATE LoginSetting SET hcaptchaEnabled = 0, hcaptchaSiteKey = ? WHERE id = 1').run('');
     resetCaptchaDb.close();
@@ -525,6 +525,91 @@ test('keeps the legacy login envelope and issues a new session only after CSRF, 
     }
     const limited = await app.inject({ method: 'POST', url: '/v1/login', payload: credentials, headers: csrfHeaders });
     assert.equal(limited.json().errorCode, 'error:RJ');
+  } finally {
+    await app.close();
+    await rm(directory, { recursive: true });
+  }
+});
+
+test('signs in with an email address only when one active account uses it', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'blex-email-login-'));
+  const path = join(directory, 'accounts.sqlite3');
+  const fixture = await migratedFixture(path);
+  const insert = fixture.prepare(`
+    INSERT INTO "User" (id, username, passwordHash, email, name, joinedAt, isActive, isStaff, isSuperuser)
+    VALUES (?, ?, ?, ?, ?, 946684800000, ?, 0, 0)
+  `);
+  insert.run(1, 'solo', olderPasswordHash, 'solo@example.invalid', 'Solo', 1);
+  insert.run(2, 'twinone', olderPasswordHash, 'twin@example.invalid', 'Twin one', 1);
+  insert.run(3, 'twintwo', olderPasswordHash, 'twin@example.invalid', 'Twin two', 1);
+  insert.run(4, 'leftsite', olderPasswordHash, 'kept@example.invalid', 'Left', 0);
+  insert.run(5, 'stayed', olderPasswordHash, 'kept@example.invalid', 'Stayed', 1);
+  fixture.close();
+
+  const siteUrl = new URL('https://blex.example');
+  const app = await buildApp(path, siteUrl, { secretKey: 'email-login-test-secret', cipherKey });
+  try {
+    const headers = headersFor(await app.inject('/v1/login'), siteUrl);
+    let address = 0;
+    const signIn = (username: string, attempt = password) => {
+      address += 1;
+      return app.inject({
+        method: 'POST',
+        url: '/v1/login',
+        headers,
+        remoteAddress: `192.0.2.${address}`,
+        payload: { username, password: attempt },
+      });
+    };
+
+    const solo = await signIn(' solo@EXAMPLE.invalid ');
+    assert.equal(solo.json().status, 'DONE', solo.body);
+    assert.equal(solo.json().body.username, 'solo');
+    assert.equal((await signIn('stayed@example.invalid')).json().errorCode, 'error:AT');
+    assert.equal((await signIn('kept@example.invalid')).json().body.username, 'stayed');
+    assert.equal((await signIn('twin@example.invalid')).json().errorCode, 'error:AT');
+    assert.equal((await signIn('twinone')).json().body.username, 'twinone');
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const identifier = attempt % 2 ? 'solo' : 'solo@example.invalid';
+      assert.equal((await signIn(identifier, 'invalid')).json().errorCode, 'error:AT');
+    }
+    assert.equal((await signIn('solo@example.invalid')).json().errorCode, 'error:RJ');
+    assert.equal((await signIn('solo')).json().errorCode, 'error:RJ');
+  } finally {
+    await app.close();
+    await rm(directory, { recursive: true });
+  }
+});
+
+test('a sign-up without a display name uses the username', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'blex-signup-name-'));
+  const path = join(directory, 'signup.sqlite3');
+  const fixture = await migratedFixture(path);
+  fixture.exec(`
+    INSERT INTO "User" ("id", "username", "passwordHash", "email", "name", "joinedAt", "isActive", "isStaff", "isSuperuser") VALUES
+    (1, 'owner', '!unusable', '', 'Owner', 946684800000, 1, 1, 1);
+  `);
+  fixture.close();
+
+  const siteUrl = new URL('https://blex.example');
+  const app = await buildApp(path, siteUrl, { secretKey: 'signup-name-test-secret', cipherKey });
+  try {
+    const headers = headersFor(await app.inject('/v1/login'), siteUrl);
+    const fields = { email: 'reader@example.invalid', password };
+    for (const [username, name] of [
+      ['quietreader', undefined],
+      ['blankreader', '   '],
+    ] as const) {
+      const signup = await app.inject({
+        method: 'POST',
+        url: '/v1/sign',
+        headers,
+        payload: { ...fields, username, ...(name === undefined ? {} : { name }) },
+      });
+      assert.equal(signup.json().status, 'DONE', signup.body);
+      assert.equal(signup.json().body.name, username);
+    }
   } finally {
     await app.close();
     await rm(directory, { recursive: true });

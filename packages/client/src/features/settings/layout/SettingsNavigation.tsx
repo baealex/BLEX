@@ -220,7 +220,7 @@ const adminNavigationSections: NavigationSection[] = [
             {
                 name: msg({
                     id: 'settings.navigation.login_management',
-                    message: 'Login management'
+                    message: 'Sign-in settings'
                 }),
                 path: '/admin-settings/login',
                 icon: LogIn,

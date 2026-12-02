@@ -1,11 +1,11 @@
 import { type ComponentType, useEffect, useSyncExternalStore } from 'react';
-import type { LoginPromptDialogProps } from '../features/engagement/ui/login-prompt-dialog.js';
+import type { AuthDialogProps } from '../features/auth/ui/auth-dialog.js';
 import { isLoginPromptAction, type LoginPromptAction } from '../features/engagement/ui/login-prompt.js';
 import type { TelegramHintProps } from '../features/engagement/ui/telegram-hint.js';
 import { readToaster, subscribeToaster } from './toaster.js';
 
 interface OpenPrompts {
-    login: { Dialog: ComponentType<LoginPromptDialogProps>; action: LoginPromptAction; next: string } | null;
+    login: { Dialog: ComponentType<AuthDialogProps>; action: LoginPromptAction; next: string } | null;
     hint: { Hint: ComponentType<TelegramHintProps>; raised: boolean } | null;
 }
 
@@ -39,9 +39,11 @@ export function openLoginPromptFrom(anchor: HTMLAnchorElement): boolean {
     const next = anchor.getAttribute('data-blex-login-next');
     if (!next || !action || !isLoginPromptAction(action)) return false;
     const request = ++loginRequest;
-    void import('../features/engagement/ui/login-prompt-dialog.js').then(
-        ({ LoginPromptDialog }) => {
-            if (request === loginRequest) update({ login: { Dialog: LoginPromptDialog, action, next } });
+    const menu = anchor.closest('dialog');
+    if (menu?.open) menu.close();
+    void import('../features/auth/ui/auth-dialog.js').then(
+        ({ AuthDialog }) => {
+            if (request === loginRequest) update({ login: { Dialog: AuthDialog, action, next } });
         },
         () => {
             if (request === loginRequest) window.location.assign(anchor.href);

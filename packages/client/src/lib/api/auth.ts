@@ -20,24 +20,12 @@ export interface SecurityCodeRequest {
     code: string;
 }
 
-export interface SocialProvider {
-    key: string;
-    name: string;
-    clientId: string;
-}
-
-export type SocialProvidersResponse = Response<SocialProvider[]>;
-
 export const login = async (data: LoginRequest) => {
     return http.post<LoginResponse>('v1/login', data);
 };
 
 export const submit2FACode = async (data: SecurityCodeRequest) => {
     return http.post<LoginResponse>('v1/auth/security/send', data);
-};
-
-export const getSocialProviders = async () => {
-    return http.get<SocialProvidersResponse>('v1/social-providers');
 };
 
 export interface Enable2FAResponseBody {

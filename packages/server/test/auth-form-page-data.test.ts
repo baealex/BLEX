@@ -70,8 +70,17 @@ test('the sign-up form hydrates from its form fields without the captcha secret'
   try {
     const page = await app.inject({ url: '/sign?invite=invite_marker&next=%2F%40writer', headers: visitor });
     assert.equal(page.statusCode, 200);
-    assert.match(page.body, /data-screen="Signup"/);
-    assert.match(page.body, /"hcaptchaSiteKey":"site_key_marker","nextUrl":"\/@writer","inviteCode":"invite_marker"/);
+    const signupData = {
+      page: 'sign',
+      siteName: 'BLEX',
+      csrfToken: visitorToken,
+      query: 'next=%2F%40writer',
+      providers: [{ key: 'github', name: 'GitHub' }],
+      captchaSiteKey: 'site_key_marker',
+      invite: 'invite_marker',
+    };
+    assert.deepEqual(pageData(page.body), { ...signupData, error: '' });
+    assert.match(page.body, /data-sitekey="site_key_marker" data-blex-hcaptcha-widget=""><\/div>/);
     assert.doesNotMatch(page.body, /captcha_secret_marker|client_id_marker|client_secret_marker/);
 
     const failed = await app.inject({
@@ -88,20 +97,29 @@ test('the sign-up form hydrates from its form fields without the captcha secret'
     });
     assert.equal(failed.statusCode, 200);
     const { error, ...data } = pageData(failed.body);
-    assert.deepEqual(data, {
-      page: 'sign',
-      siteName: 'BLEX',
-      csrfToken: visitorToken,
-      query: 'next=%2F%40writer',
-      providers: ['GitHub'],
-      captchaSiteKey: 'site_key_marker',
-      invite: 'invite_marker',
-    });
+    assert.deepEqual(data, signupData);
     assert.equal(typeof error, 'string');
     assert.notEqual(error, '');
     assert.match(failed.body, /data-sitekey="site_key_marker" data-blex-hcaptcha-widget=""><\/div>/);
     assert.doesNotMatch(failed.body, /captcha_secret_marker|client_id_marker|client_secret_marker/);
     for (const document of [page.body, failed.body]) assert.doesNotMatch(document, /js\.hcaptcha\.com/);
+  } finally {
+    await close();
+  }
+});
+
+test('the sign-in dialog options carry public provider names, the captcha site key, and a CSRF cookie', async () => {
+  const { app, close } = await formApp();
+  try {
+    const fresh = await app.inject({ url: '/v1/login/options' });
+    assert.deepEqual(fresh.json(), {
+      status: 'DONE',
+      body: { providers: [{ key: 'github', name: 'GitHub' }], captchaSiteKey: 'site_key_marker' },
+    });
+    assert.match(String(fresh.headers['set-cookie']), /^csrftoken=[A-Za-z0-9_-]{43};/);
+    assert.doesNotMatch(fresh.body, /captcha_secret_marker|client_id_marker|client_secret_marker/);
+    const returning = await app.inject({ url: '/v1/login/options', headers: visitor });
+    assert.equal(returning.headers['set-cookie'], undefined);
   } finally {
     await close();
   }

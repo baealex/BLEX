@@ -22,10 +22,6 @@ async function loadScreenElement(screen: Screen): Promise<ReactNode> {
             const { default: SearchPage } = await import('./features/search');
             return <SearchPage {...screen.props} />;
         }
-        case 'Signup': {
-            const { default: Signup } = await import('./features/auth/signup');
-            return <Signup {...screen.props} />;
-        }
         case 'PostEditor': {
             const { default: PostEditor } = await import('./features/editor');
             return <PostEditor {...screen.props} />;

@@ -1,4 +1,5 @@
 import { ui } from '../i18n/public-ui.js';
+import { loginPromptProps } from '../features/engagement/ui/login-prompt.js';
 import { SiteIcon, type SiteIconName } from './icons.js';
 import { QuickSearch } from './quick-search.js';
 
@@ -121,7 +122,7 @@ function AccountLinks({ viewer, mobile, newPost }: { viewer: HeaderViewer; mobil
                     className={`flex w-full items-center gap-3 ${spacing} py-3 text-left text-sm text-danger transition-colors duration-150 hover:bg-danger-surface`}
                 >
                     <SiteIcon name="logout" className={`${iconWidth} text-xs`} />
-                    <span>{ui('Log out')}</span>
+                    <span>{ui('Sign out')}</span>
                 </button>
             </form>
         </>
@@ -138,7 +139,7 @@ export interface SiteHeaderProps {
 }
 
 export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLinks, returnPath }: SiteHeaderProps) {
-    const loginHref = returnPath ? `/login?next=${encodeURIComponent(returnPath)}` : '/login';
+    const loginLink = returnPath ? loginPromptProps(returnPath, 'login') : { href: '/login' };
     return (
         <header
             className="frosted-surface sticky top-0 right-0 left-0 z-30 border-b border-transparent transition-all duration-200"
@@ -190,20 +191,12 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                             </>
                         ) : (
                             !hideAuthLinks && (
-                                <>
-                                    <a
-                                        href={loginHref}
-                                        className={`${authLink} text-content-secondary hover:bg-surface-subtle hover:text-content`}
-                                    >
-                                        {ui('Log in')}
-                                    </a>
-                                    <a
-                                        href="/sign"
-                                        className={`${authLink} bg-action text-content-inverted hover:bg-action-hover`}
-                                    >
-                                        {ui('Sign up')}
-                                    </a>
-                                </>
+                                <a
+                                    {...loginLink}
+                                    className={`${authLink} bg-action text-content-inverted hover:bg-action-hover`}
+                                >
+                                    {ui('Sign in')}
+                                </a>
                             )
                         )}
                     </nav>
@@ -266,13 +259,9 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                         ) : (
                             !hideAuthLinks && (
                                 <div className="space-y-1 py-1">
-                                    <a href={loginHref} className={`${mobileItem} text-content-secondary`}>
-                                        <SiteIcon name="login-2" className="w-5 text-xs text-content-hint" />
-                                        <span>{ui('Log in')}</span>
-                                    </a>
-                                    <a href="/sign" className={`${mobileItem} font-medium text-content`}>
-                                        <SiteIcon name="user-plus" className="w-5 text-xs text-content-secondary" />
-                                        <span>{ui('Sign up')}</span>
+                                    <a {...loginLink} className={`${mobileItem} font-medium text-content`}>
+                                        <SiteIcon name="login-2" className="w-5 text-xs text-content-secondary" />
+                                        <span>{ui('Sign in')}</span>
                                     </a>
                                 </div>
                             )

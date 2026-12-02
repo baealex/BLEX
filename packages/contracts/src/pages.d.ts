@@ -259,7 +259,7 @@ export interface PageProps {
         slug: string;
         items: Array<RelatedPost>;
     };
-    login: { brand: SiteBrand; loginAssets: { css: Array<string> }; model: LoginModel };
+    login: { brand: SiteBrand; model: LoginModel };
     'password-reset/$token': {
         brand: SiteBrand;
         view:
@@ -282,7 +282,7 @@ export interface PageProps {
     sign: {
         brand: SiteBrand;
         siteKey: string;
-        social: Array<string>;
+        social: Array<{ key: 'google' | 'github'; name: string }>;
         params: string;
         error: string;
         csrf: string;

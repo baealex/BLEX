@@ -1,4 +1,4 @@
-# Social Login Setup
+# Social Sign-in Setup
 
 BLEX supports Google and GitHub sign-in. Store provider credentials in the admin settings.
 
@@ -12,8 +12,8 @@ BLEX supports Google and GitHub sign-in. Store provider credentials in the admin
    | Google | `https://blog.example.com/login/callback/google` | `openid email profile` |
    | GitHub | `https://blog.example.com/login/callback/github` | `user:email` |
 
-3. Open `/admin-settings/login`, enable the provider, and save its Client ID and Client Secret.
-4. Sign out and verify sign-in through the provider's button on the login or signup screen.
+3. Open **Sign-in settings** (`/admin-settings/login`), enable the provider, and save its Client ID and Client Secret.
+4. Sign out and verify sign-in through the provider's button on the sign-in page or dialog.
 
 The local Node app uses `http://localhost:8040`; Docker Compose defaults to `http://localhost:20002`. Use the actual base URL, including its port, in the callback.
 

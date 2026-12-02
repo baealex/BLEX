@@ -3,9 +3,22 @@ import type { ReactNode } from 'react';
 
 export const authField = 'block text-xs font-semibold tracking-wide text-content-secondary';
 export const authInput =
-    'mt-1.5 w-full rounded-lg border border-line bg-surface/40 px-4 py-3.5 text-sm font-medium text-content transition-all duration-200 placeholder:text-content-hint focus:border-content-hint focus:outline-hidden focus:ring-1 focus:ring-content-hint';
+    'mt-1.5 w-full rounded-lg border border-line bg-surface/40 px-4 py-3.5 text-sm font-medium text-content transition-all duration-200 placeholder:text-content-hint focus:border-content-hint focus:outline-hidden focus:ring-1 focus:ring-content-hint disabled:cursor-wait disabled:opacity-65';
 export const authSubmit =
-    'flex w-full items-center justify-center rounded-lg bg-action px-6 py-3.5 text-sm font-semibold text-content-inverted shadow-floating transition-all duration-200 hover:-translate-y-0.5 hover:bg-action-hover active:translate-y-0 disabled:opacity-50';
+    'flex w-full items-center justify-center rounded-lg bg-action px-6 py-3.5 text-sm font-semibold text-content-inverted shadow-floating transition-all duration-200 hover:-translate-y-0.5 hover:bg-action-hover active:translate-y-0 disabled:cursor-wait disabled:opacity-50';
+export const authError = 'rounded-xl border border-danger-line bg-danger-surface p-3 text-sm text-danger';
+export const authHint = 'mt-1.5 text-xs leading-relaxed text-content-secondary';
+export const authTextButton =
+    'font-bold text-content underline-offset-4 hover:underline focus-visible:underline disabled:cursor-wait disabled:opacity-65';
+
+export interface AuthFrameProps {
+    title: string;
+    description?: string;
+    lock?: boolean;
+    children: ReactNode;
+}
+
+export type AuthFrame = (props: AuthFrameProps) => ReactNode;
 
 export function AuthPanel({
     title,
@@ -13,12 +26,8 @@ export function AuthPanel({
     id,
     lock,
     children
-}: {
-    title: string;
-    description?: string;
+}: AuthFrameProps & {
     id: string;
-    lock?: boolean;
-    children: ReactNode;
 }) {
     return (
         <section className="w-[420px] max-w-[90vw]" aria-labelledby={id}>
@@ -36,5 +45,13 @@ export function AuthPanel({
                 <div className="relative">{children}</div>
             </div>
         </section>
+    );
+}
+
+export function AuthSwitch({ question, children }: { question: string; children: ReactNode }) {
+    return (
+        <p className="mt-6 border-t border-line-light pt-6 text-center text-sm font-medium text-content-secondary">
+            {question} {children}
+        </p>
     );
 }

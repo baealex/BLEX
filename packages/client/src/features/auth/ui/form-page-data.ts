@@ -1,11 +1,16 @@
 import type { PageProps } from '@blex/contracts/pages';
 
+export interface SocialProvider {
+    key: 'google' | 'github';
+    name: string;
+}
+
 export interface SignupPageData {
     page: 'sign';
     siteName: string;
     csrfToken: string;
     query: string;
-    providers: string[];
+    providers: SocialProvider[];
     captchaSiteKey: string;
     invite: string;
     error: string;
@@ -24,7 +29,7 @@ export interface ReauthenticatePageData {
     showForm: boolean;
     pendingFactor: boolean;
     hasSecondFactor: boolean;
-    providers: Array<{ key: 'google' | 'github'; name: string }>;
+    providers: SocialProvider[];
     error: string;
 }
 
@@ -50,7 +55,7 @@ export function createSignupPageData({
         siteName: brand.siteName,
         csrfToken: csrf,
         query: params,
-        providers: [...social],
+        providers: social.map(({ key, name }) => ({ key, name })),
         captchaSiteKey: siteKey,
         invite,
         error
@@ -101,14 +106,14 @@ export function readSignupPageData(value: unknown): SignupPageData | null {
         !Array.isArray(value.providers)
     )
         return null;
-    const providers = value.providers.filter((name): name is string => typeof name === 'string');
+    const providers = value.providers.filter(isProvider);
     if (providers.length !== value.providers.length) return null;
     return {
         page: 'sign',
         siteName: value.siteName,
         csrfToken: value.csrfToken,
         query: value.query,
-        providers,
+        providers: providers.map(({ key, name }) => ({ key, name })),
         captchaSiteKey: value.captchaSiteKey,
         invite: value.invite,
         error: value.error
@@ -169,6 +174,6 @@ function hasStrings<Key extends string>(
     return keys.every((key) => typeof value[key] === 'string');
 }
 
-function isProvider(value: unknown): value is ReauthenticatePageData['providers'][number] {
+function isProvider(value: unknown): value is SocialProvider {
     return isRecord(value) && (value.key === 'google' || value.key === 'github') && typeof value.name === 'string';
 }

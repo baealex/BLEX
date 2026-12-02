@@ -1,6 +1,5 @@
 import type { ComponentProps } from 'react';
 import type { ScreenPageData } from '../application/screen-page';
-import type Signup from '../features/auth/signup';
 import type PostEditor from '../features/editor';
 import type SearchPage from '../features/search';
 import type SettingsApp from '../features/settings';
@@ -8,7 +7,6 @@ import type { AdminCapabilities } from '../features/settings/access';
 
 export type Screen =
     | { name: 'SearchPage'; props: ComponentProps<typeof SearchPage> }
-    | { name: 'Signup'; props: ComponentProps<typeof Signup> }
     | { name: 'PostEditor'; props: ComponentProps<typeof PostEditor> }
     | { name: 'SettingsApp'; props: ComponentProps<typeof SettingsApp> };
 
@@ -71,13 +69,6 @@ export function parseScreen(name: string, props: unknown): Screen | null {
         case 'SearchPage': {
             const { username } = props;
             return isOptionalString(username) ? { name, props: { username } } : null;
-        }
-        case 'Signup': {
-            const { hcaptchaSiteKey, nextUrl, inviteCode } = props;
-            if (!isOptionalString(hcaptchaSiteKey) || !isOptionalString(nextUrl) || !isOptionalString(inviteCode)) {
-                return null;
-            }
-            return { name, props: { hcaptchaSiteKey, nextUrl, inviteCode } };
         }
         case 'PostEditor': {
             const { mode, username, postUrl, draftUrl, showFirstPublishGuide } = props;

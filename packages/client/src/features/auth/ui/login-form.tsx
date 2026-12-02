@@ -1,15 +1,27 @@
-import { getDocumentLocale } from '../../../i18n/locale.js';
 import { ui } from '../../../i18n/public-ui.js';
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { navigateTo } from '../../../application/navigation.js';
 import { recoveredAccountPath } from '../recovery-path.js';
-import { AuthPanel } from './panel.js';
+import {
+    type AuthFrame,
+    AuthSwitch,
+    authError,
+    authField,
+    authHint,
+    authInput,
+    authSubmit,
+    authTextButton
+} from './panel.js';
+import { SocialButtons } from './social-buttons.js';
 import type { LoginModel } from '@blex/contracts/views';
 
 export type { LoginModel };
 
 interface LoginFormProps {
     model: LoginModel;
+    Frame: AuthFrame;
+    onSignup?: () => void;
+    onSignedIn?: (destination: string) => void;
 }
 
 type LoginApiResponse = {
@@ -24,12 +36,13 @@ interface LoginError {
     code?: string;
 }
 
-export function LoginForm({ model }: LoginFormProps) {
+export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: LoginFormProps) {
     const requestController = useRef<AbortController | null>(null);
     const usernameInput = useRef<HTMLInputElement>(null);
     const passwordInput = useRef<HTMLInputElement>(null);
     const codeInput = useRef<HTMLInputElement>(null);
     const [username, setUsername] = useState(model.pendingOAuth?.username ?? '');
+    const [accountName, setAccountName] = useState(model.pendingOAuth?.username ?? '');
     const [password, setPassword] = useState('');
     const [code, setCode] = useState('');
     const [showCode, setShowCode] = useState(model.pendingOAuth !== null);
@@ -37,7 +50,6 @@ export function LoginForm({ model }: LoginFormProps) {
     const [error, setError] = useState<LoginError | null>(null);
     const [statusMessage, setStatusMessage] = useState('');
     const isOAuthChallenge = model.pendingOAuth !== null;
-    const oauthUsername = model.pendingOAuth?.username ?? '';
 
     useLayoutEffect(() => {
         if (usernameInput.current) setUsername(usernameInput.current.value);
@@ -52,6 +64,10 @@ export function LoginForm({ model }: LoginFormProps) {
         },
         []
     );
+
+    useEffect(() => {
+        if (showCode) codeInput.current?.focus();
+    }, [showCode]);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
@@ -101,6 +117,7 @@ export function LoginForm({ model }: LoginFormProps) {
             }
 
             if (result.body?.security === true && !isOAuthChallenge) {
+                setAccountName(typeof result.body.username === 'string' ? result.body.username : username);
                 setShowCode(true);
                 setCode('');
                 setStatusMessage(
@@ -109,7 +126,7 @@ export function LoginForm({ model }: LoginFormProps) {
                 return;
             }
 
-            navigateTo(result.body?.recoveryKeyUsed === true ? recoveredAccountPath : model.next);
+            onSignedIn(result.body?.recoveryKeyUsed === true ? recoveredAccountPath : model.next);
         } catch (cause) {
             if (controller.signal.aborted) return;
             setError({
@@ -150,129 +167,90 @@ export function LoginForm({ model }: LoginFormProps) {
         ? ui('Two-factor authentication')
         : showCode
           ? ui('Verify authentication code')
-          : ui('Log in');
+          : ui('Sign in');
     const description = showCode
-        ? ui('Enter the authentication code or recovery code for @{value0}.', {
-              value0: isOAuthChallenge ? oauthUsername : username
-          })
+        ? ui('Enter the authentication code or recovery code for @{value0}.', { value0: accountName })
         : ui('Welcome back');
+    const codeHelp = ui(
+        'Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used.'
+    );
 
     return (
-        <main className="blex-login" lang={getDocumentLocale()}>
-            <AuthPanel title={title} description={description} id="blex-login-title" lock={showCode}>
-                {!showCode && model.providers.length > 0 && (
-                    <>
-                        <nav className="blex-login__providers" aria-label={ui('Sign in with a social account')}>
-                            {model.providers.map((provider) => (
-                                <a
-                                    className="blex-login__provider"
-                                    href={`/login/start/${provider.key}?${new URLSearchParams({ next: model.next })}`}
-                                    key={provider.key}
-                                >
-                                    {ui('Continue with {value0}', { value0: provider.name })}
-                                </a>
-                            ))}
-                        </nav>
-                        <div className="blex-login__separator">
-                            <span>{ui('or')}</span>
-                        </div>
-                    </>
-                )}
-                {error && (
-                    <div className="blex-login__error" role="alert">
-                        <span>{error.message}</span>
-                        {error.code && (
-                            <small>
-                                {ui('Error code:')} {error.code}
-                            </small>
+        <Frame title={title} description={description} lock={showCode}>
+            {!showCode && <SocialButtons providers={model.providers} next={model.next} />}
+            {error && (
+                <div className={`${authError} mb-4`} role="alert">
+                    <span>{error.message}</span>
+                    {error.code && (
+                        <small className="mt-1 block text-xs">
+                            {ui('Error code:')} {error.code}
+                        </small>
+                    )}
+                </div>
+            )}
+
+            <form
+                action="/v1/login"
+                method="post"
+                className="space-y-4"
+                onSubmit={handleSubmit}
+                aria-busy={isSubmitting}
+            >
+                <input type="hidden" name="csrfmiddlewaretoken" value={model.csrfToken} />
+                <input type="hidden" name="next" value={model.next} />
+
+                {showCode ? (
+                    <div>
+                        {!isOAuthChallenge && (
+                            <p className="mb-4 text-sm text-content-secondary">
+                                {ui('Account')} <strong className="text-content">@{accountName}</strong>
+                            </p>
                         )}
-                    </div>
-                )}
-
-                <form
-                    action="/v1/login"
-                    method="post"
-                    className="blex-login__form"
-                    onSubmit={handleSubmit}
-                    aria-busy={isSubmitting}
-                >
-                    <input type="hidden" name="csrfmiddlewaretoken" value={model.csrfToken} />
-                    <input type="hidden" name="next" value={model.next} />
-
-                    {isOAuthChallenge ? (
-                        <>
-                            <label className="blex-login__label" htmlFor="blex-login-oauth-code">
-                                {ui('Authentication code')}
-                            </label>
-                            <input
-                                ref={codeInput}
-                                id="blex-login-oauth-code"
-                                className="blex-login__input"
-                                name="code"
-                                type="text"
-                                value={code}
-                                onChange={handleCodeChange}
-                                autoComplete="one-time-code"
-                                inputMode="numeric"
-                                aria-describedby="blex-login-code-help"
-                                required
-                                disabled={isSubmitting}
-                            />
-                            <p className="blex-login__hint" id="blex-login-code-help">
-                                {ui(
-                                    'Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used.'
-                                )}
-                            </p>
-                        </>
-                    ) : showCode ? (
-                        <>
-                            <p className="blex-login__account">
-                                {ui('Account')} <strong>@{username}</strong>
-                            </p>
-                            <label className="blex-login__label" htmlFor="blex-login-code">
-                                {ui('Authentication code')}
-                            </label>
-                            <input
-                                ref={codeInput}
-                                id="blex-login-code"
-                                className="blex-login__input"
-                                name="code"
-                                type="text"
-                                value={code}
-                                onChange={handleCodeChange}
-                                autoComplete="one-time-code"
-                                inputMode="numeric"
-                                aria-describedby="blex-login-code-help"
-                                required
-                                disabled={isSubmitting}
-                            />
-                            <p className="blex-login__hint" id="blex-login-code-help">
-                                {ui(
-                                    'Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used.'
-                                )}
-                            </p>
+                        <label className={authField} htmlFor="blex-login-code">
+                            {ui('Authentication code')}
+                        </label>
+                        <input
+                            ref={codeInput}
+                            id="blex-login-code"
+                            className={authInput}
+                            name="code"
+                            type="text"
+                            value={code}
+                            onChange={handleCodeChange}
+                            autoComplete="one-time-code"
+                            inputMode="numeric"
+                            aria-describedby="blex-login-code-help"
+                            required
+                            disabled={isSubmitting}
+                        />
+                        <p className={authHint} id="blex-login-code-help">
+                            {codeHelp}
+                        </p>
+                        {!isOAuthChallenge && (
                             <button
-                                className="blex-login__text-button"
+                                className={`${authTextButton} mt-3 text-sm`}
                                 type="button"
                                 onClick={handleReturnToCredentials}
                                 disabled={isSubmitting}
                             >
                                 {ui('Edit account details')}
                             </button>
-                        </>
-                    ) : (
-                        <>
-                            <label className="blex-login__label" htmlFor="blex-login-username">
-                                {ui('Username')}
+                        )}
+                    </div>
+                ) : (
+                    <>
+                        <div>
+                            <label className={authField} htmlFor="blex-login-username">
+                                {ui('Username or email')}
                             </label>
                             <input
                                 ref={usernameInput}
                                 id="blex-login-username"
-                                className="blex-login__input"
+                                className={authInput}
                                 name="username"
                                 type="text"
                                 value={username}
-                                placeholder={ui('Enter your username')}
+                                placeholder={ui('Enter your username or email')}
                                 onChange={handleUsernameChange}
                                 autoComplete="username"
                                 autoCapitalize="none"
@@ -280,52 +258,61 @@ export function LoginForm({ model }: LoginFormProps) {
                                 required
                                 disabled={isSubmitting}
                             />
-
-                            <label className="blex-login__label" htmlFor="blex-login-password">
+                        </div>
+                        <div>
+                            <label className={authField} htmlFor="blex-login-password">
                                 {ui('Password')}
                             </label>
                             <input
                                 ref={passwordInput}
                                 id="blex-login-password"
-                                className="blex-login__input"
+                                className={authInput}
                                 name="password"
                                 type="password"
                                 value={password}
                                 placeholder={ui('Enter your password')}
                                 onChange={handlePasswordChange}
                                 autoComplete="current-password"
+                                aria-describedby="blex-login-password-help"
                                 required
                                 disabled={isSubmitting}
                             />
-                        </>
-                    )}
+                            <p className={authHint} id="blex-login-password-help">
+                                {ui('Forgot your password? Ask the site administrator for a reset link.')}
+                            </p>
+                        </div>
+                    </>
+                )}
 
-                    <button className="blex-login__submit" type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? ui('Checking…') : isOAuthChallenge || showCode ? ui('Verify') : ui('Log in')}
-                    </button>
-                    <p className="blex-login__status" role="status" aria-live="polite">
-                        {statusMessage}
-                    </p>
-                </form>
+                <button className={`${authSubmit} mt-2`} type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? ui('Checking…') : showCode ? ui('Verify') : ui('Sign in')}
+                </button>
+                <p className="sr-only" role="status" aria-live="polite">
+                    {statusMessage}
+                </p>
+            </form>
 
-                {isOAuthChallenge && (
-                    <a className="blex-login__restart" href="/login?restart=1">
+            {isOAuthChallenge && (
+                <p className="mt-6 text-center text-sm">
+                    <a className={authTextButton} href="/login?restart=1">
                         {ui('Sign in with a different account')}
                     </a>
-                )}
-                {!isOAuthChallenge && !showCode && (
-                    <p className="mt-2 pt-8 text-center text-sm font-medium text-content-secondary">
-                        {ui("Don't have an account?")}{' '}
-                        <a
-                            className="ml-1 font-bold text-content hover:underline"
-                            href={`/sign?${new URLSearchParams({ next: model.next })}`}
-                        >
+                </p>
+            )}
+            {!showCode && (
+                <AuthSwitch question={ui("Don't have an account?")}>
+                    {onSignup ? (
+                        <button className={authTextButton} type="button" onClick={onSignup}>
+                            {ui('Sign up')}
+                        </button>
+                    ) : (
+                        <a className={authTextButton} href={`/sign?${new URLSearchParams({ next: model.next })}`}>
                             {ui('Sign up')}
                         </a>
-                    </p>
-                )}
-            </AuthPanel>
-        </main>
+                    )}
+                </AuthSwitch>
+            )}
+        </Frame>
     );
 }
 
@@ -344,7 +331,7 @@ function isLoginApiResponse(value: unknown): value is LoginApiResponse {
 function toLoginError(result: LoginApiResponse, statusCode: number): LoginError {
     const code = result.errorCode;
     const knownMessages: Record<string, string> = {
-        'error:AT': ui('Check your username and password.'),
+        'error:AT': ui('Check your username or email and password.'),
         'error:RJ': ui('Could not verify the request. Check your authentication code.'),
         'error:VA': ui('Enter your authentication code.'),
         'error:NL': ui('Sign in to continue.')
