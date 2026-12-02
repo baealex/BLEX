@@ -48,7 +48,7 @@ HTTPS, 백업, 환경 설정은 [자체 호스팅 가이드](docs/SELF_HOSTING.m
 
 ## 개발
 
-Node.js 24 LTS(24.22.1 이상) 또는 26(26.12.1 이상)과 `package.json`에 지정된 pnpm을 사용합니다.
+Node.js 24 LTS(24.22.3 이상) 또는 26(26.13.1 이상)과 `package.json`에 지정된 pnpm을 사용합니다.
 
 ```sh
 pnpm install

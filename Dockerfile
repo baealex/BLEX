@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:24.22.1-alpine AS web-builder
+FROM --platform=$BUILDPLATFORM node:24.22.3-alpine AS web-builder
 ARG PNPM_VERSION=11.17.0
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
@@ -10,7 +10,7 @@ RUN npm i -g pnpm@${PNPM_VERSION} && pnpm i --frozen-lockfile --filter . --filte
 COPY packages/client ./packages/client
 RUN pnpm exec turbo run build --filter=@blex/client && find /app/packages/server/dist -name '*.map' -delete
 
-FROM node:24.22.1-alpine AS node-base
+FROM node:24.22.3-alpine AS node-base
 WORKDIR /app
 
 FROM node-base AS node-binary

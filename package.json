@@ -4,7 +4,7 @@
     "description": "BLOG EXPRESS ME",
     "packageManager": "pnpm@11.17.0",
     "engines": {
-        "node": "^24.22.1 || >=26.12.1"
+        "node": "^24.22.3 || >=26.13.1"
     },
     "scripts": {
         "dev": "pnpm --filter @blex/client run build && pnpm --filter @blex/server run dev",

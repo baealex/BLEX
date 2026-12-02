@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 2
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
       - name: Check release automation
         run: node --test .github/scripts/release.test.mjs
       - run: npm install --global pnpm@11.17.0

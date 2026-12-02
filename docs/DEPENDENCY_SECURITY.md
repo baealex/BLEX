@@ -14,6 +14,10 @@ Dependency manifests, the lockfile, and CI define the versions and checks in use
 
 Update manifests and the lockfile together. Use the same pnpm version in the root manifest, Docker build, and CI. Preserve workspace overrides and patches when installing with `--frozen-lockfile`.
 
+## Native binding tracing
+
+The `@mapbox/node-pre-gyp@2.0.3>tar` override removes `tar` from the build-time dependency chain through `@vercel/nft`. The tracer uses the native binding locator, which works without the archive handlers in the `node-pre-gyp` CLI. The CLI expects the stream API from tar 7, which changed in tar 8.
+
 ## Braces parser patch
 
 `patches/braces@3.0.3.patch` limits brace and parenthesis nesting to 100 groups before recursive compilation or expansion. pnpm applies it during installation. `packages/client/test/dependencySecurity.test.mjs` verifies it using the copy of braces installed as a dependency of Lingui.
