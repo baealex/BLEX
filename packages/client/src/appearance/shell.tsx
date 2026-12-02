@@ -122,7 +122,7 @@ function AccountLinks({ viewer, mobile, newPost }: { viewer: HeaderViewer; mobil
                     className={`flex w-full items-center gap-3 ${spacing} py-3 text-left text-sm text-danger transition-colors duration-150 hover:bg-danger-surface`}
                 >
                     <SiteIcon name="logout" className={`${iconWidth} text-xs`} />
-                    <span>{ui('Log out')}</span>
+                    <span>{ui('Sign out')}</span>
                 </button>
             </form>
         </>
@@ -195,7 +195,7 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                                     {...loginLink}
                                     className={`${authLink} bg-action text-content-inverted hover:bg-action-hover`}
                                 >
-                                    {ui('Log in')}
+                                    {ui('Sign in')}
                                 </a>
                             )
                         )}
@@ -261,7 +261,7 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                                 <div className="space-y-1 py-1">
                                     <a {...loginLink} className={`${mobileItem} font-medium text-content`}>
                                         <SiteIcon name="login-2" className="w-5 text-xs text-content-secondary" />
-                                        <span>{ui('Log in')}</span>
+                                        <span>{ui('Sign in')}</span>
                                     </a>
                                 </div>
                             )

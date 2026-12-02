@@ -2122,7 +2122,7 @@ msgid "public.All time"
 msgstr "전체"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:130
+#: src/features/auth/ui/signup-form.tsx:387
 msgid "public.Already have an account?"
 msgstr "이미 계정이 있으신가요?"
 
@@ -2199,7 +2199,7 @@ msgid "public.Back to post"
 msgstr "글로 돌아가기"
 
 #. js-lingui-explicit-id
-#: src/features/authors/about-rich-editor.tsx:35
+#: src/features/authors/about-editor.tsx:39
 #: src/features/authors/author-overview-page.tsx:29
 msgid "public.Bio"
 msgstr "소개"
@@ -2220,13 +2220,12 @@ msgid "public.Browser URL"
 msgstr "브라우저에서 여는 주소"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/reauthenticate-page.tsx:92
-#: src/features/authors/about-editor.tsx:150
+#: src/features/auth/ui/reauthenticate-page.tsx:91
+#: src/features/authors/about-editor.tsx:210
 #: src/features/engagement/ui/comments.tsx:271
 #: src/features/engagement/ui/comments.tsx:321
-#: src/features/engagement/ui/comments.tsx:984
-#: src/features/engagement/ui/login-prompt-dialog.tsx:114
-#: src/features/work-logs/delete-page.tsx:42
+#: src/features/engagement/ui/comments.tsx:982
+#: src/features/work-logs/delete-page.tsx:41
 msgid "public.Cancel"
 msgstr "취소"
 
@@ -2281,8 +2280,9 @@ msgid "public.Clear search"
 msgstr "검색어 지우기"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:259
-#: src/features/engagement/ui/telegram-hint.tsx:72
+#: src/appearance/shell.tsx:241
+#: src/features/auth/ui/auth-dialog.tsx:90
+#: src/features/engagement/ui/telegram-hint.tsx:68
 msgid "public.Close"
 msgstr "닫기"
 
@@ -2352,8 +2352,7 @@ msgid "public.Confirm new password"
 msgstr "새 비밀번호 확인"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/setup-page.tsx:91
-#: src/features/auth/ui/signup-page.tsx:93
+#: src/features/auth/ui/setup-page.tsx:87
 msgid "public.Confirm password"
 msgstr "비밀번호 확인"
 
@@ -2378,9 +2377,8 @@ msgid "public.Content"
 msgstr "본문"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:174
-#: src/features/auth/ui/reauthenticate-page.tsx:76
-#: src/features/engagement/ui/login-prompt-dialog.tsx:98
+#: src/features/auth/ui/reauthenticate-page.tsx:75
+#: src/features/auth/ui/social-buttons.tsx:55
 msgid "public.Continue with {value0}"
 msgstr "{value0}로 계속하기"
 
@@ -2501,7 +2499,7 @@ msgid "public.Could not update your like."
 msgstr "좋아요를 변경하는 중 문제가 발생했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/authors/about-rich-editor.tsx:5
+#: src/features/authors/about-editor.tsx:41
 msgid "public.Could not upload the file."
 msgstr "파일을 올리지 못했습니다."
 
@@ -2511,7 +2509,7 @@ msgid "public.Could not verify the request. Check your authentication code."
 msgstr "요청을 확인할 수 없습니다. 인증 코드를 다시 확인해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:126
+#: src/features/auth/ui/signup-form.tsx:384
 msgid "public.Create account"
 msgstr "가입하기"
 
@@ -2521,7 +2519,7 @@ msgid "public.Create administrator"
 msgstr "관리자 만들기"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:19
+#: src/features/auth/ui/signup-form.tsx:251
 msgid "public.Create an account on {value0}"
 msgstr "{value0}에서 새 계정을 만드세요"
 
@@ -2618,8 +2616,7 @@ msgid "public.Direct or unknown"
 msgstr "직접 방문 또는 알 수 없음"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/setup-page.tsx:60
-#: src/features/auth/ui/signup-page.tsx:58
+#: src/features/auth/ui/setup-page.tsx:56
 msgid "public.Display name"
 msgstr "표시 이름"
 
@@ -2676,8 +2673,8 @@ msgid "public.Edited"
 msgstr "수정됨"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/setup-page.tsx:70
-#: src/features/auth/ui/signup-page.tsx:69
+#: src/features/auth/ui/setup-page.tsx:66
+#: src/features/auth/ui/signup-form.tsx:296
 msgid "public.Email"
 msgstr "이메일"
 
@@ -2712,8 +2709,7 @@ msgid "public.Enter your authentication code."
 msgstr "인증 코드를 입력해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:297
-#: src/features/auth/ui/signup-page.tsx:86
+#: src/features/auth/ui/login-form.tsx:273
 msgid "public.Enter your password"
 msgstr "비밀번호를 입력해 주세요"
 
@@ -2836,8 +2832,7 @@ msgid "public.Introduction saved."
 msgstr "소개글을 저장했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:107
-#: src/features/auth/ui/signup-page.tsx:112
+#: src/features/auth/ui/signup-form.tsx:364
 msgid "public.Invite code"
 msgstr "초대 코드"
 
@@ -2965,23 +2960,10 @@ msgid "public.Loading the editor..."
 msgstr "편집기를 불러오는 중..."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:908
+#: src/features/auth/ui/auth-dialog.tsx:190
+#: src/features/engagement/ui/comments.tsx:905
 msgid "public.Loading…"
 msgstr "불러오는 중..."
-
-#. js-lingui-explicit-id
-#: src/appearance/shell.tsx:208
-#: src/appearance/shell.tsx:282
-#: src/features/auth/ui/login-form.tsx:155
-#: src/features/auth/ui/login-form.tsx:307
-#: src/features/auth/ui/signup-page.tsx:135
-msgid "public.Log in"
-msgstr "로그인"
-
-#. js-lingui-explicit-id
-#: src/appearance/shell.tsx:132
-msgid "public.Log out"
-msgstr "로그아웃"
 
 #. js-lingui-explicit-id
 #: src/features/authors/featured-posts.tsx:20
@@ -3282,8 +3264,7 @@ msgid "public.Open it on its own page"
 msgstr "별도 페이지에서 열기"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:179
-#: src/features/auth/ui/signup-page.tsx:33
+#: src/features/auth/ui/social-buttons.tsx:64
 msgid "public.or"
 msgstr "또는"
 
@@ -3308,9 +3289,9 @@ msgid "public.Page not found"
 msgstr "페이지를 찾을 수 없습니다"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:288
-#: src/features/auth/ui/setup-page.tsx:81
-#: src/features/auth/ui/signup-page.tsx:81
+#: src/features/auth/ui/login-form.tsx:264
+#: src/features/auth/ui/setup-page.tsx:77
+#: src/features/auth/ui/signup-form.tsx:318
 msgid "public.Password"
 msgstr "비밀번호"
 
@@ -3758,6 +3739,17 @@ msgid "public.Showing {value1} of {value0} frames, including older history."
 msgstr "오래된 기록을 포함해 {value0}개 중 {value1}개 장면을 표시합니다."
 
 #. js-lingui-explicit-id
+#: src/appearance/shell.tsx:198
+#: src/appearance/shell.tsx:264
+#: src/features/auth/ui/auth-dialog.tsx:180
+#: src/features/auth/ui/login-form.tsx:170
+#: src/features/auth/ui/login-form.tsx:288
+#: src/features/auth/ui/signup-form.tsx:390
+#: src/features/auth/ui/signup-form.tsx:394
+msgid "public.Sign in"
+msgstr "로그인"
+
+#. js-lingui-explicit-id
 #: src/routes/login.page.tsx:18
 msgid "public.Sign in - {value0}"
 msgstr "로그인 - {value0}"
@@ -3779,22 +3771,22 @@ msgid "public.Sign in to continue."
 msgstr "로그인이 필요합니다."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/login-prompt-dialog.tsx:16
+#: src/features/auth/ui/auth-dialog.tsx:24
 msgid "public.Sign in to leave a comment."
 msgstr "댓글을 남기려면 로그인해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/login-prompt-dialog.tsx:13
+#: src/features/auth/ui/auth-dialog.tsx:23
 msgid "public.Sign in to like this post."
 msgstr "좋아요를 누르려면 로그인해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/login-prompt-dialog.tsx:19
+#: src/features/auth/ui/auth-dialog.tsx:25
 msgid "public.Sign in to reply."
 msgstr "답글을 작성하려면 로그인해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/login-prompt-dialog.tsx:22
+#: src/features/auth/ui/auth-dialog.tsx:26
 msgid "public.Sign in to subscribe to this author's new posts."
 msgstr "이 작가의 새 글 알림을 받으려면 로그인해 주세요."
 
@@ -3804,15 +3796,20 @@ msgid "public.Sign in with a different account"
 msgstr "다른 계정으로 로그인"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:167
+#: src/features/auth/ui/social-buttons.tsx:42
 msgid "public.Sign in with a social account"
 msgstr "소셜 계정으로 로그인"
 
 #. js-lingui-explicit-id
-#: src/appearance/shell.tsx:214
-#: src/appearance/shell.tsx:286
-#: src/features/auth/ui/login-form.tsx:326
-#: src/features/auth/ui/signup-page.tsx:18
+#: src/appearance/shell.tsx:125
+msgid "public.Sign out"
+msgstr "로그아웃"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:180
+#: src/features/auth/ui/login-form.tsx:306
+#: src/features/auth/ui/login-form.tsx:310
+#: src/features/auth/ui/signup-form.tsx:246
 msgid "public.Sign up"
 msgstr "회원가입"
 
@@ -4143,9 +4140,8 @@ msgid "public.User to mention"
 msgstr "멘션할 사용자"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:269
-#: src/features/auth/ui/setup-page.tsx:50
-#: src/features/auth/ui/signup-page.tsx:47
+#: src/features/auth/ui/setup-page.tsx:46
+#: src/features/auth/ui/signup-form.tsx:266
 msgid "public.Username"
 msgstr "사용자 이름"
 

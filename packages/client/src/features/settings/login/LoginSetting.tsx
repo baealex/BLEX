@@ -233,7 +233,7 @@ const getProviderAvailabilityStatus = ({
         return {
             label: msg({
                 id: 'settings.login.social.status.visible',
-                message: 'Visible on login page'
+                message: 'Visible on the sign-in page'
             }),
             className: 'bg-success-surface text-success'
         };
@@ -400,7 +400,7 @@ const SocialAuthProviderPanel = ({ provider, savedProvider, isPending, onUpdate 
                     onCheckedChange={(checked) => onUpdate(provider.key, { isEnabled: checked })}
                     aria-label={i18n._({
                         id: 'settings.login.social.enable_provider',
-                        message: 'Enable {providerName} social login',
+                        message: 'Enable {providerName} social sign-in',
                         values: { providerName: provider.name }
                     })}
                 />
@@ -413,7 +413,7 @@ const SocialAuthProviderPanel = ({ provider, savedProvider, isPending, onUpdate 
                             {t({
                                 id: 'settings.login.social.credentials_required_help',
                                 message:
-                                    'Enter and save both the Client ID and Client Secret to show this provider on the login page.'
+                                    'Enter and save both the Client ID and Client Secret to show this provider on the sign-in page.'
                             })}
                         </p>
                     )}
@@ -462,7 +462,7 @@ const LoginSetting = () => {
             throw new Error(
                 t({
                     id: 'settings.login.load_error',
-                    message: 'Failed to load login settings.'
+                    message: 'Failed to load sign-in settings.'
                 })
             );
         }
@@ -490,7 +490,7 @@ const LoginSetting = () => {
                 response,
                 t({
                     id: 'settings.login.save_error',
-                    message: 'Failed to save login settings.'
+                    message: 'Failed to save sign-in settings.'
                 })
             );
         },
@@ -505,7 +505,7 @@ const LoginSetting = () => {
             toast.success(
                 t({
                     id: 'settings.login.save_success',
-                    message: 'Login settings saved.'
+                    message: 'Sign-in settings saved.'
                 })
             );
         },
@@ -515,7 +515,7 @@ const LoginSetting = () => {
                     error,
                     t({
                         id: 'settings.login.save_error',
-                        message: 'Failed to save login settings.'
+                        message: 'Failed to save sign-in settings.'
                     })
                 )
             );
@@ -594,17 +594,17 @@ const LoginSetting = () => {
         availableSocialProviders.length > 0
             ? i18n._({
                   id: 'settings.login.social.summary.visible',
-                  message: 'Available on the login page: {providers}.',
+                  message: 'Available on the sign-in page: {providers}.',
                   values: { providers: availableSocialProviders.map((provider) => provider.name).join(', ') }
               })
             : hasEnabledSocialProvider
               ? t({
                     id: 'settings.login.social.summary.credentials_required',
-                    message: 'Complete the app credentials for enabled providers to show them on the login page.'
+                    message: 'Complete the app credentials for enabled providers to show them on the sign-in page.'
                 })
               : t({
                     id: 'settings.login.social.summary.none',
-                    message: 'No social login providers are currently visible on the login page.'
+                    message: 'No social sign-in providers are currently visible on the sign-in page.'
                 });
 
     return (
@@ -612,7 +612,7 @@ const LoginSetting = () => {
             <SettingsHeader
                 title={t({
                     id: 'settings.login.title',
-                    message: 'Login settings'
+                    message: 'Sign-in settings'
                 })}
             />
 
@@ -675,7 +675,7 @@ const LoginSetting = () => {
             <Card
                 title={t({
                     id: 'settings.login.social.title',
-                    message: 'Social login'
+                    message: 'Social sign-in'
                 })}
                 subtitle={socialLoginSummary}
                 icon={<LogIn aria-hidden="true" className="h-4 w-4" />}
@@ -829,7 +829,7 @@ const LoginSetting = () => {
                           })
                         : t({
                               id: 'settings.login.save',
-                              message: 'Save login settings'
+                              message: 'Save sign-in settings'
                           })}
                 </Button>
             </div>

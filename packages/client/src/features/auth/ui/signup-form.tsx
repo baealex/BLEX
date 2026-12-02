@@ -387,11 +387,11 @@ export function SignupForm({
             <AuthSwitch question={ui('Already have an account?')}>
                 {onLogin ? (
                     <button className={authTextButton} type="button" onClick={onLogin}>
-                        {ui('Log in')}
+                        {ui('Sign in')}
                     </button>
                 ) : (
                     <a className={authTextButton} href={`/login${query}`}>
-                        {ui('Log in')}
+                        {ui('Sign in')}
                     </a>
                 )}
             </AuthSwitch>

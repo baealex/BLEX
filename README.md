@@ -61,7 +61,7 @@ See the [development guide](docs/DEV_CONVENTION.md) for setup, checks, and code 
 ## Documentation
 
 - [Self-hosting](docs/SELF_HOSTING.md)
-- [Social login](docs/SOCIAL_LOGIN.md)
+- [Social sign-in](docs/SOCIAL_LOGIN.md)
 - [Upgrade from BLEX 3.14 to 4](docs/UPGRADE_FROM_3.md)
 - [Contributing and development](docs/DEV_CONVENTION.md)
 

@@ -167,7 +167,7 @@ export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: L
         ? ui('Two-factor authentication')
         : showCode
           ? ui('Verify authentication code')
-          : ui('Log in');
+          : ui('Sign in');
     const description = showCode
         ? ui('Enter the authentication code or recovery code for @{value0}.', { value0: accountName })
         : ui('Welcome back');
@@ -285,7 +285,7 @@ export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: L
                 )}
 
                 <button className={`${authSubmit} mt-2`} type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? ui('Checking…') : showCode ? ui('Verify') : ui('Log in')}
+                    {isSubmitting ? ui('Checking…') : showCode ? ui('Verify') : ui('Sign in')}
                 </button>
                 <p className="sr-only" role="status" aria-live="polite">
                     {statusMessage}

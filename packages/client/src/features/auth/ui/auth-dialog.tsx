@@ -177,7 +177,7 @@ export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
                             />
                         )
                     ) : (
-                        <DialogFrame title={mode === 'signup' ? ui('Sign up') : ui('Log in')}>
+                        <DialogFrame title={mode === 'signup' ? ui('Sign up') : ui('Sign in')}>
                             {failed ? (
                                 <p className="text-sm text-content-secondary">
                                     {ui('The form could not be loaded here.')}{' '}

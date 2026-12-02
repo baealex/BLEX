@@ -24,7 +24,7 @@ docker compose up --build -d
 docker compose logs blex
 ```
 
-Follow the `/setup` URL in the logs to create the first administrator account. Use the admin settings to configure the site name and other site settings. See [Social Login Setup](SOCIAL_LOGIN.md) to connect Google or GitHub.
+Follow the `/setup` URL in the logs to create the first administrator account. Use the admin settings to configure the site name and other site settings. See [Social Sign-in Setup](SOCIAL_LOGIN.md) to connect Google or GitHub.
 
 ## HTTPS reverse proxy
 
