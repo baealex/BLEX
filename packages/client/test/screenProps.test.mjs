@@ -7,8 +7,6 @@ describe('screen bootstrap props', () => {
         for (const [name, props] of [
             ['SearchPage', {}],
             ['SearchPage', { username: 'writer' }],
-            ['Signup', {}],
-            ['Signup', { hcaptchaSiteKey: 'site-key', nextUrl: '/tags', inviteCode: 'welcome' }],
             ['PostEditor', { mode: 'new', username: 'writer', showFirstPublishGuide: true }],
             ['PostEditor', { mode: 'draft', username: 'writer', draftUrl: 'saved-draft' }],
             ['PostEditor', { mode: 'edit', username: 'writer', postUrl: 'existing-post' }],
@@ -31,12 +29,12 @@ describe('screen bootstrap props', () => {
     });
 
     test('rejects unknown screen names and non-object JSON', () => {
-        for (const name of ['MissingScreen', '__proto__', 'constructor', '<img src=x>']) {
+        for (const name of ['MissingScreen', 'Signup', '__proto__', 'constructor', '<img src=x>']) {
             assert.equal(parseScreen(name, {}), null);
         }
         for (const props of [null, [], 'settings', true, 0]) {
             assert.equal(parseScreen('SettingsApp', props), null);
-            assert.equal(parseScreen('Signup', props), null);
+            assert.equal(parseScreen('SearchPage', props), null);
         }
     });
 
@@ -52,9 +50,6 @@ describe('screen bootstrap props', () => {
             assert.equal(parseScreen('PostEditor', props), null);
         }
         assert.equal(parseScreen('SearchPage', { username: ['writer'] }), null);
-        for (const props of [{ hcaptchaSiteKey: true }, { nextUrl: ['/tags'] }, { inviteCode: 1 }]) {
-            assert.equal(parseScreen('Signup', props), null);
-        }
     });
 
     test('rejects truthy permission strings and malformed capability maps', () => {
@@ -96,9 +91,9 @@ describe('screen bootstrap props', () => {
     });
 
     test('does not let JSON props replace the selected screen or its mounted callback', () => {
-        assert.deepEqual(parseScreen('Signup', { __name: 'SettingsApp', __onMounted: 'override', isStaff: true }), {
-            name: 'Signup',
-            props: { hcaptchaSiteKey: undefined, nextUrl: undefined, inviteCode: undefined }
+        assert.deepEqual(parseScreen('SearchPage', { __name: 'SettingsApp', __onMounted: 'override', isStaff: true }), {
+            name: 'SearchPage',
+            props: { username: undefined }
         });
         assert.deepEqual(parseScreen('SearchPage', { username: 'writer', __name: 'PostEditor' }), {
             name: 'SearchPage',

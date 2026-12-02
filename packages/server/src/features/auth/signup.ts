@@ -57,6 +57,10 @@ function activeCaptcha(settings: SignupSettings | undefined, cipherKey: string) 
   return secret ? { secret, siteKey: settings.siteKey.trim() } : null;
 }
 
+export async function signupCaptchaSiteKey(db: PrismaClient, cipherKey: string): Promise<string> {
+  return activeCaptcha(await signupSettings(db), cipherKey)?.siteKey ?? '';
+}
+
 function legacyError(code: string, errorMessage: string) {
   return { status: 'ERROR', errorCode: `error:${code}`, errorMessage };
 }
@@ -107,7 +111,7 @@ async function createPasswordAccount(db: PrismaClient, request: FastifyRequest, 
     throw new InvalidSignup(systemMessage('Create the first administrator account before continuing.'), 'RJ');
   const input = formInput(request);
   const username = regularField(input, 'username');
-  const displayName = regularField(input, 'name');
+  const displayName = regularField(input, 'name').trim() ? regularField(input, 'name') : username;
   const email = regularField(input, 'email');
   const password = regularField(input, 'password');
   const inviteCode = regularField(input, 'inviteCode').trim();
@@ -181,7 +185,7 @@ function signupMarkup(
   next: string,
   invite: string,
   siteKey: string,
-  social: string[],
+  social: Array<{ key: 'google' | 'github'; name: string }>,
   brand: SiteBrand,
   error = '',
 ) {
@@ -224,7 +228,7 @@ export function registerSignup(app: FastifyInstance, db: PrismaClient, siteUrl: 
           next,
           typeof request.query.invite === 'string' ? request.query.invite : '',
           activeCaptcha(settings, config.cipherKey)?.siteKey ?? '',
-          providers.map((provider) => provider.name),
+          providers.map(({ key, name }) => ({ key, name })),
           brand,
         ),
       );
@@ -264,7 +268,7 @@ export function registerSignup(app: FastifyInstance, db: PrismaClient, siteUrl: 
             next,
             regularField(formInput(request), 'inviteCode'),
             activeCaptcha(settings, config.cipherKey)?.siteKey ?? '',
-            providers.map((provider) => provider.name),
+            providers.map(({ key, name }) => ({ key, name })),
             brand,
             error.message,
           ),

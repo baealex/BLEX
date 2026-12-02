@@ -6,9 +6,7 @@ import { applicationContentSecurityPolicy } from '../../platform/document.js';
 import { renderPage } from '../../platform/views.js';
 import { authCookieOptions, csrfCookie, requestCookies } from '../../platform/cookies.js';
 import { decryptSecret } from '../../features/auth/encrypted-secret.js';
-import { safeReturnPath } from '../../features/auth/oauth.js';
 import { createToken } from '../../features/auth/session.js';
-import { hasAdministrator } from '../../features/auth/setup.js';
 import { readPublicSiteBrand } from '../../features/discovery/http/pages.js';
 import { requestLocale } from '../../platform/request-locale.js';
 import { readUiFile } from '../../platform/ui-assets.js';
@@ -96,14 +94,6 @@ interface ScreenPage {
   footer?: boolean;
 }
 
-async function readCaptchaSiteKey(db: PrismaClient, cipherKey: string): Promise<string> {
-  const row = await db.loginSetting.findUnique({
-    where: { id: 1 },
-    select: { hcaptchaEnabled: true, hcaptchaSiteKey: true, hcaptchaSecretKey: true },
-  });
-  return row?.hcaptchaEnabled && decryptsToValue(row.hcaptchaSecretKey, cipherKey) ? row.hcaptchaSiteKey.trim() : '';
-}
-
 export function registerScreenHost(app: FastifyInstance, db: PrismaClient, options: ScreenHostOptions) {
   const sendDocument = async (
     request: FastifyRequest,
@@ -175,24 +165,6 @@ export function registerScreenHost(app: FastifyInstance, db: PrismaClient, optio
         title: (site) => pageTitle.replace('{site}', () => site),
       },
     );
-  };
-
-  const sendSignup = async (request: FastifyRequest, reply: FastifyReply, query: URLSearchParams) => {
-    if ((await options.currentUser(request)) || !(await hasAdministrator(db))) return undefined;
-    const next = safeReturnPath(query.get('next') ?? undefined, options.siteUrl);
-    const siteKey = await readCaptchaSiteKey(db, options.cipherKey);
-    return sendDocument(request, reply, null, {
-      component: 'Signup',
-      props: {
-        hcaptchaSiteKey: siteKey,
-        nextUrl: next === '/' ? '' : next,
-        inviteCode: (query.get('invite') ?? '').trim(),
-      },
-      title: (site) => systemMessage('Sign up - {value0}', { value0: site }),
-      robots: 'noindex',
-      contentClass: 'flex items-center justify-center my-16 px-4 md:px-6',
-      footer: true,
-    });
   };
 
   const sendSearch = async (request: FastifyRequest, reply: FastifyReply, query: URLSearchParams) => {
@@ -312,10 +284,6 @@ export function registerScreenHost(app: FastifyInstance, db: PrismaClient, optio
     const editorResponse = await sendEditor(request, reply, path, query);
     if (editorResponse) return editorResponse;
     if (path === '/search') return sendSearch(request, reply, new URLSearchParams(query));
-    if (path === '/sign') {
-      const signup = await sendSignup(request, reply, new URLSearchParams(query));
-      if (signup) return signup;
-    }
     const match = /^\/(settings|admin-settings)(?:\/(.*))?$/.exec(path);
     if (!match) return;
     const [, area, rest] = match;

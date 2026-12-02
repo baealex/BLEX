@@ -88,7 +88,7 @@
       "linter": { "rules": { "a11y": { "useSemanticElements": "off" } } }
     },
     {
-      "includes": ["packages/client/src/features/engagement/ui/login-prompt-dialog.tsx"],
+      "includes": ["packages/client/src/features/auth/ui/auth-dialog.tsx"],
       "linter": { "rules": { "a11y": { "useKeyWithClickEvents": "off" } } }
     },
     {

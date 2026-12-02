@@ -14,197 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:555
-msgid "auth.fields.confirm_password"
-msgstr "Confirm password"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:583
-msgid "auth.fields.confirm_password_placeholder"
-msgstr "Enter your password again"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:426
-msgid "auth.fields.display_name"
-msgstr "Display name"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:439
-msgid "auth.fields.display_name_placeholder"
-msgstr "Enter your display name"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:460
-msgid "auth.fields.email"
-msgstr "Email"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:473
-msgid "auth.fields.email_placeholder"
-msgstr "Enter your email address"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:494
-msgid "auth.fields.password"
-msgstr "Password"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:523
-msgid "auth.fields.password_new_placeholder"
-msgstr "Enter a secure password"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:364
-msgid "auth.fields.username"
-msgstr "Username"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:397
-#: src/features/auth/signup/Signup.tsx:416
-msgid "auth.fields.username_hint"
-msgstr "4–15 lowercase letters or numbers"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:648
-msgid "auth.login.title"
-msgstr "Log in"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:643
-msgid "auth.signup.already_have_account"
-msgstr "Already have an account?"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:334
-#: src/features/auth/signup/Signup.tsx:633
-msgid "auth.signup.as_author"
-msgstr "Sign up as an author"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:336
-#: src/features/auth/signup/Signup.tsx:635
-msgid "auth.signup.as_reader"
-msgstr "Sign up as a reader"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:341
-msgid "auth.signup.author_description"
-msgstr "Create your invited author account"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:261
-msgid "auth.signup.complete_security_check"
-msgstr "Complete the security check."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:303
-msgid "auth.signup.failed"
-msgstr "Could not create your account."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:543
-msgid "auth.signup.password_strength"
-msgstr "Password strength: {passwordStrengthLabel}"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:88
-msgid "auth.signup.password_strength.fair"
-msgstr "Fair"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:92
-msgid "auth.signup.password_strength.strong"
-msgstr "Strong"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:80
-msgid "auth.signup.password_strength.too_short"
-msgstr "Too short"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:84
-msgid "auth.signup.password_strength.weak"
-msgstr "Weak"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:343
-msgid "auth.signup.reader_description"
-msgstr "Discover stories from independent authors"
-
-#. js-lingui-explicit-id
-#: src/features/auth/social-login/SocialLogin.tsx:63
-msgid "auth.social.continue_with"
-msgstr "Continue with {providerName}"
-
-#. js-lingui-explicit-id
-#: src/features/auth/social-login/SocialLogin.tsx:72
-msgid "auth.social.first_sign_in"
-msgstr "Your first social sign-in creates a BLEX account."
-
-#. js-lingui-explicit-id
-#: src/features/auth/social-login/SocialLogin.tsx:77
-msgid "auth.social.password_divider"
-msgstr "Or use a username and password"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:239
-msgid "auth.validation.confirm_password_required"
-msgstr "Confirm your password."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:196
-msgid "auth.validation.display_name_required"
-msgstr "Display name is required."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:213
-msgid "auth.validation.email_invalid"
-msgstr "Enter a valid email address."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:205
-msgid "auth.validation.email_required"
-msgstr "Email is required."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:247
-#: src/features/auth/signup/Signup.tsx:513
-#: src/features/auth/signup/Signup.tsx:573
-msgid "auth.validation.password_mismatch"
-msgstr "Passwords do not match."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:222
-msgid "auth.validation.password_required"
-msgstr "Password is required."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:230
-msgid "auth.validation.password_too_short"
-msgstr "Password must be at least 8 characters."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:179
-#: src/features/auth/signup/Signup.tsx:380
-msgid "auth.validation.username_characters"
-msgstr "Use only lowercase letters and numbers."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:187
-msgid "auth.validation.username_length"
-msgstr "Username must be 4–15 lowercase letters or numbers."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:171
-msgid "auth.validation.username_required"
-msgstr "Username is required."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:387
-msgid "auth.validation.username_too_long"
-msgstr "Username cannot exceed 15 characters."
-
-#. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverEditor.tsx:158
 msgid "common.add"
 msgstr "Add"
@@ -353,11 +162,6 @@ msgid "common.enable"
 msgstr "Enable"
 
 #. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:311
-msgid "common.error.try_again"
-msgstr "Something went wrong. Please try again."
-
-#. js-lingui-explicit-id
 #: src/components/shared/ImageCropDialog.tsx:159
 msgid "common.image_crop.apply_failed"
 msgstr "Could not apply the image."
@@ -430,11 +234,6 @@ msgstr "Preview"
 #: src/features/editor/utils/firstPublishTour.ts:111
 msgid "common.previous"
 msgstr "Previous"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:629
-msgid "common.processing"
-msgstr "Processing..."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverEditor.tsx:312
@@ -2237,6 +2036,11 @@ msgid "public.{value0}'s reply"
 msgstr "{value0}'s reply"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:242
+msgid "public.4–15 lowercase letters or numbers"
+msgstr "4–15 lowercase letters or numbers"
+
+#. js-lingui-explicit-id
 #: src/routes/errors/forbidden.page.tsx:19
 msgid "public.403 - Access denied"
 msgstr "403 - Access denied"
@@ -2331,6 +2135,11 @@ msgstr "Annual activity"
 #: src/features/work-logs/detail-page.tsx:244
 msgid "public.Anyone with the link can view the selected entries."
 msgstr "Anyone with the link can view the selected entries."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:351
+msgid "public.At least 8 characters"
+msgstr "At least 8 characters"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:232
@@ -2437,9 +2246,9 @@ msgid "public.Check your search query."
 msgstr "Check your search query."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:350
-msgid "public.Check your username and password."
-msgstr "Check your username and password."
+#: src/features/auth/ui/login-form.tsx:334
+msgid "public.Check your username or email and password."
+msgstr "Check your username or email and password."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:63
@@ -2455,6 +2264,11 @@ msgstr "Checking your sign-in details."
 #: src/features/auth/ui/login-form.tsx:307
 msgid "public.Checking…"
 msgstr "Checking…"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:191
+msgid "public.Choose a password that meets every rule below the password field."
+msgstr "Choose a password that meets every rule below the password field."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:43
@@ -2513,6 +2327,11 @@ msgid "public.Comments"
 msgstr "Comments"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:196
+msgid "public.Complete the security check."
+msgstr "Complete the security check."
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:108
 msgid "public.Complete two-factor authentication to continue. Your account details are preserved."
 msgstr "Complete two-factor authentication to continue. Your account details are preserved."
@@ -2566,11 +2385,6 @@ msgid "public.Continue with {value0}"
 msgstr "Continue with {value0}"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:30
-msgid "public.Continue with your {provider} account"
-msgstr "Continue with your {provider} account"
-
-#. js-lingui-explicit-id
 #: src/features/posts/code-block-header.tsx:35
 msgid "public.Copied!"
 msgstr "Copied!"
@@ -2594,6 +2408,16 @@ msgstr "Could not confirm the result. Check whether your changes were saved befo
 #: src/appearance/site-client.ts:175
 msgid "public.Could not copy."
 msgstr "Could not copy."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:227
+msgid "public.Could not create your account. Check your network connection."
+msgstr "Could not create your account. Check your network connection."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:223
+msgid "public.Could not create your account. Try again."
+msgstr "Could not create your account. Try again."
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:833
@@ -2722,6 +2546,16 @@ msgid "public.Create your first administrator"
 msgstr "Create your first administrator"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:249
+msgid "public.Create your invited author account"
+msgstr "Create your invited author account"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:384
+msgid "public.Creating your account…"
+msgstr "Creating your account…"
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/reauthenticate-page.tsx:31
 msgid "public.Current password"
 msgstr "Current password"
@@ -2772,6 +2606,11 @@ msgstr "Deleted user"
 #: src/features/discovery/search-page.tsx:75
 msgid "public.Description"
 msgstr "Description"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:353
+msgid "public.Different from your username and email"
+msgstr "Different from your username and email"
 
 #. js-lingui-explicit-id
 #: src/features/posts/visit-stats.tsx:114
@@ -2873,31 +2712,15 @@ msgid "public.Enter your authentication code."
 msgstr "Enter your authentication code."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:63
-msgid "public.Enter your display name"
-msgstr "Enter your display name"
-
-#. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:75
-msgid "public.Enter your email address"
-msgstr "Enter your email address"
-
-#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:297
 #: src/features/auth/ui/signup-page.tsx:86
 msgid "public.Enter your password"
 msgstr "Enter your password"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:98
-msgid "public.Enter your password again"
-msgstr "Enter your password again"
-
-#. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:278
-#: src/features/auth/ui/signup-page.tsx:52
-msgid "public.Enter your username"
-msgstr "Enter your username"
+#: src/features/auth/ui/login-form.tsx:253
+msgid "public.Enter your username or email"
+msgstr "Enter your username or email"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:131
@@ -2946,6 +2769,11 @@ msgid "public.First published"
 msgstr "First published"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:281
+msgid "public.Forgot your password? Ask the site administrator for a reset link."
+msgstr "Forgot your password? Ask the site administrator for a reset link."
+
+#. js-lingui-explicit-id
 #: src/features/authors/author-series-detail-page.tsx:97
 msgid "public.From part 1"
 msgstr "From part 1"
@@ -2976,6 +2804,16 @@ msgstr "Go home"
 #: src/features/auth/ui/password-reset-page.tsx:48
 msgid "public.Go to sign in"
 msgstr "Go to sign in"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:359
+msgid "public.Have an invite code?"
+msgstr "Have an invite code?"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:339
+msgid "public.Hide password"
+msgstr "Hide password"
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/index.tsx:123
@@ -3172,6 +3010,11 @@ msgstr "Markdown reference URL"
 #: src/appearance/shell.tsx:256
 msgid "public.Menu"
 msgstr "Menu"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:70
+msgid "public.Met"
+msgstr "Met"
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:220
@@ -3394,6 +3237,16 @@ msgid "public.No writing history to display."
 msgstr "No writing history to display."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:70
+msgid "public.Not met"
+msgstr "Not met"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:352
+msgid "public.Not only numbers"
+msgstr "Not only numbers"
+
+#. js-lingui-explicit-id
 #: src/features/authors/author-overview-page.tsx:98
 msgid "public.Notices"
 msgstr "Notices"
@@ -3422,6 +3275,11 @@ msgstr "Only the author can view this post. Turn off private visibility in post 
 #: src/features/engagement/ui/comments.tsx:408
 msgid "public.Open comment options"
 msgstr "Open comment options"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:185
+msgid "public.Open it on its own page"
+msgstr "Open it on its own page"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:179
@@ -3880,6 +3738,11 @@ msgid "public.Show notice {value0}"
 msgstr "Show notice {value0}"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:339
+msgid "public.Show password"
+msgstr "Show password"
+
+#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:689
 msgid "public.Show table of contents"
 msgstr "Show table of contents"
@@ -3893,11 +3756,6 @@ msgstr "Show the full introduction"
 #: src/features/posts/timelapse-page.tsx:29
 msgid "public.Showing {value1} of {value0} frames, including older history."
 msgstr "Showing {value1} of {value0} frames, including older history."
-
-#. js-lingui-explicit-id
-#: src/features/engagement/ui/login-prompt-dialog.tsx:107
-msgid "public.Sign in"
-msgstr "Sign in"
 
 #. js-lingui-explicit-id
 #: src/routes/login.page.tsx:18
@@ -3914,11 +3772,6 @@ msgstr "Sign in and try again."
 #: src/features/engagement/ui/comments.tsx:960
 msgid "public.Sign in to comment"
 msgstr "Sign in to comment"
-
-#. js-lingui-explicit-id
-#: src/features/engagement/ui/login-prompt-dialog.tsx:85
-msgid "public.Sign in to continue"
-msgstr "Sign in to continue"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:353
@@ -3967,6 +3820,11 @@ msgstr "Sign up"
 #: src/routes/sign.page.tsx:19
 msgid "public.Sign up - {value0}"
 msgstr "Sign up - {value0}"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:246
+msgid "public.Sign up as an author"
+msgstr "Sign up as an author"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:359
@@ -4123,6 +3981,11 @@ msgid "public.The author is not accepting new comments or replies on this post."
 msgstr "The author is not accepting new comments or replies on this post."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:183
+msgid "public.The form could not be loaded here."
+msgstr "The form could not be loaded here."
+
+#. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:65
 msgid "public.The previous content was not retained."
 msgstr "The previous content was not retained."
@@ -4181,6 +4044,16 @@ msgstr "This post is scheduled."
 #: src/features/posts/post-page.tsx:563
 msgid "public.This preview shows the last saved content as a post. Only the author can view it, and it is excluded from public lists and search."
 msgstr "This preview shows the last saved content as a post. Only the author can view it, and it is excluded from public lists and search."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:239
+msgid "public.This username is available."
+msgstr "This username is available."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:237
+msgid "public.This username is taken."
+msgstr "This username is taken."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:74
@@ -4249,6 +4122,11 @@ msgid "public.Updated {value0}"
 msgstr "Updated {value0}"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:241
+msgid "public.Use 4–15 lowercase letters or numbers."
+msgstr "Use 4–15 lowercase letters or numbers."
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:225
 #: src/features/auth/ui/login-form.tsx:253
 msgid "public.Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used."
@@ -4270,6 +4148,11 @@ msgstr "User to mention"
 #: src/features/auth/ui/signup-page.tsx:47
 msgid "public.Username"
 msgstr "Username"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:244
+msgid "public.Username or email"
+msgstr "Username or email"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:307
@@ -4450,6 +4333,11 @@ msgid "public.You are commenting too quickly. Try again in a moment."
 msgstr "You are commenting too quickly. Try again in a moment."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:313
+msgid "public.You can also sign in with this email."
+msgstr "You can also sign in with this email."
+
+#. js-lingui-explicit-id
 #: src/features/discovery/forbidden-page.tsx:26
 msgid "public.You do not have permission to access this page."
 msgstr "You do not have permission to access this page."
@@ -4458,6 +4346,11 @@ msgstr "You do not have permission to access this page."
 #: src/features/work-logs/detail-page.tsx:166
 msgid "public.Your entries will appear here."
 msgstr "Your entries will appear here."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/social-buttons.tsx:60
+msgid "public.Your first social sign-in creates an account."
+msgstr "Your first social sign-in creates an account."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/password-reset-page.tsx:45

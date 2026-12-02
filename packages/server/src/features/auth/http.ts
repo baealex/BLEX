@@ -17,15 +17,16 @@ import {
   consumePendingOAuth,
   loginPath,
   oauthChallengeCookie,
+  publicOAuthProviders,
   readPendingOAuth,
   registerOAuthRoutes,
   safeReturnPath,
 } from './oauth.js';
-import { authenticatePassword } from './password-login.js';
+import { authenticatePassword, resolveLoginName } from './password-login.js';
 import { createSession, deleteSession, loginBody, readSession } from './session.js';
 import { registerAccountSecurity } from './security.js';
 import { registerSetup } from './setup.js';
-import { registerSignup } from './signup.js';
+import { registerSignup, signupCaptchaSiteKey } from './signup.js';
 import { isRecoveryCode, verifySecondFactor } from './two-factor.js';
 import { done as success, failure } from '../../platform/response.js';
 
@@ -93,6 +94,15 @@ export function registerAuthentication(app: FastifyInstance, db: PrismaClient, s
       return success(loginBody(user));
     });
 
+    routes.get('/v1/login/options', async (request, reply) => {
+      if (!csrfPattern.test(request.cookies[csrfCookie] ?? '')) refreshCsrf(reply, siteUrl);
+      const [providers, captchaSiteKey] = await Promise.all([
+        publicOAuthProviders(db, config.cipherKey),
+        signupCaptchaSiteKey(db, config.cipherKey),
+      ]);
+      return success({ providers: providers.map(({ key, name }) => ({ key, name })), captchaSiteKey });
+    });
+
     const onSend = (request: FastifyRequest, reply: FastifyReply, payload: unknown) =>
       sendFormLoginToPage(siteUrl, request, reply, payload);
     routes.post('/v1/login', { onSend }, async (request, reply) => {
@@ -135,9 +145,10 @@ export function registerAuthentication(app: FastifyInstance, db: PrismaClient, s
       if (typeof username !== 'string' || typeof password !== 'string' || typeof code !== 'string')
         return failure('AT');
 
-      const release = await reserveLoginAttempt(db, config.secretKey, request.ip, username);
+      const loginName = await resolveLoginName(db, username);
+      const release = await reserveLoginAttempt(db, config.secretKey, request.ip, loginName);
       if (!release) return failure('RJ', 'Too many failed attempts. Please try again later.');
-      const result = await authenticatePassword(db, username, password, code, config.cipherKey);
+      const result = await authenticatePassword(db, loginName, password, code, config.cipherKey);
       if (result.status === 'invalid-credentials') return failure('AT');
       if (result.status === 'invalid-second-factor')
         return failure('RJ', 'The two-factor authentication code is incorrect.');

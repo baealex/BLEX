@@ -1,4 +1,4 @@
-const loginPromptActions = ['like', 'comment', 'reply', 'subscribe'] as const;
+const loginPromptActions = ['login', 'like', 'comment', 'reply', 'subscribe'] as const;
 
 export type LoginPromptAction = (typeof loginPromptActions)[number];
 

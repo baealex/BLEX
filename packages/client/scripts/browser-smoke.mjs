@@ -703,9 +703,13 @@ const keepSignupDestination = async () => {
     const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     try {
         await visitor.goto(`${origin}/sign?next=/tags&invite=smoke-invite`, { waitUntil: 'networkidle' });
-        const screen = visitor.locator('[data-screen="Signup"]');
-        await expect(screen).toHaveAttribute('data-screen-status', 'mounted');
-        await expect(screen.locator('a[href^="/login"]')).toHaveAttribute('href', '/login?next=%2Ftags');
+        const content = visitor.locator('#blex-route-content');
+        const form = content.locator('form[action^="/sign"]');
+        await expect(form).toHaveAttribute('action', '/sign?next=%2Ftags');
+        await expect(form.locator('input[name=inviteCode]')).toHaveValue('smoke-invite');
+        await form.locator('input[name=username]').fill('NewReader');
+        await expect(form.locator('input[name=username]')).toHaveValue('newreader');
+        await expect(content.locator('a[href^="/login"]')).toHaveAttribute('href', '/login?next=%2Ftags');
         expect(await visitor.evaluate(() => 'configuration' in window || 'NEXT_URL' in window)).toBe(false);
     } finally {
         await visitor.close();
@@ -716,6 +720,9 @@ const returnFromHeaderSignIn = async () => {
     const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     try {
         const signIn = visitor.locator('[data-site-header] a[href^="/login"]').first();
+        await visitor.goto(`${origin}/login`, { waitUntil: 'networkidle' });
+        await expect(signIn).toHaveAttribute('href', '/login');
+        await expect(signIn).not.toHaveAttribute('data-blex-login-prompt');
         await visitor.goto(`${origin}/tags`, { waitUntil: 'networkidle' });
         await expect(signIn).toHaveAttribute('href', '/login?next=%2Ftags');
         await visitor.evaluate(() => {
@@ -729,15 +736,39 @@ const returnFromHeaderSignIn = async () => {
         await expect(visitor).toHaveURL(`${origin}${author}`);
         await expect(signIn).toHaveAttribute('href', `/login?next=${encodeURIComponent(author)}`);
         await signIn.click();
-        await expect(visitor).toHaveURL(`${origin}/login?next=${encodeURIComponent(author)}`);
-        await expect(signIn).toHaveAttribute('href', '/login');
+        const dialog = visitor.locator('#blex-login-prompt');
+        await expect(dialog.locator('#blex-login-username')).toBeFocused();
+        await expect(visitor).toHaveURL(`${origin}${author}`);
         expect(await visitor.evaluate(() => window.__smokeSameDocument)).toBe(true);
-        await visitor.locator('#blex-login-username').fill(account.username);
-        const password = visitor.locator('input[type=password]').first();
+        await dialog.locator('#blex-login-username').fill(account.email);
+        const password = dialog.locator('input[type=password]');
         await password.fill(account.password);
         await password.press('Enter');
-        await expect(visitor).toHaveURL(`${origin}${author}`);
         await expect(visitor.locator('[data-site-header] [data-account-menu]')).toHaveCount(1);
+        await expect(visitor).toHaveURL(`${origin}${author}`);
+    } finally {
+        await visitor.close();
+    }
+};
+
+const signUpFromHeaderDialog = async () => {
+    const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    try {
+        await visitor.goto(`${origin}/tags`, { waitUntil: 'networkidle' });
+        await visitor.locator('[data-site-header] a[data-blex-login-prompt="login"]').first().click();
+        const dialog = visitor.locator('#blex-login-prompt');
+        await dialog.getByRole('button', { name: /^(회원가입|Sign up)$/ }).click();
+        const username = dialog.locator('#blex-signup-username');
+        await expect(username).toBeFocused();
+        await username.fill(account.username);
+        await expect(username).toHaveAttribute('aria-invalid', 'true');
+        await username.fill('dialogreader');
+        await expect(username).toHaveAttribute('aria-invalid', 'false');
+        await dialog.locator('#blex-signup-email').fill('dialog-reader@example.com');
+        await dialog.locator('#blex-signup-password').fill('quiet-river-2847');
+        await dialog.locator('button[type=submit]').click();
+        await expect(visitor.locator('[data-site-header] [data-account-menu]')).toHaveCount(1);
+        await expect(visitor).toHaveURL(`${origin}/tags`);
     } finally {
         await visitor.close();
     }
@@ -823,20 +854,35 @@ const drawHcaptchaOnceReady = async () => {
             window.__smokeSameDocument = true;
         });
         const form = visitor.locator('#blex-route-content form[action^="/sign"]');
+        const alert = visitor.locator('#blex-route-content [role=alert]');
+        const serverError = await alert.textContent();
         await form.locator('input[name=username]').fill('captchasmoke');
-        await form.locator('input[name=name]').fill('Captcha Smoke');
         await form.locator('input[name=email]').fill('captcha-smoke@example.com');
         await form.locator('input[name=password]').fill('captcha-smoke-1');
-        await form.locator('input[name=passwordCheck]').fill('captcha-smoke-2');
         await form.locator('button[type=submit]').click();
-        await expect.poll(renders).toEqual(['explicit', 'explicit']);
+        await expect(alert).not.toHaveText(serverError ?? '');
+        expect(await renders()).toEqual(['explicit']);
         await expect(formWidgets).toHaveCount(1);
         expect(await visitor.evaluate(() => window.__smokeSameDocument)).toBe(true);
 
         await visitor.goto(`${origin}/sign`, { waitUntil: 'networkidle' });
-        await expect(visitor.locator('[data-screen="Signup"]')).toHaveAttribute('data-screen-status', 'mounted');
         await expect.poll(renders).toEqual(['explicit']);
-        await expect(visitor.locator('[data-screen="Signup"] iframe')).toHaveCount(1);
+        await expect(formWidgets).toHaveCount(1);
+
+        await visitor.goto(`${origin}/tags`, { waitUntil: 'networkidle' });
+        const signIn = visitor.locator('[data-site-header] a[data-blex-login-prompt="login"]').first();
+        for (const drawn of [['explicit'], ['explicit', 'explicit']]) {
+            await signIn.click();
+            await visitor
+                .locator('#blex-login-prompt')
+                .getByRole('button', { name: /^(회원가입|Sign up)$/ })
+                .click();
+            await expect.poll(renders).toEqual(drawn);
+            await expect(visitor.locator('#blex-login-prompt iframe')).toHaveCount(1);
+            await visitor.keyboard.press('Escape');
+            await expect(visitor.locator('#blex-login-prompt')).toHaveCount(0);
+            await expect(visitor.locator('iframe[data-hcaptcha-widget-id]')).toHaveCount(0);
+        }
     } finally {
         await visitor.close();
         await updateCaptcha({ hcaptchaEnabled: false });
@@ -1391,9 +1437,10 @@ try {
             'signing out clears account caches and drafts while keeping visitor caches and recent searches',
             clearAccountDataOnSignOut
         ],
-        ['the sign-up screen keeps where to go next and its invitation', keepSignupDestination],
-        ['signing in from the header returns to the page the visitor was reading', returnFromHeaderSignIn],
-        ['the sign-up form and screen draw one hCaptcha widget once its API has loaded', drawHcaptchaOnceReady],
+        ['the sign-up page keeps where to go next and its invitation', keepSignupDestination],
+        ['signing in by email from the header dialog keeps the visitor on their page', returnFromHeaderSignIn],
+        ['signing up from the header dialog keeps the visitor on their page', signUpFromHeaderDialog],
+        ['the sign-up page and dialog draw one hCaptcha widget once its API has loaded', drawHcaptchaOnceReady],
         ['back and forward return to each fragment the reader followed', returnToFragmentPositions],
         ['the code block copy button speaks the page language once its translations load', translateCodeCopyButton],
         ['pinned post selection supports arrow keys and resets after a search', selectPinnedPostWithKeyboard],

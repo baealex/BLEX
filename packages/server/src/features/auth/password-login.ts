@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
+import { accountEmailPattern, normalizeAccountEmail } from './account-validation.js';
 import { verifyPassword } from './password-hash.js';
 import { isRecoveryCode, verifySecondFactor } from './two-factor.js';
 
@@ -8,6 +9,17 @@ type PasswordLoginResult =
   | { status: 'invalid-second-factor' }
   | { status: 'recovery-key-spent' }
   | { status: 'authenticated'; userId: number; username: string; passwordHash: string; spentRecoveryKey?: string };
+
+export async function resolveLoginName(db: PrismaClient, identifier: string): Promise<string> {
+  const email = identifier.trim();
+  if (!accountEmailPattern.test(email)) return identifier;
+  const accounts = await db.user.findMany({
+    where: { email: normalizeAccountEmail(email), isActive: true },
+    select: { username: true },
+    take: 2,
+  });
+  return accounts.length === 1 ? accounts[0].username : identifier;
+}
 
 export async function authenticatePassword(
   db: PrismaClient,

@@ -1,6 +1,6 @@
 # Frontend Guide
 
-BLEX renders pages with React on the server and uses a shared TanStack Router application for browser navigation. The React screens, settings, admin settings, search, sign-up, and the post editor, come from the server screen host and render in the same application tree.
+BLEX renders pages with React on the server and uses a shared TanStack Router application for browser navigation. The React screens, settings, admin settings, search, and the post editor, come from the server screen host and render in the same application tree.
 
 ## Code layout
 
@@ -44,9 +44,9 @@ Persisted React Query cache keys include the viewer, language, and time zone. Cl
 
 ### Shared behavior
 
-- The sign-up form and screen use the hCaptcha loader in `features/auth/ui/hcaptcha.ts`. Render the widget once when its API is ready and leave its DOM intact during hydration.
+- The sign-up page and the sign-in dialog use the hCaptcha loader in `features/auth/ui/hcaptcha.ts`. The application renders the page's widget once its API is ready and leaves its DOM intact during hydration; the dialog renders its own widget and removes it when it closes.
 - The author introduction editor restores input and waits for Hangul composition to finish before hydration. Its form keeps the writer's text when editor code fails to load.
-- `application/prompts.tsx` hosts shared notices and login prompts. Keep the toaster in its own error boundary so an unavailable toaster does not interrupt navigation or erase input.
+- `application/prompts.tsx` hosts shared notices and the sign-in dialog in `features/auth/ui/auth-dialog.tsx`. Links with `data-blex-login-prompt` open it to sign in or sign up without leaving the page, and their `href` still leads to the sign-in or sign-up page. The page and the dialog share the forms in `features/auth/ui/`. Keep the toaster in its own error boundary so an unavailable toaster does not interrupt navigation or erase input.
 
 ## Pages and browser behavior
 
@@ -56,7 +56,7 @@ Persisted React Query cache keys include the viewer, language, and time zone. Cl
 - Moves within the application do not fire `beforeunload`. A screen that warns about unsaved edits also blocks the history the application shares with screens, `application/history.ts`, and returns its warning from `enableBeforeUnload` so the application leaves form posts to the browser while it applies. That history lives in the module rather than on `window`, where an element id in authored HTML could take its name.
 - Keep browser-only APIs out of server render paths. Load large editor and interaction modules when the relevant screen needs them.
 - Keep forms, focus, keyboard navigation, loading feedback, and error states usable. Check direct visits, internal navigation, and back/forward behavior.
-- The header's sign-in link returns to the page it is on. The server renders each page with its own path, checked as the sign-in page checks `next`, so the link follows moves inside the application. The sign-in, sign-up, first administrator, and password reset pages leave `next` out.
+- The header has one sign-in link. It opens the sign-in dialog, where visitors can also switch to sign-up, and returns to the page it is on. The server renders each page with its own path, checked as the sign-in page checks `next`, so the link follows moves inside the application. The sign-in, sign-up, first administrator, and password reset pages leave `next` out, so their header link goes to the sign-in page instead.
 - `appearance/site-client.ts` answers the site menus, the theme button, and the header search box's Esc and Cmd/Ctrl+K in the capture phase, before and after the page hydrates. The search box reports when it hydrates and keeps its panel closed if Esc closed it before then; Esc closes its panel through an event the box handles synchronously.
 
 ## Components, state, and requests

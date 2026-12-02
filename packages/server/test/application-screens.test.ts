@@ -201,6 +201,7 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
           '/v1/subscriptions',
           '/v1/comments/user',
           '/v1/social-providers',
+          '/v1/login/options',
           '/v1/search?q=Kept',
           '/v1/users/@writer/heatmap',
           '/v1/users/@writer/subscription',
@@ -538,7 +539,7 @@ test('sends anonymous visitors to sign in and hides screens a viewer cannot open
   }
 });
 
-test('mounts the 3.x search and signup screens', async () => {
+test('mounts the 3.x search screen and leaves sign-up to its page', async () => {
   const fixture = await screensApp();
   try {
     const search = await fixture.app.inject('/search?q=hello&username=writer');
@@ -558,12 +559,9 @@ test('mounts the 3.x search and signup screens', async () => {
     );
 
     const signup = await fixture.app.inject('/sign?invite=welcome&next=/tags');
-    assert.equal(screenProps(signup.body).name, 'Signup');
-    assert.deepEqual(screenProps(signup.body).props, {
-      hcaptchaSiteKey: '',
-      nextUrl: '/tags',
-      inviteCode: 'welcome',
-    });
+    assert.equal(signup.statusCode, 200);
+    assert.doesNotMatch(signup.body, /blex-screen-page-data/);
+    assert.match(signup.body, /"page":"sign"/);
     assert.doesNotMatch(signup.body, /js\.hcaptcha\.com\/1\/api\.js/);
 
     const signedIn = await fixture.app.inject({ url: '/sign?next=/tags', headers: signIn(fixture.db, 2) });

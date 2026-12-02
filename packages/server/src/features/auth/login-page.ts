@@ -3,7 +3,6 @@ import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import type { LoginModel } from '../../platform/views.js';
 import { readPublicSiteBrand } from '../discovery/http/pages.js';
-import { readUiAsset } from '../../platform/ui-assets.js';
 import { authCookieOptions, csrfCookie, sessionCookie } from '../../platform/cookies.js';
 import { csrfPattern } from '../../platform/csrf.js';
 import type { AuthConfig } from './http.js';
@@ -33,10 +32,9 @@ export async function registerLoginPage(app: FastifyInstance, db: PrismaClient, 
       reply.clearCookie(oauthChallengeCookie, cookieOptions);
     }
     const pending = request.query.restart === '1' ? null : await readPendingOAuth(db, challengeToken);
-    const [configured, brand, { css }] = await Promise.all([
+    const [configured, brand] = await Promise.all([
       publicOAuthProviders(db, config.cipherKey),
       readPublicSiteBrand(db),
-      readUiAsset('src/features/auth/ui/login-page.tsx'),
     ]);
     const model: LoginModel = {
       csrfToken,
@@ -45,7 +43,7 @@ export async function registerLoginPage(app: FastifyInstance, db: PrismaClient, 
       pendingOAuth: pending ? { username: pending.username } : null,
     };
 
-    const html = renderPage('login', { brand, loginAssets: { css }, model });
+    const html = renderPage('login', { brand, model });
     return reply.type('text/html; charset=utf-8').send(html);
   });
 }

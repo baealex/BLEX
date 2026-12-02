@@ -81,7 +81,6 @@ const budgets = [
             'zod'
         ]
     },
-    screenBudget('signup screen experience', 'src/features/auth/signup/index.ts', 14, 261, 73),
     screenBudget('search screen experience', 'src/features/search/index.tsx', 13, 256, 71),
     screenBudget('settings screen experience', 'src/features/settings/index.tsx', 10, 363, 104),
     screenBudget('post editor screen experience', 'src/features/editor/index.tsx', 62, 1381, 430),

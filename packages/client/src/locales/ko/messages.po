@@ -14,197 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:555
-msgid "auth.fields.confirm_password"
-msgstr "비밀번호 확인"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:583
-msgid "auth.fields.confirm_password_placeholder"
-msgstr "비밀번호를 다시 입력해 주세요"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:426
-msgid "auth.fields.display_name"
-msgstr "표시 이름"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:439
-msgid "auth.fields.display_name_placeholder"
-msgstr "표시 이름을 입력해 주세요"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:460
-msgid "auth.fields.email"
-msgstr "이메일"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:473
-msgid "auth.fields.email_placeholder"
-msgstr "이메일 주소를 입력해 주세요"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:494
-msgid "auth.fields.password"
-msgstr "비밀번호"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:523
-msgid "auth.fields.password_new_placeholder"
-msgstr "안전한 비밀번호를 입력해 주세요"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:364
-msgid "auth.fields.username"
-msgstr "사용자 이름"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:397
-#: src/features/auth/signup/Signup.tsx:416
-msgid "auth.fields.username_hint"
-msgstr "영문 소문자와 숫자 4~15자"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:648
-msgid "auth.login.title"
-msgstr "로그인"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:643
-msgid "auth.signup.already_have_account"
-msgstr "이미 계정이 있으신가요?"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:334
-#: src/features/auth/signup/Signup.tsx:633
-msgid "auth.signup.as_author"
-msgstr "작가로 가입하기"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:336
-#: src/features/auth/signup/Signup.tsx:635
-msgid "auth.signup.as_reader"
-msgstr "독자로 가입하기"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:341
-msgid "auth.signup.author_description"
-msgstr "초대받은 작가 계정을 만듭니다"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:261
-msgid "auth.signup.complete_security_check"
-msgstr "보안 확인을 완료해 주세요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:303
-msgid "auth.signup.failed"
-msgstr "회원가입에 실패했습니다."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:543
-msgid "auth.signup.password_strength"
-msgstr "비밀번호 강도: {passwordStrengthLabel}"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:88
-msgid "auth.signup.password_strength.fair"
-msgstr "보통"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:92
-msgid "auth.signup.password_strength.strong"
-msgstr "강함"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:80
-msgid "auth.signup.password_strength.too_short"
-msgstr "너무 짧음"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:84
-msgid "auth.signup.password_strength.weak"
-msgstr "약함"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:343
-msgid "auth.signup.reader_description"
-msgstr "작가들의 이야기를 읽어 보세요"
-
-#. js-lingui-explicit-id
-#: src/features/auth/social-login/SocialLogin.tsx:63
-msgid "auth.social.continue_with"
-msgstr "{providerName}로 계속하기"
-
-#. js-lingui-explicit-id
-#: src/features/auth/social-login/SocialLogin.tsx:72
-msgid "auth.social.first_sign_in"
-msgstr "소셜 계정으로 처음 로그인하면 BLEX 계정이 만들어져요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/social-login/SocialLogin.tsx:77
-msgid "auth.social.password_divider"
-msgstr "또는 사용자 이름과 비밀번호로 계속하기"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:239
-msgid "auth.validation.confirm_password_required"
-msgstr "비밀번호를 한 번 더 입력해 주세요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:196
-msgid "auth.validation.display_name_required"
-msgstr "표시 이름을 입력해 주세요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:213
-msgid "auth.validation.email_invalid"
-msgstr "올바른 이메일 주소를 입력해 주세요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:205
-msgid "auth.validation.email_required"
-msgstr "이메일을 입력해 주세요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:247
-#: src/features/auth/signup/Signup.tsx:513
-#: src/features/auth/signup/Signup.tsx:573
-msgid "auth.validation.password_mismatch"
-msgstr "비밀번호가 일치하지 않습니다."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:222
-msgid "auth.validation.password_required"
-msgstr "비밀번호를 입력해 주세요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:230
-msgid "auth.validation.password_too_short"
-msgstr "비밀번호는 8자 이상이어야 합니다."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:179
-#: src/features/auth/signup/Signup.tsx:380
-msgid "auth.validation.username_characters"
-msgstr "영문 소문자와 숫자만 사용할 수 있습니다."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:187
-msgid "auth.validation.username_length"
-msgstr "사용자 이름은 영문 소문자와 숫자로 4~15자여야 합니다."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:171
-msgid "auth.validation.username_required"
-msgstr "사용자 이름을 입력해 주세요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:387
-msgid "auth.validation.username_too_long"
-msgstr "15자를 초과할 수 없습니다."
-
-#. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverEditor.tsx:158
 msgid "common.add"
 msgstr "추가"
@@ -353,11 +162,6 @@ msgid "common.enable"
 msgstr "활성화"
 
 #. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:311
-msgid "common.error.try_again"
-msgstr "오류가 발생했습니다. 다시 시도해 주세요."
-
-#. js-lingui-explicit-id
 #: src/components/shared/ImageCropDialog.tsx:159
 msgid "common.image_crop.apply_failed"
 msgstr "이미지를 적용하지 못했습니다."
@@ -430,11 +234,6 @@ msgstr "미리보기"
 #: src/features/editor/utils/firstPublishTour.ts:111
 msgid "common.previous"
 msgstr "이전"
-
-#. js-lingui-explicit-id
-#: src/features/auth/signup/Signup.tsx:629
-msgid "common.processing"
-msgstr "처리 중..."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverEditor.tsx:312
@@ -2237,6 +2036,11 @@ msgid "public.{value0}'s reply"
 msgstr "{value0}님의 답글"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:242
+msgid "public.4–15 lowercase letters or numbers"
+msgstr "영어 소문자나 숫자 4~15자"
+
+#. js-lingui-explicit-id
 #: src/routes/errors/forbidden.page.tsx:19
 msgid "public.403 - Access denied"
 msgstr "403 - 접근 권한이 없습니다"
@@ -2331,6 +2135,11 @@ msgstr "연간 활동"
 #: src/features/work-logs/detail-page.tsx:244
 msgid "public.Anyone with the link can view the selected entries."
 msgstr "링크가 있는 사람은 누구나 선택한 기록을 볼 수 있어요."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:351
+msgid "public.At least 8 characters"
+msgstr "8자 이상"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:232
@@ -2437,9 +2246,9 @@ msgid "public.Check your search query."
 msgstr "검색어를 다시 확인해주세요."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:350
-msgid "public.Check your username and password."
-msgstr "사용자 이름 또는 비밀번호를 확인해 주세요."
+#: src/features/auth/ui/login-form.tsx:334
+msgid "public.Check your username or email and password."
+msgstr "사용자 이름 또는 이메일과 비밀번호를 확인해 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:63
@@ -2455,6 +2264,11 @@ msgstr "로그인 정보를 확인하고 있습니다."
 #: src/features/auth/ui/login-form.tsx:307
 msgid "public.Checking…"
 msgstr "확인 중…"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:191
+msgid "public.Choose a password that meets every rule below the password field."
+msgstr "비밀번호 칸 아래의 조건을 모두 맞춰 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:43
@@ -2513,6 +2327,11 @@ msgid "public.Comments"
 msgstr "댓글"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:196
+msgid "public.Complete the security check."
+msgstr "보안 확인을 완료해 주세요."
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:108
 msgid "public.Complete two-factor authentication to continue. Your account details are preserved."
 msgstr "2단계 인증을 완료해 주세요. 계정 정보는 유지됩니다."
@@ -2566,11 +2385,6 @@ msgid "public.Continue with {value0}"
 msgstr "{value0}로 계속하기"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:30
-msgid "public.Continue with your {provider} account"
-msgstr "{provider} 계정으로 계속"
-
-#. js-lingui-explicit-id
 #: src/features/posts/code-block-header.tsx:35
 msgid "public.Copied!"
 msgstr "복사 완료!"
@@ -2594,6 +2408,16 @@ msgstr "요청 결과를 확인하지 못했습니다. 저장 상태를 확인�
 #: src/appearance/site-client.ts:175
 msgid "public.Could not copy."
 msgstr "복사에 실패했습니다."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:227
+msgid "public.Could not create your account. Check your network connection."
+msgstr "계정을 만들지 못했어요. 네트워크 연결을 확인해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:223
+msgid "public.Could not create your account. Try again."
+msgstr "계정을 만들지 못했어요. 다시 시도해 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:833
@@ -2722,6 +2546,16 @@ msgid "public.Create your first administrator"
 msgstr "첫 관리자 만들기"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:249
+msgid "public.Create your invited author account"
+msgstr "초대받은 작가 계정을 만드세요"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:384
+msgid "public.Creating your account…"
+msgstr "계정을 만드는 중…"
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/reauthenticate-page.tsx:31
 msgid "public.Current password"
 msgstr "현재 비밀번호"
@@ -2772,6 +2606,11 @@ msgstr "삭제된 사용자"
 #: src/features/discovery/search-page.tsx:75
 msgid "public.Description"
 msgstr "설명"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:353
+msgid "public.Different from your username and email"
+msgstr "사용자 이름, 이메일과 다르게"
 
 #. js-lingui-explicit-id
 #: src/features/posts/visit-stats.tsx:114
@@ -2873,31 +2712,15 @@ msgid "public.Enter your authentication code."
 msgstr "인증 코드를 입력해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:63
-msgid "public.Enter your display name"
-msgstr "표시 이름을 입력해 주세요"
-
-#. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:75
-msgid "public.Enter your email address"
-msgstr "이메일 주소를 입력해 주세요"
-
-#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:297
 #: src/features/auth/ui/signup-page.tsx:86
 msgid "public.Enter your password"
 msgstr "비밀번호를 입력해 주세요"
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/signup-page.tsx:98
-msgid "public.Enter your password again"
-msgstr "비밀번호를 다시 입력해 주세요"
-
-#. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:278
-#: src/features/auth/ui/signup-page.tsx:52
-msgid "public.Enter your username"
-msgstr "사용자 이름을 입력해 주세요"
+#: src/features/auth/ui/login-form.tsx:253
+msgid "public.Enter your username or email"
+msgstr "사용자 이름 또는 이메일을 입력해 주세요"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:131
@@ -2946,6 +2769,11 @@ msgid "public.First published"
 msgstr "최초 발행"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:281
+msgid "public.Forgot your password? Ask the site administrator for a reset link."
+msgstr "비밀번호를 잊으셨나요? 사이트 관리자에게 재설정 링크를 요청해 주세요."
+
+#. js-lingui-explicit-id
 #: src/features/authors/author-series-detail-page.tsx:97
 msgid "public.From part 1"
 msgstr "1편부터"
@@ -2976,6 +2804,16 @@ msgstr "홈으로 이동"
 #: src/features/auth/ui/password-reset-page.tsx:48
 msgid "public.Go to sign in"
 msgstr "로그인으로 이동"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:359
+msgid "public.Have an invite code?"
+msgstr "초대 코드가 있나요?"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:339
+msgid "public.Hide password"
+msgstr "비밀번호 숨기기"
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/index.tsx:123
@@ -3172,6 +3010,11 @@ msgstr "*.md 참조 주소"
 #: src/appearance/shell.tsx:256
 msgid "public.Menu"
 msgstr "메뉴"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:70
+msgid "public.Met"
+msgstr "충족"
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:220
@@ -3394,6 +3237,16 @@ msgid "public.No writing history to display."
 msgstr "표시할 작성 기록이 없습니다."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:70
+msgid "public.Not met"
+msgstr "미충족"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:352
+msgid "public.Not only numbers"
+msgstr "숫자만으로 만들지 않기"
+
+#. js-lingui-explicit-id
 #: src/features/authors/author-overview-page.tsx:98
 msgid "public.Notices"
 msgstr "공지"
@@ -3422,6 +3275,11 @@ msgstr "이 포스트는 작성자만 볼 수 있습니다. 공개하려면 포�
 #: src/features/engagement/ui/comments.tsx:408
 msgid "public.Open comment options"
 msgstr "댓글 옵션 열기"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:185
+msgid "public.Open it on its own page"
+msgstr "별도 페이지에서 열기"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:179
@@ -3880,6 +3738,11 @@ msgid "public.Show notice {value0}"
 msgstr "{value0}번째 공지 보기"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:339
+msgid "public.Show password"
+msgstr "비밀번호 보기"
+
+#. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:689
 msgid "public.Show table of contents"
 msgstr "목차 보기"
@@ -3893,11 +3756,6 @@ msgstr "소개 펼치기"
 #: src/features/posts/timelapse-page.tsx:29
 msgid "public.Showing {value1} of {value0} frames, including older history."
 msgstr "오래된 기록을 포함해 {value0}개 중 {value1}개 장면을 표시합니다."
-
-#. js-lingui-explicit-id
-#: src/features/engagement/ui/login-prompt-dialog.tsx:107
-msgid "public.Sign in"
-msgstr "로그인하기"
 
 #. js-lingui-explicit-id
 #: src/routes/login.page.tsx:18
@@ -3914,11 +3772,6 @@ msgstr "로그인 후 다시 시도해주세요."
 #: src/features/engagement/ui/comments.tsx:960
 msgid "public.Sign in to comment"
 msgstr "로그인하고 댓글 작성"
-
-#. js-lingui-explicit-id
-#: src/features/engagement/ui/login-prompt-dialog.tsx:85
-msgid "public.Sign in to continue"
-msgstr "로그인이 필요해요"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:353
@@ -3967,6 +3820,11 @@ msgstr "회원가입"
 #: src/routes/sign.page.tsx:19
 msgid "public.Sign up - {value0}"
 msgstr "회원가입 - {value0}"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:246
+msgid "public.Sign up as an author"
+msgstr "작가로 가입하기"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:359
@@ -4123,6 +3981,11 @@ msgid "public.The author is not accepting new comments or replies on this post."
 msgstr "작성자가 이 글의 새 댓글과 답글을 받지 않습니다."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:183
+msgid "public.The form could not be loaded here."
+msgstr "여기서 입력 화면을 불러오지 못했어요."
+
+#. js-lingui-explicit-id
 #: src/features/posts/revisions-page.tsx:65
 msgid "public.The previous content was not retained."
 msgstr "이전 본문은 보관되지 않았습니다."
@@ -4181,6 +4044,16 @@ msgstr "예약 발행 포스트입니다."
 #: src/features/posts/post-page.tsx:563
 msgid "public.This preview shows the last saved content as a post. Only the author can view it, and it is excluded from public lists and search."
 msgstr "마지막으로 저장된 내용을 실제 포스트 화면으로 표시합니다. 이 페이지는 작성자에게만 보이며 공개 목록과 검색에 노출되지 않습니다."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:239
+msgid "public.This username is available."
+msgstr "사용할 수 있는 사용자 이름이에요."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:237
+msgid "public.This username is taken."
+msgstr "이미 사용 중인 사용자 이름이에요."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/search-page.tsx:74
@@ -4249,6 +4122,11 @@ msgid "public.Updated {value0}"
 msgstr "{value0} 수정됨"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:241
+msgid "public.Use 4–15 lowercase letters or numbers."
+msgstr "영어 소문자나 숫자로 4~15자를 입력해 주세요."
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:225
 #: src/features/auth/ui/login-form.tsx:253
 msgid "public.Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used."
@@ -4270,6 +4148,11 @@ msgstr "멘션할 사용자"
 #: src/features/auth/ui/signup-page.tsx:47
 msgid "public.Username"
 msgstr "사용자 이름"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:244
+msgid "public.Username or email"
+msgstr "사용자 이름 또는 이메일"
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:307
@@ -4450,6 +4333,11 @@ msgid "public.You are commenting too quickly. Try again in a moment."
 msgstr "댓글을 너무 빠르게 작성하고 있어요. 잠시 후 다시 시도해 주세요."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:313
+msgid "public.You can also sign in with this email."
+msgstr "이 이메일로도 로그인할 수 있어요."
+
+#. js-lingui-explicit-id
 #: src/features/discovery/forbidden-page.tsx:26
 msgid "public.You do not have permission to access this page."
 msgstr "이 페이지에 접근할 권한이 없습니다."
@@ -4458,6 +4346,11 @@ msgstr "이 페이지에 접근할 권한이 없습니다."
 #: src/features/work-logs/detail-page.tsx:166
 msgid "public.Your entries will appear here."
 msgstr "기록을 남기면 여기에 표시돼요."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/social-buttons.tsx:60
+msgid "public.Your first social sign-in creates an account."
+msgstr "소셜 계정으로 처음 로그인하면 계정이 만들어져요."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/password-reset-page.tsx:45

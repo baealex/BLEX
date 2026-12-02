@@ -71,7 +71,7 @@ test('the sign-in page hydrates from its model fields alone', async () => {
       assert.ok(body.includes(`<input type="hidden" name="next" value="${next}"/>`), url);
       assert.doesNotMatch(body, /id="blex-login"|data-model=|data-blex-page-module/, url);
       assert.match(body, /<\/div><\/div><script type="application\/json" id="blex-login-page-data">/, url);
-      assert.match(body, /<link rel="stylesheet" href="\/assets\/ui\/assets\/login-page-[^"]+\.css"\/>/, url);
+      assert.match(body, /id="blex-login-username"/, url);
     }
   } finally {
     await close();
