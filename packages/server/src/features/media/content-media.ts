@@ -134,22 +134,25 @@ function gifScaleFilter(input: Buffer): string {
   return `scale=${evenSize(width)}:${evenSize(height)}`;
 }
 
-async function prepFiles(input: Buffer, extension: string, working: string) {
+async function prepFiles(input: Buffer, extension: string, working: string, asCover: boolean) {
   const video = extension === 'mp4' || extension === 'webm';
   const animated = extension === 'gif';
-  const parser = sharp(input, { failOn: 'error', limitInputPixels: 30_000_000 });
+  const gifCover = animated && asCover;
+  const parser = sharp(input, { animated: gifCover, failOn: 'error', limitInputPixels: 30_000_000 });
   if (!video) {
     const { format } = await parser.metadata();
     if (format !== (extension === 'jpg' ? 'jpeg' : extension === 'jpeg' ? 'jpeg' : extension)) throw failed();
   }
-  if (!video && !animated) {
+  if (!video && (!animated || gifCover)) {
     const outputFormat = extension === 'png' && input.length > 2 * 1024 * 1024 ? 'jpg' : extension;
     const output = resolve(working, `asset.${outputFormat}`);
     const base = parser.rotate().resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true });
-    const bound = await (outputFormat === 'png'
-      ? base.png()
-      : base.flatten({ background: '#ffffff' }).jpeg({ quality: 82 })
-    ).toBuffer();
+    const encoded = gifCover
+      ? base.gif({ keepDuplicateFrames: true })
+      : outputFormat === 'png'
+        ? base.png()
+        : base.flatten({ background: '#ffffff' }).jpeg({ quality: 82 });
+    const bound = await encoded.toBuffer();
     await writeFile(output, bound);
     await sharp(bound, { limitInputPixels: 4_000_000 })
       .resize({ width: 480, withoutEnlargement: true })
@@ -208,13 +211,13 @@ async function prepFiles(input: Buffer, extension: string, working: string) {
   return { output, extension: animated ? 'mp4' : extension };
 }
 
-export function saveContentFile(
+export function saveCoverFile(
   db: PrismaClient,
   mediaRoot: string | undefined,
   userId: number,
   file: { buffer: Buffer; filename: string },
 ) {
-  return storeContent(db, mediaRoot, userId, file);
+  return storeContent(db, mediaRoot, userId, file, true);
 }
 
 export async function saveContentUpload(
@@ -232,6 +235,7 @@ async function storeContent(
   mediaRoot: string | undefined,
   userId: number,
   file: { buffer: Buffer; filename: string },
+  asCover = false,
 ) {
   if (!mediaRoot) throw failed();
   if (uploading >= 2)
@@ -239,19 +243,26 @@ async function storeContent(
   uploading += 1;
   try {
     const root = await realpath(mediaRoot);
-    const key = createHash('sha256').update(file.buffer).digest('base64');
+    const hash = createHash('sha256').update(file.buffer).digest('base64');
+    const key = asCover ? `cover:${userId}:${hash}` : hash;
     const cached = await db.uploadedImage.findUnique({ where: { key }, select: { path: true } });
     if (cached && (await reuseStoredFile(root, cached.path))) return contentUploadUrl(cached.path);
     const extension = extname(file.filename).slice(1).toLowerCase();
     if (!supported.has(extension))
       throw new ContentUploadError('image.invalid_extension', 'This file extension is not allowed.', 400);
+    if (asCover && /^(?:jpe?g|png)$/.test(extension)) {
+      const owned = await db.uploadedImage.findUnique({ where: { key: hash, userId }, select: { path: true } });
+      if (owned && /\.(?:jpe?g|png)$/i.test(owned.path) && (await reuseStoredFile(root, owned.path))) {
+        return contentUploadUrl(owned.path);
+      }
+    }
     const now = new Date();
     const parts = ['images', 'content', String(now.getFullYear()), String(now.getMonth() + 1), String(now.getDate())];
     const directory = await makeUploadDirectory(root, parts);
     const working = await mkdtemp(resolve(directory, '.upload-'));
     const committed: string[] = [];
     try {
-      const prepared = await prepFiles(file.buffer, extension, working);
+      const prepared = await prepFiles(file.buffer, extension, working, asCover);
       const name = `${now.getFullYear()}${now.getMonth() + 1}${now.getDate()}${now.getHours()}_${randomBytes(15).toString('hex')}.${prepared.extension}`;
       const final = resolve(directory, name);
       const path = [...parts, name].join('/');

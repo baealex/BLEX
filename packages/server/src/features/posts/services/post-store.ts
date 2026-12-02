@@ -357,6 +357,7 @@ export async function updatePost(
     allowEmptyBody: boolean;
     publishDraft?: boolean;
     updateDraft?: boolean;
+    preserveDraftSchedule?: boolean;
     expectedUpdatedDate?: Date;
     preserveTags?: boolean;
     preserveExistingHtml?: boolean;
@@ -375,7 +376,7 @@ export async function updatePost(
         : null;
   if (!options.allowEmptyBody && !html) throw new PostValidationError('VA', 'Enter some content.');
   if (html !== null && !options.allowEmptyBody && !html) throw new PostValidationError('VA', 'Enter some content.');
-  const schedule = input.reservedDate ? scheduledDate(input.reservedDate) : { value: null, error: null };
+  const schedule = scheduledDate(options.preserveDraftSchedule ? '' : input.reservedDate);
   if (schedule.error) throw new PostValidationError('VA', schedule.error);
   const title = input.title || (options.allowEmptyBody ? 'Untitled' : post.title);
   const description = input.description;
@@ -440,7 +441,7 @@ export async function updatePost(
     if (changed === 0) {
       throw new PostValidationError('CF', 'The post changed after it was read. Reload it before saving.');
     }
-    if (options.updateDraft || options.publishDraft) {
+    if ((options.updateDraft && !options.preserveDraftSchedule) || options.publishDraft) {
       const draftScheduledAt = options.updateDraft ? draftScheduleValue(input.reservedDate) : null;
       await tx.post.update({ where: { id: post.id }, data: { draftScheduledAt }, select: { id: true } });
     }

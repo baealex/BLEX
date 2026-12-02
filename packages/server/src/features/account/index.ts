@@ -11,6 +11,7 @@ import {
   readAccount,
   readAuthorAbout,
   readProfile,
+  authorAboutBodyLimit,
   authorAboutInput,
   saveAuthorAbout,
   updateDisplayName,
@@ -70,26 +71,30 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
     registerProfileImageUpload('avatar');
     registerProfileImageUpload('cover');
 
-    routes.post<{ Params: { username: string }; Body: unknown }>('/@:username/about/edit', async (request, reply) => {
-      const user = await authenticatedDatabaseUser(db, request, options);
-      if (!user) {
-        loginRedirect(request, reply);
-        return reply;
-      }
-      if (!options.validateCsrf(request)) return reply.code(403).send(systemMessage('Check your request.'));
-      const author = await readAuthorAbout(db, request.params.username);
-      if (!author) return reply.code(404).send(systemMessage('Author not found.'));
-      if (author.id !== user.id) return reply.code(403).send(systemMessage('Access denied.'));
-      const saved = await saveAuthorAbout(db, user.id, authorAboutInput(bodyRecord(request.body)));
-      if (!saved)
-        return reply.code(400).send({ status: 'error', message: systemMessage('Could not save your introduction.') });
-      return reply.send({
-        status: 'success',
-        message: systemMessage('Introduction saved.'),
-        aboutMarkdown: saved.markdown,
-        aboutHtml: saved.html,
-      });
-    });
+    routes.post<{ Params: { username: string }; Body: unknown }>(
+      '/@:username/about/edit',
+      { bodyLimit: authorAboutBodyLimit },
+      async (request, reply) => {
+        const user = await authenticatedDatabaseUser(db, request, options);
+        if (!user) {
+          loginRedirect(request, reply);
+          return reply;
+        }
+        if (!options.validateCsrf(request)) return reply.code(403).send(systemMessage('Check your request.'));
+        const author = await readAuthorAbout(db, request.params.username);
+        if (!author) return reply.code(404).send(systemMessage('Author not found.'));
+        if (author.id !== user.id) return reply.code(403).send(systemMessage('Access denied.'));
+        const saved = await saveAuthorAbout(db, user.id, authorAboutInput(bodyRecord(request.body)));
+        if (!saved)
+          return reply.code(400).send({ status: 'error', message: systemMessage('Could not save your introduction.') });
+        return reply.send({
+          status: 'success',
+          message: systemMessage('Introduction saved.'),
+          aboutMarkdown: saved.markdown,
+          aboutHtml: saved.html,
+        });
+      },
+    );
 
     routes.put<{ Params: { username: string }; Body: unknown }>('/v1/users/@:username', async (request, reply) => {
       const user = await authenticatedDatabaseUser(db, request, options);

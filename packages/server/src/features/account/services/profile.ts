@@ -8,6 +8,7 @@ import { accountDate, regionalPreferences } from './regional.js';
 import type { Body, UpdateResult } from '../shared.js';
 
 const MAX_ABOUT_BYTES = 256 * 1024;
+export const authorAboutBodyLimit = MAX_ABOUT_BYTES * 3 + 1024;
 
 export async function readAccount(db: PrismaClient, userId: number): Promise<AccountSettingsView | null> {
   const account = await db.user.findUnique({

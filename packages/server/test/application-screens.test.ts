@@ -103,7 +103,10 @@ function screenProps(body: string) {
   return screenPageData(body).screen;
 }
 
-function multipart(fields: Record<string, string>, file?: { name: string; filename: string; content: Buffer }) {
+function multipart(
+  fields: Record<string, string>,
+  file?: { name: string; filename: string; content: Buffer; contentType?: string },
+) {
   const boundary = 'blexboundary';
   const parts: Uint8Array[] = Object.entries(fields).map(([name, value]) =>
     Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`),
@@ -111,7 +114,7 @@ function multipart(fields: Record<string, string>, file?: { name: string; filena
   if (file)
     parts.push(
       Buffer.from(
-        `--${boundary}\r\nContent-Disposition: form-data; name="${file.name}"; filename="${file.filename}"\r\nContent-Type: image/png\r\n\r\n`,
+        `--${boundary}\r\nContent-Disposition: form-data; name="${file.name}"; filename="${file.filename}"\r\nContent-Type: ${file.contentType ?? 'image/png'}\r\n\r\n`,
       ),
       file.content,
       Buffer.from('\r\n'),
@@ -717,6 +720,129 @@ const postRow = (db: Awaited<ReturnType<typeof screensApp>>['db'], url: string) 
   FROM "Post" p JOIN "PostContent" c ON c.postId = p.id WHERE p.slug = ?
 `)
     .get(url) as Record<string, string | number | null> | undefined;
+
+test('saves and serves an animated GIF post cover', async () => {
+  const fixture = await screensApp();
+  try {
+    const headers = signIn(fixture.db, 1);
+    const pixels = Buffer.concat([Buffer.alloc(4 * 4 * 3, 255), Buffer.alloc(4 * 4 * 3)]);
+    const image = await sharp(pixels, { raw: { width: 4, height: 8, channels: 3, pageHeight: 4 } })
+      .gif({ delay: [100, 200] })
+      .toBuffer();
+    assert.equal((await sharp(image).metadata()).pages, 2);
+    const form = multipart(editorForm(headers['x-csrftoken']), {
+      name: 'image',
+      filename: 'cover.gif',
+      content: image,
+      contentType: 'image/gif',
+    });
+    const saved = await fixture.app.inject({
+      method: 'POST',
+      url: '/v1/posts',
+      headers: { ...headers, 'content-type': form.contentType },
+      payload: form.payload,
+    });
+    assert.equal(saved.json().status, 'DONE', saved.body);
+    const row = postRow(fixture.db, 'editor-post');
+    assert.ok(row?.image);
+    const cover = await fixture.app.inject(`/resources/media/${row.image}`);
+    assert.equal(cover.statusCode, 200);
+    assert.equal(cover.headers['content-type'], 'image/gif');
+    assert.equal((await sharp(cover.rawPayload).metadata()).pages, 2);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('a second author can upload the same file as a post cover', async () => {
+  const fixture = await screensApp();
+  try {
+    const image = await coverPng();
+    for (const [author, url] of [
+      [1, 'first-cover'],
+      [3, 'second-cover'],
+      [3, 'reused-cover'],
+    ] as const) {
+      const headers = signIn(fixture.db, author);
+      const form = multipart(editorForm(headers['x-csrftoken'], { url }), {
+        name: 'image',
+        filename: 'cover.png',
+        content: image,
+      });
+      const saved = await fixture.app.inject({
+        method: 'POST',
+        url: '/v1/posts',
+        headers: { ...headers, 'content-type': form.contentType },
+        payload: form.payload,
+      });
+      assert.equal(saved.json().status, 'DONE', saved.body);
+    }
+    const first = postRow(fixture.db, 'first-cover')?.image;
+    const second = postRow(fixture.db, 'second-cover')?.image;
+    assert.ok(first && second);
+    assert.notEqual(first, second);
+    assert.equal(postRow(fixture.db, 'reused-cover')?.image, second);
+    const uploaded = fixture.db.prepare('SELECT userId, path FROM "UploadedImage" ORDER BY userId').all();
+    assert.deepEqual(
+      uploaded.map(({ userId, path }) => [userId, path]),
+      [
+        [1, first],
+        [3, second],
+      ],
+    );
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('saves a long Korean author introduction from the editor form', async () => {
+  const fixture = await screensApp();
+  try {
+    const introduction = '한글'.repeat(500);
+    const aboutHtml = `<p>${introduction}</p>`;
+    const saved = await fixture.app.inject({
+      method: 'POST',
+      url: '/@writer/about/edit',
+      headers: { ...signIn(fixture.db, 1), 'content-type': 'application/x-www-form-urlencoded' },
+      payload: new URLSearchParams({ aboutHtml }).toString(),
+    });
+    assert.equal(saved.statusCode, 200, saved.body);
+    assert.equal(saved.json().aboutHtml, aboutHtml);
+    const profile = fixture.db.prepare('SELECT aboutHtml, aboutMarkdown FROM "Profile" WHERE userId = 1').get();
+    assert.equal(profile?.aboutHtml, aboutHtml);
+    assert.equal(profile?.aboutMarkdown, introduction);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('saves and serves an avatar for a hyphenated OAuth username', async () => {
+  const fixture = await screensApp();
+  try {
+    const username = 'social-writer';
+    insertRow(fixture.db, 'User', { id: 4, username, passwordHash: '!oauth-fixture', isActive: 1 });
+    insertRow(fixture.db, 'Profile', { userId: 4, role: 'READER' });
+    insertRow(fixture.db, 'SocialProvider', { id: 1, key: 'github', isEnabled: 1 });
+    insertRow(fixture.db, 'SocialAccount', { userId: 4, providerId: 1, uid: '42' });
+    const headers = signIn(fixture.db, 4);
+    const form = multipart({}, { name: 'avatar', filename: 'avatar.png', content: await coverPng() });
+    const saved = await fixture.app.inject({
+      method: 'POST',
+      url: '/v1/setting/avatar',
+      headers: { ...headers, 'content-type': form.contentType },
+      payload: form.payload,
+    });
+    assert.equal(saved.json().status, 'DONE', saved.body);
+    const { url } = saved.json().body;
+    const profile = await fixture.app.inject({ url: '/v1/setting/profile', headers });
+    assert.equal(profile.json().body.avatar, new URL(url, testSiteUrl).href);
+    const avatar = await fixture.app.inject(url);
+    assert.equal(avatar.statusCode, 200);
+    assert.equal(avatar.headers['content-type'], 'image/png');
+  } finally {
+    await fixture.close();
+  }
+});
 
 test('publishes a new post from the editor form with every field', async () => {
   const fixture = await screensApp();

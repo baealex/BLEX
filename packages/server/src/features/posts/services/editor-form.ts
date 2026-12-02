@@ -4,7 +4,7 @@ import {
   ContentUploadError,
   contentUploadLimit,
   contentUploadTooLargeMessage,
-  saveContentFile,
+  saveCoverFile,
 } from '../../media/content-media.js';
 import { postTags } from './post-store.js';
 import { type AuthoringOptions, type StoredPost, type UserRow, bodyObject, booleanField, field } from '../shared.js';
@@ -74,7 +74,7 @@ export async function prepareEditorFields(
   }
   if (image) {
     try {
-      body.coverImageUrl = await saveContentFile(db, options.mediaRoot, account.id, image);
+      body.coverImageUrl = await saveCoverFile(db, options.mediaRoot, account.id, image);
     } catch (error) {
       if (error instanceof ContentUploadError) return error.message;
       throw error;
