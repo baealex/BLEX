@@ -16,12 +16,17 @@ type PublicPostRouteOptions = {
   viewTickets?: ViewTickets | null;
 };
 
+type PublicPostRequest = {
+  Params: { username: string; slug: string };
+  Querystring: { comment?: unknown };
+};
+
 export function registerPublicPostRoute(
   app: FastifyInstance,
   db: PrismaClient,
   { siteUrl, writable, currentUser, viewTickets }: PublicPostRouteOptions,
 ) {
-  app.get<{ Params: { username: string; slug: string } }>('/@:username/:slug', async (request, reply) => {
+  app.get<PublicPostRequest>('/@:username/:slug', async (request, reply) => {
     const { username, slug } = request.params;
     const viewer = await currentUser(request);
     const post = await readPublicPost(db, username, slug, viewer?.id);
@@ -31,9 +36,12 @@ export function registerPublicPostRoute(
     const presentation = await readPostPresentation(db, post);
     const publicArticle = writable && post.visibility === 'public';
     const canManage = viewer?.username === post.username && Boolean(viewer.hasEditorRole);
+    const rawComment = request.query.comment;
+    const comment = typeof rawComment === 'string' && /^\d{1,10}$/.test(rawComment) ? Number(rawComment) : 0;
+    const commentTarget = comment > 0 && comment <= 2_147_483_647 ? comment : null;
     const [reader, related, history] = await Promise.all([
       publicArticle || (writable && canManage && post.visibility !== 'draft')
-        ? readReaderPostView(db, post.slug, viewer?.id ?? null, post.visibility !== 'public')
+        ? readReaderPostView(db, post.slug, viewer?.id ?? null, post.visibility !== 'public', commentTarget)
         : null,
       publicArticle && presentation.tags.length ? relatedPosts(db, post.id, post.authorId) : [],
       canManage ? db.postRevision.findFirst({ where: { postId: post.id }, select: { id: true } }) : null,

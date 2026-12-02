@@ -19,6 +19,7 @@ export async function readReaderPostView(
   slug: string,
   viewerId: number | null,
   ownerView = false,
+  commentTarget: number | null = null,
 ): Promise<ReaderPostView | null> {
   const post = ownerView && viewerId !== null ? await ownedPost(db, slug, viewerId) : await publicPost(db, slug);
   if (!post) return null;
@@ -65,7 +66,7 @@ export async function readReaderPostView(
     orderBy: [{ order: 'asc' }, { id: 'asc' }],
     select: { id: true, platform: true, url: true, order: true },
   });
-  const commentState = await publicComments(db, slug, viewer?.id ?? null);
+  const commentState = await publicComments(db, slug, viewer?.id ?? null, null, commentTarget);
 
   return {
     slug,

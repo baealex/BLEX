@@ -47,9 +47,9 @@ async function withPost(run: (fixture: Fixture, app: App) => Promise<void>) {
   }
 }
 
-function seedComments(fixture: Fixture, count: number, html = '<p>comment</p>') {
+function seedComments(fixture: Fixture, count: number, html = '<p>comment</p>', after = 0) {
   fixture.db.exec('BEGIN');
-  for (let id = 1; id <= count; id += 1) {
+  for (let id = after + 1; id <= after + count; id += 1) {
     insertRow(fixture.db, 'Comment', {
       id,
       markdown: 'comment',
@@ -124,6 +124,48 @@ test('a post full of the longest comments stays a small response', async () => {
     const page = await app.inject('/@writer/busy-post');
     assert.equal(page.statusCode, 200);
     assert.ok(page.body.length < 8 * 1024 * 1024, `${page.body.length} bytes`);
+  });
+});
+
+test('long Korean threads fit the comment response byte budget without skipping comments', async () => {
+  await withPost(async (fixture, app) => {
+    seedComments(fixture, 100, `<p>${'가'.repeat(9_500)}</p>`);
+    const seen = new Set<number>();
+    let before: number | null = null;
+    do {
+      const query: string = before === null ? '' : `?before=${before}`;
+      const response = await app.inject(`/v1/posts/busy-post/comments${query}`);
+      assert.equal(response.statusCode, 200);
+      assert.ok(response.rawPayload.length <= 512 * 1024, `${response.rawPayload.length} bytes`);
+      const page = response.json().body as Page;
+      assert.equal(page.totalComments, 100);
+      for (const id of flatIds(page)) seen.add(id);
+      assert.ok(page.olderCommentsCursor === null || before === null || page.olderCommentsCursor < before);
+      before = page.olderCommentsCursor;
+    } while (before !== null);
+    assert.equal(seen.size, 100);
+  });
+});
+
+test('a comment like login destination renders the target even after it moves to an older page', async () => {
+  await withPost(async (fixture, app) => {
+    seedComments(fixture, 5);
+    const postPath = '/@writer/busy-post';
+    const anonymous = await app.inject(postPath);
+    const likeTarget = anonymous.body.match(/data-blex-login-next="([^"]*#comment-5)"/)?.[1];
+    assert.ok(likeTarget, 'the visitor can sign in to like the reply');
+
+    seedComments(fixture, 120, undefined, 5);
+    assert.doesNotMatch((await app.inject(postPath)).body, /id="comment-5"/);
+    const older = await app.inject('/v1/posts/busy-post/comments?before=26');
+    assert.ok(flatIds(older.json().body as Page).includes(5));
+
+    const target = new URL(likeTarget, testSiteUrl);
+    const signedIn = await app.inject({ url: `${target.pathname}${target.search}`, headers: signIn(fixture.db, 3) });
+    assert.equal(signedIn.statusCode, 200);
+    assert.ok(signedIn.body.includes('id="comment-5"'), 'the login return fragment has a rendered reply');
+    assert.ok(signedIn.body.includes('id="comment-1"'), 'the reply parent is rendered');
+    assert.ok(signedIn.body.includes('id="comment-125"'), 'the latest comments are still present');
   });
 });
 

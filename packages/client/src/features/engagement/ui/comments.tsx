@@ -7,12 +7,13 @@ import {
     appendCommentToTree,
     buildReplySubmissionText,
     commentAuthors,
+    type CommentPage,
     countComments,
     findRootParentId,
     isMentionQuery,
     isMentionStart,
+    loadOlderComments,
     mergeCommentInTree,
-    mergeOlderComments,
     updateCommentInTree
 } from './comment-model.js';
 import { LoginPromptLink } from './login-prompt-link.js';
@@ -547,7 +548,7 @@ function CommentActions({ comment, handlers }: { comment: CommentPayload; handle
                     </button>
                 ) : (
                     <LoginPromptLink
-                        returnTo={`${model.postPath}#comment-${id}`}
+                        returnTo={`${model.postPath}?comment=${id}#comment-${id}`}
                         action="like"
                         className={likeClass}
                         aria-label={ui('Like')}
@@ -664,11 +665,15 @@ function CommentItem({ comment, handlers }: { comment: CommentPayload; handlers:
 }
 
 export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
-    const [comments, setComments] = useState(model.comments);
-    const [olderCursor, setOlderCursor] = useState(model.olderCommentsCursor);
-    const [hiddenCount, setHiddenCount] = useState(() =>
-        Math.max(0, model.totalComments - countComments(model.comments))
-    );
+    const [commentPage, setCommentPage] = useState(() => ({
+        comments: model.comments,
+        olderCommentsCursor: model.olderCommentsCursor,
+        hiddenCount: Math.max(0, model.totalComments - countComments(model.comments))
+    }));
+    const { comments, olderCommentsCursor: olderCursor, hiddenCount } = commentPage;
+    const setComments = (update: (current: CommentPayload[]) => CommentPayload[]) => {
+        setCommentPage((current) => ({ ...current, comments: update(current.comments) }));
+    };
     const [isLoadingOlder, setLoadingOlder] = useState(false);
     const [canComment, setCanComment] = useState(model.canComment);
     const [hydrated, setHydrated] = useState(false);
@@ -749,15 +754,16 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
         if (olderCursor === null) return;
         setLoadingOlder(true);
         try {
-            const page = await requestComments<{
-                comments: CommentPayload[];
-                totalComments: number;
-                olderCommentsCursor: number | null;
-            }>(model, `/v1/posts/${encodeURIComponent(model.slug)}/comments?before=${olderCursor}`, 'GET');
-            const merged = mergeOlderComments(comments, page.comments);
-            setComments(merged);
-            setOlderCursor(page.olderCommentsCursor);
-            setHiddenCount(Math.max(0, page.totalComments - countComments(merged)));
+            await loadOlderComments(
+                commentPage,
+                (before) =>
+                    requestComments<CommentPage>(
+                        model,
+                        `/v1/posts/${encodeURIComponent(model.slug)}/comments?before=${before}`,
+                        'GET'
+                    ),
+                setCommentPage
+            );
         } catch {
             failure(ui('Could not load older comments.'));
         } finally {
@@ -808,7 +814,7 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
                 `/v1/posts/${encodeURIComponent(model.slug)}/comments`,
                 'GET'
             );
-            setComments(latest.comments);
+            setComments(() => latest.comments);
             setCanComment(latest.canComment);
             cancelEditing();
             success(ui('Comment updated.'));

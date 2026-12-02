@@ -1981,3 +1981,26 @@ test('an unreadable 3.14 media folder stops the import with the command that fix
     await space.cleanup();
   }
 });
+
+test('an unwritable BLEX 4 media folder stops the import with its own ownership command', {
+  skip: process.getuid?.() === 0,
+}, async () => {
+  const space = await workspace();
+  try {
+    (await createLegacyDatabase(join(space.legacyRoot, 'db.sqlite3'))).close();
+    await writeFile(join(space.legacyRoot, 'resources', 'media', 'cover.png'), 'image');
+    await chmod(space.mediaRoot, 0o555);
+
+    await assert.rejects(prepareDatabase(space.options), (error: Error) => {
+      assert.ok(error instanceof DatabaseSetupError);
+      assert.ok(error.message.includes(`cannot write to ${space.mediaRoot}`), error.message);
+      assert.ok(error.message.includes(`sudo chown -R 1000:1000 '${space.mediaRoot}'`), error.message);
+      return true;
+    });
+    assert.equal(existsSync(space.databasePath), false);
+    assert.equal(existsSync(`${space.databasePath}.importing`), false);
+  } finally {
+    await chmod(space.mediaRoot, 0o700);
+    await space.cleanup();
+  }
+});

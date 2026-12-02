@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { CommentPayload, ReaderPostView } from '@blex/contracts/engagement';
+import type { CommentPayload } from '@blex/contracts/engagement';
 
 interface ClientViews {
   renderApplicationDocument(page: ReactElement, hydrateContent?: boolean): string;
@@ -14,7 +14,6 @@ interface ClientViews {
     };
   }): ReactElement;
   SiteTheme(): ReactElement;
-  ReaderActions(props: { view: ReaderPostView; csrfToken: string; returnTo?: string }): ReactElement;
   commentModel: {
     isMentionStart(text: string, atIndex: number): boolean;
     isMentionQuery(query: string): boolean;
