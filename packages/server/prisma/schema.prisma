@@ -343,6 +343,7 @@ model Post {
   scheduledPublication ScheduledPublication?
   webhookDeliveries    WebhookDelivery[]
   dailyVisits          PostDailyVisit[]
+  visitTotal           PostVisitTotal?
 
   @@index([authorId, publishedAt])
   @@index([authorId, createdAt])
@@ -439,6 +440,13 @@ model PostDailyVisit {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([postId, day, source])
+}
+
+model PostVisitTotal {
+  postId Int @id
+  count  Int @default(0)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
 
 model PostShareLinkDailyVisit {

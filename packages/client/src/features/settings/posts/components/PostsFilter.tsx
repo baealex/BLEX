@@ -4,6 +4,7 @@ import { Button, Input, Dropdown } from '~/components/shared';
 import { settingsCompactSelectTriggerStyles } from '~/styles/settingsStyles';
 import type { FilterOptions, PostsSource } from '../hooks';
 import { POSTS_ORDER } from '../hooks';
+import { isPostsOrderAvailable, postsOrderFor } from '../hooks/postsOrder';
 import type { Tag, Series } from '~/lib/api/settings';
 
 interface PostsFilterProps {
@@ -81,7 +82,8 @@ const PostsFilter = ({
               id: 'settings.posts.visibility.private',
               message: 'Private'
           });
-    const orderLabel = getOrderLabel(filters.order);
+    const activeOrder = postsOrderFor(source, filters.order);
+    const orderLabel = getOrderLabel(activeOrder);
     const allLabel = t({
         id: 'common.all',
         message: 'All'
@@ -152,13 +154,15 @@ const PostsFilter = ({
                             <ChevronDown aria-hidden className="h-4 w-4 text-content-hint" />
                         </button>
                     }
-                    items={POSTS_ORDER.map((orderOption) => ({
-                        id: orderOption.order,
-                        label: getOrderLabel(orderOption.order),
-                        onClick: () => onFilterChange('order', orderOption.order),
-                        checked: filters.order === orderOption.order,
-                        className: COMPACT_DROPDOWN_ITEM_CLASS
-                    }))}
+                    items={POSTS_ORDER.filter(({ order }) => isPostsOrderAvailable(source, order)).map(
+                        (orderOption) => ({
+                            id: orderOption.order,
+                            label: getOrderLabel(orderOption.order),
+                            onClick: () => onFilterChange('order', orderOption.order),
+                            checked: activeOrder === orderOption.order,
+                            className: COMPACT_DROPDOWN_ITEM_CLASS
+                        })
+                    )}
                 />
 
                 <Button

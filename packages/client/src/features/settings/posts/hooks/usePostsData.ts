@@ -7,6 +7,9 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { getPosts, getReservedPosts, type Post as ApiPost } from '~/lib/api/posts';
 import { getTags, getSeries } from '~/lib/api/settings';
 import { postClassificationDraftsKey } from '~/lib/signed-in-drafts';
+import { DEFAULT_POSTS_ORDER, postsOrderFor, type PostsSource } from './postsOrder';
+
+export type { PostsSource };
 
 export interface Post extends ApiPost {
     persistedTag: string;
@@ -24,8 +27,6 @@ export interface FilterOptions {
     page: string;
     visibility: string;
 }
-
-export type PostsSource = 'published' | 'scheduled';
 
 interface PostClassificationDraft {
     tag: string;
@@ -157,6 +158,20 @@ export const POSTS_ORDER: {
     },
     {
         label: msg({
+            id: 'settings.posts.order.most_viewed',
+            message: 'Most viewed'
+        }),
+        order: '-countViews'
+    },
+    {
+        label: msg({
+            id: 'settings.posts.order.least_viewed',
+            message: 'Least viewed'
+        }),
+        order: 'countViews'
+    },
+    {
+        label: msg({
             id: 'settings.posts.order.most_liked',
             message: 'Most liked'
         }),
@@ -203,7 +218,7 @@ const DEFAULT_FILTERS: FilterOptions = {
     search: '',
     tag: '',
     series: '',
-    order: '-publishedDate',
+    order: DEFAULT_POSTS_ORDER,
     page: '1',
     visibility: ''
 };
@@ -344,7 +359,7 @@ export const usePostsFilterState = () => {
             search: '',
             tag: '',
             series: '',
-            order: filters.order || '-publishedDate',
+            order: filters.order || DEFAULT_POSTS_ORDER,
             page: '1',
             visibility: ''
         });
@@ -371,7 +386,7 @@ export const usePostsQuery = (filters: FilterOptions, source: PostsSource = 'pub
         queryKey: ['posts-setting', source, JSON.stringify(filters)],
         queryFn: async () => {
             const apiFilters: Record<string, string | number> = {};
-            Object.entries(filters).forEach(([key, value]) => {
+            Object.entries({ ...filters, order: postsOrderFor(source, filters.order) }).forEach(([key, value]) => {
                 if (value) {
                     apiFilters[key] = value;
                 }

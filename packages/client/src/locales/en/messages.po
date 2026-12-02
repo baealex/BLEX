@@ -7293,6 +7293,11 @@ msgid "settings.posts.order.least_recently_updated"
 msgstr "Least recently updated"
 
 #. js-lingui-explicit-id
+#: src/features/settings/posts/hooks/usePostsData.ts:167
+msgid "settings.posts.order.least_viewed"
+msgstr "Least viewed"
+
+#. js-lingui-explicit-id
 #: src/features/settings/posts/hooks/usePostsData.ts:196
 msgid "settings.posts.order.longest"
 msgstr "Longest read"
@@ -7306,6 +7311,11 @@ msgstr "Most commented"
 #: src/features/settings/posts/hooks/usePostsData.ts:161
 msgid "settings.posts.order.most_liked"
 msgstr "Most liked"
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/hooks/usePostsData.ts:160
+msgid "settings.posts.order.most_viewed"
+msgstr "Most viewed"
 
 #. js-lingui-explicit-id
 #: src/features/settings/posts/hooks/usePostsData.ts:119

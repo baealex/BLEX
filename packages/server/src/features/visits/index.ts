@@ -27,11 +27,18 @@ async function countView(db: PrismaClient, view: ReadView, readerId: number | un
     if (!post || post.authorId === readerId) return;
     const today = await db.postDailyVisit.findMany({ where: { postId: post.id, day }, select: { source: true } });
     const source = countedSource(view.source, sourcesOf(today));
-    await db.postDailyVisit.upsert({
-      where: { postId_day_source: { postId: post.id, day, source } },
-      create: { postId: post.id, day, source, count: 1 },
-      update: { count: { increment: 1 } },
-    });
+    await db.$transaction([
+      db.postDailyVisit.upsert({
+        where: { postId_day_source: { postId: post.id, day, source } },
+        create: { postId: post.id, day, source, count: 1 },
+        update: { count: { increment: 1 } },
+      }),
+      db.postVisitTotal.upsert({
+        where: { postId: post.id },
+        create: { postId: post.id, count: 1 },
+        update: { count: { increment: 1 } },
+      }),
+    ]);
     return;
   }
   const share = await db.workLogShare.findFirst({

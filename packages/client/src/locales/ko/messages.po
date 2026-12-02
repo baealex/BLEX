@@ -7293,6 +7293,11 @@ msgid "settings.posts.order.least_recently_updated"
 msgstr "오래된 수정순"
 
 #. js-lingui-explicit-id
+#: src/features/settings/posts/hooks/usePostsData.ts:167
+msgid "settings.posts.order.least_viewed"
+msgstr "조회수 적은순"
+
+#. js-lingui-explicit-id
 #: src/features/settings/posts/hooks/usePostsData.ts:196
 msgid "settings.posts.order.longest"
 msgstr "분량 많은순"
@@ -7306,6 +7311,11 @@ msgstr "댓글 많은순"
 #: src/features/settings/posts/hooks/usePostsData.ts:161
 msgid "settings.posts.order.most_liked"
 msgstr "좋아요 많은순"
+
+#. js-lingui-explicit-id
+#: src/features/settings/posts/hooks/usePostsData.ts:160
+msgid "settings.posts.order.most_viewed"
+msgstr "조회수 많은순"
 
 #. js-lingui-explicit-id
 #: src/features/settings/posts/hooks/usePostsData.ts:119

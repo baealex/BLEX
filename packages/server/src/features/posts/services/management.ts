@@ -37,6 +37,7 @@ const managedSorts: Record<string, (direction: Prisma.SortOrder) => Prisma.PostO
   updatedDate: (direction) => ({ updatedAt: direction }),
   countLikes: (direction) => ({ likes: { _count: direction } }),
   countComments: (direction) => ({ comments: { _count: direction } }),
+  countViews: (direction) => ({ visitTotal: { count: direction } }),
 };
 
 export async function getManagedPosts(
