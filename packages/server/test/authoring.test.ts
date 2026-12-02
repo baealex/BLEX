@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import test from 'node:test';
+import { processScheduledPublications } from '../src/features/notifications/model.js';
 import { PostValidationError, registerAuthoring, updateAuthorPost } from '../src/features/posts/authoring/index.js';
 import { markdownToHtml } from '../src/features/posts/authoring/markdown.js';
 import { accountTables, createMigratedTables, migratedTableSql, prismaDate } from './fixtures/migrated-database.js';
@@ -264,7 +265,10 @@ test('creates a published Markdown post with config, content, tags and series', 
     tags.map((tag) => tag.value),
     ['python', 'typescript'],
   );
-  assert.equal(await db.notification.count({ where: { url: '/@writer/hello-world' } }), 1);
+  const notices = () => db.notification.count({ where: { url: '/@writer/hello-world' } });
+  assert.equal(await notices(), 0);
+  await processScheduledPublications(db);
+  assert.equal(await notices(), 1);
 });
 
 test('creates and reschedules future posts from an ISO reservedDate', async () => {
@@ -311,14 +315,8 @@ test('creates and reschedules future posts from an ISO reservedDate', async () =
     headers: writerHeaders,
   });
   assert.equal(hide.json().body.isHide, true);
-  assert.equal(
-    (
-      await db.$queryRaw<Array<{ total: number }>>`
-    SELECT COUNT(*) AS total FROM "ScheduledPublication" WHERE postId = ${created[0].id}
-  `
-    )[0]?.total,
-    0n,
-  );
+  const hiddenQueue = await db.scheduledPublication.findUniqueOrThrow({ where: { postId: created[0].id } });
+  assert.equal(hiddenQueue.publishAt.toISOString(), laterAt);
   const unhide = await app.inject({
     method: 'PUT',
     url: '/v1/users/@writer/posts/scheduled-through-editor?hide=1',

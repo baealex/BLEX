@@ -102,6 +102,14 @@ export async function queueNotification(
   });
 }
 
+function hashNotificationKey(value: string): string {
+  return createHash('sha256').update(value).digest('base64');
+}
+
+function subscriberNotificationKey(recipientId: number, hiddenKey: string): string {
+  return hashNotificationKey(`${hiddenKey}:${recipientId}`);
+}
+
 export async function createNotification(
   tx: Prisma.TransactionClient,
   input: NotificationInput,
@@ -125,9 +133,9 @@ export async function createNotification(
     post_title: input.title,
   };
   const payload = JSON.stringify(data);
-  const key = createHash('sha256')
-    .update(user.username + input.url + `${input.key}:${payload}` + (input.hiddenKey ?? ''))
-    .digest('base64');
+  const key = input.hiddenKey
+    ? subscriberNotificationKey(input.recipientId, input.hiddenKey)
+    : hashNotificationKey(`${user.username}${input.url}${input.key}:${payload}`);
   const timestamp = new Date();
   let notificationId: number;
   try {
@@ -152,65 +160,89 @@ export async function createNotification(
   return true;
 }
 
+function readyPublicationWhere(now = new Date()) {
+  return {
+    publishAt: { lte: now },
+    post: { ...publicPostWhere(now), author: { isActive: true, profile: { role: 'EDITOR' } } },
+  } satisfies Prisma.ScheduledPublicationWhereInput;
+}
+
+async function notifiedSubscribers(
+  tx: Prisma.TransactionClient,
+  subscriberIds: number[],
+  hiddenKey: string,
+  priorUrls: string[],
+): Promise<Set<number>> {
+  const keys = new Set(subscriberIds.map((id) => subscriberNotificationKey(id, hiddenKey)));
+  const announced = await tx.notification.findMany({
+    where: {
+      userId: { in: subscriberIds },
+      messageKey: 'post.published',
+      OR: [{ key: { in: [...keys] } }, { url: { in: priorUrls } }],
+    },
+    select: {
+      key: true,
+      url: true,
+      userId: true,
+      messageParams: true,
+      user: { select: { username: true, usernameChanges: { select: { username: true } } } },
+    },
+  });
+  const notified = new Set<number>();
+  for (const row of announced) {
+    if (keys.has(row.key)) {
+      notified.add(row.userId);
+      continue;
+    }
+    const { actor, post_title } = notificationParams(row.messageParams);
+    const previousKeySuffix = `${row.url}post.published:${JSON.stringify({ actor, post_title })}${hiddenKey}`;
+    const usernames = [row.user.username, ...row.user.usernameChanges.map(({ username }) => username)];
+    if (usernames.some((username) => hashNotificationKey(username + previousKeySuffix) === row.key)) {
+      notified.add(row.userId);
+    }
+  }
+  return notified;
+}
+
+const SUBSCRIBER_PAGE_SIZE = 200;
+const MAX_SUBSCRIBER_PAGES_PER_RUN = 10;
+const announcementProgress = new WeakMap<PrismaClient, Map<number, number>>();
+
 async function notifySubscriberPage(
   tx: Prisma.TransactionClient,
   postId: number,
   afterSubscriber: number,
-  pageSize?: number,
-): Promise<{ delivered: number; next: number | null }> {
-  const post = await tx.post.findFirst({
-    where: { id: postId, ...publicPostWhere(), author: { isActive: true, profile: { role: 'EDITOR' } } },
-    select: { authorId: true, title: true, slug: true, author: { select: { username: true } } },
+): Promise<{ next: number | null } | null> {
+  const publication = await tx.scheduledPublication.findFirst({
+    where: { postId, ...readyPublicationWhere() },
+    select: { post: { select: { authorId: true, title: true, slug: true, author: { select: { username: true } } } } },
   });
-  if (!post) return { delivered: 0, next: null };
-  const announcement = { authorId: post.authorId, username: post.author.username, title: post.title, slug: post.slug };
-  const { authorId, username, title, slug } = announcement;
+  if (!publication) return null;
+  const { authorId, title, slug, author } = publication.post;
   const found = await tx.authorSubscription.findMany({
     where: { authorId, subscriberId: { gt: afterSubscriber } },
     orderBy: { subscriberId: 'asc' },
-    ...(pageSize ? { take: pageSize + 1 } : {}),
+    take: SUBSCRIBER_PAGE_SIZE + 1,
     select: { subscriberId: true },
   });
-  const subscribers = pageSize ? found.slice(0, pageSize) : found;
-  const next = pageSize && found.length > pageSize ? (subscribers.at(-1)?.subscriberId ?? null) : null;
-  if (!subscribers.length) return { delivered: 0, next: null };
+  if (!found.length) return { next: null };
+  const subscribers = found.slice(0, SUBSCRIBER_PAGE_SIZE).map(({ subscriberId }) => subscriberId);
+  const next = found.length > SUBSCRIBER_PAGE_SIZE ? subscribers[SUBSCRIBER_PAGE_SIZE - 1] : null;
   const aliases = await tx.usernameChange.findMany({ where: { userId: authorId }, select: { username: true } });
-  const url = publicPostPath(username, slug);
-  const priorUrls = [url, ...aliases.map((entry) => publicPostPath(entry.username, slug))];
+  const url = publicPostPath(author.username, slug);
+  const priorUrls = [url, ...aliases.map(({ username }) => publicPostPath(username, slug))];
+  const hiddenKey = `post-published:${postId}`;
+  const alreadyNotified = await notifiedSubscribers(tx, subscribers, hiddenKey, priorUrls);
   const telegramEnabled = await telegramDeliveryEnabled(tx);
-  const announced = await tx.notification.findMany({
-    where: {
-      userId: { in: subscribers.map(({ subscriberId }) => subscriberId) },
-      messageKey: 'post.published',
-      url: { in: priorUrls },
-    },
-    select: { userId: true },
-  });
-  const alreadyNotified = new Set(announced.map(({ userId }) => userId));
-  let delivered = 0;
-  for (const { subscriberId: subscriber } of subscribers) {
-    if (alreadyNotified.has(subscriber)) continue;
-    if (
-      await createNotification(
-        tx,
-        {
-          recipientId: subscriber,
-          actor: username,
-          title,
-          url,
-          key: 'post.published',
-          hiddenKey: `post-published:${postId}`,
-        },
-        telegramEnabled,
-      )
-    )
-      delivered += 1;
+  for (const recipientId of subscribers) {
+    if (alreadyNotified.has(recipientId)) continue;
+    await createNotification(
+      tx,
+      { recipientId, actor: author.username, title, url, key: 'post.published', hiddenKey },
+      telegramEnabled,
+    );
   }
-  return { delivered, next };
-}
-
-export async function notifyPostSubscribers(tx: Prisma.TransactionClient, postId: number) {
-  return (await notifySubscriberPage(tx, postId, 0)).delivered;
+  return { next };
 }
 
 export async function syncPostPublication(
@@ -218,66 +250,66 @@ export async function syncPostPublication(
   postId: number,
   { announce = false, subscribersNotified = false } = {},
 ) {
-  const post = await tx.post.findFirst({
-    where: { id: postId, deletedAt: null, isHidden: false },
+  const post = await tx.post.findUnique({
+    where: { id: postId },
     select: { publishedAt: true },
   });
-  if (post?.publishedAt && post.publishedAt > new Date()) {
+  if (!post?.publishedAt) {
+    await tx.scheduledPublication.deleteMany({ where: { postId } });
+  } else if (post.publishedAt > new Date() || (announce && !subscribersNotified)) {
     await tx.scheduledPublication.upsert({
       where: { postId },
       create: { postId, publishAt: post.publishedAt },
       update: { publishAt: post.publishedAt },
     });
-  } else {
-    await tx.scheduledPublication.deleteMany({ where: { postId } });
-    if (announce && post?.publishedAt) {
-      if (!subscribersNotified) await notifyPostSubscribers(tx, postId);
-      await queuePostWebhooks(tx, postId);
-    }
+  } else if (announce && subscribersNotified) {
+    const { count } = await tx.scheduledPublication.deleteMany({ where: { postId } });
+    if (count) await queuePostWebhooks(tx, postId);
   }
-}
-
-const SUBSCRIBER_PAGE_SIZE = 200;
-const MAX_SUBSCRIBER_PAGES_PER_RUN = 10;
-const announcementProgress = new WeakMap<PrismaClient, Map<number, number>>();
-
-async function announceScheduledPost(db: PrismaClient, postId: number, progress: Map<number, number>, pages: number) {
-  let afterSubscriber = progress.get(postId) ?? 0;
-  let remaining = pages;
-  while (remaining > 0) {
-    remaining -= 1;
-    const page = await db.$transaction(
-      (tx) => notifySubscriberPage(tx, postId, afterSubscriber, SUBSCRIBER_PAGE_SIZE),
-      { timeout: 15_000 },
-    );
-    if (page.next === null) {
-      await db.$transaction((tx) => syncPostPublication(tx, postId, { announce: true, subscribersNotified: true }), {
-        timeout: 15_000,
-      });
-      progress.delete(postId);
-      return remaining;
-    }
-    afterSubscriber = page.next;
-    progress.set(postId, afterSubscriber);
-  }
-  return 0;
 }
 
 export async function processScheduledPublications(db: PrismaClient) {
   const ready = await db.scheduledPublication.findMany({
-    where: { publishAt: { lte: new Date() } },
+    where: readyPublicationWhere(),
     orderBy: { publishAt: 'asc' },
     take: 20,
     select: { postId: true },
   });
   const progress = announcementProgress.get(db) ?? new Map<number, number>();
   announcementProgress.set(db, progress);
+  if (progress.size) {
+    const pending = await db.scheduledPublication.findMany({
+      where: { postId: { in: [...progress.keys()] } },
+      select: { postId: true },
+    });
+    const pendingIds = new Set(pending.map(({ postId }) => postId));
+    for (const postId of progress.keys()) {
+      if (!pendingIds.has(postId)) progress.delete(postId);
+    }
+  }
   let pages = MAX_SUBSCRIBER_PAGES_PER_RUN;
   for (const { postId } of ready) {
     if (pages <= 0) break;
-    pages -= 1;
     try {
-      pages = await announceScheduledPost(db, postId, progress, pages + 1);
+      while (pages > 0) {
+        pages -= 1;
+        const page = await db.$transaction(
+          async (tx) => {
+            const result = await notifySubscriberPage(tx, postId, progress.get(postId) ?? 0);
+            if (result?.next === null) {
+              await syncPostPublication(tx, postId, { announce: true, subscribersNotified: true });
+            }
+            return result;
+          },
+          { timeout: 15_000 },
+        );
+        if (!page) break;
+        if (page.next === null) {
+          progress.delete(postId);
+          break;
+        }
+        progress.set(postId, page.next);
+      }
     } catch (error) {
       console.error(`BLEX could not publish scheduled post ${postId}.`, error);
     }
