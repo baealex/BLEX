@@ -6537,6 +6537,11 @@ msgid "settings.navigation.static_pages"
 msgstr "Static pages"
 
 #. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:129
+msgid "settings.navigation.stats"
+msgstr "Stats"
+
+#. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:77
 msgid "settings.navigation.subscriptions"
 msgstr "Subscriptions"
@@ -9267,6 +9272,121 @@ msgstr "Static pages ({count})"
 #: src/features/settings/static-pages/StaticPagesSetting.tsx:93
 msgid "settings.static_pages.view.unpublished"
 msgstr "Private pages cannot be opened. Publish the page and try again."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:61
+msgid "settings.stats.change.down"
+msgstr "Down {percent} from the previous {days} days"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:46
+msgid "settings.stats.change.new"
+msgstr "No views in the previous {days} days"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:50
+msgid "settings.stats.change.same"
+msgstr "Same as the previous {days} days"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:57
+msgid "settings.stats.change.up"
+msgstr "Up {percent} from the previous {days} days"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:92
+msgid "settings.stats.chart.days"
+msgstr "Views by day, most on {day} with {count, number}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:87
+msgid "settings.stats.chart.months"
+msgstr "Views by month, most in {month} with {count, number}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:136
+msgid "settings.stats.chart.this_month"
+msgstr "This month"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:138
+msgid "settings.stats.chart.today"
+msgstr "Today"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:242
+msgid "settings.stats.description"
+msgstr "See how much your posts are read. A reader counts once a day after staying on a post for 10 seconds, and nothing about readers is stored."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:287
+msgid "settings.stats.empty"
+msgstr "No views yet. Views appear here once readers stay on your posts."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:82
+msgid "settings.stats.empty_period"
+msgstr "No views in this period."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:273
+msgid "settings.stats.load_failed"
+msgstr "Could not load stats."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:15
+msgid "settings.stats.period.30d"
+msgstr "30 days"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:14
+msgid "settings.stats.period.7d"
+msgstr "7 days"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:16
+msgid "settings.stats.period.90d"
+msgstr "90 days"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:17
+msgid "settings.stats.period.all"
+msgstr "All time"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:251
+msgid "settings.stats.period.aria"
+msgstr "Period"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:157
+msgid "settings.stats.posts.open"
+msgstr "View stats for {title}, {count, plural, one {# view} other {# views}}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:148
+msgid "settings.stats.posts.title"
+msgstr "Most read posts"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:112
+msgid "settings.stats.previous"
+msgstr "Previous {days} days"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:190
+msgid "settings.stats.sources.title"
+msgstr "Where readers came from"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:241
+msgid "settings.stats.title"
+msgstr "Stats"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:105
+msgid "settings.stats.views"
+msgstr "Views"
 
 #. js-lingui-explicit-id
 #: src/features/settings/subscriptions/SubscriptionsSetting.tsx:79

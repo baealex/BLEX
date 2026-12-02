@@ -11,6 +11,7 @@ import {
     Bell,
     BellRing,
     Bot,
+    ChartBar,
     ChevronDown,
     ChevronRight,
     Code,
@@ -122,6 +123,15 @@ const userNavigationSections: NavigationSection[] = [
                 }),
                 path: '/settings/posts',
                 icon: FileText,
+                requiresEditor: true
+            },
+            {
+                name: msg({
+                    id: 'settings.navigation.stats',
+                    message: 'Stats'
+                }),
+                path: '/settings/stats',
+                icon: ChartBar,
                 requiresEditor: true
             },
             {

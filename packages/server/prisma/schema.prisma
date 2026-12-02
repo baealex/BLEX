@@ -440,6 +440,7 @@ model PostDailyVisit {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([postId, day, source])
+  @@index([postId, day, source, count])
 }
 
 model PostVisitTotal {

@@ -6537,6 +6537,11 @@ msgid "settings.navigation.static_pages"
 msgstr "정적 페이지"
 
 #. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:129
+msgid "settings.navigation.stats"
+msgstr "통계"
+
+#. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:77
 msgid "settings.navigation.subscriptions"
 msgstr "구독"
@@ -9267,6 +9272,121 @@ msgstr "정적 페이지 ({count})"
 #: src/features/settings/static-pages/StaticPagesSetting.tsx:93
 msgid "settings.static_pages.view.unpublished"
 msgstr "비공개 페이지는 열 수 없습니다. 공개한 뒤 다시 시도해주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:61
+msgid "settings.stats.change.down"
+msgstr "이전 {days}일보다 {percent} 줄었어요"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:46
+msgid "settings.stats.change.new"
+msgstr "이전 {days}일에는 조회가 없었어요"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:50
+msgid "settings.stats.change.same"
+msgstr "이전 {days}일과 같아요"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:57
+msgid "settings.stats.change.up"
+msgstr "이전 {days}일보다 {percent} 늘었어요"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:92
+msgid "settings.stats.chart.days"
+msgstr "일별 조회수, {day}에 {count, number}회로 가장 많아요"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:87
+msgid "settings.stats.chart.months"
+msgstr "월별 조회수, {month}에 {count, number}회로 가장 많아요"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:136
+msgid "settings.stats.chart.this_month"
+msgstr "이번 달"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:138
+msgid "settings.stats.chart.today"
+msgstr "오늘"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:242
+msgid "settings.stats.description"
+msgstr "내 글이 얼마나 읽혔는지 보여 줍니다. 글에 10초 이상 머문 독자를 하루에 한 번 세며, 독자 정보는 저장하지 않습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:287
+msgid "settings.stats.empty"
+msgstr "아직 조회가 없어요. 독자가 글을 읽으면 여기에 나타나요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:82
+msgid "settings.stats.empty_period"
+msgstr "이 기간에는 조회가 없어요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:273
+msgid "settings.stats.load_failed"
+msgstr "통계를 불러오지 못했어요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:15
+msgid "settings.stats.period.30d"
+msgstr "30일"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:14
+msgid "settings.stats.period.7d"
+msgstr "7일"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:16
+msgid "settings.stats.period.90d"
+msgstr "90일"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:17
+msgid "settings.stats.period.all"
+msgstr "전체"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:251
+msgid "settings.stats.period.aria"
+msgstr "기간"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:157
+msgid "settings.stats.posts.open"
+msgstr "{title} 조회 통계 보기, {count, plural, other {조회 #}}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:148
+msgid "settings.stats.posts.title"
+msgstr "많이 읽은 글"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:112
+msgid "settings.stats.previous"
+msgstr "이전 {days}일"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:190
+msgid "settings.stats.sources.title"
+msgstr "유입 경로"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:241
+msgid "settings.stats.title"
+msgstr "통계"
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:105
+msgid "settings.stats.views"
+msgstr "조회수"
 
 #. js-lingui-explicit-id
 #: src/features/settings/subscriptions/SubscriptionsSetting.tsx:79

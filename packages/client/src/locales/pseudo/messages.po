@@ -6533,6 +6533,11 @@ msgid "settings.navigation.static_pages"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:129
+msgid "settings.navigation.stats"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:77
 msgid "settings.navigation.subscriptions"
 msgstr ""
@@ -9254,6 +9259,121 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/static-pages/StaticPagesSetting.tsx:93
 msgid "settings.static_pages.view.unpublished"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:61
+msgid "settings.stats.change.down"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:46
+msgid "settings.stats.change.new"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:50
+msgid "settings.stats.change.same"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:57
+msgid "settings.stats.change.up"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:92
+msgid "settings.stats.chart.days"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:87
+msgid "settings.stats.chart.months"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:136
+msgid "settings.stats.chart.this_month"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:138
+msgid "settings.stats.chart.today"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:242
+msgid "settings.stats.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:287
+msgid "settings.stats.empty"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:82
+msgid "settings.stats.empty_period"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:273
+msgid "settings.stats.load_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:15
+msgid "settings.stats.period.30d"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:14
+msgid "settings.stats.period.7d"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:16
+msgid "settings.stats.period.90d"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:17
+msgid "settings.stats.period.all"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:251
+msgid "settings.stats.period.aria"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:157
+msgid "settings.stats.posts.open"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:148
+msgid "settings.stats.posts.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:112
+msgid "settings.stats.previous"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:190
+msgid "settings.stats.sources.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:241
+msgid "settings.stats.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:105
+msgid "settings.stats.views"
 msgstr ""
 
 #. js-lingui-explicit-id

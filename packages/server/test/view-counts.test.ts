@@ -341,3 +341,102 @@ test('views counted before the post totals existed are carried into them', () =>
     db.close();
   }
 });
+
+test('an author sees only their own views for a period, against the period before, with their most read posts', async (context) => {
+  const fixture = await createMigratedDatabase();
+  seedEditor(fixture.db, 1, 'writer');
+  seedEditor(fixture.db, 2, 'other');
+  insertRow(fixture.db, 'User', {
+    id: 3,
+    username: 'reader',
+    passwordHash: 'pbkdf2_sha256$fixture$reader',
+    isActive: 1,
+  });
+  seedPost(fixture.db, 1, 1, 'alpha');
+  seedPost(fixture.db, 2, 1, 'beta');
+  seedPost(fixture.db, 3, 1, 'gamma', { isHidden: 1 });
+  seedPost(fixture.db, 4, 1, 'trashed', { deletedAt: Date.now() });
+  seedPost(fixture.db, 20, 2, 'elsewhere');
+  const today = storedDay(siteDayLabel()).getTime();
+  const visits: Array<[number, number, string, number]> = [
+    [1, 0, '', 3],
+    [1, 1, 'news.example.com', 2],
+    [1, 8, '', 4],
+    [1, 40, '@site', 5],
+    [2, 0, 'news.example.com', 6],
+    [2, 20, '', 1],
+    [3, 2, 'search.example', 1],
+    [4, 0, '', 100],
+    [20, 0, '', 100],
+  ];
+  const totals = new Map<number, number>();
+  for (const [postId, daysAgo, source, count] of visits) {
+    insertRow(fixture.db, 'PostDailyVisit', { postId, day: today - daysAgo * 86_400_000, source, count });
+    totals.set(postId, (totals.get(postId) ?? 0) + count);
+  }
+  for (const [postId, count] of totals) insertRow(fixture.db, 'PostVisitTotal', { postId, count });
+
+  await withApp(context, fixture, async (app) => {
+    const writer = signIn(fixture.db, 1);
+    const stats = async (query: string, headers: Record<string, string> = writer) => {
+      const response = await app.inject({ url: `/v1/setting/views${query}`, headers });
+      return { response, payload: JSON.parse(response.body) };
+    };
+    const ranking = (visits: { posts: Array<{ url: string; count: number }> }) =>
+      visits.posts.map(({ url, count }) => `${url}:${count}`);
+
+    const week = await stats('?period=7d');
+    assert.equal(week.response.headers['cache-control'], 'private, no-store');
+    assert.equal(week.payload.body.username, 'writer');
+    const weekly = week.payload.body.visits;
+    assert.deepEqual(
+      [weekly.period, weekly.total, weekly.previousTotal, weekly.direct, weekly.internal, weekly.sources],
+      [
+        '7d',
+        12,
+        4,
+        3,
+        0,
+        [
+          { source: 'news.example.com', count: 8 },
+          { source: 'search.example', count: 1 },
+        ],
+      ],
+      'only views of their posts that are not in the trash count, compared with the seven days before',
+    );
+    assert.deepEqual(ranking(weekly), ['beta:6', 'alpha:5', 'gamma:1']);
+    assert.equal(weekly.timeline.unit, 'day');
+    assert.deepEqual(
+      weekly.timeline.counts.map(({ count }: { count: number }) => count),
+      [0, 0, 0, 0, 1, 2, 9],
+    );
+    assert.equal(weekly.timeline.counts.at(-1).day, siteDayLabel());
+
+    const month = (await stats('')).payload.body.visits;
+    assert.deepEqual(
+      [month.period, month.total, month.previousTotal, month.timeline.counts.length],
+      ['30d', 17, 5, 30],
+      'thirty days is the default period',
+    );
+    assert.deepEqual(ranking(month), ['alpha:9', 'beta:7', 'gamma:1']);
+
+    const all = (await stats('?period=all')).payload.body.visits;
+    assert.deepEqual(
+      [all.total, all.previousTotal, all.direct, all.internal, all.timeline.unit],
+      [22, null, 8, 5, 'month'],
+    );
+    assert.deepEqual(ranking(all), ['alpha:14', 'beta:7', 'gamma:1']);
+    assert.equal(
+      all.timeline.counts.reduce((sum: number, { count }: { count: number }) => sum + count, 0),
+      22,
+    );
+    assert.equal(all.timeline.counts.at(-1).day, `${siteDayLabel().slice(0, 7)}-01`);
+
+    assert.equal((await app.inject({ url: '/v1/setting/views?period=yesterday', headers: writer })).statusCode, 404);
+    assert.deepEqual(ranking((await stats('?period=7d', signIn(fixture.db, 2))).payload.body.visits), [
+      'elsewhere:100',
+    ]);
+    assert.equal((await stats('', signIn(fixture.db, 3))).payload.errorCode, 'error:AT');
+    assert.equal((await stats('', {})).payload.errorCode, 'error:NL');
+  });
+});

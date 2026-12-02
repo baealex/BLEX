@@ -1,5 +1,5 @@
 import type { FastifyRequest } from 'fastify';
-import type { VisitStats } from '@blex/contracts/visits';
+import type { VisitSources, VisitStats } from '@blex/contracts/visits';
 import { siteDayLabel, storedDay } from './site-day.js';
 
 const previewClients =
@@ -44,8 +44,31 @@ function dayBefore(label: string, days: number): string {
   return new Date(storedDay(label).getTime() - days * 86_400_000).toISOString().slice(0, 10);
 }
 
-export function visitWindowStart(today = siteDayLabel()): Date {
-  return storedDay(dayBefore(today, visitDays - 1));
+export function visitDayLabels(days: number, today = siteDayLabel()): string[] {
+  return Array.from({ length: days }, (_, index) => dayBefore(today, days - 1 - index));
+}
+
+export function visitWindowStart(today = siteDayLabel(), days = visitDays): Date {
+  return storedDay(dayBefore(today, days - 1));
+}
+
+export function sourceStats(rows: Array<{ source: string; count: number }>): VisitSources & { total: number } {
+  const stats = { total: 0, internal: 0, direct: 0 };
+  const sites: Array<{ source: string; count: number }> = [];
+  for (const { source, count } of rows) {
+    if (count <= 0) continue;
+    stats.total += count;
+    if (source === siteSource) stats.internal += count;
+    else if (source) sites.push({ source, count });
+    else stats.direct += count;
+  }
+  const ranked = sites.sort((a, b) => b.count - a.count || a.source.localeCompare(b.source));
+  const others = ranked.slice(shownSources);
+  return {
+    ...stats,
+    sources: ranked.slice(0, shownSources),
+    otherSources: { sites: others.length, count: others.reduce((sum, { count }) => sum + count, 0) },
+  };
 }
 
 export function visitStatsFor(
@@ -54,27 +77,19 @@ export function visitStatsFor(
   byDay: Array<{ id: number; day: Date; count: number }>,
   today = siteDayLabel(),
 ): VisitStats[] {
-  const labels = Array.from({ length: visitDays }, (_, index) => dayBefore(today, visitDays - 1 - index));
+  const labels = visitDayLabels(visitDays, today);
   const position = new Map(ids.map((id, index) => [id, index]));
-  const sites = ids.map(() => [] as Array<{ source: string; count: number }>);
-  const stats: VisitStats[] = ids.map(() => ({
-    total: 0,
+  const sources = ids.map(() => [] as Array<{ source: string; count: number }>);
+  for (const row of bySource) {
+    const index = position.get(row.id);
+    if (index !== undefined) sources[index].push(row);
+  }
+  const stats: VisitStats[] = sources.map((rows) => ({
+    ...sourceStats(rows),
     last7Days: 0,
     last30Days: 0,
     daily: labels.map((day) => ({ day, count: 0 })),
-    sources: [],
-    otherSources: { sites: 0, count: 0 },
-    internal: 0,
-    direct: 0,
   }));
-  for (const row of bySource) {
-    const index = position.get(row.id);
-    if (index === undefined || row.count <= 0) continue;
-    stats[index].total += row.count;
-    if (row.source === siteSource) stats[index].internal += row.count;
-    else if (row.source) sites[index].push({ source: row.source, count: row.count });
-    else stats[index].direct += row.count;
-  }
   for (const row of byDay) {
     const index = position.get(row.id);
     const day = labels.indexOf(row.day.toISOString().slice(0, 10));
@@ -83,11 +98,5 @@ export function visitStatsFor(
     stats[index].last30Days += row.count;
     if (day >= visitDays - 7) stats[index].last7Days += row.count;
   }
-  stats.forEach((link, index) => {
-    const ranked = sites[index].sort((a, b) => b.count - a.count || a.source.localeCompare(b.source));
-    const others = ranked.slice(shownSources);
-    link.sources = ranked.slice(0, shownSources);
-    link.otherSources = { sites: others.length, count: others.reduce((sum, { count }) => sum + count, 0) };
-  });
   return stats;
 }

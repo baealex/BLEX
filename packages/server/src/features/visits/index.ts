@@ -7,11 +7,12 @@ import { countedSource, visitStatsFor, visitWindowStart } from '../../platform/v
 import { done, failure } from '../../platform/response.js';
 import type { VisitStats } from '@blex/contracts/visits';
 import { publicPostWhere } from '../posts/data/visibility.js';
+import { authorVisitStats, visitPeriod } from './author-visits.js';
 
 interface ViewCountOptions {
   siteUrl: URL;
   tickets: ViewTickets;
-  currentUser: (request: FastifyRequest) => Promise<{ id: number; hasEditorRole: boolean } | null>;
+  currentUser: (request: FastifyRequest) => Promise<{ id: number; username: string; hasEditorRole: boolean } | null>;
 }
 
 const sourcesOf = (rows: Array<{ source: string }>) => new Set(rows.map((row) => row.source));
@@ -111,4 +112,14 @@ export function registerViewCounts(app: FastifyInstance, db: PrismaClient, optio
       return done({ visits: await postVisits(db, post.id) });
     },
   );
+
+  app.get<{ Querystring: { period?: string } }>('/v1/setting/views', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const user = await options.currentUser(request);
+    if (!user) return failure('NL');
+    if (!user.hasEditorRole) return failure('AT');
+    const period = visitPeriod(request.query.period);
+    if (!period) return reply.code(404).send('Not found');
+    return done({ username: user.username, visits: await authorVisitStats(db, user.id, period) });
+  });
 }
