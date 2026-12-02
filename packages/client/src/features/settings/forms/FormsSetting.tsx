@@ -358,24 +358,10 @@ const FormsManagement = () => {
                             isLoading={isSubmitting}
                         >
                             {isSubmitting
-                                ? editingForm
-                                    ? t({
-                                          id: 'settings.forms.update.updating',
-                                          message: 'Updating...'
-                                      })
-                                    : t({
-                                          id: 'settings.forms.create.creating',
-                                          message: 'Creating...'
-                                      })
+                                ? t({ id: 'common.saving', message: 'Saving' })
                                 : editingForm
-                                  ? t({
-                                        id: 'settings.forms.update.action',
-                                        message: 'Update template'
-                                    })
-                                  : t({
-                                        id: 'settings.forms.create.action',
-                                        message: 'Create template'
-                                    })}
+                                  ? t({ id: 'common.update', message: 'Update' })
+                                  : t({ id: 'common.create', message: 'Create' })}
                         </Button>
                     </div>
                 </div>

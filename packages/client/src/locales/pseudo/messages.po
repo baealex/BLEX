@@ -5702,16 +5702,6 @@ msgid "settings.forms.add"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:346
-msgid "settings.forms.create.action"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:337
-msgid "settings.forms.create.creating"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:211
 msgid "settings.forms.create.failed"
 msgstr ""
@@ -5798,11 +5788,6 @@ msgid "settings.forms.title_count"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:342
-msgid "settings.forms.update.action"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:188
 msgid "settings.forms.update.failed"
 msgstr ""
@@ -5810,11 +5795,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:178
 msgid "settings.forms.update.success"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/forms/FormsSetting.tsx:333
-msgid "settings.forms.update.updating"
 msgstr ""
 
 #. js-lingui-explicit-id
