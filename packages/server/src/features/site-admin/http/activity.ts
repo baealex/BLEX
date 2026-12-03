@@ -39,12 +39,21 @@ export function registerActivityRoutes(routes: FastifyInstance, db: PrismaClient
         },
       });
       return done({
-        entries: rows.map(({ user, message, createdAt, ...row }) => ({
-          ...row,
-          actor: user.username,
-          message: activityMessage(message, row.action),
-          createdDate: isoDate(createdAt),
-        })),
+        entries: rows.map(({ user, message, createdAt, ...row }) => {
+          const recipientCount =
+            row.target === 'bulknotification' && row.action === 1
+              ? /^Sent a bulk notification to (\d+) active users\.$/.exec(message)?.[1]
+              : undefined;
+          return {
+            ...row,
+            actor: user.username,
+            objectName: recipientCount ? systemMessage('Bulk notification') : row.objectName,
+            message: recipientCount
+              ? systemMessage('Sent a bulk notification to {count} active users.', { count: recipientCount })
+              : activityMessage(message, row.action),
+            createdDate: isoDate(createdAt),
+          };
+        }),
         pagination: { page, pageSize, total, totalPages, hasNext: page < totalPages, hasPrevious: page > 1 },
       });
     });

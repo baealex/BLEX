@@ -707,6 +707,7 @@ model WebhookDelivery {
   channelId   Int
   availableAt DateTime
   isDone      Boolean  @default(false)
+  attempts    Int      @default(0)
 
   post    Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
   channel WebhookChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)

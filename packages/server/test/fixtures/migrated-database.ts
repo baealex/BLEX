@@ -106,22 +106,24 @@ export function prismaDate(value: string): number {
 }
 
 export function migratedTableSql(...tables: string[]): string {
-  const migrations = readdirSync(migrationsRoot)
-    .filter((name) => /^\d/.test(name))
-    .sort()
-    .map((name) => readFileSync(new URL(`${name}/migration.sql`, migrationsRoot), 'utf8'));
-  return migrations
-    .join('\n')
-    .split(/;\s*\n/)
-    .filter((statement) => {
-      const table =
-        /CREATE TABLE "(\w+)"/.exec(statement)?.[1] ??
-        /ALTER TABLE "(\w+)"/.exec(statement)?.[1] ??
-        /CREATE (?:UNIQUE )?INDEX "\w+" ON "(\w+)"/.exec(statement)?.[1];
-      return table !== undefined && tables.includes(table);
-    })
-    .map((statement) => `${statement};\n`)
-    .join('');
+  const database = new DatabaseSync(':memory:');
+  try {
+    const names = readdirSync(migrationsRoot)
+      .filter((name) => /^\d/.test(name))
+      .sort();
+    for (const name of names) database.exec(readFileSync(new URL(`${name}/migration.sql`, migrationsRoot), 'utf8'));
+    const schema = database
+      .prepare(
+        `SELECT tbl_name, sql FROM sqlite_schema WHERE type IN ('table', 'index') AND sql IS NOT NULL ORDER BY type DESC, rowid`,
+      )
+      .all() as { tbl_name: string; sql: string }[];
+    return schema
+      .filter(({ tbl_name }) => tables.includes(tbl_name))
+      .map(({ sql }) => `${sql};\n`)
+      .join('');
+  } finally {
+    database.close();
+  }
 }
 
 export function createMigratedTables(db: DatabaseSync, ...tables: string[]) {

@@ -28,6 +28,7 @@ const adminPrefixes = [
   'users',
   'moderation',
 ];
+const superuserAdminPrefixes = ['bulk-notifications'];
 const editorPrefixes = [
   'profile',
   'social-links',
@@ -297,12 +298,13 @@ export function registerScreenHost(app: FastifyInstance, db: PrismaClient, optio
     if (!user || !account?.active) {
       return reply.redirect(`/login?next=${encodeURIComponent(`${path}${query ? `?${query}` : ''}`)}`, 302);
     }
+    const superuserOnly = hasPrefix(rest, superuserAdminPrefixes);
     if (area === 'admin-settings') {
-      if (!account.staff) return reply.callNotFound();
+      if (!account.staff || (superuserOnly && !account.superuser)) return reply.callNotFound();
       return sendHost(request, reply, 'admin', user, account.staff, account.superuser, account.canManageSiteSettings);
     }
-    if (hasPrefix(rest, adminPrefixes)) {
-      if (!account.staff) return reply.callNotFound();
+    if (superuserOnly || hasPrefix(rest, adminPrefixes)) {
+      if (!account.staff || (superuserOnly && !account.superuser)) return reply.callNotFound();
       return reply.redirect(`/admin-settings/${rest}${query ? `?${query}` : ''}`, 302);
     }
     if (hasPrefix(rest, editorPrefixes)) {

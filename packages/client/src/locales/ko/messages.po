@@ -5433,6 +5433,46 @@ msgid "settings.banners.validation.title_required"
 msgstr "배너 이름을 입력해주세요."
 
 #. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:40
+msgid "settings.bulk_notifications.confirm"
+msgstr "활성 사용자 {count, plural, other {#명}}에게 이 알림을 보낼까요?"
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:82
+msgid "settings.bulk_notifications.content"
+msgstr "알림 내용"
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:60
+msgid "settings.bulk_notifications.failed"
+msgstr "요청을 완료하지 못했습니다. 다시 시도하기 전에 관리자 작업 기록을 확인해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:92
+msgid "settings.bulk_notifications.link"
+msgstr "링크"
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:74
+msgid "settings.bulk_notifications.recipients"
+msgstr "활성 수신자 ({count, number}명)"
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:27
+msgid "settings.bulk_notifications.send"
+msgstr "알림 보내기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:107
+msgid "settings.bulk_notifications.sent"
+msgstr "활성 사용자 {count, plural, other {#명}}에게 알림을 보냈습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:73
+msgid "settings.bulk_notifications.title"
+msgstr "일괄 알림"
+
+#. js-lingui-explicit-id
 #: src/features/settings/developer-api/DeveloperApiSetting.tsx:610
 msgid "settings.developer_api.active.description"
 msgstr "현재 사용할 수 있는 토큰을 확인하고 필요할 때 즉시 폐기합니다."
@@ -6464,6 +6504,11 @@ msgstr "내 설정으로 돌아가기"
 #: src/features/settings/layout/SettingsNavigation.tsx:154
 msgid "settings.navigation.banners"
 msgstr "배너"
+
+#. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:298
+msgid "settings.navigation.bulk_notifications"
+msgstr "일괄 알림"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:556

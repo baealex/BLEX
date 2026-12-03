@@ -293,6 +293,13 @@ const adminNavigationSections: NavigationSection[] = [
                 path: '/admin-settings/global-webhook',
                 icon: Zap,
                 requiresStaff: true
+            },
+            {
+                name: msg({ id: 'settings.navigation.bulk_notifications', message: 'Bulk notifications' }),
+                path: '/admin-settings/bulk-notifications',
+                icon: BellRing,
+                requiresStaff: true,
+                requiresAdminCapability: 'canSendBulkNotifications'
             }
         ]
     },

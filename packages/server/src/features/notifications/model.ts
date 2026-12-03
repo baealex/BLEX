@@ -110,6 +110,29 @@ function subscriberNotificationKey(recipientId: number, hiddenKey: string): stri
   return hashNotificationKey(`${hiddenKey}:${recipientId}`);
 }
 
+async function storeNotification(
+  tx: Prisma.TransactionClient,
+  data: Pick<
+    Prisma.NotificationUncheckedCreateInput,
+    'key' | 'userId' | 'url' | 'content' | 'messageKey' | 'messageParams'
+  >,
+  telegramEnabled?: boolean,
+): Promise<boolean> {
+  const timestamp = new Date();
+  let notificationId: number;
+  try {
+    ({ id: notificationId } = await tx.notification.create({
+      data: { ...data, createdAt: timestamp, updatedAt: timestamp },
+      select: { id: true },
+    }));
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return false;
+    throw error;
+  }
+  await queueNotification(tx, notificationId, data.userId, telegramEnabled);
+  return true;
+}
+
 export async function createNotification(
   tx: Prisma.TransactionClient,
   input: NotificationInput,
@@ -136,28 +159,34 @@ export async function createNotification(
   const key = input.hiddenKey
     ? subscriberNotificationKey(input.recipientId, input.hiddenKey)
     : hashNotificationKey(`${user.username}${input.url}${input.key}:${payload}`);
-  const timestamp = new Date();
-  let notificationId: number;
-  try {
-    ({ id: notificationId } = await tx.notification.create({
-      data: {
-        key,
-        userId: input.recipientId,
-        url: input.url,
-        content: notificationText(input.key, data),
-        messageKey: input.key,
-        messageParams: data,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-      },
-      select: { id: true },
-    }));
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return false;
-    throw error;
+  return storeNotification(
+    tx,
+    {
+      key,
+      userId: input.recipientId,
+      url: input.url,
+      content: notificationText(input.key, data),
+      messageKey: input.key,
+      messageParams: data,
+    },
+    telegramEnabled,
+  );
+}
+
+export async function createBulkNotifications(
+  tx: Prisma.TransactionClient,
+  sendId: string,
+  recipientIds: number[],
+  content: string,
+  url: string,
+): Promise<number> {
+  const telegramEnabled = await telegramDeliveryEnabled(tx);
+  let created = 0;
+  for (const userId of recipientIds) {
+    const key = hashNotificationKey(`bulk-notification:${sendId}:${userId}`);
+    if (await storeNotification(tx, { key, userId, content, url, messageParams: {} }, telegramEnabled)) created += 1;
   }
-  await queueNotification(tx, notificationId, input.recipientId, telegramEnabled);
-  return true;
+  return created;
 }
 
 function readyPublicationWhere(now = new Date()) {

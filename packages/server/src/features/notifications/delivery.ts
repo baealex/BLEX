@@ -6,6 +6,8 @@ import { resolveUiLocale } from '../../platform/locale.js';
 
 const maxAttempts = 8;
 const claimLeaseMs = 120_000;
+const sendsPerKindPerTick = 40;
+const tickBudgetMs = 4_000;
 
 async function claimDelivery(db: PrismaClient) {
   const now = new Date();
@@ -97,31 +99,48 @@ export async function deliverTelegramNotification(
   return true;
 }
 
+export async function runNotificationTick(
+  db: PrismaClient,
+  siteUrl: URL,
+  cipherKey: string,
+  send: typeof fetch,
+  signal: AbortSignal,
+  webhooksFirst = false,
+) {
+  const deadline = performance.now() + tickBudgetMs;
+  try {
+    await processScheduledPublications(db);
+  } catch {
+    console.error('BLEX scheduled publishing failed.');
+  }
+  try {
+    const telegram = {
+      remaining: sendsPerKindPerTick,
+      deliver: () => deliverTelegramNotification(db, siteUrl, cipherKey, send, signal),
+    };
+    const webhook = { remaining: sendsPerKindPerTick, deliver: () => deliverPostWebhook(db, siteUrl, signal) };
+    const queues = webhooksFirst ? [webhook, telegram] : [telegram, webhook];
+    while (telegram.remaining || webhook.remaining) {
+      for (const queue of queues) {
+        if (signal.aborted || performance.now() >= deadline) return;
+        if (queue.remaining) queue.remaining = (await queue.deliver()) ? queue.remaining - 1 : 0;
+      }
+    }
+  } catch {
+    console.error('BLEX notification delivery polling failed.');
+  }
+}
+
 export function startNotificationWorker(db: PrismaClient, siteUrl: URL, cipherKey: string, send = fetch) {
   const controller = new AbortController();
   let running: Promise<void> | undefined;
-  const tick = async () => {
-    try {
-      await processScheduledPublications(db);
-    } catch {
-      console.error('BLEX scheduled publishing failed.');
-    }
-    try {
-      for (let count = 0; count < 4 && !controller.signal.aborted; count += 1) {
-        if (!(await deliverTelegramNotification(db, siteUrl, cipherKey, send, controller.signal))) break;
-      }
-      for (let count = 0; count < 4 && !controller.signal.aborted; count += 1) {
-        if (!(await deliverPostWebhook(db, siteUrl, controller.signal))) break;
-      }
-    } catch {
-      console.error('BLEX notification delivery polling failed.');
-    }
-  };
+  let webhooksFirst = false;
   const timer = setInterval(() => {
-    if (!running)
-      running = tick().finally(() => {
-        running = undefined;
-      });
+    if (running) return;
+    running = runNotificationTick(db, siteUrl, cipherKey, send, controller.signal, webhooksFirst).finally(() => {
+      running = undefined;
+    });
+    webhooksFirst = !webhooksFirst;
   }, 5_000);
   timer.unref();
   return async () => {
