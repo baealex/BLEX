@@ -381,7 +381,7 @@ test("only a superuser turns off another member's two-factor authentication", as
   });
 });
 
-test('a password link works once, keeps two-factor, and is never logged', async () => {
+test('a password link works once, keeps two-factor, and never logs its token', async () => {
   await withApp(async ({ app, staff, owner, fixture }) => {
     const oldHash = await hashPassword('Old-Passw0rd!-value');
     fixture.db.prepare('UPDATE "User" SET passwordHash = ? WHERE id = 3').run(oldHash);
@@ -404,6 +404,10 @@ test('a password link works once, keeps two-factor, and is never logged', async 
     assert.ok(new Date(issued.body.expiresDate).getTime() > Date.now());
     const tokenSegment = link.pathname.split('/').at(-1);
     assert.ok(tokenSegment);
+    assert.equal(
+      fixture.db.prepare("SELECT message FROM AdminLog WHERE target = 'user'").get()?.message,
+      'Created a password reset link',
+    );
     assert.doesNotMatch(
       JSON.stringify(fixture.db.prepare('SELECT * FROM "AdminLog"').all()),
       new RegExp(tokenSegment.replaceAll('.', '\\.')),
@@ -453,6 +457,168 @@ test('a password link works once, keeps two-factor, and is never logged', async 
 
     assert.equal((await app.inject(link.pathname)).statusCode, 404);
     assert.equal((await submit('An0ther!-Passw0rd-value')).statusCode, 404);
+  });
+});
+
+test('site-wide content and configuration changes leave an activity entry', async (t) => {
+  await withApp(async ({ app, staff, fixture }) => {
+    const edits = [
+      { path: '/v1/global-notices', target: 'sitenotice', create: { title: 'Site notice', url: '/about' } },
+      {
+        path: '/v1/global-banners',
+        target: 'sitebanner',
+        create: { title: 'Site banner', contentHtml: '<p>Banner</p>' },
+      },
+      { path: '/v1/static-pages', target: 'staticpage', create: { title: 'About', slug: 'about' } },
+    ];
+    for (const { path, target, create } of edits) {
+      await t.test(target, async () => {
+        const added = parsed<{ id: number }>(
+          await app.inject({ method: 'POST', url: path, headers: staff, payload: create }),
+        );
+        assert.equal(added.status, 'DONE');
+        const url = `${path}/${added.body.id}`;
+        assert.equal(
+          parsed(await app.inject({ method: 'PUT', url, headers: staff, payload: { title: 'Updated' } })).status,
+          'DONE',
+        );
+        if (target === 'sitebanner') {
+          const reorder = () =>
+            app.inject({
+              method: 'PUT',
+              url: `${path}/order`,
+              headers: staff,
+              payload: { order: [[added.body.id, 2]] },
+            });
+          assert.equal(parsed(await reorder()).status, 'DONE');
+          assert.equal(parsed(await reorder()).status, 'DONE');
+        }
+        assert.equal(parsed(await app.inject({ method: 'DELETE', url, headers: staff })).status, 'DONE');
+        assert.equal((await app.inject({ method: 'DELETE', url, headers: staff })).statusCode, 404);
+        assert.deepEqual(
+          fixture.db
+            .prepare('SELECT action FROM AdminLog WHERE userId = 2 AND target = ? AND objectId = ? ORDER BY id')
+            .all(target, String(added.body.id))
+            .map(({ action }) => action),
+          target === 'sitebanner' ? [1, 2, 2, 3] : [1, 2, 3],
+        );
+        assert.equal(
+          fixture.db.prepare('SELECT objectName FROM AdminLog WHERE target = ? AND action = 3').get(target)?.objectName,
+          'Updated',
+        );
+      });
+    }
+    await t.test('member roles', async () => {
+      const role = (value: string) =>
+        app.inject({
+          method: 'PATCH',
+          url: '/v1/admin/users/3/role',
+          headers: staff,
+          payload: { role: value },
+        });
+      assert.equal(parsed(await role('READER')).status, 'DONE');
+      assert.equal(parsed(await role('READER')).status, 'DONE');
+      assert.equal(parsed(await role('EDITOR')).status, 'DONE');
+      const logs = fixture.db
+        .prepare(
+          "SELECT action, objectName FROM AdminLog WHERE userId = 2 AND target = 'user' AND objectId = '3' ORDER BY id",
+        )
+        .all();
+      assert.deepEqual(
+        logs.map(({ action, objectName }) => [action, objectName]),
+        [
+          [2, 'writer'],
+          [2, 'writer'],
+        ],
+      );
+    });
+    await t.test('author invitations', async () => {
+      const path = '/v1/admin/author-invites';
+      const added = parsed<{ invite: { id: number; code: string } }>(
+        await app.inject({ method: 'POST', url: path, headers: staff, payload: { note: 'Invitation note' } }),
+      );
+      assert.equal(added.status, 'DONE');
+      const { id, code } = added.body.invite;
+      assert.equal(parsed(await app.inject({ method: 'DELETE', url: `${path}/${id}`, headers: staff })).status, 'DONE');
+      const logs = fixture.db
+        .prepare(
+          "SELECT action, message, objectName FROM AdminLog WHERE userId = 2 AND target = 'authorinvite' AND objectId = ? ORDER BY id",
+        )
+        .all(String(id));
+      assert.deepEqual(
+        logs.map(({ action }) => action),
+        [1, 3],
+      );
+      assert.equal(JSON.stringify(logs).includes(code), false);
+    });
+    await t.test('global webhook channels', async () => {
+      const path = '/v1/webhook/global-channels';
+      const webhookUrl = 'https://example.com/webhook/synthetic-secret';
+      const save = () =>
+        app.inject({ method: 'POST', url: path, headers: staff, payload: { webhookUrl, name: 'Test hook' } });
+      const added = parsed<{ channelId: number }>(await save());
+      assert.equal(added.status, 'DONE');
+      const { channelId } = added.body;
+      assert.equal(parsed(await save()).status, 'DONE');
+      assert.equal(
+        parsed(
+          await app.inject({
+            method: 'POST',
+            url: path,
+            headers: staff,
+            payload: { action: 'delete', channelId: String(channelId) },
+          }),
+        ).status,
+        'DONE',
+      );
+      const recreated = parsed<{ channelId: number }>(await save());
+      assert.equal(
+        parsed(await app.inject({ method: 'DELETE', url: `${path}/${recreated.body.channelId}`, headers: staff }))
+          .status,
+        'DONE',
+      );
+      const logs = fixture.db
+        .prepare(
+          "SELECT action, message, objectName FROM AdminLog WHERE userId = 2 AND target = 'webhooksubscription' ORDER BY id",
+        )
+        .all();
+      assert.deepEqual(
+        logs.map(({ action }) => action),
+        [1, 2, 3, 1, 3],
+      );
+      assert.equal(JSON.stringify(logs).includes(webhookUrl), false);
+    });
+  });
+});
+
+test('staff can read recent admin activity in their language', async () => {
+  await withApp(async ({ app, fixture, staff, reader }) => {
+    insertRow(fixture.db, 'AdminLog', {
+      userId: 2,
+      target: 'sitenotice',
+      objectId: '7',
+      objectName: 'Notice title',
+      action: 1,
+      message: 'Created a global notice',
+      createdAt: Date.now(),
+    });
+    const url = '/v1/admin/activity';
+    const denied = await app.inject({ url, headers: reader });
+    assert.equal(denied.statusCode, 200, denied.body);
+    assert.equal(parsed(denied).errorCode, 'error:RJ');
+    for (const [language, message] of [
+      ['en', 'Created a global notice'],
+      ['ko', '전역 공지를 만들었습니다'],
+    ]) {
+      const result = parsed<{ entries: Array<{ actor: string; objectName: string; message: string }> }>(
+        await app.inject({ url, headers: { ...staff, 'accept-language': language } }),
+      );
+      assert.equal(result.status, 'DONE');
+      assert.equal(result.body.entries.length, 1);
+      assert.equal(result.body.entries[0].actor, 'moderator');
+      assert.equal(result.body.entries[0].objectName, 'Notice title');
+      assert.equal(result.body.entries[0].message, message);
+    }
   });
 });
 

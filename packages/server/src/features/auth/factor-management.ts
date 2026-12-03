@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client';
 import { Secret, TOTP } from 'otpauth';
 import QRCode from 'qrcode';
 import { decryptSecret, encryptSecret } from './encrypted-secret.js';
-import { verifySecondFactor } from './two-factor.js';
+import { matchTotpStep } from './two-factor.js';
 import { acquireVerification, hasVerification, type VerificationAccount } from './verification.js';
 
 const recoveryCharacters = '0123456789abcdefghijklnmopqrstuvwxyzABCDEFGHIJKLNMOPQRSTUVWXYZ';
@@ -43,16 +43,18 @@ export async function activateFactor(db: PrismaClient, account: VerificationAcco
     if (!pending) return 'EP';
     const entered = typeof code === 'string' ? code.trim() : '';
     if (!entered) return 'IP';
-    if (!/^\d{6}$/.test(entered)) return 'RJ';
-    if (
-      !decryptSecret(pending.secret, cipherKey) ||
-      !verifySecondFactor({ totpSecret: pending.secret, recoveryKey: '' }, entered, cipherKey)
-    )
-      return 'RJ';
+    const secret = decryptSecret(pending.secret, cipherKey);
+    const step = secret ? matchTotpStep(secret, entered) : null;
+    if (step === null) return 'RJ';
     const { count: claimed } = await tx.factorSetup.deleteMany({ where: unexpired });
     if (claimed !== 1) return 'EP';
     await tx.twoFactorAuth.create({
-      data: { userId: account.id, totpSecret: pending.secret, recoveryKey: pending.recoveryHash },
+      data: {
+        userId: account.id,
+        totpSecret: pending.secret,
+        recoveryKey: pending.recoveryHash,
+        lastUsedStep: step,
+      },
       select: { id: true },
     });
     await tx.session.deleteMany({ where: { userId: account.id, tokenHash: { not: account.sessionHash } } });

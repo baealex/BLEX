@@ -14,7 +14,7 @@ import { reserveLoginAttempt } from './login-attempts.js';
 import { publicOAuthProviders, safeReturnPath } from './oauth.js';
 import { credentialTag, createToken, tokenHash } from './session.js';
 import { recoveredAccountPath } from './recovery-path.js';
-import { isRecoveryCode, verifySecondFactor } from './two-factor.js';
+import { claimSecondFactor, isRecoveryCode } from './two-factor.js';
 import { acquireVerification, hasVerification, readVerificationAccount, recordVerification } from './verification.js';
 import { readPublicSiteBrand } from '../discovery/http/pages.js';
 import { done, failure } from '../../platform/response.js';
@@ -187,13 +187,15 @@ export function registerAccountSecurity(app: FastifyInstance, db: PrismaClient, 
         const code = typeof input.code === 'string' ? input.code : '';
         const isFactor =
           account.factorId === null ||
-          (account.totpSecret !== null &&
+          (isAccount &&
+            account.totpSecret !== null &&
             account.recoveryKey !== null &&
-            verifySecondFactor(
-              { totpSecret: account.totpSecret, recoveryKey: account.recoveryKey },
+            (await claimSecondFactor(
+              db,
+              { id: account.factorId, totpSecret: account.totpSecret, recoveryKey: account.recoveryKey },
               code,
               config.cipherKey,
-            ));
+            )));
         if (!isAccount || !isFactor) error = systemMessage('The password or authentication code is incorrect.');
         else {
           const spentRecoveryKey =

@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { done as success, failure } from '../../../platform/response.js';
-import { noticePayload, readNotice, readNotices, saveNotice } from '../services/notices.js';
+import { deleteGlobalNotice, noticePayload, readNotice, readNotices, saveNotice } from '../services/notices.js';
 import {
   type AdminSettingsOptions,
   apiAccess,
@@ -31,7 +31,7 @@ export function registerNoticesRoutes(routes: FastifyInstance, db: PrismaClient,
     if (!csrfValid(request, options)) return reply.code(403).type('text/plain; charset=utf-8').send('Forbidden');
     const permission = await editorApiAccess(request, db, options);
     if ('response' in permission) return reply.send(permission.response);
-    const saved = await saveNotice(db, noticePayload(apiJsonBody(request)), undefined, 'user', permission.user.id);
+    const saved = await saveNotice(db, permission.user.id, noticePayload(apiJsonBody(request)), undefined, 'user');
     return saved.ok ? reply.send(success(saved.body)) : reply.send(failure(saved.code, saved.message));
   });
 
@@ -46,7 +46,7 @@ export function registerNoticesRoutes(routes: FastifyInstance, db: PrismaClient,
       if (!noticeId || !(await readNotice(db, noticeId, 'user', permission.user.id))) {
         return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
       }
-      const saved = await saveNotice(db, noticePayload(apiJsonBody(request)), noticeId, 'user', permission.user.id);
+      const saved = await saveNotice(db, permission.user.id, noticePayload(apiJsonBody(request)), noticeId, 'user');
       return saved.ok ? reply.send(success(saved.body)) : reply.send(failure(saved.code, saved.message));
     },
   );
@@ -83,7 +83,7 @@ export function registerNoticesRoutes(routes: FastifyInstance, db: PrismaClient,
     if (!csrfValid(request, options)) return reply.code(403).type('text/plain; charset=utf-8').send('Forbidden');
     const permission = await apiAccess(request, db, options);
     if ('response' in permission) return reply.send(permission.response);
-    const saved = await saveNotice(db, noticePayload(apiJsonBody(request)));
+    const saved = await saveNotice(db, permission.user.id, noticePayload(apiJsonBody(request)));
     return saved.ok ? reply.send(success(saved.body)) : reply.send(failure(saved.code, saved.message));
   });
 
@@ -96,7 +96,7 @@ export function registerNoticesRoutes(routes: FastifyInstance, db: PrismaClient,
       if ('response' in permission) return reply.send(permission.response);
       const noticeId = validRouteId(request.params.noticeId);
       if (!noticeId) return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
-      const saved = await saveNotice(db, noticePayload(apiJsonBody(request)), noticeId);
+      const saved = await saveNotice(db, permission.user.id, noticePayload(apiJsonBody(request)), noticeId);
       return saved.ok ? reply.send(success(saved.body)) : reply.send(failure(saved.code, saved.message));
     },
   );
@@ -107,8 +107,8 @@ export function registerNoticesRoutes(routes: FastifyInstance, db: PrismaClient,
     if ('response' in permission) return reply.send(permission.response);
     const noticeId = validRouteId(request.params.noticeId);
     if (!noticeId) return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
-    const { count } = await db.siteNotice.deleteMany({ where: { scope: 'global', id: noticeId } });
-    if (!count) return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
+    if (!(await deleteGlobalNotice(db, permission.user.id, noticeId)))
+      return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
     return reply.send(success({ message: 'Notice deleted.' }));
   });
 }

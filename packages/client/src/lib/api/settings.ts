@@ -892,6 +892,20 @@ export interface ManagedUsersPagination {
     hasPrevious: boolean;
 }
 
+export interface AdminActivityEntry {
+    id: number;
+    actor: string;
+    objectName: string;
+    objectId: string | null;
+    message: string;
+    createdDate: string;
+}
+
+export const getAdminActivity = (page: number) =>
+    http.get<Response<{ entries: AdminActivityEntry[]; pagination: ManagedUsersPagination }>>('v1/admin/activity', {
+        params: { page }
+    });
+
 export interface ManagedUsersStats {
     total: number;
     editors: number;

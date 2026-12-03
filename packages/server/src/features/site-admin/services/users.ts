@@ -238,7 +238,7 @@ export async function updateManagedUserRole(
   return db.$transaction(async (transaction) => {
     const target = await transaction.user.findUnique({
       where: { id: targetId },
-      select: { id: true, isStaff: true, isSuperuser: true },
+      select: { id: true, username: true, isStaff: true, isSuperuser: true },
     });
     if (!target) return { ok: false, code: 'NF', message: 'User not found.' };
     if (target.id === actor.id) return { ok: false, code: 'RJ', message: 'You cannot change your own role.' };
@@ -269,6 +269,16 @@ export async function updateManagedUserRole(
       update: {},
       select: { userId: true },
     });
+    if (profile?.role !== roleValue)
+      await recordModeration(
+        transaction,
+        actor.id,
+        'user',
+        targetId,
+        target.username,
+        2,
+        roleValue === 'EDITOR' ? 'Granted author access' : 'Set account role to reader',
+      );
     const row = await transaction.user.findUniqueOrThrow({ where: { id: targetId }, select: managedUserSelect });
     return { ok: true, body: managedUser(row, actor) };
   });
@@ -406,9 +416,13 @@ export async function createInvite(db: PrismaClient, userId: number, noteInput: 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const code = randomBytes(12).toString('base64url');
     try {
-      const invite = await db.authorInvite.create({
-        data: { code, note, createdById: userId },
-        select: { id: true, createdAt: true, createdBy: { select: { username: true } } },
+      const invite = await db.$transaction(async (tx) => {
+        const row = await tx.authorInvite.create({
+          data: { code, note, createdById: userId },
+          select: { id: true, createdAt: true, createdBy: { select: { username: true } } },
+        });
+        await recordModeration(tx, userId, 'authorinvite', row.id, '', 1, 'Created an author invitation');
+        return row;
       });
       return {
         id: invite.id,
@@ -429,10 +443,17 @@ export async function createInvite(db: PrismaClient, userId: number, noteInput: 
   throw new Error('Could not create an invitation link.');
 }
 
-export async function deleteInvite(db: PrismaClient, inviteId: number): Promise<'deleted' | 'claimed' | 'missing'> {
+export async function deleteInvite(
+  db: PrismaClient,
+  userId: number,
+  inviteId: number,
+): Promise<'deleted' | 'claimed' | 'missing'> {
   return db.$transaction(async (transaction) => {
     const { count } = await transaction.authorInvite.deleteMany({ where: { id: inviteId, claimedById: null } });
-    if (count > 0) return 'deleted';
+    if (count > 0) {
+      await recordModeration(transaction, userId, 'authorinvite', inviteId, '', 3, 'Deleted an author invitation');
+      return 'deleted';
+    }
     const row = await transaction.authorInvite.findUnique({ where: { id: inviteId }, select: { claimedById: true } });
     if (!row) return 'missing';
     return row.claimedById === null ? 'missing' : 'claimed';

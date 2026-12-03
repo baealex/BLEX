@@ -96,6 +96,69 @@ const isSignedIn = async (app: FastifyInstance, headers: Headers) =>
 
 const sessionToken = (headers: Headers) => /blexsessionid=([^;]+)/.exec(headers.cookie)?.[1] ?? '';
 
+test('a recognized browser can sign in when other browsers exhaust the account login limit', (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  return withApp(
+    async (app) => {
+      const anonymous = browser(await app.inject('/v1/login'));
+      const submit = (remoteAddress: string, guess: string, cookie?: string, username = 'writer') =>
+        app.inject({
+          method: 'POST',
+          url: '/v1/login',
+          remoteAddress,
+          headers: {
+            ...anonymous,
+            cookie: [anonymous.cookie, cookie].filter(Boolean).join('; '),
+            'accept-language': 'en',
+          },
+          payload: { username, password: guess },
+        });
+      const login = await submit('192.0.2.1', password);
+      assert.equal(login.json().status, 'DONE');
+      const device = cookiesFrom(login.headers['set-cookie']).find((cookie) => cookie.startsWith('blex_login_device='));
+      const otherLogin = await submit('192.0.2.1', password, undefined, 'WRITER');
+      assert.equal(otherLogin.json().status, 'DONE', otherLogin.body);
+      const otherDevice = cookiesFrom(otherLogin.headers['set-cookie']).find((cookie) =>
+        cookie.startsWith('blex_login_device='),
+      );
+      const exhaust = async (addresses: string[], cookie?: string) => {
+        for (const address of addresses) {
+          for (let attempt = 0; attempt < 5; attempt += 1) {
+            assert.equal((await submit(address, 'wrong password', cookie)).json().errorCode, 'error:AT');
+          }
+        }
+      };
+      const limited = async (address: string, cookie?: string) =>
+        assert.match((await submit(address, password, cookie)).json().errorMessage, /Too many failed attempts/);
+
+      await exhaust(['192.0.2.2', '192.0.2.3']);
+      await limited('192.0.2.4');
+      const recognized = await submit('192.0.2.4', password, device, 'writer@example.test');
+      assert.equal(recognized.json().status, 'DONE', recognized.body);
+      assert.ok(device && otherDevice);
+      const deviceHeader = (login.headers['set-cookie'] as string[]).find((item) => item.startsWith(device));
+      assert.match(deviceHeader ?? '', /Max-Age=15552000; Path=\/; HttpOnly; SameSite=Lax/);
+      assert.doesNotMatch(deviceHeader ?? '', /; Secure/);
+      assert.ok(cookiesFrom(recognized.headers['set-cookie']).includes(device));
+      const tampered = device.replace(/=(.)/, (_match, first: string) => (first === 'a' ? '=b' : '=a'));
+      await limited('192.0.2.4', tampered);
+      await limited('192.0.2.4', otherDevice);
+      await limited('192.0.2.2', device);
+      await exhaust(['192.0.2.4', '192.0.2.5'], device);
+      await limited('192.0.2.6', device);
+
+      now += 180 * 24 * 60 * 60 * 1_000;
+      await exhaust(['192.0.2.2', '192.0.2.3']);
+      await limited('192.0.2.4', device);
+    },
+    (fixture) => {
+      seedUser(fixture, 1, 'writer', { email: 'writer@example.test' });
+      seedUser(fixture, 2, 'WRITER');
+    },
+  );
+});
+
 test('a stored password change ends existing sessions', () =>
   withApp(
     async (app, db) => {
@@ -324,6 +387,13 @@ test('a factor setup activates once under concurrency, and only with a valid cod
       assert.equal(results.filter((response) => response.json().status === 'DONE').length, 1);
       assert.equal(await db.twoFactorAuth.count({ where: { userId: 1 } }), 1);
       assert.equal(await db.factorSetup.count(), 0);
+      const replay = await app.inject({
+        method: 'POST',
+        url: '/v1/login',
+        headers: browser(await app.inject('/v1/login')),
+        payload: { username: 'writer', password, code },
+      });
+      assert.equal(replay.json().errorCode, 'error:RJ', replay.body);
     },
     (fixture) => seedUser(fixture, 1, 'writer'),
   ));
@@ -343,6 +413,69 @@ const seedFactorUser = (
   });
 };
 const currentCode = () => new TOTP({ secret: Secret.fromBase32(totpBase32) }).generate();
+
+test('only one concurrent login can use a TOTP step and older codes cannot be replayed', (t) => {
+  const timestamp = Math.floor(Date.now() / 30_000) * 30_000;
+  t.mock.method(Date, 'now', () => timestamp);
+  const authenticator = new TOTP({ secret: Secret.fromBase32(totpBase32) });
+  return withApp(async (app) => {
+    const headers = browser(await app.inject('/v1/login'));
+    const submit = (at: number) =>
+      app.inject({
+        method: 'POST',
+        url: '/v1/login',
+        headers,
+        payload: { username: 'writer', password, code: authenticator.generate({ timestamp: at }) },
+      });
+    const responses = await Promise.all([submit(timestamp), submit(timestamp)]);
+    assert.equal(responses.filter((response) => response.json().status === 'DONE').length, 1);
+    assert.equal(responses.filter((response) => response.json().errorCode === 'error:RJ').length, 1);
+    assert.equal((await submit(timestamp - 30_000)).json().errorCode, 'error:RJ');
+    assert.equal((await submit(timestamp + 30_000)).json().status, 'DONE');
+  }, seedFactorUser);
+});
+
+test('OAuth and reauthentication cannot reuse a TOTP code accepted at password login', () =>
+  withApp(async (app, db) => {
+    const code = currentCode();
+    const session = await signIn(app, 'writer', code);
+    const challenge = createToken();
+    await db.oAuthChallenge.create({
+      data: {
+        tokenHash: createHash('sha256').update(challenge).digest('hex'),
+        socialAccountId: 1,
+        returnPath: '/',
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    const anonymous = browser(await app.inject('/v1/login'));
+    const oauth = await app.inject({
+      method: 'POST',
+      url: '/v1/login',
+      headers: { ...anonymous, cookie: `${anonymous.cookie}; blex_oauth_challenge=${challenge}` },
+      payload: { oauth2fa: true, code },
+    });
+    const reauth = await app.inject({
+      method: 'POST',
+      url: '/reauthenticate',
+      headers: session,
+      payload: { password, code },
+    });
+    assert.deepEqual([oauth.json().errorCode, reauth.statusCode], ['error:RJ', 200]);
+    assert.equal(await db.oAuthChallenge.count(), 1);
+  }, seedOAuthFactorUser));
+
+function seedOAuthFactorUser(fixture: Awaited<ReturnType<typeof createMigratedDatabase>>) {
+  seedFactorUser(fixture);
+  insertRow(fixture.db, 'SocialProvider', {
+    id: 1,
+    key: 'google',
+    clientId: 'client',
+    clientSecret: encryptSecret('oauth-secret', testCipherKey),
+    isEnabled: 1,
+  });
+  insertRow(fixture.db, 'SocialAccount', { id: 1, providerId: 1, uid: 'uid-1', userId: 1 });
+}
 
 test('the reauthentication page asks for a code only when the account has a second factor', () =>
   withApp(
@@ -400,10 +533,12 @@ test('an imported recovery key signs in exactly once under concurrency and turns
     assert.match(replay.json().errorMessage, /이미 사용한 복구 키/);
   }, seedFactorUser));
 
-test('an owner without their authenticator is never locked out after spending the key', () =>
+test('an owner without their authenticator is never locked out after spending the key', (t) =>
   withApp(
     async (app, db) => {
+      t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
       const otherDevice = await signIn(app, 'writer', currentCode());
+      t.mock.timers.tick(30_000);
       const proved = browser(
         await app.inject({
           method: 'POST',
@@ -459,51 +594,38 @@ test('an owner without their authenticator is never locked out after spending th
   ));
 
 test('a recovery key used on an OAuth challenge is spent once and never burned by a failed challenge', () =>
-  withApp(
-    async (app, db) => {
-      const challenge = async () => {
-        const token = createToken();
-        await db.oAuthChallenge.create({
-          data: {
-            tokenHash: createHash('sha256').update(token).digest('hex'),
-            socialAccountId: 1,
-            returnPath: '/',
-            expiresAt: new Date(Date.now() + 60_000),
-          },
-        });
-        return token;
-      };
-      const anonymous = browser(await app.inject('/v1/login'));
-      const submit = (token: string, code: string) =>
-        app.inject({
-          method: 'POST',
-          url: '/v1/login',
-          headers: { ...anonymous, cookie: `${anonymous.cookie}; blex_oauth_challenge=${token}` },
-          payload: { oauth2fa: true, code },
-        });
-
-      assert.equal((await submit(await challenge(), 'not-the-recovery-key')).json().errorCode, 'error:RJ');
-      assert.equal(await db.twoFactorAuth.count({ where: { userId: 1 } }), 1);
-
-      const token = await challenge();
-      const signedIn = await submit(token, importedRecoveryCode);
-      assert.equal(signedIn.json().status, 'DONE', signedIn.body);
-      assert.equal(signedIn.json().body.recoveryKeyUsed, true);
-      assert.equal(await db.twoFactorAuth.count({ where: { userId: 1 } }), 0);
-      assert.equal((await submit(token, importedRecoveryCode)).json().errorCode, 'error:RJ');
-    },
-    (fixture) => {
-      seedFactorUser(fixture);
-      insertRow(fixture.db, 'SocialProvider', {
-        id: 1,
-        key: 'google',
-        clientId: 'client',
-        clientSecret: encryptSecret('oauth-secret', testCipherKey),
-        isEnabled: 1,
+  withApp(async (app, db) => {
+    const challenge = async () => {
+      const token = createToken();
+      await db.oAuthChallenge.create({
+        data: {
+          tokenHash: createHash('sha256').update(token).digest('hex'),
+          socialAccountId: 1,
+          returnPath: '/',
+          expiresAt: new Date(Date.now() + 60_000),
+        },
       });
-      insertRow(fixture.db, 'SocialAccount', { id: 1, providerId: 1, uid: 'uid-1', userId: 1 });
-    },
-  ));
+      return token;
+    };
+    const anonymous = browser(await app.inject('/v1/login'));
+    const submit = (token: string, code: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/v1/login',
+        headers: { ...anonymous, cookie: `${anonymous.cookie}; blex_oauth_challenge=${token}` },
+        payload: { oauth2fa: true, code },
+      });
+
+    assert.equal((await submit(await challenge(), 'not-the-recovery-key')).json().errorCode, 'error:RJ');
+    assert.equal(await db.twoFactorAuth.count({ where: { userId: 1 } }), 1);
+
+    const token = await challenge();
+    const signedIn = await submit(token, importedRecoveryCode);
+    assert.equal(signedIn.json().status, 'DONE', signedIn.body);
+    assert.equal(signedIn.json().body.recoveryKeyUsed, true);
+    assert.equal(await db.twoFactorAuth.count({ where: { userId: 1 } }), 0);
+    assert.equal((await submit(token, importedRecoveryCode)).json().errorCode, 'error:RJ');
+  }, seedOAuthFactorUser));
 
 test('a recovery key spent on a step-up check keeps that proof, and a wrong code spends nothing', () =>
   withApp(async (app, db) => {

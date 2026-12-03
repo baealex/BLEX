@@ -172,11 +172,12 @@ model SocialAccount {
 }
 
 model TwoFactorAuth {
-  id          Int      @id @default(autoincrement())
-  userId      Int      @unique
-  totpSecret  String
-  recoveryKey String
-  createdAt   DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  userId       Int      @unique
+  totpSecret   String
+  recoveryKey  String
+  lastUsedStep Int?
+  createdAt    DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

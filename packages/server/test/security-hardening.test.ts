@@ -479,6 +479,77 @@ test('Developer API uploads share the per-account body budget', async () => {
   });
 });
 
+test('slow editor and Developer API bodies share an account limit without blocking another account', {
+  timeout: 15_000,
+}, async () => {
+  await withApp(async ({ app, fixture, writer }) => {
+    const rawToken = 'blex_pat_budget00001_test-secret';
+    insertRow(fixture.db, 'DeveloperToken', {
+      userId: 1,
+      name: 'Upload',
+      tokenPrefix: 'budget00001',
+      tokenHash: createHash('sha256').update(rawToken).digest('hex'),
+      scopes: JSON.stringify(['posts:write']),
+    });
+    const other = signIn(fixture.db, 2);
+    let arrived = 0;
+    let bothArrived = () => {};
+    const slowBodiesArrived = new Promise<void>((resolve) => {
+      bothArrived = resolve;
+    });
+    app.addHook('preHandler', async (request) => {
+      if (request.headers['content-type']?.endsWith('boundary=slow') && ++arrived === 2) bothArrived();
+    });
+    const { port } = new URL(await app.listen({ port: 0, host: '127.0.0.1' }));
+    assert.equal(app.server.requestTimeout, 300_000);
+    const open = (path: string, headers: Headers) => {
+      const socket = connect(Number(port), '127.0.0.1');
+      socket.on('error', () => undefined);
+      socket.write(
+        [
+          `POST ${path} HTTP/1.1`,
+          'Host: localhost',
+          ...Object.entries(headers).map(([name, value]) => `${name}: ${value}`),
+          'Content-Type: multipart/form-data; boundary=slow',
+          `Content-Length: ${19 * 1024 * 1024}`,
+          '',
+          '--slow',
+          'Content-Disposition: form-data; name="image"; filename="slow.png"',
+          '',
+          'x',
+        ].join('\r\n'),
+      );
+      return socket;
+    };
+    const sockets = [
+      open('/v1/image', writer),
+      open('/api/developer/v1/images', { authorization: `Bearer ${rawToken}` }),
+    ];
+    try {
+      await slowBodiesArrived;
+      const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#0077ff' } })
+        .png()
+        .toBuffer();
+      const image = multipart({}, { name: 'image', filename: 'small.png', buffer: png });
+      const draft = multipart({ title: 'Draft', content: '<p>Body</p>' });
+      const submit = (url: string, headers: Headers, body: ReturnType<typeof multipart>) =>
+        app.inject({
+          method: 'POST',
+          url,
+          headers: { ...headers, 'content-type': body.contentType },
+          payload: body.payload,
+        });
+      assert.equal((await submit('/v1/image', writer, image)).statusCode, 429);
+      assert.equal((await submit('/v1/drafts', writer, draft)).statusCode, 429);
+      assert.equal((await submit('/v1/image', {}, image)).statusCode, 403);
+      assert.equal((await submit('/v1/image', other, image)).json().status, 'DONE');
+      assert.equal((await submit('/v1/drafts', other, draft)).json().status, 'DONE');
+    } finally {
+      for (const socket of sockets) socket.destroy();
+    }
+  });
+});
+
 test('oversized GIF frames are rejected before transcoding', async () => {
   await withApp(async ({ app, writer }) => {
     const gif = await sharp({ create: { width: 3000, height: 3000, channels: 3, background: '#000000' } })

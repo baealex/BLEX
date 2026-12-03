@@ -4798,6 +4798,16 @@ msgid "settings.account.username.validation.min_length"
 msgstr "Username must be at least 3 characters."
 
 #. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:39
+msgid "settings.admin_activity.empty"
+msgstr "No admin activity has been recorded."
+
+#. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:35
+msgid "settings.admin_activity.loading"
+msgstr "Loading admin activity…"
+
+#. js-lingui-explicit-id
 #: src/features/settings/integrations/AdminIntegrationSetting.tsx:189
 msgid "settings.admin.telegram.bot.title"
 msgstr "Bot settings"
@@ -6288,6 +6298,7 @@ msgid "settings.moderation.comments.title"
 msgstr "All comments"
 
 #. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:31
 #: src/features/settings/moderation-comments/index.tsx:206
 #: src/features/settings/moderation-posts/index.tsx:354
 msgid "settings.moderation.load_failed"
@@ -6425,6 +6436,12 @@ msgstr "Updating the list…"
 #: src/features/settings/layout/SettingsNavigation.tsx:85
 msgid "settings.navigation.account"
 msgstr "Account"
+
+#. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:23
+#: src/features/settings/layout/SettingsNavigation.tsx:363
+msgid "settings.navigation.admin_activity"
+msgstr "Admin activity"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:395

@@ -12,7 +12,7 @@ import {
 import { csrfPattern, formInput, validCsrf } from '../../platform/csrf.js';
 import { registerLoginPage } from './login-page.js';
 import { registerPasswordReset } from './password-reset.js';
-import { reserveLoginAttempt } from './login-attempts.js';
+import { loginDeviceCookie, reserveLoginAttempt, setLoginDeviceCookie } from './login-attempts.js';
 import {
   consumePendingOAuth,
   loginPath,
@@ -27,7 +27,7 @@ import { createSession, deleteSession, loginBody, readSession } from './session.
 import { registerAccountSecurity } from './security.js';
 import { registerSetup } from './setup.js';
 import { registerSignup, signupCaptchaSiteKey } from './signup.js';
-import { isRecoveryCode, verifySecondFactor } from './two-factor.js';
+import { claimSecondFactor, isRecoveryCode } from './two-factor.js';
 import { done as success, failure } from '../../platform/response.js';
 
 export interface AuthConfig {
@@ -40,6 +40,8 @@ export interface AuthConfig {
   trustedProxies?: string[];
   developerRateLimit?: Partial<DeveloperRateLimit>;
 }
+
+class ExpiredOAuthChallenge extends Error {}
 
 function signedInBody(user: Parameters<typeof loginBody>[0], spentRecoveryKey: string | undefined) {
   return spentRecoveryKey === undefined ? loginBody(user) : { ...loginBody(user), recoveryKeyUsed: true };
@@ -110,24 +112,30 @@ export function registerAuthentication(app: FastifyInstance, db: PrismaClient, s
       const { username = '', password = '', code = '', oauth2fa: oauthTwoFactor, oauthToken } = formInput(request);
       const oauthRequest = oauthTwoFactor === true || oauthTwoFactor === 'true' || Boolean(oauthToken);
       const challengeToken = request.cookies[oauthChallengeCookie];
+      const deviceCookie = request.cookies[loginDeviceCookie];
       const pending = oauthRequest || (!password && code) ? await readPendingOAuth(db, challengeToken) : null;
       if (oauthRequest || (pending && !password && code && username === pending.username)) {
         if (!pending) return failure('RJ', 'The authentication token has expired. Please log in again.');
         if (typeof code !== 'string' || !code) return failure('VA', 'A two-factor authentication code is required.');
-        if (pending.totpSecret === null || pending.recoveryKey === null) return failure('RJ');
-        const release = await reserveLoginAttempt(db, config.secretKey, request.ip, pending.username);
+        const factor = pending.twoFactor;
+        if (!factor) return failure('RJ');
+        const release = await reserveLoginAttempt(db, config.secretKey, request.ip, pending.username, deviceCookie);
         if (!release) return failure('RJ', 'Too many failed attempts. Please try again later.');
-        const valid = verifySecondFactor(
-          { totpSecret: pending.totpSecret, recoveryKey: pending.recoveryKey },
-          code,
-          config.cipherKey,
-        );
+        const valid = await db
+          .$transaction(async (tx) => {
+            if (!(await claimSecondFactor(tx, factor, code, config.cipherKey))) return false;
+            if (!(await consumePendingOAuth(tx, challengeToken))) throw new ExpiredOAuthChallenge();
+            return true;
+          })
+          .catch((error: unknown) => {
+            if (error instanceof ExpiredOAuthChallenge) return null;
+            throw error;
+          });
+        if (valid === null) return failure('RJ', 'The authentication token has expired. Please log in again.');
         if (!valid) return failure('RJ', 'The two-factor authentication code is incorrect.');
-        if (!(await consumePendingOAuth(db, challengeToken)))
-          return failure('RJ', 'The authentication token has expired. Please log in again.');
 
         await release();
-        const spentRecoveryKey = isRecoveryCode(code) ? pending.recoveryKey : undefined;
+        const spentRecoveryKey = isRecoveryCode(code) ? factor.recoveryKey : undefined;
         const token = await createSession(
           db,
           { ...pending, spentRecoveryKey },
@@ -140,13 +148,14 @@ export function registerAuthentication(app: FastifyInstance, db: PrismaClient, s
         if (!token || !user) return failure('AT');
         reply.clearCookie(oauthChallengeCookie, cookieOptions);
         setSessionCookies(reply, siteUrl, token);
+        setLoginDeviceCookie(reply, siteUrl, config.secretKey, user, deviceCookie);
         return success(signedInBody(user, spentRecoveryKey));
       }
       if (typeof username !== 'string' || typeof password !== 'string' || typeof code !== 'string')
         return failure('AT');
 
       const loginName = await resolveLoginName(db, username);
-      const release = await reserveLoginAttempt(db, config.secretKey, request.ip, loginName);
+      const release = await reserveLoginAttempt(db, config.secretKey, request.ip, loginName, deviceCookie);
       if (!release) return failure('RJ', 'Too many failed attempts. Please try again later.');
       const result = await authenticatePassword(db, loginName, password, code, config.cipherKey);
       if (result.status === 'invalid-credentials') return failure('AT');
@@ -174,6 +183,7 @@ export function registerAuthentication(app: FastifyInstance, db: PrismaClient, s
         reply.clearCookie(oauthChallengeCookie, cookieOptions);
       }
       setSessionCookies(reply, siteUrl, token);
+      setLoginDeviceCookie(reply, siteUrl, config.secretKey, user, deviceCookie);
       return success(signedInBody(user, result.spentRecoveryKey));
     });
 

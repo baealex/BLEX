@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root';
 import { Route as AdminSettingsLayoutRouteImport } from './routes/admin-settings/_layout';
 import { Route as SettingsLayoutRouteImport } from './routes/settings/_layout';
 import { Route as AdminSettingsLayoutIndexRouteImport } from './routes/admin-settings/_layout/index';
+import { Route as AdminSettingsLayoutActivityRouteImport } from './routes/admin-settings/_layout/activity';
 import { Route as AdminSettingsLayoutGlobalBannersRouteImport } from './routes/admin-settings/_layout/global-banners';
 import { Route as AdminSettingsLayoutGlobalNoticesRouteImport } from './routes/admin-settings/_layout/global-notices';
 import { Route as AdminSettingsLayoutGlobalWebhookRouteImport } from './routes/admin-settings/_layout/global-webhook';
@@ -64,6 +65,12 @@ const AdminSettingsLayoutIndexRoute =
   AdminSettingsLayoutIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => AdminSettingsLayoutRoute,
+  } as any);
+const AdminSettingsLayoutActivityRoute =
+  AdminSettingsLayoutActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
     getParentRoute: () => AdminSettingsLayoutRoute,
   } as any);
 const AdminSettingsLayoutGlobalBannersRoute =
@@ -278,6 +285,7 @@ const SettingsSeriesEditSeriesIdRoute =
 export interface FileRoutesByFullPath {
   '/admin-settings': typeof AdminSettingsLayoutRouteWithChildren;
   '/settings': typeof SettingsLayoutRouteWithChildren;
+  '/admin-settings/activity': typeof AdminSettingsLayoutActivityRoute;
   '/admin-settings/global-banners': typeof AdminSettingsLayoutGlobalBannersRoute;
   '/admin-settings/global-notices': typeof AdminSettingsLayoutGlobalNoticesRoute;
   '/admin-settings/global-webhook': typeof AdminSettingsLayoutGlobalWebhookRoute;
@@ -318,6 +326,7 @@ export interface FileRoutesByFullPath {
   '/settings/series/edit/$seriesId': typeof SettingsSeriesEditSeriesIdRoute;
 }
 export interface FileRoutesByTo {
+  '/admin-settings/activity': typeof AdminSettingsLayoutActivityRoute;
   '/admin-settings/global-banners': typeof AdminSettingsLayoutGlobalBannersRoute;
   '/admin-settings/global-notices': typeof AdminSettingsLayoutGlobalNoticesRoute;
   '/admin-settings/global-webhook': typeof AdminSettingsLayoutGlobalWebhookRoute;
@@ -361,6 +370,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/admin-settings/_layout': typeof AdminSettingsLayoutRouteWithChildren;
   '/settings/_layout': typeof SettingsLayoutRouteWithChildren;
+  '/admin-settings/_layout/activity': typeof AdminSettingsLayoutActivityRoute;
   '/admin-settings/_layout/global-banners': typeof AdminSettingsLayoutGlobalBannersRoute;
   '/admin-settings/_layout/global-notices': typeof AdminSettingsLayoutGlobalNoticesRoute;
   '/admin-settings/_layout/global-webhook': typeof AdminSettingsLayoutGlobalWebhookRoute;
@@ -405,6 +415,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/admin-settings'
     | '/settings'
+    | '/admin-settings/activity'
     | '/admin-settings/global-banners'
     | '/admin-settings/global-notices'
     | '/admin-settings/global-webhook'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/settings/series/edit/$seriesId';
   fileRoutesByTo: FileRoutesByTo;
   to:
+    | '/admin-settings/activity'
     | '/admin-settings/global-banners'
     | '/admin-settings/global-notices'
     | '/admin-settings/global-webhook'
@@ -487,6 +499,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/admin-settings/_layout'
     | '/settings/_layout'
+    | '/admin-settings/_layout/activity'
     | '/admin-settings/_layout/global-banners'
     | '/admin-settings/_layout/global-notices'
     | '/admin-settings/_layout/global-webhook'
@@ -561,6 +574,13 @@ declare module '@tanstack/react-router' {
       path: '/';
       fullPath: '/admin-settings/';
       preLoaderRoute: typeof AdminSettingsLayoutIndexRouteImport;
+      parentRoute: typeof AdminSettingsLayoutRoute;
+    };
+    '/admin-settings/_layout/activity': {
+      id: '/admin-settings/_layout/activity';
+      path: '/activity';
+      fullPath: '/admin-settings/activity';
+      preLoaderRoute: typeof AdminSettingsLayoutActivityRouteImport;
       parentRoute: typeof AdminSettingsLayoutRoute;
     };
     '/admin-settings/_layout/global-banners': {
@@ -826,6 +846,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminSettingsLayoutRouteChildren {
+  AdminSettingsLayoutActivityRoute: typeof AdminSettingsLayoutActivityRoute;
   AdminSettingsLayoutGlobalBannersRoute: typeof AdminSettingsLayoutGlobalBannersRoute;
   AdminSettingsLayoutGlobalNoticesRoute: typeof AdminSettingsLayoutGlobalNoticesRoute;
   AdminSettingsLayoutGlobalWebhookRoute: typeof AdminSettingsLayoutGlobalWebhookRoute;
@@ -842,6 +863,7 @@ interface AdminSettingsLayoutRouteChildren {
 }
 
 const AdminSettingsLayoutRouteChildren: AdminSettingsLayoutRouteChildren = {
+  AdminSettingsLayoutActivityRoute: AdminSettingsLayoutActivityRoute,
   AdminSettingsLayoutGlobalBannersRoute: AdminSettingsLayoutGlobalBannersRoute,
   AdminSettingsLayoutGlobalNoticesRoute: AdminSettingsLayoutGlobalNoticesRoute,
   AdminSettingsLayoutGlobalWebhookRoute: AdminSettingsLayoutGlobalWebhookRoute,

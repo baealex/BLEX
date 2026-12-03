@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import type { AdminNotice } from '../types.js';
 import { safeNavigationUrl } from './static-pages.js';
-import { type ApiResult, type Body, isoDate, stringValue } from '../shared.js';
+import { type ApiResult, type Body, isoDate, recordModeration, stringValue } from '../shared.js';
 
 const noticeSelect = {
   id: true,
@@ -61,33 +61,59 @@ export function noticePayload(body: Body): Body {
 
 export async function saveNotice(
   db: PrismaClient,
+  userId: number,
   input: Body,
   id?: number,
   scope: 'global' | 'user' = 'global',
-  ownerId: number | null = null,
 ): Promise<ApiResult<AdminNotice>> {
   if (id === undefined && !stringValue(input.title)) return { ok: false, code: 'VA', message: 'Enter a notice title.' };
   if (id === undefined && !stringValue(input.url)) return { ok: false, code: 'VA', message: 'Enter a URL.' };
-  if (scope === 'user' && ownerId === null) return { ok: false, code: 'RJ', message: 'Author access is required.' };
-  if (id === undefined) {
-    const created = await db.siteNotice.create({
-      data: {
-        scope,
-        userId: scope === 'user' ? ownerId : null,
-        title: stringValue(input.title),
-        url: stringValue(input.url),
-        isActive: input.isActive !== false,
-      },
-      select: noticeSelect,
-    });
-    return { ok: true, body: serializeNotice(created) };
-  }
   const data: Prisma.SiteNoticeUpdateManyMutationInput = { updatedAt: new Date() };
   if ('title' in input) data.title = stringValue(input.title);
   if ('url' in input) data.url = stringValue(input.url);
   if ('isActive' in input) data.isActive = input.isActive === true;
-  const { count } = await db.siteNotice.updateMany({ where: { ...noticesIn(scope, ownerId), id }, data });
-  if (count === 0) return { ok: false, code: 'NF', message: 'Notice not found.' };
-  const notice = await readNotice(db, id, scope, ownerId);
-  return notice ? { ok: true, body: notice } : { ok: false, code: 'NF', message: 'Notice not found.' };
+  return db.$transaction(async (tx) => {
+    const notice =
+      id === undefined
+        ? await tx.siteNotice.create({
+            data: {
+              scope,
+              userId: scope === 'user' ? userId : null,
+              title: stringValue(input.title),
+              url: stringValue(input.url),
+              isActive: input.isActive !== false,
+            },
+            select: noticeSelect,
+          })
+        : (
+            await tx.siteNotice.updateManyAndReturn({
+              where: { ...noticesIn(scope, userId), id },
+              data,
+              select: noticeSelect,
+            })
+          )[0];
+    if (!notice) return { ok: false, code: 'NF', message: 'Notice not found.' };
+    if (scope === 'global')
+      await recordModeration(
+        tx,
+        userId,
+        'sitenotice',
+        notice.id,
+        notice.title,
+        id === undefined ? 1 : 2,
+        id === undefined ? 'Created a global notice' : 'Updated a global notice',
+      );
+    return { ok: true, body: serializeNotice(notice) };
+  });
+}
+
+export async function deleteGlobalNotice(db: PrismaClient, userId: number, id: number): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    const where = { id, scope: 'global' } as const;
+    const notice = await tx.siteNotice.findUnique({ where, select: { title: true } });
+    if (!notice) return false;
+    await tx.siteNotice.delete({ where });
+    await recordModeration(tx, userId, 'sitenotice', id, notice.title, 3, 'Deleted a global notice');
+    return true;
+  });
 }

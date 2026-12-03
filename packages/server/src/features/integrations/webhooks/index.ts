@@ -6,6 +6,7 @@ import { formInput } from '../../../platform/csrf.js';
 import { isoUtcMillis } from '../../../platform/date-format.js';
 import { parseWebhookUrl, sendWebhook, type SendWebhook } from './transport.js';
 import { done, failure } from '../../../platform/response.js';
+import { recordModeration } from '../../site-admin/shared.js';
 
 interface ChannelOptions {
   currentUser: (request: FastifyRequest) => Promise<{
@@ -37,7 +38,8 @@ async function channels(db: PrismaClient, scope: Scope, owner: number | null) {
   }));
 }
 
-async function saveChannel(db: PrismaClient, scope: Scope, owner: number | null, url: string, name: string) {
+async function saveChannel(db: PrismaClient, scope: Scope, userId: number, url: string, name: string) {
+  const owner = scope === 'user' ? userId : null;
   return db.$transaction(async (tx) => {
     const existing = await tx.webhookChannel.findFirst({
       where: { scope, ownerId: owner, url },
@@ -45,10 +47,21 @@ async function saveChannel(db: PrismaClient, scope: Scope, owner: number | null,
       select: { id: true },
     });
     if (existing) {
-      await tx.webhookChannel.update({
+      const updated = await tx.webhookChannel.update({
         where: { id: existing.id },
         data: { ...(name ? { name } : {}), isActive: true, failureCount: 0 },
+        select: { id: true, name: true },
       });
+      if (scope === 'global')
+        await recordModeration(
+          tx,
+          userId,
+          'webhooksubscription',
+          updated.id,
+          updated.name,
+          2,
+          'Updated a global webhook channel',
+        );
       return existing.id;
     }
     if (
@@ -61,7 +74,37 @@ async function saveChannel(db: PrismaClient, scope: Scope, owner: number | null,
       data: { name, url, ownerId: owner, scope, createdAt: new Date() },
       select: { id: true },
     });
+    if (scope === 'global')
+      await recordModeration(
+        tx,
+        userId,
+        'webhooksubscription',
+        created.id,
+        name,
+        1,
+        'Created a global webhook channel',
+      );
     return created.id;
+  });
+}
+
+async function deleteChannel(db: PrismaClient, scope: Scope, userId: number, id: number): Promise<boolean> {
+  const where = { id, scope, ownerId: scope === 'user' ? userId : null };
+  return db.$transaction(async (tx) => {
+    const channel = await tx.webhookChannel.findUnique({ where, select: { name: true } });
+    if (!channel) return false;
+    await tx.webhookChannel.delete({ where });
+    if (scope === 'global')
+      await recordModeration(
+        tx,
+        userId,
+        'webhooksubscription',
+        id,
+        channel.name,
+        3,
+        'Deleted a global webhook channel',
+      );
+    return true;
   });
 }
 
@@ -100,14 +143,13 @@ export function registerWebhooks(app: FastifyInstance, db: PrismaClient, options
           const raw = request.params?.id ?? body.channelId;
           const id = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : 0;
           if (!Number.isSafeInteger(id) || id < 1) return failure('NF');
-          const { count } = await db.webhookChannel.deleteMany({ where: { id, scope, ownerId: owner } });
-          if (!count) return failure('NF');
+          if (!(await deleteChannel(db, scope, user.id, id))) return failure('NF');
           return done({ success: true });
         }
         const url = typeof body.webhookUrl === 'string' ? body.webhookUrl.trim() : '';
         if (!parseWebhookUrl(url)) return failure(url ? 'VA' : 'RE', systemMessage('Check the webhook URL.'));
         const name = typeof body.name === 'string' ? body.name.trim().slice(0, 100) : '';
-        const channelId = await saveChannel(db, scope, owner, url, name);
+        const channelId = await saveChannel(db, scope, user.id, url, name);
         if (channelId === null)
           return failure(
             'VA',

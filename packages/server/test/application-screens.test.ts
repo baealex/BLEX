@@ -223,6 +223,7 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
         urls: [
           '/v1/admin/users',
           '/v1/admin/author-invites',
+          '/v1/admin/activity',
           '/v1/site-settings',
           '/v1/login-settings',
           '/v1/integration-settings',

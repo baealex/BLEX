@@ -4798,6 +4798,16 @@ msgid "settings.account.username.validation.min_length"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:39
+msgid "settings.admin_activity.empty"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:35
+msgid "settings.admin_activity.loading"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/integrations/AdminIntegrationSetting.tsx:189
 msgid "settings.admin.telegram.bot.title"
 msgstr ""
@@ -6284,6 +6294,7 @@ msgid "settings.moderation.comments.title"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:31
 #: src/features/settings/moderation-comments/index.tsx:206
 #: src/features/settings/moderation-posts/index.tsx:354
 msgid "settings.moderation.load_failed"
@@ -6420,6 +6431,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:85
 msgid "settings.navigation.account"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:23
+#: src/features/settings/layout/SettingsNavigation.tsx:363
+msgid "settings.navigation.admin_activity"
 msgstr ""
 
 #. js-lingui-explicit-id

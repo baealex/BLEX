@@ -2,7 +2,13 @@ import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { done as success, failure } from '../../../platform/response.js';
 import { staticPageHtml } from '../../discovery/shared.js';
-import { readStaticPage, readStaticPages, saveStaticPage, staticPagePayload } from '../services/static-pages.js';
+import {
+  deleteStaticPage,
+  readStaticPage,
+  readStaticPages,
+  saveStaticPage,
+  staticPagePayload,
+} from '../services/static-pages.js';
 import { type AdminSettingsOptions, apiAccess, apiJsonBody, csrfValid, stringValue, validRouteId } from '../shared.js';
 
 export function registerStaticPagesRoutes(routes: FastifyInstance, db: PrismaClient, options: AdminSettingsOptions) {
@@ -57,8 +63,8 @@ export function registerStaticPagesRoutes(routes: FastifyInstance, db: PrismaCli
     if ('response' in permission) return reply.send(permission.response);
     const pageId = validRouteId(request.params.pageId);
     if (!pageId) return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
-    const { count } = await db.staticPage.deleteMany({ where: { id: pageId } });
-    if (!count) return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
+    if (!(await deleteStaticPage(db, permission.user.id, pageId)))
+      return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
     return reply.send(success({ message: 'Static page deleted.' }));
   });
 }
