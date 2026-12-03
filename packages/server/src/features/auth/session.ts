@@ -88,7 +88,8 @@ export async function readSession(db: PrismaClient, token: string | undefined, s
     return null;
   const notifyCount = await db.notification.count({ where: { userId: user.id, isRead: false } });
   const telegramLinks = await db.telegramConnection.count({ where: { userId: user.id, telegramId: { not: '' } } });
-  const avatarPath = user.profile?.avatar;
+  const hasEditorRole = user.profile?.role === 'EDITOR';
+  const avatarPath = hasEditorRole ? user.profile?.avatar : null;
 
   return {
     id: user.id,
@@ -99,7 +100,7 @@ export async function readSession(db: PrismaClient, token: string | undefined, s
     notifyCount,
     hasConnectedTelegram: telegramLinks > 0,
     hasConnected2fa: user.twoFactor !== null,
-    hasEditorRole: user.profile?.role === 'EDITOR',
+    hasEditorRole,
     isStaff: user.isStaff,
   };
 }

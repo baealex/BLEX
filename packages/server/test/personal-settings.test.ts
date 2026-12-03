@@ -466,6 +466,7 @@ test('restricts about editing to its owner and sanitizes saved HTML', async () =
   const anonymous = await app.inject({ method: 'POST', url: '/@writer/about/edit' });
   assert.equal(anonymous.statusCode, 302);
 
+  await db.profile.update({ where: { userId: 2 }, data: { role: 'EDITOR' } });
   const notOwner = await app.inject({
     method: 'POST',
     url: '/@other/about/edit',

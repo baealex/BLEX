@@ -34,7 +34,7 @@ ${migratedTableSql('Series', 'Post', 'PostContent', 'Tag', '_PostToTag', 'PostRe
     (5, 'other-reader', 'Other Reader', 1, '', '', 1577836800000);
   INSERT INTO "Profile" ("userId", "bio", "avatar", "role") VALUES
     (1, 'Writer bio', 'avatars/writer.png', 'EDITOR'),
-    (2, 'Reader bio', '', 'READER'),
+    (2, 'Reader bio', 'avatars/reader.png', 'READER'),
     (3, '', '', 'EDITOR'),
     (4, 'Second bio', 'https://images.example/second.png', 'EDITOR'),
     (5, 'Other reader bio', '', 'READER');
@@ -134,7 +134,10 @@ test('serves anonymous and signed-in public comments with nested permissions and
   assert.equal(payload.body.comments.length, 2);
   const parent = payload.body.comments[0];
   assert.equal(parent.author, 'writer');
-  assert.equal(parent.authorImage, '/resources/media/avatars/writer.png');
+  assert.deepEqual(
+    [parent.replies[0].authorImage, parent.replies[0].authorProfileUrl, parent.authorImage, parent.authorProfileUrl],
+    ['/resources/assets/images/default-avatar.jpg', undefined, '/resources/media/avatars/writer.png', '/@writer'],
+  );
   assert.equal(parent.replies.length, 1);
   assert.equal(parent.replies[0].countLikes, 1);
   assert.equal(parent.replies[0].isEdited, true);

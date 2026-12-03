@@ -39,7 +39,7 @@ export interface AuthorProfileView {
     socialLinks: Array<{ key: string; name: string; href: string }>;
     isOwner: boolean;
     subscription: AuthorSubscriptionView | null;
-    tabs: AuthorTabsView | null;
+    tabs: AuthorTabsView;
 }
 
 export interface FeaturedPostsView {
@@ -158,10 +158,6 @@ function authorPath(username: string, suffix = ''): string {
     return `/@${encodeURIComponent(username)}${suffix}`;
 }
 
-function isEditor(author: AuthorRow): boolean {
-    return author.isActive && author.role === 'EDITOR';
-}
-
 function occurrenceKeys<T>(rows: T[], base: (row: T) => string): Array<{ key: string; row: T }> {
     const seen = new Map<string, number>();
     return rows.map((row) => {
@@ -219,15 +215,13 @@ function profileView(
                   csrfToken: viewer ? csrfToken : null
               }
             : null,
-        tabs: isEditor(author)
-            ? {
-                  overview: authorPath(author.username),
-                  posts: authorPath(author.username, '/posts'),
-                  series: authorPath(author.username, '/series'),
-                  postCount: author.publicPostCount,
-                  seriesCount: author.publicSeriesCount
-              }
-            : null
+        tabs: {
+            overview: authorPath(author.username),
+            posts: authorPath(author.username, '/posts'),
+            series: authorPath(author.username, '/series'),
+            postCount: author.publicPostCount,
+            seriesCount: author.publicSeriesCount
+        }
     };
 }
 
@@ -317,7 +311,6 @@ export function createAuthorOverviewData({
     viewer,
     csrfToken,
     socialLinks,
-    isAuthorEditor,
     userNotices,
     aboutHtml,
     isOwner,
@@ -329,7 +322,7 @@ export function createAuthorOverviewData({
         ...pageBase(meta),
         page: 'overview',
         profile: profileView(author, subscription, viewer, csrfToken, socialLinks),
-        notices: isAuthorEditor ? noticeViews(userNotices) : [],
+        notices: noticeViews(userNotices),
         about:
             aboutHtml || isOwner
                 ? {
@@ -338,15 +331,14 @@ export function createAuthorOverviewData({
                       collapsible: isLongIntroduction(aboutHtml)
                   }
                 : null,
-        featured: isAuthorEditor ? featuredPostsView(author, featured, viewer?.id === author.id) : null,
-        series:
-            isAuthorEditor && seriesPreview.length
-                ? seriesPreview.map((series) => ({
-                      href: `${authorPath(author.username, '/series')}/${encodeURIComponent(series.url)}`,
-                      name: series.name,
-                      postCount: series.postCount
-                  }))
-                : null,
+        featured: featuredPostsView(author, featured, isOwner),
+        series: seriesPreview.length
+            ? seriesPreview.map((series) => ({
+                  href: `${authorPath(author.username, '/series')}/${encodeURIComponent(series.url)}`,
+                  name: series.name,
+                  postCount: series.postCount
+              }))
+            : null,
         activity: {
             ...activityWeeks(activity.days, activity.range),
             recent: occurrenceKeys(activity.recent, (entry) => `${entry.type}:${entry.url}`).map(({ key, row }) => ({

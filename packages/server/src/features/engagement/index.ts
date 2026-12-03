@@ -221,9 +221,8 @@ export function registerReaderActions(app: FastifyInstance, db: PrismaClient, op
         if (request.method !== 'GET' && !requestCsrfAccepted(request, options)) return forbidden(reply);
 
         const viewer = await activeUser(request, db, options);
-        const comment = await commentForViewer(db, id, viewer?.id ?? null);
+        const comment = await commentForViewer(db, id, viewer?.id ?? null, true);
         if (!comment) return missing(reply);
-        if (!comment.postPublic) return missing(reply);
 
         if (request.method === 'GET') {
           if (comment.authorId === null) return missing(reply);

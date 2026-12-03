@@ -1,3 +1,4 @@
+import { activeEditorWhere, editorProfile } from '../../authors/services/profile.js';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { htmlToMarkdown } from './markdown.js';
@@ -45,8 +46,6 @@ type SeriesRow = {
   textHtml: string;
   updatedDate: DbDate;
 };
-
-type UserRow = { id: number; username: string; firstName: string };
 
 type FeedPostRow = {
   username: string;
@@ -180,26 +179,36 @@ export function registerPublicDiscovery(app: FastifyInstance, db: PrismaClient, 
 
   app.get<{ Params: { username: string } }>('/rss/@:username', async (request, reply) => {
     const username = request.params.username;
-    const user = await findUser(db, username);
+    const user = await db.user.findUnique({
+      where: { username },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        isActive: true,
+        profile: { select: { role: true, bio: true, avatar: true } },
+      },
+    });
     if (!user) {
       const renamedUsername = await findRenamedUsername(db, username);
       if (renamedUsername) return redirect(reply, request, `/rss/@${encodeURIComponent(renamedUsername)}`);
       return notFound(reply);
     }
-    const profile = await db.profile.findUnique({ where: { userId: user.id }, select: { bio: true, avatar: true } });
+    const profile = editorProfile(user);
+    if (!profile) return notFound(reply);
     const posts = await readFeedPosts(db, user.id);
     const origin = await rssOrigin(db, siteUrl);
-    const imagePath = profile?.avatar
+    const imagePath = profile.avatar
       ? `/resources/media/${profile.avatar.replace(/^\/+/, '')}`
       : '/resources/assets/images/default-avatar.jpg';
     return reply.type('application/xml; charset=utf-8').send(
       buildRss(origin, posts, {
-        title: `${user.username} (${user.firstName})`,
+        title: `${user.username} (${user.name})`,
         link: absoluteUrl(origin, `/@${encodeURIComponent(user.username)}`),
-        description: profile?.bio || `${user.username}'s rss`,
+        description: profile.bio || `${user.username}'s rss`,
         image: {
           url: absoluteUrl(origin, imagePath),
-          title: `${user.username} (${user.firstName})`,
+          title: `${user.username} (${user.name})`,
           link: absoluteUrl(origin, `/@${encodeURIComponent(user.username)}`),
         },
       }),
@@ -382,7 +391,7 @@ async function readPublicSeries(db: PrismaClient, username: string, slug: string
     where: {
       slug,
       isHidden: false,
-      owner: { OR: [{ username }, { usernameChanges: { some: { username } } }] },
+      owner: { ...activeEditorWhere, OR: [{ username }, { usernameChanges: { some: { username } } }] },
       posts: { some: publicPostWhere() },
     },
     select: {
@@ -424,18 +433,13 @@ async function readPublicSeriesPosts(
   }));
 }
 
-async function findUser(db: PrismaClient, username: string): Promise<UserRow | null> {
-  const user = await db.user.findUnique({ where: { username }, select: { id: true, username: true, name: true } });
-  return user && { id: user.id, username: user.username, firstName: user.name };
-}
-
 async function findRenamedUsername(db: PrismaClient, username: string): Promise<string | null> {
   const renamed = await db.usernameChange.findFirst({
     where: { username },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    select: { user: { select: { username: true } } },
+    select: { user: { select: { username: true, isActive: true, profile: { select: { role: true } } } } },
   });
-  return renamed?.user.username ?? null;
+  return renamed && editorProfile(renamed.user) ? renamed.user.username : null;
 }
 
 async function readFeedPosts(db: PrismaClient, authorId: number | null): Promise<FeedPostRow[]> {
@@ -488,7 +492,7 @@ async function readSitemapMetadata(
   }
   if (section === 'series') {
     const { _count, _max } = await db.series.aggregate({
-      where: { isHidden: false, posts: { some: publicPost } },
+      where: { isHidden: false, owner: activeEditorWhere, posts: { some: publicPost } },
       _count: { id: true },
       _max: { updatedAt: true },
     });
@@ -547,7 +551,7 @@ async function readSitemapPage(
   }
   if (section === 'series') {
     const series = await db.series.findMany({
-      where: { isHidden: false, posts: { some: publicPost } },
+      where: { isHidden: false, owner: activeEditorWhere, posts: { some: publicPost } },
       orderBy: { updatedAt: 'desc' },
       take: sitemapLimit,
       skip: offset,

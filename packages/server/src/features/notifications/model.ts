@@ -163,7 +163,7 @@ export async function createNotification(
 function readyPublicationWhere(now = new Date()) {
   return {
     publishAt: { lte: now },
-    post: { ...publicPostWhere(now), author: { isActive: true, profile: { role: 'EDITOR' } } },
+    post: publicPostWhere(now),
   } satisfies Prisma.ScheduledPublicationWhereInput;
 }
 

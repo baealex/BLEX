@@ -180,7 +180,6 @@ export interface PageProps {
         viewer: null | PublicPageViewer;
         csrfToken: string;
         socialLinks: Array<AuthorSocialLink>;
-        isAuthorEditor: boolean;
         userNotices: Array<NoticeRow>;
         aboutHtml: string;
         isOwner: boolean;

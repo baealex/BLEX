@@ -26,6 +26,8 @@ docker compose logs blex
 
 Follow the `/setup` URL in the logs to create the first administrator account. Use the admin settings to configure the site name and other site settings. See [Social Sign-in Setup](SOCIAL_LOGIN.md) to connect Google or GitHub.
 
+Demoting an editor in admin settings hides their public profile and posts until they become an active editor again.
+
 ## HTTPS reverse proxy
 
 For public deployments, use a reverse proxy such as nginx or Caddy to handle HTTPS and forward requests to BLEX's HTTP port. Set `SITE_URL` to the public HTTPS base URL. BLEX uses it for canonical URLs, share links, OAuth callbacks, RSS, and sitemaps.

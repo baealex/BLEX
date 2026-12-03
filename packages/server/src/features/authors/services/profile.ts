@@ -68,15 +68,17 @@ function authorRow(user: Prisma.UserGetPayload<{ select: ReturnType<typeof autho
   };
 }
 
+export const activeEditorWhere = { isActive: true, profile: { role: 'EDITOR' } } satisfies Prisma.UserWhereInput;
+
 export async function readAuthor(db: PrismaClient, username: string): Promise<AuthorRow | null> {
   const current = await db.user.findUnique({ where: { username }, select: authorSelect() });
-  if (current) return authorRow(current);
+  if (current) return editorProfile(current) ? authorRow(current) : null;
   const previous = await db.usernameChange.findFirst({
     where: { username },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     select: { user: { select: authorSelect() } },
   });
-  return previous ? authorRow(previous.user) : null;
+  return previous && editorProfile(previous.user) ? authorRow(previous.user) : null;
 }
 
 export async function readAuthorSocialLinks(db: PrismaClient, authorId: number): Promise<AuthorSocialLink[]> {
@@ -91,8 +93,15 @@ export async function readAuthorSocialLinks(db: PrismaClient, authorId: number):
   });
 }
 
-export function isEditor(author: AuthorRow): boolean {
+export function isEditor(author: { isActive: boolean; role?: string | null }): boolean {
   return author.isActive && author.role === 'EDITOR';
+}
+
+export function editorProfile<Profile extends { role: string }>(author: {
+  isActive: boolean;
+  profile: Profile | null;
+}): Profile | null {
+  return isEditor({ isActive: author.isActive, role: author.profile?.role }) ? author.profile : null;
 }
 
 export function authorPath(username: string, suffix = ''): string {

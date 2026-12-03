@@ -26,6 +26,10 @@ BLEX uses Fastify, TypeScript, Prisma, and SQLite. `packages/server/src/main.ts`
 - Keep initial page data in the SSR response. Render pages through `renderPage`, which calls the matching `*.page.tsx` in `packages/client`, for pages served by the shared React app.
 - Sanitize post HTML with the existing post renderer. Serve private media only through routes that check access permissions.
 
+## Public author profiles
+
+Active editors have public profiles, series pages, author feeds, and activity endpoints. Readers can change their display name in account settings and continue to manage their account, language, notifications, and subscriptions. Comments by readers show their username and the default avatar. Profile details are retained when an editor is demoted and become visible again on promotion. A post is public only if its author is an active editor.
+
 ## Database changes
 
 - Use the Prisma model API for all database access. Raw SQL needs a documented reason: Prisma must be unable to express it, the query lives in the feature's `data/` directory, and the PR description explains why. Today only SQLite `PRAGMA` statements qualify.

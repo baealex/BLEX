@@ -1,3 +1,4 @@
+import { isEditor } from '../authors/services/profile.js';
 import { systemMessage } from '../../platform/messages.js';
 import formBody from '@fastify/formbody';
 import multipart from '@fastify/multipart';
@@ -57,6 +58,7 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
         async (request, reply) => {
           const user = await authenticatedDatabaseUser(db, request, options);
           if (!user) return needLogin();
+          if (!user.hasEditorRole) return failure('AT');
           if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
           const upload = bodyRecord(request.body)[kind];
           if (!Buffer.isBuffer(upload)) return reply.send(failure('VA', 'Upload a valid profile image.'));
@@ -82,7 +84,7 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
         }
         if (!options.validateCsrf(request)) return reply.code(403).send(systemMessage('Check your request.'));
         const author = await readAuthorAbout(db, request.params.username);
-        if (!author) return reply.code(404).send(systemMessage('Author not found.'));
+        if (!author || !isEditor(author)) return reply.code(404).send(systemMessage('Author not found.'));
         if (author.id !== user.id) return reply.code(403).send(systemMessage('Access denied.'));
         const saved = await saveAuthorAbout(db, user.id, authorAboutInput(bodyRecord(request.body)));
         if (!saved)
@@ -102,8 +104,9 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
       const body = bodyRecord(request.body);
       const aboutFlag = body.about === true || Boolean(stringValue(body.about));
       if (!aboutFlag) return reply.code(404).send('Not found');
+      if (!user.hasEditorRole) return failure('AT');
       const author = await readAuthorAbout(db, request.params.username);
-      if (!author) return reply.code(404).send('Not found');
+      if (!author || !isEditor(author)) return reply.code(404).send('Not found');
       if (author.id !== user.id) return reply.send(failure('AT'));
       if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
       const saved = await saveAuthorAbout(db, user.id, authorAboutInput(body));
@@ -171,6 +174,7 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
     routes.put('/v1/setting/profile', async (request, reply) => {
       const user = await currentUser(request, options);
       if (!user) return needLogin();
+      if (!user.hasEditorRole) return failure('AT');
       if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
       const result = await updateProfile(db, user.id, bodyRecord(request.body));
       if (!result.ok) return apiValidationError(reply, result);
@@ -180,6 +184,7 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
     routes.put('/v1/setting/social', async (request, reply) => {
       const user = await currentUser(request, options);
       if (!user) return needLogin();
+      if (!user.hasEditorRole) return failure('AT');
       if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
       const result = await applySocialMutation(db, user.id, bodyRecord(request.body), 'legacy');
       if (!result.ok) return apiValidationError(reply, result);

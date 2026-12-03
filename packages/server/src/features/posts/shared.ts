@@ -36,10 +36,8 @@ export interface StoredPost {
   createdDate: Date;
   updatedDate: Date;
   publishedDate: Date | null;
-  deletedDate: Date | null;
   authorId: number;
   authorUsername: string;
-  authorActive: boolean;
   authorAvatar: string | null;
   readTime: number;
   seriesId: number | null;

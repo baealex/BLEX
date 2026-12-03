@@ -1,3 +1,4 @@
+import { activeEditorWhere, editorProfile } from './services/profile.js';
 import { requestLocale } from '../../platform/request-locale.js';
 import { renderPage } from '../../platform/views.js';
 import type { Prisma, PrismaClient } from '@prisma/client';
@@ -268,9 +269,12 @@ export function registerPublicActivity(app: FastifyInstance, db: PrismaClient, o
     const changed = await db.usernameChange.findFirst({
       where: { username: request.params.username },
       orderBy: { id: 'asc' },
-      select: { createdAt: true, user: { select: { username: true } } },
+      select: {
+        createdAt: true,
+        user: { select: { username: true, isActive: true, profile: { select: { role: true } } } },
+      },
     });
-    if (!changed) return reply.code(404).send('Not found');
+    if (!changed || !editorProfile(changed.user)) return reply.code(404).send('Not found');
     return done({
       oldUsername: request.params.username,
       newUsername: changed.user.username,
@@ -278,7 +282,10 @@ export function registerPublicActivity(app: FastifyInstance, db: PrismaClient, o
     });
   });
   app.get<{ Params: { username: string } }>('/v1/users/@:username/heatmap', async (request, reply) => {
-    const account = await db.user.findUnique({ where: { username: request.params.username }, select: { id: true } });
+    const account = await db.user.findUnique({
+      where: { username: request.params.username, ...activeEditorWhere },
+      select: { id: true },
+    });
     return account ? done(compactDayKeys(await heatmap(db, account.id, false))) : reply.code(404).send('Not found');
   });
   app.get('/v1/setting/heatmap', async (request) => {

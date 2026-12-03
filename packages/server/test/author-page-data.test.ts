@@ -127,3 +127,211 @@ test('authored content cannot forge author page data', async () => {
     await close();
   }
 });
+
+test('public profile routes follow the author role without discarding stored data', async (t) => {
+  const { app, fixture, close } = await authorApp();
+  try {
+    const { db } = fixture;
+    db.prepare('UPDATE "Profile" SET aboutMarkdown = ?, aboutHtml = ? WHERE userId = 2').run(
+      'Stored reader introduction',
+      '<p>Stored reader introduction</p>',
+    );
+    insertRow(db, 'UsernameChange', { userId: 1, username: 'old-writer' });
+    insertRow(db, 'UsernameChange', { userId: 2, username: 'old-reader' });
+    insertRow(db, 'SiteSetting', { id: 1, aeoEnabled: 1 });
+    const reader = signIn(db, 2);
+    const editor = signIn(db, 1);
+    const browser = { accept: 'text/html' };
+
+    for (const [suffix, status] of [
+      ['', 200],
+      ['/about', 302],
+      ['/about/edit', 200],
+      ['/posts', 200],
+      ['/series', 200],
+      ['/partials/featured-posts', 200],
+    ] as const) {
+      await t.test(`reader profile ${suffix || 'overview'} is hidden`, async () => {
+        const url = `/@reader${suffix}`;
+        const denied = await app.inject({ url, headers: { ...reader, ...browser } });
+        assert.equal(denied.statusCode, 404);
+        assert.match(denied.body, /"page":"not-found"/);
+        assert.equal((await app.inject({ url, headers: browser })).statusCode, 404);
+        assert.equal((await app.inject({ url: `/@writer${suffix}`, headers: editor })).statusCode, status);
+      });
+    }
+    for (const [url, editorUrl, status] of [
+      ['/@old-reader', '/@old-writer', 302],
+      ['/v1/users/@reader/heatmap', '/v1/users/@writer/heatmap', 200],
+      ['/v1/users/@old-reader/check-redirect', '/v1/users/@old-writer/check-redirect', 200],
+      ['/rss/@reader', '/rss/@writer', 200],
+      ['/rss/@old-reader', '/rss/@old-writer', 302],
+    ] as const) {
+      await t.test(`${url} does not expose reader data`, async () => {
+        const denied = await app.inject(url);
+        assert.equal(denied.statusCode, 404);
+        assert.equal(denied.headers.location, undefined);
+        const allowed = await app.inject(editorUrl);
+        assert.equal(allowed.statusCode, status);
+      });
+    }
+
+    await t.test('promotion restores the introduction and demotion hides an existing author series', async () => {
+      db.prepare('UPDATE "Profile" SET role = ? WHERE userId = ?').run('EDITOR', 2);
+      const promoted = await app.inject('/@reader');
+      assert.equal(promoted.statusCode, 200);
+      assert.match(promoted.body, /Stored reader introduction/);
+      assert.equal((await app.inject('/@writer/series/collected')).statusCode, 200);
+      assert.equal((await app.inject('/@writer/series/collected.md')).statusCode, 200);
+      db.prepare('UPDATE "Profile" SET role = ? WHERE userId = ?').run('READER', 1);
+      for (const url of ['/user/sitemap.xml', '/series/sitemap.xml']) {
+        assert.doesNotMatch((await app.inject(url)).body, /\/@writer(?:<|\/series)/, url);
+      }
+      for (const url of ['/@writer', '/@writer/series/collected', '/@writer/series/collected.md']) {
+        assert.equal((await app.inject(url)).statusCode, 404, url);
+      }
+      assert.equal(
+        db.prepare('SELECT aboutMarkdown FROM "Profile" WHERE userId = 1').get()?.aboutMarkdown,
+        'about_markdown_marker',
+      );
+    });
+  } finally {
+    await close();
+  }
+});
+
+test('public post reads follow promotions and demotions without removing stored posts', async (t) => {
+  const { app, fixture, close } = await authorApp();
+  try {
+    const { db } = fixture;
+    seedPost(db, 11, 2, 'imported-article', { title: 'Imported article' });
+    insertRow(db, 'UsernameChange', { userId: 1, username: 'old-writer' });
+    insertRow(db, 'SiteSetting', { id: 1, aeoEnabled: 1 });
+    insertRow(db, 'Tag', { id: 1, name: 'shared-tag' });
+    insertRow(db, '_PostToTag', { A: 10, B: 1 });
+    insertRow(db, '_PostToTag', { A: 11, B: 1 });
+    insertRow(db, 'Comment', {
+      id: 1,
+      authorId: 1,
+      postId: 11,
+      markdown: 'Imported reply',
+      html: '<p>Imported reply</p>',
+    });
+    const reader = signIn(db, 2);
+    const writer = signIn(db, 1);
+    const files = ['/@reader/imported-article', '/@writer/in-series'] as const;
+    const titles = ['Imported article', 'In series'] as const;
+    const stored = () => db.prepare('SELECT * FROM "Post" ORDER BY id').all();
+    const before = stored();
+    const roles = db.prepare('UPDATE "Profile" SET role = ? WHERE userId = ?');
+
+    const directReads = [
+      ['HTML', files],
+      ['Markdown', files.map((url) => `${url}.md`)],
+      [
+        'legacy post view API',
+        ['/v1/users/@reader/posts/imported-article?mode=view', '/v1/users/@writer/posts/in-series?mode=view'],
+      ],
+    ] as const;
+    const listings = [
+      ['home', '/', titles],
+      ['search', '/v1/search?q=shared-tag', titles],
+      ['tag', '/tag/shared-tag', titles],
+      ['posts sitemap', '/posts/sitemap.xml', files],
+      ['RSS', '/rss', files],
+    ] as const;
+    const expected = {
+      readerHidden: [false, true],
+      published: [true, true],
+      writerHidden: [true, false],
+    } as const;
+
+    for (const [name, urls] of directReads) {
+      await t.test(name, async () => {
+        for (const [stage, visible] of Object.entries(expected)) {
+          roles.run(stage === 'readerHidden' ? 'READER' : 'EDITOR', 2);
+          roles.run(stage === 'writerHidden' ? 'READER' : 'EDITOR', 1);
+          for (const [index, url] of urls.entries()) {
+            const response = await app.inject({ url, headers: { accept: 'text/html' } });
+            assert.equal(response.statusCode, visible[index] ? 200 : 404, `${stage} ${url}`);
+            if (visible[index]) assert.ok(response.body.includes(titles[index]), url);
+          }
+        }
+      });
+    }
+    for (const [name, url, markers] of listings) {
+      await t.test(name, async () => {
+        for (const [stage, visible] of Object.entries(expected)) {
+          roles.run(stage === 'readerHidden' ? 'READER' : 'EDITOR', 2);
+          roles.run(stage === 'writerHidden' ? 'READER' : 'EDITOR', 1);
+          const response = await app.inject(url);
+          assert.equal(response.statusCode, 200, url);
+          assert.deepEqual(
+            markers.map((marker) => response.body.includes(marker)),
+            visible,
+            `${stage} ${url}`,
+          );
+        }
+      });
+    }
+    await t.test('old URLs redirect only while the post is public', async () => {
+      roles.run('EDITOR', 1);
+      for (const suffix of ['', '.md']) {
+        const url = `/@old-writer/in-series${suffix}`;
+        const redirected = await app.inject(url);
+        assert.equal(redirected.statusCode, 302, url);
+        assert.equal(redirected.headers.location, `/@writer/in-series${suffix}`);
+      }
+      roles.run('READER', 1);
+      for (const suffix of ['', '.md']) {
+        const denied = await app.inject(`/@old-writer/in-series${suffix}`);
+        assert.equal(denied.statusCode, 404);
+        assert.equal(denied.headers.location, undefined);
+      }
+    });
+    await t.test('comments and related posts follow the post author role', async () => {
+      roles.run('EDITOR', 1);
+      for (const [role, visible] of [
+        ['EDITOR', true],
+        ['READER', false],
+      ] as const) {
+        roles.run(role, 2);
+        const related = await app.inject('/v1/users/@writer/posts/in-series/related');
+        assert.equal(related.statusCode, 200);
+        const comments = await app.inject('/v1/posts/imported-article/comments');
+        assert.equal(comments.statusCode, 200);
+        const comment = await app.inject({ url: '/v1/comments/1', headers: writer });
+        assert.deepEqual(
+          {
+            related: related.body.includes(titles[0]),
+            totalComments: comments.json().body.totalComments,
+            commentStatus: comment.statusCode,
+          },
+          { related: visible, totalComments: visible ? 1 : 0, commentStatus: visible ? 200 : 404 },
+        );
+      }
+    });
+    await t.test('owner and admin access survive when public access is removed', async () => {
+      roles.run('READER', 2);
+      db.prepare('UPDATE "User" SET isStaff = 1, isSuperuser = 1 WHERE id = 1').run();
+      const owner = await app.inject({ url: files[0], headers: reader });
+      assert.equal(owner.statusCode, 200);
+      assert.match(owner.body, /Imported article/);
+      assert.match(String(owner.headers['x-robots-tag'] ?? ''), /noindex/);
+      const legacy = await app.inject({ url: '/v1/users/@reader/posts/imported-article?mode=view', headers: reader });
+      assert.equal(legacy.statusCode, 200);
+      assert.match(legacy.body, /Imported article/);
+      const moderated = await app.inject({ url: '/v1/admin/posts', headers: writer });
+      assert.equal(moderated.statusCode, 200);
+      assert.match(moderated.body, /Imported article/);
+      assert.equal((await app.inject(files[0])).statusCode, 404);
+    });
+    const llms = await app.inject('/llms.txt');
+    assert.equal(llms.statusCode, 200);
+    assert.match(llms.body, /\/posts\/sitemap\.xml/);
+    assert.ok(files.every((url) => !llms.body.includes(url)));
+    assert.deepEqual(stored(), before);
+  } finally {
+    await close();
+  }
+});

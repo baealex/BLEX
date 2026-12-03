@@ -70,6 +70,7 @@ ${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', '
     (4, 'zebra');
   INSERT INTO "_PostToTag" ("A", "B") VALUES
     (1, 1),
+    (2, 1),
     (3, 1),
     (4, 2),
     (2, 3),
@@ -155,7 +156,7 @@ test('renders the public home, tag cloud, and tag posts from visible published r
   assert.equal(home.statusCode, 200, home.body);
   assert.match(home.body, /Public new article/);
   assert.match(home.body, /Public older article/);
-  assert.match(home.body, /Reader public article/);
+  assert.doesNotMatch(home.body, /Reader public article/);
   assert.match(home.body, /src="\/resources\/media\/brand\/logo\/default\/synthetic\.svg"/);
   assert.match(home.body, /rel="icon" href="\/favicon\.ico"/);
   assert.match(home.body, /Newest site notice/);
@@ -199,7 +200,8 @@ test('renders the public home, tag cloud, and tag posts from visible published r
   const detail = await app.inject('/tag/python');
   assert.equal(detail.statusCode, 200, detail.body);
   assert.match(detail.body, /Public new article/);
-  assert.match(detail.body, /Reader public article/);
+  assert.match(detail.body, /Public older article/);
+  assert.doesNotMatch(detail.body, /Reader public article/);
   assert.equal((await app.inject('/tag/private-only')).statusCode, 404);
 });
 
@@ -323,19 +325,7 @@ test('serves the exact owner featured-posts partial with public posts only', asy
   const owner = await app.inject({ url: '/@writer/partials/featured-posts', headers: { 'x-test-user': 'writer' } });
   assert.match(owner.body, /고정 포스트 설정/);
 
-  const readerAuthor = await app.inject('/@reader/partials/featured-posts');
-  assert.equal(readerAuthor.statusCode, 204);
-  assert.match(readerAuthor.headers['cache-control'] ?? '', /no-store/);
-  assert.equal(readerAuthor.headers['x-robots-tag'], 'noindex');
   assert.equal((await app.inject('/@old-writer/partials/featured-posts')).statusCode, 404);
-});
-
-test('reader author post, series, and about pages follow legacy redirects', async () => {
-  assert.equal((await app.inject('/@reader/posts')).headers.location, '/@reader/about');
-  assert.equal((await app.inject('/@reader/series')).headers.location, '/@reader/about');
-  const about = await app.inject('/@reader/about');
-  assert.equal(about.statusCode, 302);
-  assert.equal(about.headers.location, '/@reader');
 });
 
 test('lists only public series and renders public series detail in the selected order', async () => {
