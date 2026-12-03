@@ -29,6 +29,8 @@ const adminPrefixes = [
   'moderation',
 ];
 const editorPrefixes = [
+  'profile',
+  'social-links',
   'posts',
   'stats',
   'series',

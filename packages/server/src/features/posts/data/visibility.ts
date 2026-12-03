@@ -5,6 +5,6 @@ export function publicPostWhere(now: Date = new Date()) {
     deletedAt: null,
     publishedAt: { lte: now },
     isHidden: false,
-    author: { isActive: true },
+    author: { isActive: true, profile: { role: 'EDITOR' } },
   } satisfies Prisma.PostWhereInput;
 }

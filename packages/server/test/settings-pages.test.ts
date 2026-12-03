@@ -176,3 +176,12 @@ test('reads subscriptions with author details and the Telegram connection state'
   fixture.close();
   assert.equal((await mySubscriptions(db, 1)).isTelegramConnected, true);
 });
+
+test('an existing subscription omits a demoted author’s profile fields', async () => {
+  await db.profile.update({ where: { userId: 2 }, data: { role: 'READER' } });
+  const [subscription] = (await mySubscriptions(db, 1)).subscriptions;
+  assert.deepEqual(
+    [subscription?.avatar, subscription?.bio, subscription?.isPublishing],
+    ['/resources/assets/images/default-avatar.jpg', '', false],
+  );
+});

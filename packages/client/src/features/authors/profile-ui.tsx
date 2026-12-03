@@ -254,7 +254,6 @@ export function AuthorTabs({
     active: 'overview' | 'posts' | 'series' | 'about';
 }): ReactNode {
     const { tabs: links } = profile;
-    if (!links) return null;
     const tabs: Array<{ key: 'overview' | 'posts' | 'series'; href: string; label: string; count?: number }> = [
         {
             key: 'overview',

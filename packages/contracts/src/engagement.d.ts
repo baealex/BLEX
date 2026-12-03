@@ -2,6 +2,7 @@ export interface CommentPayload {
     id: number;
     author: string;
     authorImage: string | null;
+    authorProfileUrl?: string;
     isMine: boolean;
     isEdited: boolean;
     isDeleted: boolean;

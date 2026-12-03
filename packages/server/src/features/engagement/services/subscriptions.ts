@@ -1,3 +1,4 @@
+import { editorProfile } from '../../authors/services/profile.js';
 import type { PrismaClient } from '@prisma/client';
 import { type ActiveUserRow, type AuthorRow, DEFAULT_AVATAR, absoluteMediaUrl, localDateOnly } from '../shared.js';
 
@@ -40,14 +41,17 @@ export async function mySubscriptions(db: PrismaClient, viewerId: number) {
     select: { telegramId: true },
   });
   return {
-    subscriptions: rows.map(({ author, createdAt }) => ({
-      username: author.username,
-      name: author.name,
-      avatar: absoluteMediaUrl(author.profile?.avatar ?? null) ?? DEFAULT_AVATAR,
-      bio: author.profile?.bio ?? '',
-      isPublishing: author.isActive && author.profile?.role === 'EDITOR',
-      subscribedDate: localDateOnly(createdAt),
-    })),
+    subscriptions: rows.map(({ author, createdAt }) => {
+      const profile = editorProfile(author);
+      return {
+        username: author.username,
+        name: author.name,
+        avatar: absoluteMediaUrl(profile?.avatar) ?? DEFAULT_AVATAR,
+        bio: profile?.bio ?? '',
+        isPublishing: profile !== null,
+        subscribedDate: localDateOnly(createdAt),
+      };
+    }),
     isTelegramConnected: Boolean(telegram?.telegramId.trim()),
   };
 }

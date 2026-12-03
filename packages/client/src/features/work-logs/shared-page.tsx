@@ -122,7 +122,8 @@ function NewLink({ url }: { url: string }) {
 
 export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; text: WorkLogSharedText }) {
     const { preview, cover } = data;
-    const profileUrl = `/@${encodeURIComponent(data.ownerUsername)}`;
+    const profileUrl = data.author?.profileUrl;
+    const AuthorLink = profileUrl ? 'a' : 'span';
     return (
         <WorkLogMain data={data} className="mx-auto max-w-5xl px-5 pb-20 sm:px-8">
             {preview && (
@@ -166,20 +167,20 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
                         {text.headline}
                     </h1>
                     <div className="mt-6 flex items-center gap-3 sm:mt-7">
-                        <a href={profileUrl} className="group shrink-0">
+                        <AuthorLink href={profileUrl} className="group shrink-0">
                             <img
                                 src={data.author?.avatar ?? avatarUrl(null)}
                                 alt={data.ownerUsername}
                                 className="size-10 rounded-full object-cover ring-1 ring-line transition-shadow duration-150 group-hover:ring-line-strong"
                             />
-                        </a>
+                        </AuthorLink>
                         <div className="min-w-0">
-                            <a
+                            <AuthorLink
                                 href={profileUrl}
                                 className="break-words text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary"
                             >
                                 {data.ownerUsername}
-                            </a>
+                            </AuthorLink>
                             {data.sharedAt && (
                                 <div className="text-[0.8125rem] leading-[calc(24/13)] text-content-secondary">
                                     <time dateTime={data.sharedAt.iso}>{data.sharedAt.text}</time>

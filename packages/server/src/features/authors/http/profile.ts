@@ -7,7 +7,6 @@ import { sanitizeAboutHtml, sanitizePostHtml } from '../../posts/post-html.js';
 import { readAuthorActivity } from '../public-activity.js';
 import {
   authorPath,
-  isEditor,
   publicSeriesWhere,
   readAuthor,
   readAuthorSocialLinks,
@@ -22,7 +21,6 @@ import {
   type PublicPageOptions,
   type SeriesDetailRow,
   type SeriesListRow,
-  type SubscriptionState,
   canonicalPageUrl,
   dateValue,
   description,
@@ -67,14 +65,11 @@ export function registerProfileRoutes(
       readFeaturedPosts(db, author),
       readAuthorSocialLinks(db, author.id),
     ]);
-    const isAuthorEditor = isEditor(author);
-    const [userNotices, subscription, seriesPreview] = isAuthorEditor
-      ? await Promise.all([
-          readNotices(db, 'user', author.id),
-          subscriptionState(db, author, viewer),
-          readSeriesPreview(db, author.id, 4),
-        ])
-      : [[], { canSubscribe: false, isSubscribed: false } as SubscriptionState, []];
+    const [userNotices, subscription, seriesPreview] = await Promise.all([
+      readNotices(db, 'user', author.id),
+      subscriptionState(db, author, viewer),
+      readSeriesPreview(db, author.id, 4),
+    ]);
     const noindex = hasUnexpected(query, []);
     const path = authorPath(author.username);
     const canonical = makeAbsolute(siteUrl, path);
@@ -86,7 +81,7 @@ export function registerProfileRoutes(
       reply,
       renderPage('@{$username}/index', {
         meta: {
-          authorFeed: isEditor(author) ? authorFeed(siteUrl, author.username) : undefined,
+          authorFeed: authorFeed(siteUrl, author.username),
           title: `${author.username} - ${siteName}`,
           description: description(
             author.bio || aboutHtml,
@@ -103,7 +98,6 @@ export function registerProfileRoutes(
         viewer,
         csrfToken,
         socialLinks,
-        isAuthorEditor,
         userNotices,
         aboutHtml,
         isOwner,
@@ -118,7 +112,6 @@ export function registerProfileRoutes(
     const author = await readAuthor(db, request.params.username);
     if (!author || author.username !== request.params.username) return sendNotFound(reply);
     const headers = reply.header('Cache-Control', 'no-store').header('X-Robots-Tag', 'noindex');
-    if (!isEditor(author)) return headers.code(204).send();
     const viewer = await readViewer(request, headers, options);
     const featured = await readFeaturedPosts(db, author);
     const content = renderPage('@{$username}/partials/featured-posts', {
@@ -131,11 +124,11 @@ export function registerProfileRoutes(
 
   app.get<{ Params: { username: string } }>('/@:username/about/edit', async (request, reply) => {
     if (!options.currentUser) return sendNotFound(reply);
+    const author = await readAuthor(db, request.params.username);
+    if (!author) return sendNotFound(reply);
     const viewer = await readViewer(request, reply, options);
     if (!viewer)
       return reply.redirect(`/login?${new URLSearchParams({ next: new URL(request.url, siteUrl).pathname })}`, 302);
-    const author = await readAuthor(db, request.params.username);
-    if (!author) return sendNotFound(reply);
     if (author.id !== viewer.id)
       return reply.code(403).type('text/plain; charset=utf-8').send(systemMessage('Access denied.'));
     const [brand, socialLinks, subscription] = await Promise.all([
@@ -183,7 +176,6 @@ export function registerProfileRoutes(
     if (!author) return sendNotFound(reply);
     if (author.username !== requestedUsername)
       return sendRedirect(reply, `${authorPath(author.username, '/posts')}${new URL(request.url, siteUrl).search}`);
-    if (!isEditor(author)) return sendRedirect(reply, authorPath(author.username, '/about'));
 
     const url = new URL(request.url, siteUrl);
     const query = url.searchParams;
@@ -258,7 +250,6 @@ export function registerProfileRoutes(
     if (!author) return sendNotFound(reply);
     if (author.username !== requestedUsername)
       return sendRedirect(reply, `${authorPath(author.username, '/series')}${new URL(request.url, siteUrl).search}`);
-    if (!isEditor(author)) return sendRedirect(reply, authorPath(author.username, '/about'));
 
     const url = new URL(request.url, siteUrl);
     const query = url.searchParams;

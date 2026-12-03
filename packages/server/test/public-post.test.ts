@@ -25,6 +25,7 @@ ${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', '
   INSERT INTO "User" ("id", "username", "passwordHash", "email", "joinedAt") VALUES
     (7, 'writer', 'test-only-password', '', 1577836800000),
     (8, 'other-writer', 'test-only-password', '', 1577836800000);
+  INSERT INTO "Profile" ("userId", "role") VALUES (7, 'EDITOR');
   INSERT INTO "UsernameChange" ("id", "userId", "username", "createdAt") VALUES
     (1, 7, 'old-writer', 1577836800000);
   INSERT INTO "Post" ("id", "authorId", "slug", "title", "description", "publishedAt", "deletedAt", "createdAt", "updatedAt") VALUES
@@ -33,7 +34,7 @@ ${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', '
     (3, 7, 'scheduled', 'Scheduled article', '', 253370801042000, NULL, 946684800000, 946684800000),
     (4, 7, 'draft', 'Draft article', '', NULL, NULL, 946684800000, 946684800000),
     (5, 7, 'trashed', 'Trashed article', '', 946721042000, 949399442000, 946684800000, 946684800000),
-    (6, 7, 'no-config', 'No config', '', 946721042000, NULL, 946684800000, 946684800000),
+    (6, 8, 'no-config', 'No config', '', 946721042000, NULL, 946684800000, 946684800000),
     (7, 7, '${legacySlug}', 'Long legacy URL', '', 946721042000, NULL, 946684800000, 946684800000);
   UPDATE "Post" SET isHidden = 0 WHERE id = 1;
     UPDATE "Post" SET isHidden = 1 WHERE id = 2;
@@ -166,14 +167,11 @@ test('hides posts that are not public from public pages', async () => {
   assert.equal((await app.inject('/@someone-else/public')).statusCode, 404);
 });
 
-test('redirects previous public post links, including posts imported without a settings row', async () => {
+test('redirects previous editor post links and hides published posts from accounts without a profile', async () => {
   const redirect = await app.inject('/@old-writer/public');
   assert.equal(redirect.statusCode, 302);
   assert.equal(redirect.headers.location, '/@writer/public');
-  assert.equal((await app.inject('/@writer/no-config')).statusCode, 200);
-  const imported = await app.inject('/@old-writer/no-config');
-  assert.equal(imported.statusCode, 302);
-  assert.equal(imported.headers.location, '/@writer/no-config');
+  assert.equal((await app.inject('/@other-writer/no-config')).statusCode, 404);
 });
 
 test('accepts long legacy slugs and renders stored image, video, and supported embed sources', async () => {

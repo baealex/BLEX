@@ -2,6 +2,7 @@ import { systemMessage } from '../../../platform/messages.js';
 import { randomBytes } from 'node:crypto';
 import type { CoverImagePosition, CoverLayout, Prisma, PrismaClient } from '@prisma/client';
 import { syncPostPublication } from '../../notifications/model.js';
+import { publicPostWhere } from '../data/visibility.js';
 import {
   descriptionFromHtml,
   normalizedTags,
@@ -33,7 +34,6 @@ const storedPostSelect = {
   createdAt: true,
   updatedAt: true,
   publishedAt: true,
-  deletedAt: true,
   authorId: true,
   readTime: true,
   seriesId: true,
@@ -43,19 +43,27 @@ const storedPostSelect = {
   coverLayout: true,
   coverImagePosition: true,
   coverImageRatio: true,
-  author: { select: { username: true, isActive: true, profile: { select: { avatar: true } } } },
+  author: { select: { username: true, profile: { select: { avatar: true } } } },
   series: { select: { name: true, slug: true, isHidden: true } },
   content: { select: { html: true } },
 } satisfies Prisma.PostSelect;
 
 export async function loadPost(
   db: PrismaClient,
-  where: { username?: string; userId?: number; slug: string },
+  where: { username?: string; userId?: number; slug: string; visibleTo?: number | null },
 ): Promise<StoredPost | null> {
   const owner =
     where.userId !== undefined ? { authorId: where.userId } : { author: { username: where.username ?? '' } };
   const row = await db.post.findFirst({
-    where: { slug: where.slug, deletedAt: null, ...owner },
+    where: {
+      slug: where.slug,
+      deletedAt: null,
+      ...owner,
+      OR:
+        where.visibleTo === undefined
+          ? undefined
+          : [publicPostWhere(), ...(where.visibleTo === null ? [] : [{ authorId: where.visibleTo }])],
+    },
     select: storedPostSelect,
   });
   if (!row) return null;
@@ -69,10 +77,8 @@ export async function loadPost(
     createdDate: row.createdAt,
     updatedDate: row.updatedAt,
     publishedDate: row.publishedAt,
-    deletedDate: row.deletedAt,
     authorId: row.authorId,
     authorUsername: row.author.username,
-    authorActive: row.author.isActive,
     authorAvatar: row.author.profile?.avatar ?? null,
     readTime: row.readTime,
     seriesId: row.seriesId,
@@ -488,16 +494,6 @@ export async function trashPost(
     await syncPostPublication(tx, post.id);
   });
   return deletedAt.toISOString();
-}
-
-export function postPublic(post: StoredPost): boolean {
-  return (
-    post.authorActive &&
-    post.deletedDate === null &&
-    post.publishedDate !== null &&
-    post.publishedDate.valueOf() <= Date.now() &&
-    !post.hide
-  );
 }
 
 export async function updatePostSettings(

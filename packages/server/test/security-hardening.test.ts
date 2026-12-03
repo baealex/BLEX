@@ -98,12 +98,12 @@ test('only editors can render Markdown previews', async () => {
   });
 });
 
-test('a member cannot use about text to cover the page', async () => {
-  await withApp(async ({ app, fixture, reader }) => {
+test('an editor cannot use about text to cover the page', async () => {
+  await withApp(async ({ app, fixture, writer }) => {
     const saved = await app.inject({
       method: 'PUT',
-      url: '/v1/users/@reader',
-      headers: json(reader),
+      url: '/v1/users/@writer',
+      headers: json(writer),
       payload: JSON.stringify({
         about: true,
         aboutMarkdown:
@@ -112,16 +112,16 @@ test('a member cannot use about text to cover the page', async () => {
       }),
     });
     assert.equal(saved.json().status, 'DONE');
-    const { aboutHtml } = fixture.db.prepare('SELECT aboutHtml FROM "Profile" WHERE userId = 3').get() as {
+    const { aboutHtml } = fixture.db.prepare('SELECT aboutHtml FROM "Profile" WHERE userId = 1').get() as {
       aboutHtml: string;
     };
     assert.match(aboutHtml, /<a href="https:\/\/attacker\.example\/login">Sign in<\/a>/);
     assert.doesNotMatch(aboutHtml, /fixed|inset-0|z-50|100vw/);
 
     fixture.db
-      .prepare('UPDATE "Profile" SET aboutHtml = ? WHERE userId = 3')
+      .prepare('UPDATE "Profile" SET aboutHtml = ? WHERE userId = 1')
       .run('<a class="fixed inset-0 z-50" href="https://attacker.example/stored">Stored</a>');
-    const page = await app.inject('/@reader');
+    const page = await app.inject('/@writer');
     assert.equal(page.statusCode, 200);
     assert.match(page.body, /<a href="https:\/\/attacker\.example\/stored">Stored<\/a>/);
     assert.doesNotMatch(page.body, /class="fixed inset-0 z-50" href="https:\/\/attacker/);

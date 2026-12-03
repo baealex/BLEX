@@ -176,3 +176,18 @@ test('work log pages list their data by hand and leave what the writer wrote in 
     await close();
   }
 });
+
+test('an existing work log share omits a demoted owner’s profile', async () => {
+  const { app, fixture, close } = await workLogApp();
+  try {
+    fixture.db
+      .prepare('UPDATE "Profile" SET role = ?, avatar = ?, bio = ? WHERE userId = ?')
+      .run('READER', 'private-avatar.png', 'private-bio', 1);
+    const shared = await app.inject(`/work-logs/share/${shareToken}/`);
+    assert.equal(shared.statusCode, 200);
+    assert.match(shared.body, /share_headline_marker/);
+    assert.doesNotMatch(shared.body, /private-avatar|private-bio|href="\/@writer"/);
+  } finally {
+    await close();
+  }
+});

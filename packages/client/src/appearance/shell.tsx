@@ -90,7 +90,11 @@ const mobileItem =
 function AccountLinks({ viewer, mobile, newPost }: { viewer: HeaderViewer; mobile?: boolean; newPost?: boolean }) {
     const links: Array<[string, string, SiteIconName]> = [
         ['/work-logs/', ui('Work logs'), 'book'],
-        [viewer.username ? `/@${encodeURIComponent(viewer.username)}` : '/settings/profile', ui('Profile'), 'user'],
+        [
+            viewer.hasEditorRole && viewer.username ? `/@${encodeURIComponent(viewer.username)}` : '/settings/account',
+            ui('Profile'),
+            'user'
+        ],
         ['/settings/notify', ui('Settings'), 'settings']
     ];
     const spacing = mobile ? 'rounded-lg px-3' : 'px-4';

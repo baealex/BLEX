@@ -137,27 +137,33 @@ export async function readPublicPost(
   }
 
   const now = new Date();
-  const post = await db.post.findFirst({
+  const select = {
+    ...publicPostSelect,
+    author: { select: { username: true, profile: { select: { avatar: true } } } },
+  } satisfies Prisma.PostSelect;
+  const publicPost = await db.post.findUnique({
     where: {
       slug,
-      deletedAt: null,
-      publishedAt: { not: null },
-      OR: [
-        ...(viewerId === undefined ? [] : [{ authorId: viewerId, author: { username } }]),
-        {
-          ...publicPostWhere(now),
-          OR: [{ author: { username } }, { author: { usernameChanges: { some: { username } } } }],
-        },
-      ],
+      ...publicPostWhere(now),
+      OR: [{ author: { username } }, { author: { usernameChanges: { some: { username } } } }],
     },
-    select: { ...publicPostSelect, author: { select: { username: true, profile: { select: { avatar: true } } } } },
+    select,
   });
+  const post =
+    publicPost ??
+    (viewerId === undefined
+      ? null
+      : await db.post.findUnique({
+          where: { slug, authorId: viewerId, author: { username }, deletedAt: null, publishedAt: { not: null } },
+          select,
+        }));
   if (!post?.publishedAt) return null;
+  const visibility = publicPost ? 'public' : post.isHidden || post.publishedAt <= now ? 'hidden' : 'scheduled';
   return {
     ...publicPostFields(post, post.author.username, post.author.profile?.avatar),
     publishedDate: storedDateText(post.publishedAt),
     updatedDate: storedDateText(post.updatedAt),
-    visibility: post.isHidden ? 'hidden' : post.publishedAt > now ? 'scheduled' : 'public',
+    visibility,
   };
 }
 

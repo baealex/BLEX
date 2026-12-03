@@ -22,7 +22,6 @@ import {
   createPost,
   draftReservation,
   loadPost,
-  postPublic,
   postTags,
   trashPost,
   updatePost,
@@ -133,17 +132,21 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
     config: { multipartLimit: editorMultipartLimit },
     handler: async (request, reply) => {
       if (request.method === 'GET') {
-        const post = await loadPost(db, { username: request.params.username, slug: request.params.url });
-        if (!post) return notFound(reply);
-        const viewer = await currentAccount(request, db, options);
         const mode = field(queryObject(request).mode);
+        if (mode !== 'edit' && mode !== 'view') return notFound(reply);
+        const viewer = await currentAccount(request, db, options);
+        const post = await loadPost(db, {
+          username: request.params.username,
+          slug: request.params.url,
+          visibleTo: mode === 'view' ? (viewer?.id ?? null) : undefined,
+        });
+        if (!post) return notFound(reply);
         if (mode === 'edit') {
           if (viewer?.role !== 'EDITOR' || viewer.id !== post.authorId) return notFound(reply);
           const content = sanitizePostHtml(post.contentHtml);
           const tags = await postTags(db, post.id);
           return done({ ...apiPostBase(post, content), description: editableDescription(post.description), tags });
         }
-        if (mode !== 'view' || (!postPublic(post) && viewer?.id !== post.authorId)) return notFound(reply);
         const tags = await postTags(db, post.id);
         const countComments = await db.comment.count({ where: { postId: post.id } });
         const [countLikes, liked] = await Promise.all([

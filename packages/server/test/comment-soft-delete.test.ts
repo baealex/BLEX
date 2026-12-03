@@ -133,7 +133,7 @@ test('a deleted comment keeps its author in storage and stays deleted everywhere
       ['<p>still here</p>'],
     );
     assert.equal(dayTotal((await app.inject({ url: '/v1/setting/heatmap', headers: reader })).json().body), 1);
-    assert.equal(dayTotal((await app.inject('/v1/users/@reader/heatmap')).json().body), 1);
+    assert.equal((await app.inject('/v1/users/@reader/heatmap')).statusCode, 404);
     const listed = (await app.inject({ url: '/v1/admin/comments', headers: staff })).json().body.comments;
     assert.deepEqual(
       listed.map(({ id }: { id: number }) => id),

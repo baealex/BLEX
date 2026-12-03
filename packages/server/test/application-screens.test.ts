@@ -821,7 +821,7 @@ test('saves and serves an avatar for a hyphenated OAuth username', async () => {
   try {
     const username = 'social-writer';
     insertRow(fixture.db, 'User', { id: 4, username, passwordHash: '!oauth-fixture', isActive: 1 });
-    insertRow(fixture.db, 'Profile', { userId: 4, role: 'READER' });
+    insertRow(fixture.db, 'Profile', { userId: 4, role: 'EDITOR' });
     insertRow(fixture.db, 'SocialProvider', { id: 1, key: 'github', isEnabled: 1 });
     insertRow(fixture.db, 'SocialAccount', { userId: 4, providerId: 1, uid: '42' });
     const headers = signIn(fixture.db, 4);
@@ -1248,6 +1248,150 @@ test('counts management tags on live posts only', async () => {
     };
     assert.ok(body.tags.some((tag) => tag.name === 'kept-tag' && tag.count === 1));
     assert.ok(!body.tags.some((tag) => tag.name === 'trashed-tag'));
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('profile writes are available only to editors and leave stored reader data intact', async (t) => {
+  const fixture = await screensApp();
+  try {
+    const { app, db } = fixture;
+    db.prepare(
+      'UPDATE "Profile" SET avatar = ?, cover = ?, bio = ?, homepage = ?, aboutMarkdown = ?, aboutHtml = ? WHERE userId = 2',
+    ).run(
+      'old-reader.png',
+      'old-reader-cover.png',
+      'Reader bio',
+      'https://reader.example',
+      'Reader intro',
+      '<p>Reader intro</p>',
+    );
+    insertRow(db, 'SocialLink', { userId: 2, platform: 'github', url: 'https://github.com/reader' });
+    const reader = signIn(db, 2);
+    const editor = signIn(db, 1);
+    const state = (id: number) => ({
+      profile: db.prepare('SELECT * FROM "Profile" WHERE userId = ?').get(id),
+      social: db.prepare('SELECT * FROM "SocialLink" WHERE userId = ?').all(id),
+    });
+    const image = await coverPng();
+    const avatar = multipart({}, { name: 'avatar', filename: 'avatar.png', content: image });
+    const cover = multipart({}, { name: 'cover', filename: 'cover.png', content: image });
+
+    for (const [method, route, payload, contentType] of [
+      ['POST', '/v1/setting/avatar', avatar.payload, avatar.contentType],
+      ['POST', '/v1/setting/cover', cover.payload, cover.contentType],
+      ['PUT', '/v1/setting/profile', { bio: 'New bio', homepage: 'https://example.com' }, 'application/json'],
+      [
+        'PUT',
+        '/v1/setting/social',
+        { create: 'github,https://github.com/updated,1', update: '', delete: '' },
+        'application/json',
+      ],
+      ['PUT', '/v1/users/@:username', { about: true, aboutMarkdown: 'API introduction' }, 'application/json'],
+      [
+        'POST',
+        '/@:username/about/edit',
+        new URLSearchParams({ aboutHtml: '<p>Form introduction</p>' }).toString(),
+        'application/x-www-form-urlencoded',
+      ],
+    ] as const) {
+      await t.test(`reader cannot ${method} ${route}`, async () => {
+        const before = state(2);
+        const denied = await app.inject({
+          method,
+          url: route.replace(':username', 'reader'),
+          headers: { ...reader, 'content-type': contentType, 'accept-language': 'en' },
+          payload,
+        });
+        if (route === '/@:username/about/edit') {
+          assert.equal(denied.statusCode, 404);
+          assert.equal(denied.body, 'Author not found.');
+        } else {
+          assert.equal(denied.statusCode, 200);
+          assert.equal(denied.json().errorCode, 'error:AT');
+        }
+        assert.deepEqual(state(2), before);
+        const editorBefore = state(1);
+        const allowed = await app.inject({
+          method,
+          url: route.replace(':username', 'writer'),
+          headers: { ...editor, 'content-type': contentType },
+          payload,
+        });
+        assert.equal(allowed.json().status, route === '/@:username/about/edit' ? 'success' : 'DONE', allowed.body);
+        assert.notDeepEqual(state(1), editorBefore);
+      });
+    }
+
+    await t.test('the about form checks login and CSRF before looking up the author', async () => {
+      const url = '/@reader/about/edit';
+      const anonymous = await app.inject({ method: 'POST', url });
+      assert.equal(anonymous.statusCode, 302);
+      assert.match(anonymous.headers.location ?? '', /^\/login(?:\?|$)/);
+
+      const invalid = await app.inject({
+        method: 'POST',
+        url,
+        headers: { ...reader, 'x-csrftoken': 'invalid', 'accept-language': 'en' },
+      });
+      assert.equal(invalid.statusCode, 403);
+      assert.equal(invalid.body, 'Check your request.');
+    });
+
+    const updated = await app.inject({
+      method: 'PUT',
+      url: '/v1/setting/account',
+      headers: reader,
+      payload: { name: 'New display name' },
+    });
+    assert.equal(updated.json().status, 'DONE');
+    assert.equal(db.prepare('SELECT name FROM "User" WHERE id = 2').get()?.name, 'New display name');
+    const removed = await app.inject({ method: 'DELETE', url: '/v1/setting/cover', headers: reader });
+    assert.equal(removed.json().status, 'DONE');
+    assert.equal(state(2).profile?.cover, '');
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('the signed-in reader uses an initial and opens account settings from the header', async (t) => {
+  const fixture = await screensApp();
+  try {
+    const { db, app } = fixture;
+    db.prepare('UPDATE "Profile" SET avatar = ? WHERE userId = ?').run('old-reader.png', 2);
+    db.prepare('UPDATE "Profile" SET avatar = ? WHERE userId = ?').run('writer.png', 1);
+    const reader = signIn(db, 2);
+    const writer = signIn(db, 1);
+    await t.test('session avatars respect the editor role', async () => {
+      const readerSession = await app.inject({ url: '/v1/login', headers: reader });
+      assert.equal(readerSession.json().body.avatar, '');
+      const writerSession = await app.inject({ url: '/v1/login', headers: writer });
+      assert.equal(writerSession.json().body.avatar, '/resources/media/writer.png');
+    });
+    await t.test('the reader menu shows an initial and its Profile item opens account settings', async () => {
+      const header = (body: string) => /<header[\s>][\s\S]*?<\/header>/.exec(body)?.[0] ?? '';
+      const publicPage = await app.inject({ url: '/', headers: reader });
+      assert.match(header(publicPage.body), /href="\/settings\/account"/);
+      assert.doesNotMatch(header(publicPage.body), /href="\/@reader"/);
+      assert.match(header(publicPage.body), /<span[^>]*>R<\/span>/);
+      assert.match(header(publicPage.body), /<div[^>]*>R<\/div>/);
+      assert.doesNotMatch(header(publicPage.body), /old-reader\.png|default-avatar\.jpg/);
+    });
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('reader settings direct visits cannot open the profile or social links screens', async () => {
+  const fixture = await screensApp();
+  try {
+    const reader = signIn(fixture.db, 2);
+    const editor = signIn(fixture.db, 1);
+    for (const url of ['/settings/profile', '/settings/social-links']) {
+      assert.equal((await fixture.app.inject({ url, headers: reader })).statusCode, 404, url);
+      assert.equal((await fixture.app.inject({ url, headers: editor })).statusCode, 200, url);
+    }
   } finally {
     await fixture.close();
   }

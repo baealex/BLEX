@@ -458,7 +458,7 @@ function CommentMenu({
 
 function CommentHeader({ comment }: { comment: CommentPayload }) {
     const name = comment.isDeleted ? ui('Deleted user') : comment.author;
-    const profile = `/@${encodeURIComponent(comment.author)}`;
+    const profile = comment.isDeleted ? undefined : comment.authorProfileUrl;
     const avatarClass =
         'size-11 rounded-full ring-2 ring-line-light transition-all duration-200 group-hover/avatar:ring-line';
     const avatar = comment.authorImage ? (
@@ -477,7 +477,7 @@ function CommentHeader({ comment }: { comment: CommentPayload }) {
     );
     return (
         <div className="flex items-center gap-3">
-            {comment.isDeleted ? (
+            {!profile ? (
                 <div className="group/avatar shrink-0">{avatar}</div>
             ) : (
                 <a
@@ -489,7 +489,7 @@ function CommentHeader({ comment }: { comment: CommentPayload }) {
                 </a>
             )}
             <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
-                {comment.isDeleted ? (
+                {!profile ? (
                     <span className="truncate text-sm font-semibold text-content">{name}</span>
                 ) : (
                     <a

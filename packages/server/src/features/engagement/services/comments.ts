@@ -1,3 +1,4 @@
+import { authorPath, editorProfile } from '../../authors/services/profile.js';
 import { systemMessage } from '../../../platform/messages.js';
 import type { CommentPayload } from '@blex/contracts/engagement';
 import type { Prisma, PrismaClient } from '@prisma/client';
@@ -14,11 +15,11 @@ export interface CommentRow {
   authorId: number | null;
   username: string | null;
   avatar: string | null;
+  authorProfileUrl: string | null;
   parentId: number | null;
   likeCount: number;
   isLiked: boolean;
   postId: number;
-  postPublic: boolean;
   postBlockComment: boolean;
 }
 
@@ -70,7 +71,7 @@ function commentSelect(viewerId: number | null) {
     authorId: true,
     parentId: true,
     postId: true,
-    author: { select: { username: true, profile: { select: { avatar: true } } } },
+    author: { select: { username: true, isActive: true, profile: { select: { avatar: true, role: true } } } },
     likes: { where: { userId: viewerId ?? -1 }, select: { userId: true } },
     _count: { select: { likes: true } },
   } satisfies Prisma.CommentSelect;
@@ -78,8 +79,9 @@ function commentSelect(viewerId: number | null) {
 
 type SelectedComment = Prisma.CommentGetPayload<{ select: ReturnType<typeof commentSelect> }>;
 
-function commentRow(comment: SelectedComment, postPublic: boolean, postBlockComment: boolean): CommentRow {
+function commentRow(comment: SelectedComment, postBlockComment: boolean): CommentRow {
   const author = comment.deletedAt ? null : comment.author;
+  const profile = author && editorProfile(author);
   return {
     id: comment.id,
     html: comment.html,
@@ -87,12 +89,12 @@ function commentRow(comment: SelectedComment, postPublic: boolean, postBlockComm
     createdAt: comment.createdAt,
     authorId: comment.deletedAt ? null : comment.authorId,
     username: author?.username ?? null,
-    avatar: author?.profile?.avatar ?? null,
+    avatar: profile?.avatar ?? null,
+    authorProfileUrl: author && profile ? authorPath(author.username) : null,
     parentId: comment.parentId,
     likeCount: comment._count.likes,
     isLiked: comment.likes.length > 0,
     postId: comment.postId,
-    postPublic,
     postBlockComment,
   };
 }
@@ -101,33 +103,22 @@ export async function commentForViewer(
   db: PrismaClient,
   id: number,
   viewerId: number | null,
+  requirePublicPost = false,
 ): Promise<PostCommentRow | null> {
   const comment = await db.comment.findUnique({
-    where: { id },
-    select: { ...commentSelect(viewerId), markdown: true },
-  });
-  if (!comment) return null;
-  const post = await db.post.findUnique({
-    where: { id: comment.postId },
+    where: { id, post: requirePublicPost ? publicPostWhere() : undefined },
     select: {
-      title: true,
-      slug: true,
-      commentsBlocked: true,
-      deletedAt: true,
-      publishedAt: true,
-      isHidden: true,
-      author: { select: { username: true, isActive: true } },
+      ...commentSelect(viewerId),
+      markdown: true,
+      post: {
+        select: { title: true, slug: true, commentsBlocked: true, author: { select: { username: true } } },
+      },
     },
   });
-  if (!post) return null;
-  const postPublic =
-    post.author.isActive &&
-    post.deletedAt === null &&
-    post.publishedAt !== null &&
-    post.publishedAt <= new Date() &&
-    !post.isHidden;
+  if (!comment) return null;
+  const { post } = comment;
   return {
-    ...commentRow(comment, postPublic, post.commentsBlocked),
+    ...commentRow(comment, post.commentsBlocked),
     markdown: comment.markdown,
     postTitle: post.title,
     postSlug: post.slug,
@@ -169,7 +160,7 @@ export async function publicComments(
   const totalComments = await db.comment.count({ where });
   const loaded = new Map<number, { payload: CommentPayload; createdAt: Date }>();
   const serialize = (comment: SelectedComment) => {
-    const payload = serializeComment(commentRow(comment, true, blocked), viewerId, !blocked);
+    const payload = serializeComment(commentRow(comment, blocked), viewerId, !blocked);
     if (comment.parentId === null) payload.replies = [];
     return { payload, createdAt: comment.createdAt };
   };
@@ -257,6 +248,7 @@ export function serializeComment(
     id: comment.id,
     author: deleted ? 'Ghost' : (comment.username ?? 'Ghost'),
     authorImage: deleted ? null : (absoluteMediaUrl(comment.avatar) ?? DEFAULT_AVATAR),
+    ...(comment.authorProfileUrl ? { authorProfileUrl: comment.authorProfileUrl } : {}),
     isMine: mine,
     isEdited: comment.isEdited,
     isDeleted: deleted,

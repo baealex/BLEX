@@ -97,7 +97,8 @@ const userNavigationSections: NavigationSection[] = [
                     message: 'Profile'
                 }),
                 path: '/settings/profile',
-                icon: UserRound
+                icon: UserRound,
+                requiresEditor: true
             },
             {
                 name: msg({
@@ -105,7 +106,8 @@ const userNavigationSections: NavigationSection[] = [
                     message: 'Social links'
                 }),
                 path: '/settings/social-links',
-                icon: Share2
+                icon: Share2,
+                requiresEditor: true
             }
         ]
     },
