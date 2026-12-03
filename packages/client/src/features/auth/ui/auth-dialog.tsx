@@ -11,6 +11,7 @@ import { SignupForm } from './signup-form.js';
 interface AuthOptions {
     providers: SocialProvider[];
     captchaSiteKey: string;
+    passwordSignupEnabled: boolean;
     csrfToken: string;
 }
 
@@ -48,10 +49,18 @@ async function loadAuthOptions(): Promise<AuthOptions | null> {
     const result = (await response.json().catch(() => null)) as { body?: Record<string, unknown> } | null;
     const body = result?.body;
     const csrfToken = readCsrfCookie();
-    if (!body || !Array.isArray(body.providers) || typeof body.captchaSiteKey !== 'string' || !csrfToken) return null;
+    if (
+        !body ||
+        !Array.isArray(body.providers) ||
+        typeof body.captchaSiteKey !== 'string' ||
+        typeof body.passwordSignupEnabled !== 'boolean' ||
+        !csrfToken
+    )
+        return null;
     return {
         providers: body.providers.filter(isProvider).map(({ key, name }) => ({ key, name })),
         captchaSiteKey: body.captchaSiteKey,
+        passwordSignupEnabled: body.passwordSignupEnabled,
         csrfToken
     };
 }
@@ -133,7 +142,10 @@ export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
     }, []);
 
     useEffect(() => {
-        if (options) content.current?.querySelector<HTMLInputElement>('form input:not([type="hidden"])')?.focus();
+        if (!options) return;
+        const field = content.current?.querySelector<HTMLInputElement>('form input:not([type="hidden"])');
+        const socialLink = content.current?.querySelector<HTMLAnchorElement>('nav a');
+        (field ?? socialLink)?.focus();
     }, [options, mode]);
 
     const pagePath = `${mode === 'signup' ? '/sign' : '/login'}?${new URLSearchParams({ next })}`;
@@ -158,6 +170,7 @@ export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
                                     csrfToken: options.csrfToken,
                                     next,
                                     providers: options.providers,
+                                    canSignUp: options.passwordSignupEnabled || options.providers.length > 0,
                                     pendingOAuth: null
                                 }}
                                 Frame={DialogFrame}
@@ -170,6 +183,7 @@ export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
                                 next={next}
                                 providers={options.providers}
                                 captchaSiteKey={options.captchaSiteKey}
+                                showPasswordForm={options.passwordSignupEnabled}
                                 Frame={DialogFrame}
                                 rendersCaptcha
                                 onLogin={() => setMode('login')}

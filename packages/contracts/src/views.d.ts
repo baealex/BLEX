@@ -24,6 +24,7 @@ export interface SiteHeaderProps {
 export interface LoginModel {
     csrfToken: string;
     next: string;
+    canSignUp: boolean;
     providers: Array<{ key: 'google' | 'github'; name: string }>;
     pendingOAuth: { username: string } | null;
 }

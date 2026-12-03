@@ -96,6 +96,7 @@
   "server.Check the setup token.": "설정 토큰을 확인해 주세요.",
   "server.Check your display name.": "표시 이름을 확인해 주세요.",
   "server.Enter a valid email address.": "올바른 이메일 주소를 입력해 주세요.",
+  "server.Email signup is disabled.": "이메일 회원가입이 비활성화되어 있습니다.",
   "server.Passwords do not match.": "비밀번호가 일치하지 않습니다.",
   "server.This invite code has already been used or has been disabled.": "이미 사용되었거나 비활성화된 초대 코드입니다.",
   "server.Invalid invite code.": "유효하지 않은 초대 코드입니다.",

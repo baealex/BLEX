@@ -5,6 +5,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Check, ChevronDown, KeyRound, LogIn, ShieldCheck, UserCog } from '~/ui/icons';
 import { SettingsHeader } from '../layout';
+import { PasswordSignupToggle } from './PasswordSignupToggle';
 import { Toggle } from '~/ui/toggle';
 import { Button, Card, Checkbox, Input } from '~/components/shared';
 import { toast } from '~/utils/toast';
@@ -17,6 +18,7 @@ import {
 } from '~/lib/api/settings';
 
 interface LoginSettingsForm {
+    passwordSignupEnabled: boolean;
     welcomeMessage: string;
     welcomeUrl: string;
     deletionRedirectUrl: string;
@@ -28,6 +30,7 @@ interface LoginSettingsForm {
 }
 
 interface SavedLoginSettingsForm {
+    passwordSignupEnabled: boolean;
     welcomeMessage: string;
     welcomeUrl: string;
     deletionRedirectUrl: string;
@@ -49,6 +52,7 @@ interface SavedSocialAuthProviderForm {
 }
 
 const EMPTY_LOGIN_SETTINGS_FORM: LoginSettingsForm = {
+    passwordSignupEnabled: true,
     welcomeMessage: '',
     welcomeUrl: '/',
     deletionRedirectUrl: '',
@@ -74,6 +78,7 @@ const getErrorMessage = (error: unknown, fallbackMessage: string) => {
 };
 
 const toLoginSettingsForm = (data: LoginSettingData): LoginSettingsForm => ({
+    passwordSignupEnabled: data.passwordSignupEnabled,
     welcomeMessage: data.welcomeNotificationMessage,
     welcomeUrl: data.welcomeNotificationUrl,
     deletionRedirectUrl: data.accountDeletionRedirectUrl,
@@ -85,6 +90,7 @@ const toLoginSettingsForm = (data: LoginSettingData): LoginSettingsForm => ({
 });
 
 const toSavedLoginSettingsForm = (form: LoginSettingsForm): SavedLoginSettingsForm => ({
+    passwordSignupEnabled: form.passwordSignupEnabled,
     welcomeMessage: form.welcomeMessage,
     welcomeUrl: form.welcomeUrl,
     deletionRedirectUrl: form.deletionRedirectUrl,
@@ -97,6 +103,7 @@ const hasLoginSettingsChanged = (current: LoginSettingsForm, saved: SavedLoginSe
     if (!saved) return false;
 
     return (
+        current.passwordSignupEnabled !== saved.passwordSignupEnabled ||
         current.welcomeMessage !== saved.welcomeMessage ||
         current.welcomeUrl !== saved.welcomeUrl ||
         current.deletionRedirectUrl !== saved.deletionRedirectUrl ||
@@ -545,6 +552,7 @@ const LoginSetting = () => {
     const handleSave = (event?: FormEvent<HTMLFormElement>) => {
         event?.preventDefault();
         updateMutation.mutate({
+            passwordSignupEnabled: loginSettings.passwordSignupEnabled,
             welcomeNotificationMessage: loginSettings.welcomeMessage,
             welcomeNotificationUrl: loginSettings.welcomeUrl,
             accountDeletionRedirectUrl: loginSettings.deletionRedirectUrl,
@@ -703,6 +711,11 @@ const LoginSetting = () => {
                 icon={<ShieldCheck aria-hidden="true" className="h-4 w-4" />}
             >
                 <div className="space-y-5">
+                    <PasswordSignupToggle
+                        checked={loginSettings.passwordSignupEnabled}
+                        disabled={updateMutation.isPending}
+                        onCheckedChange={(checked) => updateLoginSettingsForm({ passwordSignupEnabled: checked })}
+                    />
                     <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
                         <div className="min-w-0 flex-1">
                             <div className="text-sm font-semibold text-content">

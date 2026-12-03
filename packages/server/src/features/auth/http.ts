@@ -26,7 +26,7 @@ import { authenticatePassword, resolveLoginName } from './password-login.js';
 import { createSession, deleteSession, loginBody, readSession } from './session.js';
 import { registerAccountSecurity } from './security.js';
 import { registerSetup } from './setup.js';
-import { registerSignup, signupCaptchaSiteKey } from './signup.js';
+import { passwordSignupOptions, registerSignup } from './signup.js';
 import { claimSecondFactor, isRecoveryCode } from './two-factor.js';
 import { done as success, failure } from '../../platform/response.js';
 
@@ -98,11 +98,11 @@ export function registerAuthentication(app: FastifyInstance, db: PrismaClient, s
 
     routes.get('/v1/login/options', async (request, reply) => {
       if (!csrfPattern.test(request.cookies[csrfCookie] ?? '')) refreshCsrf(reply, siteUrl);
-      const [providers, captchaSiteKey] = await Promise.all([
+      const [providers, signup] = await Promise.all([
         publicOAuthProviders(db, config.cipherKey),
-        signupCaptchaSiteKey(db, config.cipherKey),
+        passwordSignupOptions(db, config.cipherKey),
       ]);
-      return success({ providers: providers.map(({ key, name }) => ({ key, name })), captchaSiteKey });
+      return success({ providers: providers.map(({ key, name }) => ({ key, name })), ...signup });
     });
 
     const onSend = (request: FastifyRequest, reply: FastifyReply, payload: unknown) =>

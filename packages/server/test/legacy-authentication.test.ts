@@ -45,7 +45,7 @@ async function migratedFixture(path: string) {
   return db;
 }
 
-test('signs up a reader and redeems a legacy editor invitation only once', async () => {
+test('signs up a reader by default and redeems a legacy editor invitation when email signup is off', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'blex-signup-test-'));
   const path = join(directory, 'signup.sqlite3');
   const fixture = await migratedFixture(path);
@@ -53,7 +53,8 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
     INSERT INTO "User" ("id", "username", "passwordHash", "email", "name", "joinedAt", "isActive", "isStaff", "isSuperuser") VALUES
     (1, 'owner', '!unusable', '', 'Owner', 946684800000, 1, 1, 1);
     INSERT INTO "AuthorInvite" ("code", "note", "isActive", "createdById", "createdAt") VALUES
-    ('synthetic-invite', '', 1, 1, 946684800000);
+    ('synthetic-invite', '', 1, 1, 946684800000),
+    ('disabled-invite', '', 0, 1, 946684800000);
     INSERT INTO LoginSetting (id, welcomeNotificationMessage, welcomeNotificationUrl, updatedAt)
     VALUES (1, 'Hello {name}', '/welcome', 946684800000);
   `);
@@ -61,7 +62,12 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
   fixture.close();
 
   const siteUrl = new URL('https://blex.example');
-  const app = await buildApp(path, siteUrl, { secretKey: 'signup-test-secret', cipherKey });
+  let captchaCalls = 0;
+  const fetchProvider: typeof fetch = async () => {
+    captchaCalls += 1;
+    return Response.json({ success: true });
+  };
+  const app = await buildApp(path, siteUrl, { secretKey: 'signup-test-secret', cipherKey, fetchProvider });
   const db = new PrismaClient({ datasourceUrl: `file:${path}?connection_limit=1` });
   try {
     const loginPage = await app.inject('/login');
@@ -101,6 +107,55 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
     assert.equal(reader.json().body.hasEditorRole, false);
     assert.equal(reader.json().body.isFirstLogin, true);
     assert.equal(reader.json().body.notifyCount, 1);
+    const signupSettings = new DatabaseSync(path);
+    try {
+      signupSettings
+        .prepare(
+          'UPDATE LoginSetting SET passwordSignupEnabled = 0, hcaptchaEnabled = 1, hcaptchaSiteKey = ? WHERE id = 1',
+        )
+        .run('synthetic-site-key');
+      const before = await Promise.all([
+        db.user.count(),
+        db.profile.count(),
+        db.authorInvite.findMany(),
+        db.loginAttempt.count(),
+      ]);
+      const signupHeaders = { ...headers, 'accept-language': 'en' };
+      const payload = { ...fields, username: 'blockedreader', 'h-captcha-response': 'synthetic-challenge' };
+      const blocked = await app.inject({ method: 'POST', url: '/v1/sign', headers: signupHeaders, payload });
+      assert.equal(blocked.statusCode, 200);
+      assert.equal(blocked.json().status, 'ERROR');
+      assert.equal(blocked.json().errorCode, 'error:RJ');
+      assert.equal(blocked.json().errorMessage, 'Email signup is disabled.');
+      const blockedForm = await app.inject({
+        method: 'POST',
+        url: '/sign',
+        headers: { ...signupHeaders, 'content-type': 'application/x-www-form-urlencoded' },
+        payload: new URLSearchParams({ ...payload, csrfmiddlewaretoken: headers['x-csrftoken'] }).toString(),
+      });
+      assert.equal(blockedForm.statusCode, 200);
+      assert.match(blockedForm.body, /role="alert"[^>]*>Email signup is disabled\./);
+      for (const [inviteCode, errorMessage] of [
+        ['missing-invite', 'Invalid invite code.'],
+        ['disabled-invite', 'This invite code has already been used or has been disabled.'],
+      ]) {
+        const invalid = await app.inject({
+          method: 'POST',
+          url: '/v1/sign',
+          headers: signupHeaders,
+          payload: { ...payload, inviteCode },
+        });
+        assert.deepEqual(invalid.json(), { status: 'ERROR', errorCode: 'error:RJ', errorMessage });
+      }
+      assert.equal(captchaCalls, 0);
+      assert.deepEqual(
+        await Promise.all([db.user.count(), db.profile.count(), db.authorInvite.findMany(), db.loginAttempt.count()]),
+        before,
+      );
+    } finally {
+      signupSettings.prepare('UPDATE LoginSetting SET hcaptchaEnabled = 0 WHERE id = 1').run();
+      signupSettings.close();
+    }
     const editor = await app.inject({
       method: 'POST',
       url: '/v1/sign',
@@ -110,6 +165,10 @@ test('signs up a reader and redeems a legacy editor invitation only once', async
     assert.equal(editor.json().body.hasEditorRole, true);
     assert.equal(editor.json().body.email, 'editor@example.invalid');
     assert.match(headersFor(editor, siteUrl).cookie, /blexsessionid=/);
+    const claimed = await db.authorInvite.findUniqueOrThrow({ where: { code: 'synthetic-invite' } });
+    assert.equal(claimed.claimedById, (await db.user.findUniqueOrThrow({ where: { username: fields.username } })).id);
+    assert.equal(claimed.isActive, false);
+    assert.ok(claimed.claimedAt);
     const tokenUrl = '/v1/developer-tokens';
     const editorSession = headersFor(editor, siteUrl);
     const credentials = { name: 'Test automation', scopes: ['posts:read', 'posts:write'], expiresInDays: 30 };
@@ -767,10 +826,14 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
     INSERT INTO "User" ("id", "username", "passwordHash", "email", "name", "joinedAt", "isActive", "isStaff", "isSuperuser") VALUES
     (45, 'social-reader', '!unusable', '', 'Reader', 946684800000, 1, 0, 0),
     (46, 'site-owner', '!unusable', 'new-social@example.invalid', 'Owner', 946684800000, 1, 1, 1);
+    INSERT INTO LoginSetting (id, passwordSignupEnabled, updatedAt) VALUES (1, 0, 946684800000);
   `);
   fixture
     .prepare('INSERT INTO "SocialProvider" (id, key, clientId, clientSecret, isEnabled) VALUES (1, ?, ?, ?, 1)')
     .run('google', 'synthetic-client', totpSecret);
+  fixture
+    .prepare('INSERT INTO "SocialProvider" (id, key, clientId, clientSecret, isEnabled) VALUES (2, ?, ?, ?, 1)')
+    .run('github', 'synthetic-github-client', totpSecret);
   fixture
     .prepare(
       'INSERT INTO "SocialAccount" (providerId, uid, userId, extraData, createdAt) VALUES (1, ?, 45, ?, 946684800000)',
@@ -788,6 +851,12 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
   let nextIdentity = { id: 'existing-social-uid', email: 'unrelated-address@example.invalid' };
   const fetchProvider: typeof fetch = async (url, options) => {
     providerRequests += 1;
+    if (String(url) === 'https://github.com/login/oauth/access_token') {
+      return Response.json({ access_token: 'synthetic-github-access' });
+    }
+    if (String(url) === 'https://api.github.com/user') {
+      return Response.json({ node_id: 'brand-new-github-uid', login: 'new-github' });
+    }
     if (String(url) === 'https://oauth2.googleapis.com/token') {
       assert.equal(options?.method, 'POST');
       const body = options?.body as URLSearchParams;
@@ -804,7 +873,10 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
   const app = await buildApp(path, siteUrl, { secretKey: 'http-oauth-test-secret', cipherKey, fetchProvider });
   try {
     const providers = await app.inject('/v1/social-providers');
-    assert.deepEqual(providers.json().body, [{ key: 'google', name: 'Google', clientId: 'synthetic-client' }]);
+    assert.deepEqual(providers.json().body, [
+      { key: 'google', name: 'Google', clientId: 'synthetic-client' },
+      { key: 'github', name: 'GitHub', clientId: 'synthetic-github-client' },
+    ]);
     const authorization = await app.inject('/login/start/google?next=%2Fsettings%2Faccount');
     assert.equal(authorization.statusCode, 302);
     assert.ok(authorization.headers.location);
@@ -860,16 +932,20 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
     const verifyUrl = `/reauthenticate?${new URLSearchParams({ next })}`;
     const startVerification = `/login/start/google?${new URLSearchParams({ next })}`;
     const sessionHeaders = headersFor(result, siteUrl);
-    const followAuthorization = (headers: ReturnType<typeof headersFor>, authorize: typeof authorization) => {
+    const followAuthorization = (
+      headers: ReturnType<typeof headersFor>,
+      authorize: typeof authorization,
+      provider = 'google',
+    ) => {
       const providerBrowser = cookiesFrom(authorize.headers['set-cookie']).find((entry) =>
-        entry.startsWith('blex_oauth_google='),
+        entry.startsWith(`blex_oauth_${provider}=`),
       );
       assert.ok(providerBrowser);
       assert.ok(authorize.headers.location);
       const state = new URL(authorize.headers.location).searchParams.get('state');
       assert.ok(state);
       return app.inject({
-        url: `/login/callback/google?${new URLSearchParams({ state, code: 'synthetic-code' })}`,
+        url: `/login/callback/${provider}?${new URLSearchParams({ state, code: 'synthetic-code' })}`,
         headers: { ...headers, cookie: `${providerBrowser}; ${headers.cookie}` },
       });
     };
@@ -907,12 +983,19 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
 
     nextIdentity = { id: 'brand-new-social-uid', email: 'new-social@example.invalid' };
     const newSignup = await app.inject('/login/start/google?timeZone=Asia%2FSeoul');
-    const newAccount = await followAuthorization({ origin: siteUrl.origin, cookie: '', 'x-csrftoken': '' }, newSignup);
+    const anonymous = { origin: siteUrl.origin, cookie: '', 'x-csrftoken': '' };
+    const newAccount = await followAuthorization(anonymous, newSignup);
     assert.equal(newAccount.headers.location, '/');
     const newHeaders = headersFor(newAccount, siteUrl);
     const newViewer = await app.inject({ url: '/v1/login', headers: newHeaders });
     assert.equal(newViewer.json().body.username, 'new-social');
     assert.equal(newViewer.json().body.hasEditorRole, false);
+    const githubSignup = await app.inject('/login/start/github');
+    const githubAccount = await followAuthorization(anonymous, githubSignup, 'github');
+    assert.equal(githubAccount.headers.location, '/');
+    const githubViewer = await app.inject({ url: '/v1/login', headers: headersFor(githubAccount, siteUrl) });
+    assert.equal(githubViewer.json().body.username, 'new-github');
+    assert.equal(githubViewer.json().body.hasEditorRole, false);
     const check = new DatabaseSync(path, { readOnly: true });
     assert.notEqual(
       check.prepare("SELECT userId FROM SocialAccount WHERE uid = 'brand-new-social-uid'").get()?.userId,

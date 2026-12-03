@@ -23,7 +23,7 @@ import { SocialButtons } from './social-buttons.js';
 
 type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken';
 
-export interface SignupFormProps {
+interface PasswordSignupFormProps {
     csrfToken: string;
     next: string;
     providers: SocialProvider[];
@@ -73,7 +73,48 @@ function Rule({ met, children }: { met: boolean; children: string }) {
     );
 }
 
-export function SignupForm({
+export function SignupForm({ showPasswordForm, ...props }: PasswordSignupFormProps & { showPasswordForm: boolean }) {
+    if (showPasswordForm) return <PasswordSignupForm {...props} />;
+
+    const { Frame, providers, next, onLogin, error } = props;
+    const message =
+        providers.length === 2
+            ? ui('Sign up with Google or GitHub.')
+            : providers[0]
+              ? ui('Sign up with {value0}.', { value0: providers[0].name })
+              : ui('Signups are closed.');
+    return (
+        <Frame title={ui('Sign up')}>
+            {error && (
+                <p role="alert" className={`${authError} mb-4`}>
+                    {error}
+                </p>
+            )}
+            <p className="mb-4 text-sm text-content-secondary">{message}</p>
+            <SocialButtons providers={providers} next={next} signupOnly />
+            <SignupLoginLink next={next} onLogin={onLogin} />
+        </Frame>
+    );
+}
+
+function SignupLoginLink({ next, onLogin }: Pick<PasswordSignupFormProps, 'next' | 'onLogin'>) {
+    const query = next === '/' ? '' : `?${new URLSearchParams({ next })}`;
+    return (
+        <AuthSwitch question={ui('Already have an account?')}>
+            {onLogin ? (
+                <button className={authTextButton} type="button" onClick={onLogin}>
+                    {ui('Sign in')}
+                </button>
+            ) : (
+                <a className={authTextButton} href={`/login${query}`}>
+                    {ui('Sign in')}
+                </a>
+            )}
+        </AuthSwitch>
+    );
+}
+
+function PasswordSignupForm({
     csrfToken,
     next,
     providers,
@@ -85,7 +126,7 @@ export function SignupForm({
     rendersCaptcha = false,
     onLogin,
     onSignedUp = navigateTo
-}: SignupFormProps) {
+}: PasswordSignupFormProps) {
     const captchaContainer = useRef<HTMLDivElement>(null);
     const usernameInput = useRef<HTMLInputElement>(null);
     const emailInput = useRef<HTMLInputElement>(null);
@@ -384,17 +425,7 @@ export function SignupForm({
                     {isSubmitting ? ui('Creating your account…') : ui('Create account')}
                 </button>
             </form>
-            <AuthSwitch question={ui('Already have an account?')}>
-                {onLogin ? (
-                    <button className={authTextButton} type="button" onClick={onLogin}>
-                        {ui('Sign in')}
-                    </button>
-                ) : (
-                    <a className={authTextButton} href={`/login${query}`}>
-                        {ui('Sign in')}
-                    </a>
-                )}
-            </AuthSwitch>
+            <SignupLoginLink next={next} onLogin={onLogin} />
         </Frame>
     );
 }

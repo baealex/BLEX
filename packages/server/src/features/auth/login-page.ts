@@ -32,15 +32,17 @@ export async function registerLoginPage(app: FastifyInstance, db: PrismaClient, 
       reply.clearCookie(oauthChallengeCookie, cookieOptions);
     }
     const pending = request.query.restart === '1' ? null : await readPendingOAuth(db, challengeToken);
-    const [configured, brand] = await Promise.all([
+    const [configured, brand, settings] = await Promise.all([
       publicOAuthProviders(db, config.cipherKey),
       readPublicSiteBrand(db),
+      db.loginSetting.findUnique({ where: { id: 1 }, select: { passwordSignupEnabled: true } }),
     ]);
     const model: LoginModel = {
       csrfToken,
       next: pending?.returnPath ?? returnPath,
       providers: configured.map(({ key, name }) => ({ key, name })),
       pendingOAuth: pending ? { username: pending.username } : null,
+      canSignUp: settings?.passwordSignupEnabled !== false || configured.length > 0,
     };
 
     const html = renderPage('login', { brand, model });
