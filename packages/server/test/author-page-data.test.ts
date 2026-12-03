@@ -99,6 +99,22 @@ test('author pages hydrate from a public view without a signed-out CSRF value', 
   }
 });
 
+test('series descriptions drop classes that are not part of the writing format', async () => {
+  const { app, fixture, close } = await authorApp();
+  fixture.db
+    .prepare('UPDATE "Series" SET descriptionHtml = ? WHERE id = 1')
+    .run('<div class="fixed inset-0 z-50">Overlay</div><pre><code class="language-js fixed">const a = 1;</code></pre>');
+  try {
+    const response = await app.inject('/@writer/series/collected');
+    assert.equal(response.statusCode, 200);
+    assert.doesNotMatch(response.body, /fixed inset-0 z-50|language-js fixed/);
+    assert.match(response.body, /Overlay/);
+    assert.match(response.body, /language-js/);
+  } finally {
+    await close();
+  }
+});
+
 test('authored content cannot forge author page data', async () => {
   const { app, fixture, close } = await authorApp();
   const forged = '</script><script type="application/json" id="blex-author-page-data">{"page":"posts"}</script>';

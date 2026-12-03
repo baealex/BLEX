@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -30,7 +31,7 @@ import {
 
 const recent = new Date(Date.now() - 3_600_000).toISOString().slice(0, -1).replace('T', ' ');
 
-async function screensApp() {
+async function screensApp(siteUrl = testSiteUrl) {
   const fixture = await createMigratedDatabase();
   const { db } = fixture;
   seedEditor(db, 1, 'writer');
@@ -64,7 +65,7 @@ async function screensApp() {
   seedPost(db, 3, 1, 'draft', { publishedAt: null });
   const app = await buildApp(
     fixture.path,
-    testSiteUrl,
+    siteUrl,
     { secretKey: testSecretKey, cipherKey: testCipherKey },
     fixture.mediaRoot,
   );
@@ -812,6 +813,28 @@ test('serves the 3.x page for missing documents and plain answers elsewhere', as
   }
 });
 
+test('paths starting with two slashes return the 404 page without redirecting', async (t) => {
+  const fixture = await screensApp(new URL('https://site.test'));
+  try {
+    for (const [url, headers, message] of [
+      ['//', { 'accept-language': 'en' }, /Page not found/i],
+      ['//evil.example', { 'accept-language': 'ko' }, /페이지를 찾을 수 없습니다/],
+      ['//@someone', { accept: 'text/html', 'accept-language': 'ko' }, /페이지를 찾을 수 없습니다/],
+      ['//@writer', { 'x-forwarded-proto': 'http', 'accept-language': 'en' }, /Page not found/i],
+    ] as const) {
+      await t.test(url, async () => {
+        const response = await fixture.app.inject({ url, headers });
+        assert.equal(response.statusCode, 404);
+        assert.equal(response.headers.location, undefined);
+        assert.match(String(response.headers['content-type']), /text\/html/);
+        assert.match(response.body, message);
+      });
+    }
+  } finally {
+    await fixture.close();
+  }
+});
+
 test('keeps the query when an old username redirects to the author page', async () => {
   const fixture = await screensApp();
   try {
@@ -824,18 +847,50 @@ test('keeps the query when an old username redirects to the author page', async 
   }
 });
 
-test('limits an author to 100 drafts', async () => {
+test('the editor and Developer API limit an author to 100 drafts outside the trash', async (t) => {
   const fixture = await screensApp();
   try {
     for (let id = 100; id < 199; id += 1) seedPost(fixture.db, id, 1, `draft-${id}`, { publishedAt: null });
     const editor = signIn(fixture.db, 1);
-    const blocked = await fixture.app.inject({
-      method: 'POST',
-      url: '/v1/drafts',
-      headers: { ...editor, 'content-type': 'application/json' },
-      payload: { title: 'One too many', textMd: 'Body', contentType: 'markdown' },
+    const token = 'blex_pat_draftlimit01_test-secret';
+    insertRow(fixture.db, 'DeveloperToken', {
+      name: 'Draft token',
+      tokenPrefix: 'draftlimit01',
+      tokenHash: createHash('sha256').update(token).digest('hex'),
+      scopes: JSON.stringify(['posts:write']),
+      userId: 1,
     });
-    assert.equal(blocked.json().errorCode, 'error:OF');
+    const createEditorDraft = (title: string) =>
+      fixture.app.inject({
+        method: 'POST',
+        url: '/v1/drafts',
+        headers: editor,
+        payload: { title, textMd: 'Body', contentType: 'markdown' },
+      });
+    const createApiDraft = (title: string) =>
+      fixture.app.inject({
+        method: 'POST',
+        url: '/api/developer/v1/posts',
+        headers: { authorization: `Bearer ${token}` },
+        payload: { title, markdown: 'Body' },
+      });
+    await t.test('100 live drafts still hit the limit', async () => {
+      assert.equal((await createEditorDraft('Editor blocked')).json().errorCode, 'error:OF');
+      const response = await createApiDraft('API blocked');
+      assert.equal(response.statusCode, 400);
+      assert.equal(response.json().error.code, 'post.of');
+    });
+
+    fixture.db.prepare('UPDATE "Post" SET deletedAt = ? WHERE id IN (100, 101)').run(Date.now());
+    await t.test('the editor can create a draft when the trash holds part of the total', async () => {
+      const response = await createEditorDraft('Editor draft');
+      assert.equal(response.json().status, 'DONE', response.body);
+    });
+    await t.test('the Developer API can create a draft when the trash holds part of the total', async () => {
+      const response = await createApiDraft('API draft');
+      assert.equal(response.statusCode, 201, response.body);
+      assert.equal(response.json().data.status, 'draft');
+    });
   } finally {
     await fixture.close();
   }

@@ -19,7 +19,7 @@ test('search cards omit posts deleted or made private after ranking', async () =
   try {
     seedEditor(fixture.db, 1, 'writer');
     for (let id = 1; id <= 6; id += 1) seedPost(fixture.db, id, 1, `needle-${id}`, { title: `Needle ${id}` });
-    const matches = await rankPublicSearch(db, ['Needle'], 'writer');
+    const matches = await rankPublicSearch(db, 'Needle', 'writer');
     assert.equal(matches.length, 6);
     await db.post.update({ where: { id: 1 }, data: { isHidden: true } });
     await db.post.update({ where: { id: 2 }, data: { publishedAt: null } });
@@ -60,7 +60,7 @@ test('search ranking rechecks visibility when loading matched publication dates'
         },
       },
     });
-    assert.deepEqual(await rankPublicSearch(concurrent as unknown as PrismaClient, ['Needle'], 'writer'), []);
+    assert.deepEqual(await rankPublicSearch(concurrent as unknown as PrismaClient, 'Needle', 'writer'), []);
     assert.equal(changed, true);
   } finally {
     await db.$disconnect();

@@ -2,7 +2,7 @@ import { requestLocale } from '../../platform/request-locale.js';
 import { createHash } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { sanitizePostHtml } from '../posts/post-html.js';
+import { sanitizeRichTextHtml } from '../posts/post-html.js';
 import { authorPath } from '../authors/services/profile.js';
 import type {
   SiteBrand,
@@ -132,7 +132,7 @@ export function dateLabel(value: StoredDate | null): string {
 }
 
 function plainText(raw: string): string {
-  return sanitizePostHtml(raw)
+  return sanitizeRichTextHtml(raw)
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
@@ -242,5 +242,5 @@ export function staticPageStyles(content: string): string {
 }
 
 export function staticPageHtml(content: string): string {
-  return `${staticPageStyles(content)}${sanitizePostHtml(content)}`;
+  return `${staticPageStyles(content)}${sanitizeRichTextHtml(content)}`;
 }

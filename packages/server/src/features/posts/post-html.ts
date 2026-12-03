@@ -60,7 +60,7 @@ function renderMedia(tagName: string, attributes: sanitizeHtml.Attributes): sani
   return { tagName, attribs };
 }
 
-const postHtmlOptions: sanitizeHtml.IOptions = {
+const richTextHtmlOptions: sanitizeHtml.IOptions = {
   allowedTags: [
     'a',
     'blockquote',
@@ -238,12 +238,51 @@ const postHtmlOptions: sanitizeHtml.IOptions = {
   },
 };
 
+export function sanitizeRichTextHtml(html: string): string {
+  return sanitizeHtml(html, richTextHtmlOptions);
+}
+
+const codeBlockClasses = ['hljs', 'language-*', 'lang-*', 'highlight', 'codehilite'];
+const postHtmlOptions: sanitizeHtml.IOptions = {
+  ...richTextHtmlOptions,
+  allowedClasses: {
+    '*': [],
+    a: ['footnote-ref', 'footnote-backref', 'post-link'],
+    aside: ['post-callout'],
+    code: codeBlockClasses,
+    div: ['footnote', 'highlight', 'codehilite'],
+    figure: ['col-1', 'col-2', 'col-3'],
+    img: ['lazy'],
+    li: ['checkbox', 'checked', 'task-list-item'],
+    ol: ['task-list'],
+    pre: codeBlockClasses,
+    span: [
+      'hljs-*',
+      'language-*',
+      'class_',
+      'constant_',
+      'def_',
+      'dispatch_',
+      'escape_',
+      'function_',
+      'inherited__',
+      'invoke__',
+      'language_',
+      'prompt_',
+      'checked',
+      'katex-html',
+    ],
+    ul: ['task-list'],
+    video: ['lazy'],
+  },
+};
+
 export function sanitizePostHtml(html: string): string {
   return sanitizeHtml(html, postHtmlOptions);
 }
 
 const aboutHtmlOptions: sanitizeHtml.IOptions = {
-  ...postHtmlOptions,
+  ...richTextHtmlOptions,
   allowedClasses: {
     '*': [],
     a: ['footnote-ref', 'footnote-backref'],
@@ -278,7 +317,7 @@ export function sanitizeAboutHtml(html: string): string {
 }
 
 export function sanitizeBannerHtml(html: string): string {
-  return sanitizePostHtml(html)
+  return sanitizeRichTextHtml(html)
     .trimStart()
     .replace(/\bstyle="([^"]*)"/g, (_match, css: string) => {
       const declarations = css
@@ -294,7 +333,7 @@ export function sanitizeBannerHtml(html: string): string {
 }
 
 const commentHtmlOptions: sanitizeHtml.IOptions = {
-  ...postHtmlOptions,
+  ...richTextHtmlOptions,
   allowedTags: [
     'div',
     'p',

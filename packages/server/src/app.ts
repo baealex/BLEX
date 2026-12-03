@@ -44,7 +44,8 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
       .split(',')[0]
       ?.trim()
       .toLowerCase();
-    if (httpsSite && forwarded === 'http') return reply.redirect(`${siteUrl.origin}${request.url}`, 301);
+    if (httpsSite && forwarded === 'http' && !request.url.startsWith('//'))
+      return reply.redirect(`${siteUrl.origin}${request.url}`, 301);
   });
   app.addHook('onSend', async (request, reply, payload) => {
     applySecurityHeaders(reply, httpsSite);

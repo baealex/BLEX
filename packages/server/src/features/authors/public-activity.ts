@@ -5,7 +5,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { toIsoDateTime } from '../developer-api/index.js';
 import { publicPostWhere } from '../posts/data/visibility.js';
-import { sanitizePostHtml } from '../posts/post-html.js';
+import { sanitizeRichTextHtml } from '../posts/post-html.js';
 import { publicPostPath } from '../posts/public-post.js';
 import { readableDescription } from '../posts/shared.js';
 import { done, failure } from '../../platform/response.js';
@@ -318,7 +318,7 @@ export function registerPublicActivity(app: FastifyInstance, db: PrismaClient, o
     return done({
       comments: rows.map((row) => ({
         posts: { author: row.post.author.username, title: row.post.title, url: row.post.slug },
-        content: sanitizePostHtml(row.html),
+        content: sanitizeRichTextHtml(row.html),
         createdDate: since(row.createdAt),
       })),
       lastPage,

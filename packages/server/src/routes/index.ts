@@ -74,6 +74,9 @@ export async function registerRoutes(
     }
     return currentUser(request);
   });
+  app.addHook('onRequest', async (request, reply) => {
+    if (request.url.startsWith('//')) return reply.callNotFound();
+  });
   registerRequestReturnPath(app, (url) => safeReturnPath(url, siteUrl));
   if (auth) {
     registerBodyGuard(app, {

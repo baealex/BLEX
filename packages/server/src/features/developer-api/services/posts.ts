@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import type { FastifyReply } from 'fastify';
 import type { AuthenticatedToken } from './token-auth.js';
 import { postIdsMatching, type PostTextField } from '../../posts/data/text-match.js';
+import { sanitizePostHtml } from '../../posts/post-html.js';
 import { publicPostWhere } from '../../posts/data/visibility.js';
 import { readableDescription } from '../../posts/shared.js';
 import {
@@ -223,7 +224,7 @@ export async function summarizePost(db: PrismaClient, post: PostRow) {
 
 export async function postDetail(db: PrismaClient, post: PostDetailRow) {
   const data = await summarizePost(db, post);
-  const contentHtml = post.content?.html ?? '';
+  const contentHtml = sanitizePostHtml(post.content?.html ?? '');
   return {
     ...data,
     description: readableDescription(post.description),

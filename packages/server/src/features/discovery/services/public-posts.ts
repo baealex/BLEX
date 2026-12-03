@@ -1,7 +1,7 @@
 import type { FastifyRequest } from 'fastify';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { storedDateText } from '../../../platform/date-format.js';
-import { postIdsMatching } from '../../posts/data/text-match.js';
+import { foldAscii, postIdsMatching } from '../../posts/data/text-match.js';
 import { publicPostWhere } from '../../posts/data/visibility.js';
 import { readableDescription } from '../../posts/shared.js';
 import { type AuthorRow, PAGE_SIZE, type PostQueryOptions, type PostRow, type PublicPageViewer } from '../shared.js';
@@ -132,7 +132,10 @@ export interface SearchMatch {
   relevance: number;
 }
 
-export async function rankPublicSearch(db: PrismaClient, keywords: string[], username: string): Promise<SearchMatch[]> {
+const MAX_SEARCH_KEYWORDS = 8;
+
+export async function rankPublicSearch(db: PrismaClient, searchText: string, username: string): Promise<SearchMatch[]> {
+  const keywords = [...new Set(searchText.split(/\s+/).filter(Boolean).map(foldAscii))].slice(0, MAX_SEARCH_KEYWORDS);
   const base: Prisma.PostWhereInput = { AND: [publicPostWhere(), username ? { author: { username } } : {}] };
   const title = await postIdsMatching(db, base, 'title', keywords);
   const description = await postIdsMatching(db, base, 'description', keywords);
