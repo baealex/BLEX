@@ -4798,6 +4798,16 @@ msgid "settings.account.username.validation.min_length"
 msgstr "사용자 이름은 3자 이상이어야 합니다."
 
 #. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:39
+msgid "settings.admin_activity.empty"
+msgstr "관리자 활동 기록이 없습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:35
+msgid "settings.admin_activity.loading"
+msgstr "관리자 활동을 불러오는 중…"
+
+#. js-lingui-explicit-id
 #: src/features/settings/integrations/AdminIntegrationSetting.tsx:189
 msgid "settings.admin.telegram.bot.title"
 msgstr "봇 설정"
@@ -6288,6 +6298,7 @@ msgid "settings.moderation.comments.title"
 msgstr "전체 댓글"
 
 #. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:31
 #: src/features/settings/moderation-comments/index.tsx:206
 #: src/features/settings/moderation-posts/index.tsx:354
 msgid "settings.moderation.load_failed"
@@ -6425,6 +6436,12 @@ msgstr "목록을 업데이트하는 중…"
 #: src/features/settings/layout/SettingsNavigation.tsx:85
 msgid "settings.navigation.account"
 msgstr "계정"
+
+#. js-lingui-explicit-id
+#: src/features/settings/activity/index.tsx:23
+#: src/features/settings/layout/SettingsNavigation.tsx:363
+msgid "settings.navigation.admin_activity"
+msgstr "관리자 활동"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:395

@@ -1,7 +1,15 @@
 import type { BannerPosition, BannerType, Prisma, PrismaClient } from '@prisma/client';
 import { sanitizeBannerHtml, sanitizePostHtml } from '../../posts/post-html.js';
 import type { AdminBanner } from '../types.js';
-import { type ApiResult, type Body, isDatabaseInteger, isoDate, orderValue, stringValue } from '../shared.js';
+import {
+  type ApiResult,
+  type Body,
+  isDatabaseInteger,
+  isoDate,
+  orderValue,
+  recordModeration,
+  stringValue,
+} from '../shared.js';
 
 type BannerScope = 'global' | 'user';
 
@@ -135,7 +143,28 @@ export function saveBanner(
       id === undefined
         ? await tx.siteBanner.create({ data: { ...data, scope, userId }, select: bannerSelect })
         : await tx.siteBanner.update({ where: { id }, data, select: bannerSelect });
+    if (scope === 'global')
+      await recordModeration(
+        tx,
+        userId,
+        'sitebanner',
+        saved.id,
+        saved.title,
+        id === undefined ? 1 : 2,
+        id === undefined ? 'Created a global banner' : 'Updated a global banner',
+      );
     return { ok: true, body: serializeBanner(saved, scope) };
+  });
+}
+
+export async function deleteGlobalBanner(db: PrismaClient, userId: number, id: number): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    const where = { id, scope: 'global' } as const;
+    const banner = await tx.siteBanner.findUnique({ where, select: { title: true } });
+    if (!banner) return false;
+    await tx.siteBanner.delete({ where });
+    await recordModeration(tx, userId, 'sitebanner', id, banner.title, 3, 'Deleted a global banner');
+    return true;
   });
 }
 
@@ -143,15 +172,16 @@ export async function saveBannerOrder(
   db: PrismaClient,
   order: unknown,
   scope: BannerScope,
-  ownerId: number | null = null,
+  userId: number,
 ): Promise<void> {
   if (!Array.isArray(order)) return;
+  const where = bannersIn(scope, userId);
   await db.$transaction(async (tx) => {
     const banners = await tx.siteBanner.findMany({
-      where: bannersIn(scope, ownerId),
-      select: { id: true, order: true },
+      where,
+      select: { id: true, title: true, order: true },
     });
-    const current = new Map(banners.map((banner) => [banner.id, banner.order]));
+    const current = new Map(banners.map((banner) => [banner.id, banner]));
     const requested = new Map<number, number>();
     for (const item of order) {
       if (!Array.isArray(item) || item.length !== 2) continue;
@@ -162,8 +192,11 @@ export async function saveBannerOrder(
       if (isDatabaseInteger(id) && isDatabaseInteger(position) && current.has(id)) requested.set(id, position);
     }
     for (const [id, position] of requested) {
-      if (current.get(id) !== position) {
-        await tx.siteBanner.updateMany({ where: { ...bannersIn(scope, ownerId), id }, data: { order: position } });
+      const banner = current.get(id);
+      if (banner && banner.order !== position) {
+        await tx.siteBanner.updateMany({ where: { ...where, id }, data: { order: position } });
+        if (scope === 'global')
+          await recordModeration(tx, userId, 'sitebanner', id, banner.title, 2, 'Reordered a global banner');
       }
     }
   });

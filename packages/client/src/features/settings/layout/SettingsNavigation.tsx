@@ -358,6 +358,15 @@ const adminNavigationSections: NavigationSection[] = [
                 icon: Image,
                 requiresStaff: true,
                 requiresAdminCapability: 'canManageMedia'
+            },
+            {
+                name: msg({
+                    id: 'settings.navigation.admin_activity',
+                    message: 'Admin activity'
+                }),
+                path: '/admin-settings/activity',
+                icon: Shield,
+                requiresStaff: true
             }
         ]
     }

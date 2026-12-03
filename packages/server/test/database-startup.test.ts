@@ -1798,11 +1798,12 @@ test('imports 3.14 accounts with credentials, permissions, and preferences intac
       extraData: '{"name":"W"}',
       createdAt: Date.UTC(2024, 0, 3),
     });
-    assert.deepEqual(one('SELECT id, userId, totpSecret, recoveryKey, createdAt FROM TwoFactorAuth'), {
+    assert.deepEqual(one('SELECT id, userId, totpSecret, recoveryKey, lastUsedStep, createdAt FROM TwoFactorAuth'), {
       id: 5,
       userId: 7,
       totpSecret,
       recoveryKey,
+      lastUsedStep: null,
       createdAt: Date.UTC(2024, 0, 4),
     });
     assert.deepEqual(one('SELECT id, userId, username, createdAt FROM UsernameChange'), {

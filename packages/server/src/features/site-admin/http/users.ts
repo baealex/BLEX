@@ -132,7 +132,7 @@ export function registerUsersRoutes(routes: FastifyInstance, db: PrismaClient, o
       return reply.send(failure('NF', 'Invitation link not found.'));
     }
     const id = Number(request.params.inviteId);
-    const deleted = await deleteInvite(db, id);
+    const deleted = await deleteInvite(db, permission.user.id, id);
     if (deleted === 'claimed') return reply.send(failure('RJ', 'A used invitation link cannot be deleted.'));
     if (deleted === 'missing') return reply.send(failure('NF', 'Invitation link not found.'));
     return reply.send(success());

@@ -5,6 +5,7 @@ import {
   bannerApi,
   bannerPayload,
   bannerPreviewHtml,
+  deleteGlobalBanner,
   readBanner,
   readBanners,
   saveBanner,
@@ -146,8 +147,8 @@ export function registerBannersRoutes(routes: FastifyInstance, db: PrismaClient,
     if ('response' in permission) return reply.send(permission.response);
     const bannerId = validRouteId(request.params.bannerId);
     if (!bannerId) return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
-    const { count } = await db.siteBanner.deleteMany({ where: { scope: 'global', id: bannerId } });
-    if (!count) return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
+    if (!(await deleteGlobalBanner(db, permission.user.id, bannerId)))
+      return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
     return reply.send(success({ message: 'Global banner deleted.' }));
   });
 
@@ -155,7 +156,7 @@ export function registerBannersRoutes(routes: FastifyInstance, db: PrismaClient,
     if (!csrfValid(request, options)) return reply.code(403).type('text/plain; charset=utf-8').send('Forbidden');
     const permission = await apiAccess(request, db, options);
     if ('response' in permission) return reply.send(permission.response);
-    await saveBannerOrder(db, apiJsonBody(request).order, 'global');
+    await saveBannerOrder(db, apiJsonBody(request).order, 'global', permission.user.id);
     return reply.send(success({ message: 'Global banner order updated.' }));
   });
 }

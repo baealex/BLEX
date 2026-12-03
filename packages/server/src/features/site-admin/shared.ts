@@ -47,10 +47,18 @@ export async function recordAudit(
 export async function recordModeration(
   db: Prisma.TransactionClient,
   userId: number,
-  target: 'user' | 'post' | 'comment',
+  target:
+    | 'user'
+    | 'post'
+    | 'comment'
+    | 'sitebanner'
+    | 'sitenotice'
+    | 'staticpage'
+    | 'authorinvite'
+    | 'webhooksubscription',
   objectId: number,
   objectName: string,
-  action: 2 | 3,
+  action: 1 | 2 | 3,
   message: string,
 ): Promise<void> {
   await db.adminLog.create({

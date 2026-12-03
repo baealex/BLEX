@@ -1,6 +1,14 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 import type { AdminStaticPage } from '../types.js';
-import { type ApiResult, type Body, isDatabaseInteger, isoDate, orderValue, stringValue } from '../shared.js';
+import {
+  type ApiResult,
+  type Body,
+  isDatabaseInteger,
+  isoDate,
+  orderValue,
+  recordModeration,
+  stringValue,
+} from '../shared.js';
 
 const staticPageSelect = {
   id: true,
@@ -98,22 +106,6 @@ export async function saveStaticPage(
   }
   const order = isDatabaseInteger(payload.order) ? payload.order : 0;
   try {
-    if (id === undefined) {
-      const created = await db.staticPage.create({
-        data: {
-          title: stringValue(payload.title),
-          slug: stringValue(payload.slug),
-          content: stringValue(payload.content),
-          description: stringValue(payload.metaDescription),
-          isPublished: payload.isPublished !== false,
-          showInFooter: payload.showInFooter === true,
-          order,
-          authorId: actorId,
-        },
-        select: staticPageSelect,
-      });
-      return { ok: true, body: serializeStaticPage(created) };
-    }
     const data: Prisma.StaticPageUpdateManyMutationInput = { updatedAt: new Date() };
     if ('title' in payload) data.title = stringValue(payload.title);
     if ('slug' in payload) data.slug = stringValue(payload.slug);
@@ -122,13 +114,49 @@ export async function saveStaticPage(
     if ('isPublished' in payload) data.isPublished = payload.isPublished === true;
     if ('showInFooter' in payload) data.showInFooter = payload.showInFooter === true;
     if ('order' in payload) data.order = order;
-    await db.staticPage.updateMany({ where: { id }, data });
+    return await db.$transaction(async (tx) => {
+      const page =
+        id === undefined
+          ? await tx.staticPage.create({
+              data: {
+                title: stringValue(payload.title),
+                slug: stringValue(payload.slug),
+                content: stringValue(payload.content),
+                description: stringValue(payload.metaDescription),
+                isPublished: payload.isPublished !== false,
+                showInFooter: payload.showInFooter === true,
+                order,
+                authorId: actorId,
+              },
+              select: staticPageSelect,
+            })
+          : (await tx.staticPage.updateManyAndReturn({ where: { id }, data, select: staticPageSelect }))[0];
+      if (!page) return { ok: false, code: 'NF', message: 'Static page not found.' };
+      await recordModeration(
+        tx,
+        actorId,
+        'staticpage',
+        page.id,
+        page.title,
+        id === undefined ? 1 : 2,
+        id === undefined ? 'Created a static page' : 'Updated a static page',
+      );
+      return { ok: true, body: serializeStaticPage(page) };
+    });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       return { ok: false, code: 'AE', message: 'This slug is already in use.' };
     }
     throw error;
   }
-  const page = await readStaticPage(db, id);
-  return page ? { ok: true, body: page } : { ok: false, code: 'NF', message: 'Static page not found.' };
+}
+
+export async function deleteStaticPage(db: PrismaClient, userId: number, id: number): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    const page = await tx.staticPage.findUnique({ where: { id }, select: { title: true } });
+    if (!page) return false;
+    await tx.staticPage.delete({ where: { id } });
+    await recordModeration(tx, userId, 'staticpage', id, page.title, 3, 'Deleted a static page');
+    return true;
+  });
 }

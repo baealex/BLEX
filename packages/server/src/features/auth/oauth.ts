@@ -85,8 +85,7 @@ interface LinkedAccount {
   userId: number;
   username: string;
   passwordHash: string;
-  totpSecret: string | null;
-  recoveryKey: string | null;
+  twoFactor: { id: number; totpSecret: string; recoveryKey: string } | null;
 }
 
 interface OAuthFlowRow {
@@ -202,8 +201,7 @@ async function createSocialAccount(
       userId,
       username,
       passwordHash,
-      totpSecret: null,
-      recoveryKey: null,
+      twoFactor: null,
     } satisfies LinkedAccount;
   });
 }
@@ -220,7 +218,7 @@ const linkedAccountSelect = {
       username: true,
       passwordHash: true,
       isActive: true,
-      twoFactor: { select: { totpSecret: true, recoveryKey: true } },
+      twoFactor: { select: { id: true, totpSecret: true, recoveryKey: true } },
     },
   },
 } satisfies Prisma.SocialAccountSelect;
@@ -234,8 +232,7 @@ function linkedAccount({
     userId: user.id,
     username: user.username,
     passwordHash: user.passwordHash,
-    totpSecret: user.twoFactor?.totpSecret ?? null,
-    recoveryKey: user.twoFactor?.recoveryKey ?? null,
+    twoFactor: user.twoFactor,
   };
 }
 
@@ -264,7 +261,7 @@ export async function readPendingOAuth(db: PrismaClient, token: string | undefin
   return challenge && { ...linkedAccount(challenge.socialAccount), returnPath: challenge.returnPath };
 }
 
-export async function consumePendingOAuth(db: PrismaClient, token: string | undefined): Promise<boolean> {
+export async function consumePendingOAuth(db: Prisma.TransactionClient, token: string | undefined): Promise<boolean> {
   if (!token || !tokenPattern.test(token)) return false;
   const { count } = await db.oAuthChallenge.deleteMany({
     where: { tokenHash: hash(token), expiresAt: { gt: new Date() } },
@@ -414,7 +411,7 @@ export function registerOAuthRoutes(app: FastifyInstance, db: PrismaClient, site
     const account = linked ?? (await createSocialAccount(db, provider, credentials.id, identity, flow));
     if (!account) return fail(failurePath);
 
-    if (account.totpSecret !== null && account.recoveryKey !== null) {
+    if (account.twoFactor) {
       const token = createToken();
       const now = new Date();
       await db.$transaction([

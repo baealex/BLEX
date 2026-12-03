@@ -496,6 +496,8 @@ test('keeps the legacy login envelope and issues a new session only after CSRF, 
     const sessionHeader = [login.headers['set-cookie']].flat().find((item) => item?.startsWith('blexsessionid='));
     assert.match(String(sessionHeader), /HttpOnly/);
     assert.match(String(sessionHeader), /Secure/);
+    const deviceHeader = [login.headers['set-cookie']].flat().find((item) => item?.startsWith('blex_login_device='));
+    assert.match(deviceHeader ?? '', /HttpOnly; Secure; SameSite=Lax/);
     const [session, rotatedCsrf] = cookiesFrom(login.headers['set-cookie']);
     assert.match(session, /^blexsessionid=/);
     assert.notEqual(rotatedCsrf, csrf);
@@ -536,7 +538,8 @@ test('keeps the legacy login envelope and issues a new session only after CSRF, 
   }
 });
 
-test('signs in with an email address only when one active account uses it', async () => {
+test('signs in with an email address only when one active account uses it', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const directory = await mkdtemp(join(tmpdir(), 'blex-email-login-'));
   const path = join(directory, 'accounts.sqlite3');
   const fixture = await migratedFixture(path);
@@ -755,7 +758,8 @@ test('account deletion checks recent proof, preserves other members, and protect
   }
 });
 
-test('binds OAuth callbacks to the initiating browser and reuses an existing social account after 2FA', async () => {
+test('binds OAuth callbacks to the initiating browser and reuses an existing social account after 2FA', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const directory = await mkdtemp(join(tmpdir(), 'blex-oauth-test-'));
   const path = join(directory, 'oauth.sqlite3');
   const fixture = await migratedFixture(path);
@@ -834,7 +838,8 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
       cookie: `${challenge}; ${csrf}`,
       'x-csrftoken': csrf.slice('csrftoken='.length),
     };
-    const authenticatorCode = new TOTP({ secret: Secret.fromBase32('JBSWY3DPEHPK3PXP') }).generate();
+    const authenticator = new TOTP({ secret: Secret.fromBase32('JBSWY3DPEHPK3PXP') });
+    const authenticatorCode = authenticator.generate();
     const result = await app.inject({
       method: 'POST',
       url: '/v1/login',
@@ -891,11 +896,12 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
     const oauthVerified = await followAuthorization(sessionHeaders, ownReauth);
     assert.equal(oauthVerified.headers.location, verifyUrl);
     const pendingProof = headersFor(oauthVerified, siteUrl);
+    t.mock.timers.tick(30_000);
     const proofCompleted = await app.inject({
       method: 'POST',
       url: verifyUrl,
       headers: pendingProof,
-      payload: { code: authenticatorCode },
+      payload: { code: authenticator.generate() },
     });
     assert.equal(proofCompleted.headers.location, next);
 
@@ -933,11 +939,11 @@ test('reads encrypted 2FA and verifies the same TOTP window and recovery code', 
   assert.equal(decryptSecret(totpSecret, cipherKey), 'JBSWY3DPEHPK3PXP');
   assert.equal(decryptSecret(totpSecret, 'x'.repeat(32)), null);
   assert.equal(decryptSecret(totpSecret.replace('VDlt', 'ADlt'), cipherKey), null);
-  assert.equal(verifySecondFactor(stored, '324550', cipherKey, timestamp), true);
-  assert.equal(verifySecondFactor(stored, '822542', cipherKey, timestamp), true);
-  assert.equal(verifySecondFactor(stored, '968785', cipherKey, timestamp), false);
-  assert.equal(verifySecondFactor(stored, recoveryCode, cipherKey, timestamp), true);
-  assert.equal(verifySecondFactor(stored, 'wrong-recovery-code', cipherKey, timestamp), false);
+  assert.equal(verifySecondFactor(stored, '324550', cipherKey, timestamp), 56_666_666);
+  assert.equal(verifySecondFactor(stored, '822542', cipherKey, timestamp), 56_666_665);
+  assert.equal(verifySecondFactor(stored, '968785', cipherKey, timestamp), null);
+  assert.equal(verifySecondFactor(stored, recoveryCode, cipherKey, timestamp), 'recovery');
+  assert.equal(verifySecondFactor(stored, 'wrong-recovery-code', cipherKey, timestamp), null);
 });
 
 test('requires 2FA for an active existing account and preserves the account ID upon verification', async () => {

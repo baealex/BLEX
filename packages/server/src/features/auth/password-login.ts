@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { accountEmailPattern, normalizeAccountEmail } from './account-validation.js';
 import { verifyPassword } from './password-hash.js';
-import { isRecoveryCode, verifySecondFactor } from './two-factor.js';
+import { claimSecondFactor, isRecoveryCode } from './two-factor.js';
 
 type PasswordLoginResult =
   | { status: 'invalid-credentials' }
@@ -34,7 +34,7 @@ export async function authenticatePassword(
       id: true,
       username: true,
       passwordHash: true,
-      twoFactor: { select: { totpSecret: true, recoveryKey: true } },
+      twoFactor: { select: { id: true, totpSecret: true, recoveryKey: true } },
     },
   });
   const verified = await verifyPassword(password, account?.passwordHash ?? '');
@@ -48,6 +48,6 @@ export async function authenticatePassword(
   } as const;
   if (!account.twoFactor) return code && isRecoveryCode(code) ? { status: 'recovery-key-spent' } : authenticated;
   if (!code) return { status: 'second-factor-required', username: account.username };
-  if (!verifySecondFactor(account.twoFactor, code, cipherKey)) return { status: 'invalid-second-factor' };
+  if (!(await claimSecondFactor(db, account.twoFactor, code, cipherKey))) return { status: 'invalid-second-factor' };
   return isRecoveryCode(code) ? { ...authenticated, spentRecoveryKey: account.twoFactor.recoveryKey } : authenticated;
 }
