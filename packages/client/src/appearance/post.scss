@@ -123,7 +123,6 @@
 
         h6 {
             font-size: 1rem;
-            font-weight: 600;
         }
     }
 
@@ -294,10 +293,14 @@
         }
     }
 
-    pre {
+    pre,
+    .code-block-wrapper pre {
         overflow-x: auto;
-        background-color: var(--color-surface-subtle);
         padding: 16px;
+    }
+
+    pre {
+        background-color: var(--color-surface-subtle);
         border-radius: 8px;
         border: 1px solid var(--color-line);
         max-width: 100%;
@@ -315,8 +318,6 @@
         margin: 0;
         border-radius: 0 0 8px 8px;
         border: none;
-        padding: 16px;
-        overflow-x: auto;
         white-space: pre;
         overflow-wrap: normal;
 

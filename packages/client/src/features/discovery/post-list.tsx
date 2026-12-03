@@ -261,33 +261,6 @@ export function PostCardGrid({
     );
 }
 
-export function PostGrid({
-    posts,
-    showAuthor = true,
-    priorityFirst = true,
-    className = '',
-    likes,
-    relativeDate = false
-}: {
-    posts: PostRow[];
-    showAuthor?: boolean;
-    priorityFirst?: boolean;
-    className?: string;
-    likes?: CardLikes;
-    relativeDate?: boolean;
-}): ReactNode {
-    if (!posts.length)
-        return <EmptyState title={ui('No public posts yet.')} message={ui('Published posts will appear here.')} />;
-    return (
-        <PostCardGrid
-            cards={posts.map((post) => postCardView(post, { showAuthor, likes, relativeDate }))}
-            likes={likes}
-            priorityFirst={priorityFirst}
-            className={className}
-        />
-    );
-}
-
 export function Pagination({
     path,
     search,

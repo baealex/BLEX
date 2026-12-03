@@ -1,6 +1,4 @@
-function siteTimeZone(): string {
-  return process.env.TZ || 'Asia/Seoul';
-}
+import { siteTimeZone } from './runtime-config.js';
 
 export function siteDayLabel(date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {

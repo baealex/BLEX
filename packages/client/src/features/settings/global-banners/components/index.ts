@@ -1,1 +1,0 @@
-export { GlobalBannerList } from './GlobalBannerList';

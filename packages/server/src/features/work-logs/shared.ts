@@ -1,3 +1,4 @@
+import { isoPreservingOffset } from '../../platform/date-format.js';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { ViewTickets } from '../../platform/view-tickets.js';
@@ -80,13 +81,7 @@ export const pageFields = {
 } as const;
 
 export function toIsoDateTime(value: string | null): string {
-  if (!value) return '';
-  const match = value.replace('T', ' ').match(/^(.+\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})?$/);
-  if (!match) return value;
-  const hasFraction = match[2] !== undefined && /[1-9]/.test(match[2]);
-  const fraction = hasFraction ? `.${match[2].slice(0, 6).padEnd(6, '0')}` : '';
-  const offset = match[3] === 'Z' ? '+00:00' : (match[3] ?? '+00:00');
-  return `${match[1].replace(' ', 'T')}${fraction}${offset}`;
+  return isoPreservingOffset(value) ?? '';
 }
 
 function loginRedirect(request: FastifyRequest, reply: FastifyReply) {

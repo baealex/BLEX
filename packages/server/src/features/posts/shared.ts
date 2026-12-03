@@ -148,12 +148,10 @@ export function queryObject(request: FastifyRequest): Record<string, unknown> {
   return request.query && typeof request.query === 'object' ? (request.query as Record<string, unknown>) : {};
 }
 
-export function dateAsIso(value: DbDate): string | null {
-  return isoWithOffset(value);
-}
+export { isoWithOffset as dateAsIso };
 
 export function localDateTime(value: DbDate): string {
-  const iso = dateAsIso(value);
+  const iso = isoWithOffset(value);
   if (!iso) return '';
   const date = new Date(iso);
   return new Intl.DateTimeFormat('sv-SE', {

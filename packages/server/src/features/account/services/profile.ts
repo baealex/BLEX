@@ -1,4 +1,5 @@
 import { systemMessage } from '../../../platform/messages.js';
+import { configuredResourceUrl } from '../../../platform/runtime-config.js';
 import type { PrismaClient } from '@prisma/client';
 import { postOutline, sanitizeAboutHtml } from '../../posts/post-html.js';
 import { markdownToHtml } from '../../posts/authoring/markdown.js';
@@ -57,19 +58,19 @@ export async function accountExtras(
 }
 
 export function mediaUrl(siteUrl: URL, path: string): string {
-  const configuredResourceUrl = process.env.RESOURCE_URL?.trim().replace(/\/$/, '') ?? '';
-  const resourcePath = `${configuredResourceUrl}/resources/`;
+  const resourceUrl = configuredResourceUrl().replace(/\/$/, '');
+  const resourcePath = `${resourceUrl}/resources/`;
   const resourceBase = new URL(resourcePath, siteUrl);
   return new URL(`media/${path.replace(/^\/+/, '')}`, resourceBase).href;
 }
 
 export function uploadedMediaUrl(url: string): string {
-  return process.env.RESOURCE_URL?.trim() ? url : new URL(url).pathname;
+  return configuredResourceUrl() ? url : new URL(url).pathname;
 }
 
 function defaultAvatarUrl(siteUrl: URL): string {
-  const configuredResourceUrl = process.env.RESOURCE_URL?.trim().replace(/\/$/, '') ?? '';
-  const resourceBase = new URL(`${configuredResourceUrl}/resources/`, siteUrl);
+  const resourceUrl = configuredResourceUrl().replace(/\/$/, '');
+  const resourceBase = new URL(`${resourceUrl}/resources/`, siteUrl);
   return new URL('assets/images/default-avatar.jpg', resourceBase).href;
 }
 
