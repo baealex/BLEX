@@ -5429,6 +5429,46 @@ msgid "settings.banners.validation.title_required"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:40
+msgid "settings.bulk_notifications.confirm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:82
+msgid "settings.bulk_notifications.content"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:60
+msgid "settings.bulk_notifications.failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:92
+msgid "settings.bulk_notifications.link"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:74
+msgid "settings.bulk_notifications.recipients"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:27
+msgid "settings.bulk_notifications.send"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:107
+msgid "settings.bulk_notifications.sent"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/bulk-notifications.tsx:73
+msgid "settings.bulk_notifications.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/developer-api/DeveloperApiSetting.tsx:610
 msgid "settings.developer_api.active.description"
 msgstr ""
@@ -6459,6 +6499,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:154
 msgid "settings.navigation.banners"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:298
+msgid "settings.navigation.bulk_notifications"
 msgstr ""
 
 #. js-lingui-explicit-id

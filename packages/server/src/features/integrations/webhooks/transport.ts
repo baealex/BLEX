@@ -59,7 +59,8 @@ export function parseWebhookUrl(input: unknown) {
   return host.includes('.') && !/\.(?:localhost|local|internal|test|invalid)$/i.test(host) ? url : null;
 }
 
-export type SendWebhook = (url: URL, text: string, postUrl: string, signal?: AbortSignal) => Promise<boolean>;
+export type WebhookResult = 'sent' | 'retryable' | 'permanent';
+export type SendWebhook = (url: URL, text: string, postUrl: string, signal?: AbortSignal) => Promise<WebhookResult>;
 
 export const sendWebhook: SendWebhook = async (url, text, postUrl, stop) => {
   const hostname = hostnameOf(url);
@@ -67,8 +68,8 @@ export const sendWebhook: SendWebhook = async (url, text, postUrl, stop) => {
   const signal = stop ? AbortSignal.any([stop, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000);
   try {
     const addresses = family ? [{ address: hostname, family }] : await lookup(hostname, { all: true });
-    if (signal.aborted || !addresses.length || addresses.some(({ address, family }) => !isPublic(address, family)))
-      return false;
+    if (signal.aborted || !addresses.length) return 'retryable';
+    if (addresses.some(({ address, family }) => !isPublic(address, family))) return 'permanent';
     const host = url.hostname.toLowerCase();
     const payload = JSON.stringify(
       /(^|\.)discord(?:app)?\.com$/.test(host)
@@ -79,7 +80,7 @@ export const sendWebhook: SendWebhook = async (url, text, postUrl, stop) => {
     );
     const client = url.protocol === 'https:' ? httpsRequest : httpRequest;
 
-    return await new Promise<boolean>((resolve) => {
+    return await new Promise<WebhookResult>((resolve) => {
       const request = client(
         {
           hostname: addresses[0].address,
@@ -92,15 +93,17 @@ export const sendWebhook: SendWebhook = async (url, text, postUrl, stop) => {
           headers: { Host: url.host, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
         },
         (response) => {
-          const ok = (response.statusCode ?? 500) >= 200 && (response.statusCode ?? 500) < 300;
+          const status = response.statusCode ?? 500;
           response.destroy();
-          resolve(ok);
+          if (status >= 200 && status < 300) resolve('sent');
+          else if (status === 429 || (status >= 500 && status < 600)) resolve('retryable');
+          else resolve('permanent');
         },
       );
-      request.once('error', () => resolve(false));
+      request.once('error', () => resolve('retryable'));
       request.end(payload);
     });
   } catch {
-    return false;
+    return 'retryable';
   }
 };

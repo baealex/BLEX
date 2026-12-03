@@ -115,7 +115,9 @@ export function registerWebhooks(app: FastifyInstance, db: PrismaClient, options
     if (testRequests >= 2) return false;
     testRequests += 1;
     try {
-      return await send(url, systemMessage('This is a BLEX webhook connection test.'), options.siteUrl.origin);
+      return (
+        (await send(url, systemMessage('This is a BLEX webhook connection test.'), options.siteUrl.origin)) === 'sent'
+      );
     } finally {
       testRequests -= 1;
     }

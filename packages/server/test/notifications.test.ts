@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import https from 'node:https';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 import cookie from '@fastify/cookie';
 import Fastify from 'fastify';
 import { PrismaClient } from '@prisma/client';
@@ -12,7 +15,7 @@ import { deleteAccountRows } from '../src/features/auth/services/deletions.js';
 import { registerTelegram, telegramWebhookSecret } from '../src/features/integrations/telegram.js';
 import { deliverPostWebhook, queuePostWebhooks } from '../src/features/integrations/webhooks/delivery.js';
 import { registerWebhooks } from '../src/features/integrations/webhooks/index.js';
-import { deliverTelegramNotification } from '../src/features/notifications/delivery.js';
+import { deliverTelegramNotification, runNotificationTick } from '../src/features/notifications/delivery.js';
 import { registerNotifications } from '../src/features/notifications/index.js';
 import {
   createNotification,
@@ -142,6 +145,216 @@ async function deliveryFixture() {
   };
 }
 
+function mockWebhookRequests(context: TestContext, respond: (body: string) => number | Error) {
+  const mocked = context.mock.method(
+    https,
+    'request',
+    (_options: object, onResponse: (response: { statusCode: number; destroy(): void }) => void) => {
+      const request = new EventEmitter();
+      return Object.assign(request, {
+        end(body: string) {
+          const response = respond(body);
+          if (typeof response === 'number') onResponse({ statusCode: response, destroy: () => undefined });
+          else request.emit('error', response);
+        },
+      });
+    },
+  );
+  syncBuiltinESMExports();
+  context.after(() => {
+    mocked.mock.restore();
+    syncBuiltinESMExports();
+  });
+}
+
+function seedDueWebhook(fixture: Awaited<ReturnType<typeof createMigratedDatabase>>, postId: number, channelId = 1) {
+  seedPost(fixture.db, postId, 7, `post-${postId}`);
+  insertRow(fixture.db, 'WebhookDelivery', { postId, channelId, availableAt: 0 });
+}
+
+function seedWebhookChannel(fixture: Awaited<ReturnType<typeof createMigratedDatabase>>, id = 1) {
+  insertRow(fixture.db, 'WebhookChannel', { id, scope: 'global', url: 'https://8.8.8.8/events' });
+}
+
+function seedWorkerQueues(fixture: Awaited<ReturnType<typeof createMigratedDatabase>>, count: number) {
+  const { db } = fixture;
+  insertRow(db, 'TelegramConnection', { userId: 7, telegramId: encryptSecret('456', cipherKey) });
+  seedWebhookChannel(fixture);
+  for (let id = 1; id <= count; id += 1) {
+    insertRow(db, 'Notification', {
+      id,
+      userId: 7,
+      key: `job-${id}`,
+      url: `/notification-${id}`,
+      messageParams: '{}',
+    });
+    insertRow(db, 'NotificationDelivery', { notificationId: id, availableAt: 0 });
+    seedDueWebhook(fixture, id);
+  }
+}
+
+const deliverySite = new URL('https://site.example');
+
+test('a worker tick delivers up to forty of each kind and the next tick drains the queues', async (context) => {
+  const { fixture, db, close } = await deliveryFixture();
+  try {
+    seedWorkerQueues(fixture, 45);
+    context.mock.method(performance, 'now', () => 0);
+    const telegram: string[] = [];
+    const webhooks: string[] = [];
+    mockWebhookRequests(context, (body) => {
+      webhooks.push(JSON.parse(body).url);
+      return 200;
+    });
+    const send: typeof fetch = async (_url, init) => {
+      telegram.push(JSON.parse(String(init?.body)).text);
+      return new Response(null, { status: 200 });
+    };
+    const tick = () => runNotificationTick(db, deliverySite, cipherKey, send, neverAborted);
+
+    await tick();
+    assert.deepEqual([telegram.length, webhooks.length], [40, 40]);
+    await tick();
+    await tick();
+    assert.deepEqual([telegram.length, webhooks.length], [45, 45]);
+    assert.deepEqual([new Set(telegram).size, new Set(webhooks).size], [45, 45]);
+  } finally {
+    await close();
+  }
+});
+
+test('slow delivery shares the tick time budget across both queues and leaves the rest due', async (context) => {
+  const { fixture, db, close } = await deliveryFixture();
+  try {
+    seedWorkerQueues(fixture, 6);
+    let now = 0;
+    let sendTime = 1_000;
+    context.mock.method(performance, 'now', () => now);
+    const sent: string[] = [];
+    mockWebhookRequests(context, (body) => {
+      sent.push(JSON.parse(body).url);
+      now += sendTime;
+      return 200;
+    });
+    const send: typeof fetch = async (_url, init) => {
+      sent.push(JSON.parse(String(init?.body)).text);
+      now += sendTime;
+      return new Response(null, { status: 200 });
+    };
+    const tick = () => runNotificationTick(db, deliverySite, cipherKey, send, neverAborted);
+
+    await tick();
+    assert.equal(sent.length, 4);
+    assert.ok(sent.some((url) => url.includes('/notification-')));
+    assert.ok(sent.some((url) => url.includes('/post-')));
+    sendTime = 0;
+    await tick();
+    assert.equal(sent.length, 12);
+    assert.equal(new Set(sent).size, 12);
+    assert.equal(await db.notificationDelivery.count(), 0);
+    assert.equal(await db.webhookDelivery.count({ where: { isDone: false } }), 0);
+  } finally {
+    await close();
+  }
+});
+
+test('retries HTTP 503 and records one successful webhook delivery after HTTP 200', async (context) => {
+  const { fixture, db, close } = await deliveryFixture();
+  try {
+    seedWebhookChannel(fixture);
+    seedDueWebhook(fixture, 1);
+    let calls = 0;
+    mockWebhookRequests(context, () => (++calls === 1 ? 503 : 200));
+    const tick = () => deliverPostWebhook(db, deliverySite, neverAborted);
+    const now = Date.now();
+    context.mock.timers.enable({ apis: ['Date'], now });
+
+    assert.equal(await tick(), true);
+    const pending = await db.webhookDelivery.findFirstOrThrow();
+    assert.equal(pending.isDone, false);
+    assert.equal(pending.attempts, 1);
+    assert.equal(pending.availableAt.getTime(), now + 15_000);
+    assert.equal((await db.webhookChannel.findFirstOrThrow()).failureCount, 0);
+    context.mock.timers.setTime(now + 15_000);
+    assert.equal(await tick(), true);
+    assert.equal(await tick(), false);
+    assert.equal(calls, 2);
+    const completed = await db.webhookDelivery.findFirstOrThrow();
+    assert.deepEqual([completed.isDone, completed.attempts], [true, 2]);
+    const channel = await db.webhookChannel.findFirstOrThrow();
+    assert.deepEqual([channel.isActive, channel.failureCount], [true, 0]);
+    assert.ok(channel.lastSuccessAt);
+  } finally {
+    await close();
+  }
+});
+
+test('backs off each retryable webhook failure and counts only the fifth against the channel', async (context) => {
+  const { fixture, db, close } = await deliveryFixture();
+  try {
+    seedWebhookChannel(fixture);
+    seedDueWebhook(fixture, 1);
+    const responses = [429, new Error('connection failed'), new DOMException('timed out', 'TimeoutError'), 503, 500];
+    let calls = 0;
+    mockWebhookRequests(context, () => responses[calls++]);
+    const tick = () => deliverPostWebhook(db, deliverySite, neverAborted);
+    let now = Date.now();
+    context.mock.timers.enable({ apis: ['Date'], now });
+
+    for (const delay of [15_000, 30_000, 60_000, 120_000]) {
+      assert.equal(await tick(), true);
+      assert.equal((await db.webhookChannel.findFirstOrThrow()).failureCount, 0);
+      const pending = await db.webhookDelivery.findFirstOrThrow();
+      assert.equal(pending.isDone, false);
+      now += delay;
+      assert.equal(pending.availableAt.getTime(), now);
+      context.mock.timers.setTime(now - 1);
+      assert.equal(await tick(), false);
+      context.mock.timers.setTime(now);
+    }
+    assert.equal(await tick(), true);
+    assert.equal(await tick(), false);
+    assert.equal(calls, 5);
+    const completed = await db.webhookDelivery.findFirstOrThrow();
+    assert.deepEqual([completed.isDone, completed.attempts], [true, 5]);
+    const channel = await db.webhookChannel.findFirstOrThrow();
+    assert.deepEqual([channel.isActive, channel.failureCount], [true, 1]);
+  } finally {
+    await close();
+  }
+});
+
+test('finishes HTTP 404 immediately and skips a webhook when its post becomes hidden before retry', async (context) => {
+  const { fixture, db, close } = await deliveryFixture();
+  try {
+    for (const id of [1, 2]) {
+      seedWebhookChannel(fixture, id);
+      seedDueWebhook(fixture, id, id);
+    }
+    let calls = 0;
+    mockWebhookRequests(context, () => (++calls === 1 ? 404 : 503));
+    const tick = () => deliverPostWebhook(db, deliverySite, neverAborted);
+    const now = Date.now();
+    context.mock.timers.enable({ apis: ['Date'], now });
+
+    assert.equal(await tick(), true);
+    assert.equal(await tick(), true);
+    assert.equal((await db.webhookDelivery.findFirstOrThrow({ where: { postId: 1 } })).isDone, true);
+    assert.equal((await db.webhookChannel.findUniqueOrThrow({ where: { id: 1 } })).failureCount, 1);
+    assert.equal((await db.webhookDelivery.findFirstOrThrow({ where: { postId: 2 } })).isDone, false);
+    await db.post.update({ where: { id: 2 }, data: { publishedAt: null } });
+    context.mock.timers.setTime(now + 15_000);
+    assert.equal(await tick(), true);
+    assert.equal(await tick(), false);
+    assert.equal(calls, 2);
+    const hidden = await db.webhookDelivery.findFirstOrThrow({ where: { postId: 2 } });
+    assert.deepEqual([hidden.isDone, hidden.attempts], [true, 1]);
+    assert.equal((await db.webhookChannel.findUniqueOrThrow({ where: { id: 2 } })).failureCount, 0);
+  } finally {
+    await close();
+  }
+});
+
 test('claims a Telegram job once, backs off, and stops at the attempt limit', async () => {
   const { fixture, db, close } = await deliveryFixture();
   try {
@@ -265,7 +478,7 @@ test('sends each webhook once to the right owner and stops for a removed or fail
     const sent: string[] = [];
     const accept = async (url: URL) => {
       sent.push(url.pathname);
-      return true;
+      return 'sent' as const;
     };
     await Promise.all(Array.from({ length: 6 }, () => deliverPostWebhook(db, site, neverAborted, accept)));
     assert.deepEqual(sent.sort(), ['/all', '/owner']);
@@ -283,7 +496,7 @@ test('sends each webhook once to the right owner and stops for a removed or fail
       [1],
     );
 
-    const reject = async () => false;
+    const reject = async () => 'permanent' as const;
     await due();
     assert.equal(await deliverPostWebhook(db, site, neverAborted, reject), true);
     for (const postId of [3, 4]) {
@@ -311,7 +524,7 @@ test('stores webhook channels under the account and returns their URL only to th
     },
     validateCsrf: () => true,
     siteUrl: new URL('https://site.example'),
-    send: async () => true,
+    send: async () => 'sent',
   });
   await app.ready();
   try {

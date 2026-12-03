@@ -5,6 +5,7 @@ import test from 'node:test';
 import sharp from 'sharp';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { buildApp } from '../src/app.js';
+import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { applicationContentSecurityPolicy, isApplicationDocument } from '../src/platform/document.js';
 import { readSiteStylesheets, readUiFile } from '../src/platform/ui-assets.js';
 import { normalizedTags } from '../src/features/posts/services/post-content.js';
@@ -221,6 +222,7 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
       {
         headers: signIn(db, 3),
         urls: [
+          '/v1/admin/bulk-notifications',
           '/v1/admin/users',
           '/v1/admin/author-invites',
           '/v1/admin/activity',
@@ -254,6 +256,157 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
       Object.keys(days.body).every((day) => /^\d{8}$/.test(day)),
       'heatmap days keep their compact key format',
     );
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('restricts bulk notifications to superusers', async () => {
+  const fixture = await screensApp();
+  const { app, db } = fixture;
+  try {
+    insertRow(db, 'User', { id: 4, username: 'staff-only', isStaff: 1 });
+    for (const userId of [2, 4]) {
+      const headers = { ...signIn(db, userId), 'accept-language': 'en' };
+      const expected = await app.inject({ url: '/v1/integration-settings', headers });
+      const response = await app.inject({ url: '/v1/admin/bulk-notifications', headers });
+      assert.equal(response.statusCode, expected.statusCode, response.body);
+      assert.deepEqual(response.json(), expected.json());
+      const send = await app.inject({
+        method: 'POST',
+        url: '/v1/admin/bulk-notifications',
+        headers,
+        payload: { content: 'Hello' },
+      });
+      assert.equal(send.statusCode, expected.statusCode, send.body);
+      assert.deepEqual(send.json(), expected.json());
+      assert.equal((await app.inject({ url: '/admin-settings/bulk-notifications', headers })).statusCode, 404);
+    }
+    const owner = signIn(db, 3);
+    const screen = await app.inject({ url: '/admin-settings/bulk-notifications', headers: owner });
+    assert.equal(screenProps(screen.body).name, 'SettingsApp');
+    const csrfRejected = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/bulk-notifications',
+      headers: { cookie: owner.cookie },
+      payload: { content: 'Hello' },
+    });
+    assert.equal(csrfRejected.statusCode, 403);
+    assert.deepEqual(db.prepare('SELECT id FROM Notification').all(), []);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('rejects unsafe bulk notification links before writing anything', async () => {
+  const fixture = await screensApp();
+  const { app, db } = fixture;
+  try {
+    const headers = signIn(db, 3);
+    for (const url of [
+      'javascript:alert(1)',
+      '/a\\b',
+      '/a\nb',
+      'https:example.com',
+      'https:///a',
+      '//',
+      '//1.2',
+      '/'.repeat(256),
+      42,
+    ]) {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/v1/admin/bulk-notifications',
+        headers,
+        payload: { content: 'Hello', url },
+      });
+      assert.equal(response.statusCode, 200, response.body);
+      assert.equal(response.json().errorCode, 'error:VA', String(url));
+    }
+    assert.deepEqual(db.prepare('SELECT id FROM Notification').all(), []);
+    assert.deepEqual(db.prepare('SELECT id FROM AdminLog').all(), []);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('sends a bulk notification across recipient pages, queues Telegram and exposes one localized activity entry', async () => {
+  const fixture = await screensApp();
+  const { app, db } = fixture;
+  try {
+    for (let id = 4; id <= 202; id += 1) {
+      insertRow(db, 'User', {
+        id,
+        username: `recipient-${id}`,
+        isActive: Number(id !== 4),
+        isStaff: Number(id === 202),
+      });
+    }
+    insertRow(db, 'IntegrationSetting', {
+      id: 1,
+      telegramEnabled: 1,
+      telegramBotToken: encryptSecret('123:dummy-test-bot', testCipherKey),
+    });
+    for (const userId of [2, 4, 202]) {
+      insertRow(db, 'TelegramConnection', { userId, telegramId: encryptSecret(String(userId), testCipherKey) });
+    }
+    const headers = { ...signIn(db, 3), 'accept-language': 'en' };
+    const url = '/v1/admin/bulk-notifications';
+    const count = await app.inject({ url, headers });
+    assert.equal(count.statusCode, 200, count.body);
+    assert.deepEqual(count.json().body, { recipientCount: 201 });
+    assert.deepEqual(db.prepare('SELECT id FROM Notification').all(), []);
+
+    const content = '  Maintenance tonight.\n서비스 점검 안내  ';
+    const response = await app.inject({ method: 'POST', url, headers, payload: { content } });
+    assert.equal(response.json().status, 'DONE', response.body);
+    assert.deepEqual(response.json().body, { recipientCount: 201 });
+    const active = db.prepare('SELECT id AS userId FROM User WHERE isActive = 1 ORDER BY id').all();
+    assert.deepEqual(db.prepare('SELECT userId FROM Notification ORDER BY userId').all(), active);
+    assert.equal(
+      db
+        .prepare('SELECT COUNT(*) AS count FROM Notification WHERE url = ? AND content = ? AND isRead = 0')
+        .get('/', content)?.count,
+      201,
+    );
+    const queued = db
+      .prepare(
+        `SELECT n.userId FROM NotificationDelivery d JOIN Notification n ON n.id = d.notificationId ORDER BY n.userId`,
+      )
+      .all();
+    assert.deepEqual(
+      queued.map((row) => row.userId),
+      [2, 202],
+    );
+    const inbox = await app.inject({ url: '/v1/setting/notify', headers: signIn(db, 2) });
+    assert.deepEqual(
+      inbox.json().body.notify.map((notice: { content: string; url: string }) => [notice.content, notice.url]),
+      [[content, '/']],
+    );
+
+    const audit = db.prepare('SELECT userId, target, action, message FROM AdminLog').all();
+    assert.equal(audit.length, 1);
+    assert.equal(audit[0].userId, 3);
+    assert.equal(audit[0].target, 'bulknotification');
+    assert.equal(audit[0].action, 1);
+    assert.match(String(audit[0].message), /\b201\b/);
+    const staff = signIn(db, 202);
+    for (const [language, message, objectName] of [
+      ['en', 'Sent a bulk notification to 201 active users.', 'Bulk notification'],
+      ['ko', '활성 사용자 201명에게 일괄 알림을 보냈습니다.', '일괄 알림'],
+    ]) {
+      const activity = await app.inject({
+        url: '/v1/admin/activity',
+        headers: { ...staff, 'accept-language': language },
+      });
+      assert.equal(activity.json().status, 'DONE', activity.body);
+      const { entries, pagination } = activity.json().body;
+      assert.equal(pagination.total, 1);
+      assert.equal(entries.length, 1);
+      assert.equal(entries[0].actor, 'staff');
+      assert.equal(entries[0].message, message);
+      assert.equal(entries[0].objectName, objectName);
+    }
   } finally {
     await fixture.close();
   }

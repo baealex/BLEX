@@ -3,10 +3,11 @@ import { resolveUiLocale } from '../../../platform/locale.js';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { publicPostWhere } from '../../posts/data/visibility.js';
 import { publicPostPath } from '../../posts/public-post.js';
-import { parseWebhookUrl, sendWebhook, type SendWebhook } from './transport.js';
+import { parseWebhookUrl, sendWebhook, type SendWebhook, type WebhookResult } from './transport.js';
 
 const claimLeaseMs = 120_000;
 const maxFailures = 3;
+const maxAttempts = 5;
 
 export async function queuePostWebhooks(tx: Prisma.TransactionClient, postId: number) {
   const post = await tx.post.findUnique({ where: { id: postId }, select: { authorId: true } });
@@ -31,14 +32,15 @@ async function claimDelivery(db: PrismaClient) {
     const next = await db.webhookDelivery.findFirst({
       where: { isDone: false, availableAt: { lte: now } },
       orderBy: [{ availableAt: 'asc' }, { postId: 'asc' }, { channelId: 'asc' }],
-      select: { postId: true, channelId: true },
+      select: { postId: true, channelId: true, attempts: true },
     });
     if (!next) return null;
+    const availableAt = new Date(now.getTime() + claimLeaseMs);
     const { count } = await db.webhookDelivery.updateMany({
       where: { ...next, isDone: false, availableAt: { lte: now } },
-      data: { availableAt: new Date(now.getTime() + claimLeaseMs) },
+      data: { availableAt },
     });
-    if (count) return next;
+    if (count) return { ...next, availableAt };
   }
 }
 
@@ -80,7 +82,7 @@ export async function deliverPostWebhook(
       : null;
   if (signal.aborted) return true;
   const target = row ? parseWebhookUrl(row.channelUrl) : null;
-  let sent = false;
+  let result: WebhookResult = 'permanent';
   if (row && target) {
     const preference = channel?.ownerId
       ? await db.userPreference.findUnique({ where: { userId: channel.ownerId }, select: { language: true } })
@@ -88,7 +90,7 @@ export async function deliverPostWebhook(
     const locale = resolveUiLocale(preference?.language);
     const postUrl = new URL(publicPostPath(row.username, row.slug), siteUrl).href;
     const escapeMarkdown = (value: string) => value.replace(/[[\]<>\\]/g, '\\$&');
-    sent = await send(
+    result = await send(
       target,
       systemMessage(
         '[{value0}] published a new post. [{value1}]({value2})',
@@ -101,14 +103,24 @@ export async function deliverPostWebhook(
     );
   }
   if (signal.aborted) return true;
+  const where = { ...job, isDone: false };
+  const attempts = job.attempts + Number(Boolean(target));
+  if (result === 'retryable' && attempts < maxAttempts) {
+    await db.webhookDelivery.updateMany({
+      where,
+      data: { attempts, availableAt: new Date(Date.now() + 15_000 * 2 ** job.attempts) },
+    });
+    return true;
+  }
   await db.$transaction(async (tx) => {
-    await tx.webhookDelivery.updateMany({ where: job, data: { isDone: true } });
-    if (row && sent) {
+    const { count } = await tx.webhookDelivery.updateMany({ where, data: { isDone: true, attempts } });
+    if (!count || !row) return;
+    if (result === 'sent') {
       await tx.webhookChannel.updateMany({
         where: { id: job.channelId },
         data: { failureCount: 0, lastSuccessAt: sentAt },
       });
-    } else if (row) {
+    } else {
       await tx.webhookChannel.updateMany({ where: { id: job.channelId }, data: { failureCount: { increment: 1 } } });
       await tx.webhookChannel.updateMany({
         where: { id: job.channelId, failureCount: { gte: maxFailures } },

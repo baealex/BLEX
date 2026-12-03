@@ -44,6 +44,23 @@ export async function recordAudit(
   await db.adminLog.create({ data: { userId, target, objectId: '1', objectName, action: 2, message } });
 }
 
+export async function recordBulkNotificationAudit(
+  db: Prisma.TransactionClient,
+  userId: number,
+  recipientCount: number,
+  auditId: number | null,
+): Promise<number> {
+  const message = `Sent a bulk notification to ${recipientCount} active users.`;
+  const audit =
+    auditId === null
+      ? await db.adminLog.create({
+          data: { userId, target: 'bulknotification', objectName: 'Bulk notification', action: 1, message },
+          select: { id: true },
+        })
+      : await db.adminLog.update({ where: { id: auditId }, data: { message }, select: { id: true } });
+  return audit.id;
+}
+
 export async function recordModeration(
   db: Prisma.TransactionClient,
   userId: number,
