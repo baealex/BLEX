@@ -106,11 +106,7 @@
         padding-top: 32px;
     }
 
-    .post-detail-main {
-        width: 100%;
-        min-width: 0;
-    }
-
+    .post-detail-main,
     .post-cover-overlay-copy {
         width: 100%;
         min-width: 0;

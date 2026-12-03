@@ -1,5 +1,4 @@
 import { requestLocale } from '../../platform/request-locale.js';
-import { createHash } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { sanitizeRichTextHtml } from '../posts/post-html.js';
@@ -101,13 +100,6 @@ export function mediaUrl(path: string | null | undefined): string | null {
 
 function resourceUrl(path: string): string {
   return `/resources/${path.replace(/^\/+/, '')}`;
-}
-
-export function postCover(post: PostRow): string {
-  if (post.image) return mediaUrl(post.image) ?? resourceUrl('assets/images/default-cover-1.jpg');
-  const digest = createHash('md5').update(post.slug).digest('hex');
-  const index = (Number.parseInt(digest.slice(0, 8), 16) % 6) + 1;
-  return resourceUrl(`assets/images/default-cover-${index}.jpg`);
 }
 
 export function avatarUrl(path: string | null | undefined): string {

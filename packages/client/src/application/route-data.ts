@@ -22,3 +22,7 @@ export const screenPageDataId = 'blex-screen-page-data';
 export const screenPageDataSelector = pageDataSelector(screenPageDataId);
 
 export const postBodySelector = '.post-detail-main > article > [itemprop="articleBody"]';
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

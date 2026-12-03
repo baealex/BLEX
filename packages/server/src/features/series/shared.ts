@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
 import { messageFailure as apiError } from '../../platform/response.js';
+import { siteTimeZone } from '../../platform/runtime-config.js';
 
 export interface CollectionUser {
   id: number;
@@ -95,7 +96,7 @@ export function localDate(value: string | Date | null): string {
   const timestamp = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw) ? raw : `${raw}Z`;
   const date = new Date(timestamp);
   if (!Number.isFinite(date.getTime())) return '';
-  const timeZone = process.env.TZ || 'Asia/Seoul';
+  const timeZone = siteTimeZone();
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone,

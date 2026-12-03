@@ -133,24 +133,6 @@ export const updatePostSeries = async (username: string, postUrl: string, series
     });
 };
 
-export interface RelatedPost {
-    title: string;
-    url: string;
-    authorUsername: string;
-    authorName: string;
-    authorImage?: string;
-    metaDescription: string;
-    image?: string;
-    publishedDate: string;
-    publishedDateIso?: string;
-    publishedAt?: string;
-    readTime: number;
-}
-
-export const getRelatedPosts = async (username: string, postUrl: string) => {
-    return http.get<Response<{ posts: RelatedPost[] }>>(`v1/users/@${username}/posts/${postUrl}/related`);
-};
-
 export interface DraftDetail {
     url: string;
     title: string;
@@ -423,25 +405,6 @@ export const restorePostRevision = async (
             restored: boolean;
         }>
     >(`v1/users/@${username}/posts/${postUrl}/revisions/${revisionId}/restore`, { expectedUpdatedDate });
-};
-
-export type PostTimelapseStage = 'draft' | 'published';
-
-export interface PostTimelapseFrame {
-    title: string;
-    contentHtml: string;
-    savedAt: string;
-    stage: PostTimelapseStage;
-}
-
-export interface PostTimelapse {
-    frames: PostTimelapseFrame[];
-    totalCount: number;
-    publishedAt: string | null;
-}
-
-export const getPostTimelapse = async (username: string, postUrl: string) => {
-    return http.get<Response<PostTimelapse>>(`v1/users/@${username}/posts/${postUrl}/timelapse`);
 };
 
 export const uploadImage = async (file: File) => {

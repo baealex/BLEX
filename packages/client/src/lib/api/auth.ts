@@ -1,33 +1,5 @@
 import { http, type Response } from '../http.module';
 
-export interface LoginRequest {
-    username?: string;
-    password?: string;
-    code?: string;
-    captchaToken?: string;
-    oauth2fa?: boolean;
-}
-
-export interface LoginResponseBody {
-    url: string;
-    security?: boolean;
-}
-
-export type LoginResponse = Response<LoginResponseBody>;
-
-export interface SecurityCodeRequest {
-    username: string;
-    code: string;
-}
-
-export const login = async (data: LoginRequest) => {
-    return http.post<LoginResponse>('v1/login', data);
-};
-
-export const submit2FACode = async (data: SecurityCodeRequest) => {
-    return http.post<LoginResponse>('v1/auth/security/send', data);
-};
-
 export interface Enable2FAResponseBody {
     qrCode: string;
     recoveryKey: string;

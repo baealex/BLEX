@@ -1,7 +1,7 @@
 import { requestLocale } from './request-locale.js';
-type StoredDate = string | Date | null | undefined;
+import { siteTimeZone } from './runtime-config.js';
 
-const displayTimeZone = () => process.env.TZ || 'Asia/Seoul';
+type StoredDate = string | Date | null | undefined;
 
 function parseInstant(value: StoredDate): { date: Date; microseconds: string } | null {
   if (!value) return null;
@@ -19,7 +19,7 @@ function parseInstant(value: StoredDate): { date: Date; microseconds: string } |
 
 function localParts(date: Date) {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: displayTimeZone(),
+    timeZone: siteTimeZone(),
     hourCycle: 'h23',
     year: 'numeric',
     month: '2-digit',
@@ -51,6 +51,19 @@ export function isoWithOffset(value: StoredDate): string | null {
   if (!instant) return null;
   const fraction = instant.microseconds === '000000' ? '' : `.${instant.microseconds}`;
   return `${instant.date.toISOString().slice(0, 19)}${fraction}+00:00`;
+}
+
+export function isoPreservingOffset(value: string | Date | null): string | null {
+  if (value === null) return null;
+  const raw = value instanceof Date ? value.toISOString() : value;
+  const match = raw.replace('T', ' ').match(/^(.+\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})?$/);
+  if (!match) return raw;
+
+  const fraction = match[2];
+  const hasMicroseconds = fraction !== undefined && /[1-9]/.test(fraction);
+  const normalizedFraction = hasMicroseconds ? `.${fraction.slice(0, 6).padEnd(6, '0')}` : '';
+  const offset = match[3] === 'Z' ? '+00:00' : (match[3] ?? '+00:00');
+  return `${match[1].replace(' ', 'T')}${normalizedFraction}${offset}`;
 }
 
 export function isoUtcMillis(value: StoredDate): string | null {
@@ -100,7 +113,7 @@ export function koreanDate(value: StoredDate): string {
   if (!instant) return '';
   if (requestLocale() === 'en')
     return new Intl.DateTimeFormat('en', {
-      timeZone: displayTimeZone(),
+      timeZone: siteTimeZone(),
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -113,7 +126,7 @@ export function koreanDateTime(value: StoredDate): string {
   const instant = parseInstant(value);
   if (!instant) return '';
   if (requestLocale() === 'en')
-    return new Intl.DateTimeFormat('en', { timeZone: displayTimeZone(), dateStyle: 'long', timeStyle: 'short' }).format(
+    return new Intl.DateTimeFormat('en', { timeZone: siteTimeZone(), dateStyle: 'long', timeStyle: 'short' }).format(
       instant.date,
     );
   const { hour, minute } = localParts(instant.date);

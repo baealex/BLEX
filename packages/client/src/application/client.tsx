@@ -7,108 +7,34 @@ import { type ReactNode, use, useLayoutEffect, useState } from 'react';
 import { authorAvatarMove, showWithAuthorAvatar } from './author-avatar-motion.js';
 import { ApplicationFrame, type ApplicationView } from './frame.js';
 import { applicationHistory } from './history.js';
-import { opensOutsideApplication, type BlexNavigateDetail } from './navigation.js';
+import {
+    clickedLink,
+    isInternalApplicationUrl,
+    opensOutsideApplication,
+    sameRoute,
+    shouldLeaveLinkNative,
+    type BlexNavigateDetail
+} from './navigation.js';
 import { ApplicationPrompts, offerTelegramHint, openLoginPromptFrom } from './prompts.js';
 import { countView } from './view-count.js';
+import { applyDocumentState, loadPageStylesheets } from './page-head.js';
 import {
-    authFormPageDataSelector,
-    authorPageDataSelector,
-    contentPageDataSelector,
-    discoveryPageDataSelector,
-    loginPageDataSelector,
-    postBodySelector,
-    postManagementPageDataSelector,
-    postPageDataSelector,
-    screenPageDataSelector,
-    workLogPageDataSelector
-} from './route-data.js';
-import type { SiteHeaderProps } from '../appearance/shell.js';
-import { showAboutLoadError } from '../features/authors/about-load-error';
-import type { AuthFormPageData } from '../features/auth/ui/form-page-data';
+    pageRequestKey,
+    prepareTreeContent,
+    readApplicationDocument,
+    type ApplicationDocument,
+    type TreePage
+} from './page-document.js';
+import {
+    browserHistoryKey,
+    focusPageHeading,
+    installPositionTracking,
+    restorePagePosition,
+    savePosition,
+    type PageChangeDetail
+} from './page-position.js';
 import { loadHcaptcha } from '../features/auth/ui/hcaptcha';
-import type { AuthorMountContext, AuthorPageData } from '../features/authors/author-page-data';
-import type { DeveloperQuickstartData } from '../features/developer-api/quickstart-data';
-import type { ErrorPageData, StaticPageData } from '../features/discovery/content-page-data';
-import type { DiscoveryPageData, SearchPageData } from '../features/discovery/discovery-page-data';
-import type { PostManagementPageData } from '../features/posts/management-page-data';
-import type { PostPageData } from '../features/posts/post-page-data';
-import type { WorkLogPageData } from '../features/work-logs/page-data';
-import type { ViewTicket } from '@blex/contracts/visits';
 
-interface HeadLink {
-    attributes: Array<[string, string]>;
-}
-
-interface HeadStyle {
-    text: string;
-    nonce?: string;
-}
-
-interface HeadMeta {
-    attributes: Array<[string, string]>;
-}
-
-interface HeadScript {
-    attributes: Array<[string, string]>;
-    text: string;
-}
-
-interface PageHead {
-    title: string;
-    lang: string;
-    metas: HeadMeta[];
-    links: HeadLink[];
-    styles: HeadStyle[];
-    scripts: HeadScript[];
-}
-
-interface ApplicationDocument {
-    view: ApplicationView;
-    url: string;
-    head: PageHead;
-    bodyAttributes: Array<[string, string]>;
-    screen: boolean;
-    treePage: TreePage | null;
-}
-
-interface AuthorPageModule {
-    mountPage(data: never, content: Element, context: AuthorMountContext): ReactNode | Promise<ReactNode>;
-}
-
-type ContentPageData = StaticPageData | ErrorPageData | DeveloperQuickstartData;
-
-interface ContentPageModule {
-    mountPage(data: never, content: Element): ReactNode | Promise<ReactNode>;
-}
-
-interface AuthFormPageModule {
-    mountPage(value: unknown, content: Element): ReactNode;
-}
-
-interface TreePage {
-    key: string;
-    load: () => Promise<ReactNode>;
-    keepsServerMarkup: boolean;
-    onLoadFailed?: () => void;
-    rendersOnClient: boolean;
-    beforeShow?: () => Promise<void>;
-    viewTicket?: ViewTicket | null;
-}
-
-interface PageChangeDetail {
-    from: string;
-    to: string;
-    navigationType: 'POP' | 'PUSH' | 'REPLACE';
-}
-
-interface PagePosition {
-    x: number;
-    y: number;
-    focusId: string;
-}
-
-const routeHeadAttribute = 'data-blex-route-head';
-const scrollStoragePrefix = 'blex-route-position:';
 let currentDocument: ApplicationDocument | null = null;
 let currentPageCleanup: (() => void) | null = null;
 let routeFeatureGeneration = 0;
@@ -118,12 +44,6 @@ let router: ApplicationRouter | null = null;
 let navigationType: PageChangeDetail['navigationType'] = 'PUSH';
 let showApplicationPage: ((view: ApplicationView) => void) | null = null;
 let visitingFromApplication = false;
-let postRevision = 0;
-let authorRevision = 0;
-let workLogRevision = 0;
-let authFormRevision = 0;
-let postManagementRevision = 0;
-let screenRevision = 0;
 let markShellHydrated = () => {};
 let failShellHydration: (error: unknown) => void = () => {};
 const shellHydrated = new Promise<void>((resolve, reject) => {
@@ -131,328 +51,9 @@ const shellHydrated = new Promise<void>((resolve, reject) => {
     failShellHydration = reject;
 });
 shellHydrated.catch(() => undefined);
-const treePageWaitMs = 3000;
 const stagedDocuments = new Map<string, ApplicationDocument>();
 const pendingPostForms = new WeakSet<HTMLFormElement>();
 const activePostRequests = new Set<AbortController>();
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isOptionalString(value: unknown): value is string | null | undefined {
-    return value === undefined || value === null || typeof value === 'string';
-}
-
-function parseHeader(serialized: string | undefined): SiteHeaderProps | null | undefined {
-    if (serialized === undefined) return undefined;
-    let value: unknown;
-    try {
-        value = JSON.parse(serialized);
-    } catch {
-        return undefined;
-    }
-    if (value === null) return null;
-    if (!isRecord(value)) return undefined;
-
-    if (value.brand !== undefined && value.brand !== null) {
-        if (
-            !isRecord(value.brand) ||
-            typeof value.brand.siteName !== 'string' ||
-            !isOptionalString(value.brand.logoUrl) ||
-            !isOptionalString(value.brand.darkLogoUrl)
-        )
-            return undefined;
-    }
-    if (value.viewer !== undefined && value.viewer !== null) {
-        if (
-            !isRecord(value.viewer) ||
-            !isOptionalString(value.viewer.username) ||
-            !isOptionalString(value.viewer.csrfToken) ||
-            ![value.viewer.hasEditorRole, value.viewer.isStaff].every(
-                (entry) => entry === undefined || typeof entry === 'boolean'
-            ) ||
-            !(
-                value.viewer.unreadCount === undefined ||
-                (typeof value.viewer.unreadCount === 'number' && Number.isFinite(value.viewer.unreadCount))
-            )
-        )
-            return undefined;
-    }
-    if (
-        ![value.searchPage, value.editorPage, value.hideAuthLinks].every(
-            (entry) => entry === undefined || typeof entry === 'boolean'
-        ) ||
-        !isOptionalString(value.returnPath)
-    )
-        return undefined;
-    return value as SiteHeaderProps;
-}
-
-function attributesOf(element: Element, exclude: ReadonlySet<string> = new Set()): Array<[string, string]> {
-    return Array.from(element.attributes)
-        .filter(
-            (attribute) => !exclude.has(attribute.name.toLowerCase()) && !attribute.name.toLowerCase().startsWith('on')
-        )
-        .map((attribute) => [attribute.name, attribute.value]);
-}
-
-function normalizedLinkAttributes(element: HTMLLinkElement, pageUrl: URL): Array<[string, string]> {
-    const attributes = attributesOf(element, new Set([routeHeadAttribute]));
-    const href = element.getAttribute('href');
-    if (href) {
-        const absolute = new URL(href, pageUrl);
-        const index = attributes.findIndex(([name]) => name.toLowerCase() === 'href');
-        if (index >= 0) attributes[index] = ['href', absolute.href];
-    }
-    return attributes;
-}
-
-function collectHead(source: Document, pageUrl: URL): PageHead {
-    const metas = Array.from(source.head.querySelectorAll<HTMLMetaElement>('meta[name], meta[property]'))
-        .filter((meta) => meta.name.toLowerCase() !== 'blex-application' && meta.name.toLowerCase() !== 'viewport')
-        .map((meta) => ({ attributes: attributesOf(meta, new Set([routeHeadAttribute])) }));
-    const links = Array.from(source.head.querySelectorAll<HTMLLinkElement>('link[rel]'))
-        .filter((link) => {
-            if (link.hasAttribute('data-blex-theme')) return false;
-            const rel = new Set(link.rel.toLowerCase().split(/\s+/));
-            return (
-                rel.has('stylesheet') ||
-                rel.has('canonical') ||
-                rel.has('alternate') ||
-                rel.has('icon') ||
-                rel.has('apple-touch-icon') ||
-                rel.has('mask-icon')
-            );
-        })
-        .map((link) => ({ attributes: normalizedLinkAttributes(link, pageUrl) }));
-    const styles = Array.from(source.head.querySelectorAll<HTMLStyleElement>('style')).map((style) => ({
-        text: style.textContent ?? '',
-        nonce: style.nonce || undefined
-    }));
-    const scripts = Array.from(
-        source.head.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')
-    ).map((script) => ({
-        attributes: attributesOf(script, new Set(['src', routeHeadAttribute])),
-        text: script.textContent ?? ''
-    }));
-    return {
-        title: source.title,
-        lang: source.documentElement.lang,
-        metas,
-        links,
-        styles,
-        scripts
-    };
-}
-
-function bodyAttributes(source: Document): Array<[string, string]> {
-    return source.body ? attributesOf(source.body) : [];
-}
-
-function parseElementJson(element: Element | null): unknown {
-    const text = element?.textContent;
-    if (!text) return undefined;
-    try {
-        return JSON.parse(text);
-    } catch {
-        return undefined;
-    }
-}
-
-function createTreePage(
-    key: string,
-    load: TreePage['load'],
-    {
-        keepsServerMarkup = false,
-        onLoadFailed,
-        rendersOnClient = false,
-        beforeShow,
-        viewTicket = null
-    }: Partial<Omit<TreePage, 'key' | 'load'>> = {}
-): TreePage {
-    let loading: Promise<ReactNode> | undefined;
-    return {
-        key,
-        load: () => (loading ??= load()),
-        keepsServerMarkup,
-        onLoadFailed,
-        rendersOnClient,
-        beforeShow,
-        viewTicket
-    };
-}
-
-const loadScreenRuntime = () =>
-    import('../screen-runtime').catch((error: unknown) => {
-        document.dispatchEvent(new Event('blex:catalog-failed'));
-        throw error;
-    });
-
-function readScreenPage(source: Document, pageUrl: URL): TreePage | null {
-    const element = source.querySelector(screenPageDataSelector);
-    if (!element) return null;
-    const value = parseElementJson(element);
-    const locale = normalizeLocale(source.documentElement.lang);
-    screenRevision += 1;
-    return createTreePage(
-        `screen:${pageRequestKey(pageUrl)}:${screenRevision}`,
-        () => loadScreenRuntime().then(({ loadScreen }) => loadScreen(value, locale)),
-        {
-            rendersOnClient: true,
-            beforeShow: () => loadScreenRuntime().then(({ prepareScreen }) => prepareScreen(value, locale))
-        }
-    );
-}
-
-function readPostPage(source: Document, content: Element): TreePage | null {
-    const value = parseElementJson(source.querySelector(postPageDataSelector));
-    const body = content.querySelector(postBodySelector);
-    if (!isRecord(value) || typeof value.postPath !== 'string' || !body) return null;
-    const data = value as unknown as PostPageData;
-    const bodyHtml = body.innerHTML;
-    postRevision += 1;
-    const revision = postRevision;
-    return createTreePage(
-        `post:${data.postPath}`,
-        () =>
-            import('../features/posts/post-page').then(({ PostPage }) => (
-                <PostPage data={data} bodyHtml={bodyHtml} revision={revision} />
-            )),
-        { keepsServerMarkup: true, viewTicket: data.viewTicket }
-    );
-}
-
-function readDiscoveryPage(source: Document, pageUrl: URL): TreePage | null {
-    const value = parseElementJson(source.querySelector(discoveryPageDataSelector));
-    if (!isRecord(value)) return null;
-    const key = `discovery:${pageRequestKey(pageUrl)}`;
-    if (value.page === 'search') {
-        const data = value as unknown as SearchPageData;
-        return createTreePage(key, () =>
-            import('../features/discovery/search-page').then(({ SearchPage }) => <SearchPage data={data} />)
-        );
-    }
-    if (!['home', 'tags', 'tag', 'interests'].includes(String(value.page))) return null;
-    const data = value as unknown as DiscoveryPageData;
-    return createTreePage(key, () =>
-        import('../features/discovery/discovery-page').then(({ DiscoveryPage }) => <DiscoveryPage data={data} />)
-    );
-}
-
-const authorPageModules: Record<AuthorPageData['page'], () => Promise<AuthorPageModule>> = {
-    overview: () => import('../features/authors/author-overview-page'),
-    posts: () => import('../features/authors/author-posts-page'),
-    series: () => import('../features/authors/author-series-page'),
-    'series-detail': () => import('../features/authors/author-series-detail-page'),
-    'about-edit': () => import('../features/authors/author-about-edit-page')
-};
-
-function readAuthorPage(source: Document, content: Element, pageUrl: URL): TreePage | null {
-    const value = parseElementJson(source.querySelector(authorPageDataSelector));
-    if (!isRecord(value) || !Object.keys(authorPageModules).includes(String(value.page))) return null;
-    const data = value as unknown as AuthorPageData;
-    const hydrating = source === document;
-    const editsAbout = data.page === 'about-edit';
-    authorRevision += 1;
-    return createTreePage(
-        `author:${pageRequestKey(pageUrl)}:${authorRevision}`,
-        () => {
-            const ready = async () => {
-                if (hydrating) await shellHydrated;
-            };
-            return authorPageModules[data.page]().then(({ mountPage }) =>
-                mountPage(data as never, content, { hydrating, ready })
-            );
-        },
-        {
-            keepsServerMarkup: true,
-            onLoadFailed: editsAbout ? showAboutLoadError : undefined
-        }
-    );
-}
-
-const workLogPageModules: Record<WorkLogPageData['page'], () => Promise<ContentPageModule>> = {
-    index: () => import('../features/work-logs/index-page'),
-    detail: () => import('../features/work-logs/detail-page'),
-    delete: () => import('../features/work-logs/delete-page'),
-    shared: () => import('../features/work-logs/shared-page')
-};
-
-function readWorkLogPage(source: Document, content: Element, pageUrl: URL): TreePage | null {
-    const value = parseElementJson(source.querySelector(workLogPageDataSelector));
-    if (!isRecord(value) || !Object.keys(workLogPageModules).includes(String(value.page))) return null;
-    const data = value as unknown as WorkLogPageData;
-    workLogRevision += 1;
-    return createTreePage(
-        `work-log:${pageRequestKey(pageUrl)}:${workLogRevision}`,
-        () => workLogPageModules[data.page]().then(({ mountPage }) => mountPage(data as never, content)),
-        { keepsServerMarkup: true, viewTicket: data.page === 'shared' ? data.viewTicket : null }
-    );
-}
-
-const contentPageModules: Record<ContentPageData['page'], () => Promise<ContentPageModule>> = {
-    static: () => import('../features/discovery/static-page'),
-    'not-found': () => import('../features/discovery/not-found-page'),
-    forbidden: () => import('../features/discovery/forbidden-page'),
-    'developer-quickstart': () => import('../features/developer-api/quickstart')
-};
-
-function readContentPage(source: Document, content: Element, pageUrl: URL): TreePage | null {
-    const value = parseElementJson(source.querySelector(contentPageDataSelector));
-    if (!isRecord(value) || !Object.keys(contentPageModules).includes(String(value.page))) return null;
-    const data = value as unknown as ContentPageData;
-    return createTreePage(`content:${pageRequestKey(pageUrl)}`, () =>
-        contentPageModules[data.page]().then(({ mountPage }) => mountPage(data as never, content))
-    );
-}
-
-function readLoginPage(source: Document, content: Element, pageUrl: URL): TreePage | null {
-    const value = parseElementJson(source.querySelector(loginPageDataSelector));
-    if (!isRecord(value)) return null;
-    return createTreePage(
-        `login:${pageRequestKey(pageUrl)}`,
-        () => import('../features/auth/ui/login-page').then(({ mountPage }) => mountPage(value, content)),
-        { keepsServerMarkup: true }
-    );
-}
-
-const authFormPageModules: Record<AuthFormPageData['page'], () => Promise<AuthFormPageModule>> = {
-    sign: () => import('../features/auth/ui/signup-page'),
-    setup: () => import('../features/auth/ui/setup-page'),
-    reauthenticate: () => import('../features/auth/ui/reauthenticate-page'),
-    'password-reset': () => import('../features/auth/ui/password-reset-page')
-};
-
-function readAuthFormPage(source: Document, content: Element, pageUrl: URL): TreePage | null {
-    const value = parseElementJson(source.querySelector(authFormPageDataSelector));
-    if (!isRecord(value) || !Object.keys(authFormPageModules).includes(String(value.page))) return null;
-    const page = value.page as AuthFormPageData['page'];
-    authFormRevision += 1;
-    return createTreePage(
-        `auth-form:${pageRequestKey(pageUrl)}:${authFormRevision}`,
-        () => authFormPageModules[page]().then(({ mountPage }) => mountPage(value, content)),
-        { keepsServerMarkup: true }
-    );
-}
-
-const postManagementPageModules: Record<PostManagementPageData['page'], () => Promise<ContentPageModule>> = {
-    revisions: () => import('../features/posts/revisions-page'),
-    timelapse: () => import('../features/posts/timelapse-page'),
-    'share-links': () => import('../features/posts/share-links-page')
-};
-
-function readPostManagementPage(source: Document, content: Element, pageUrl: URL): TreePage | null {
-    const value = parseElementJson(source.querySelector(postManagementPageDataSelector));
-    if (!isRecord(value) || !Object.keys(postManagementPageModules).includes(String(value.page))) return null;
-    const data = value as unknown as PostManagementPageData;
-    postManagementRevision += 1;
-    return createTreePage(
-        `post-management:${pageRequestKey(pageUrl)}:${postManagementRevision}`,
-        () => postManagementPageModules[data.page]().then(({ mountPage }) => mountPage(data as never, content)),
-        { keepsServerMarkup: true }
-    );
-}
 
 function LoadingTreeRoute({ loading }: { loading: Promise<ReactNode> }) {
     return use(loading);
@@ -484,66 +85,6 @@ function hydrateTreePageWhenLoaded(page: ApplicationDocument): void {
             showApplicationPage?.(page.view);
         }
     });
-}
-
-async function prepareTreeContent(page: ApplicationDocument): Promise<void> {
-    const { treePage } = page;
-    if (!treePage || page.view.content !== undefined) return;
-    let timer: number | undefined;
-    const content = await Promise.race([
-        treePage.load().catch((error: unknown) => {
-            if (!treePage.rendersOnClient) console.error('The page could not be loaded.', error);
-            return null;
-        }),
-        new Promise<null>((resolve) => {
-            timer = window.setTimeout(() => resolve(null), treePageWaitMs);
-        })
-    ]);
-    window.clearTimeout(timer);
-    if (content === null) return;
-    page.view = {
-        ...page.view,
-        html: '',
-        content
-    };
-}
-
-function readApplicationDocument(source: Document, url: string): ApplicationDocument | null {
-    if (!source.head.querySelector('meta[name="blex-application"][content="1"]')) return null;
-    const root = source.getElementById('blex-application');
-    const content = source.getElementById('blex-route-content');
-    const header = parseHeader(root?.dataset.header);
-    if (!root || !content || header === undefined) return null;
-
-    let pageUrl: URL;
-    try {
-        pageUrl = new URL(url, window.location.href);
-    } catch {
-        return null;
-    }
-    const screenPage = readScreenPage(source, pageUrl);
-    const treePage =
-        screenPage ??
-        readPostPage(source, content) ??
-        readDiscoveryPage(source, pageUrl) ??
-        readAuthorPage(source, content, pageUrl) ??
-        readWorkLogPage(source, content, pageUrl) ??
-        readContentPage(source, content, pageUrl) ??
-        readLoginPage(source, content, pageUrl) ??
-        readAuthFormPage(source, content, pageUrl) ??
-        readPostManagementPage(source, content, pageUrl);
-    return {
-        view: {
-            header,
-            html: content.innerHTML,
-            contentKey: treePage?.key
-        },
-        url: pageUrl.href,
-        head: collectHead(source, pageUrl),
-        bodyAttributes: bodyAttributes(source),
-        screen: screenPage !== null,
-        treePage
-    };
 }
 
 function requiredNavigation(url: string): never {
@@ -610,7 +151,7 @@ async function loadApplicationDocument({
     const markup = await response.text();
     if (signal.aborted) throw new DOMException('Navigation was cancelled.', 'AbortError');
     const parsed = new DOMParser().parseFromString(markup, 'text/html');
-    const page = readApplicationDocument(parsed, finalUrl.href);
+    const page = readApplicationDocument(parsed, finalUrl.href, shellHydrated);
     if (!page) return requiredNavigation(finalUrl.href);
 
     if (response.redirected && !sameRoute(finalUrl, requestUrl)) {
@@ -663,16 +204,6 @@ function staysInActiveScreen({ pathname, state }: HistoryLocation): boolean {
     return scope === 'settings' || !visitingFromApplication;
 }
 
-function sameRoute(left: URL, right: URL): boolean {
-    return left.origin === right.origin && left.pathname === right.pathname && left.search === right.search;
-}
-
-function pageRequestKey(url: URL): string {
-    const key = new URL(url.href);
-    key.hash = '';
-    return key.href;
-}
-
 function dispatchLifecycle(name: 'blex:before-page-change' | 'blex:page-change', detail: PageChangeDetail): void {
     document.dispatchEvent(
         new CustomEvent<PageChangeDetail>(name, {
@@ -680,116 +211,6 @@ function dispatchLifecycle(name: 'blex:before-page-change' | 'blex:page-change',
             detail
         })
     );
-}
-
-function markExistingRouteHead(): void {
-    const selectors = [
-        'link[rel~="stylesheet"]:not([data-blex-theme])',
-        'link[rel~="canonical"]',
-        'link[rel~="alternate"]',
-        'link[rel~="icon"]',
-        'link[rel~="apple-touch-icon"]',
-        'link[rel~="mask-icon"]',
-        'meta[name]:not([name="blex-application"]):not([name="viewport"])',
-        'meta[property]',
-        'style',
-        'script[type="application/ld+json"]'
-    ];
-    for (const element of document.head.querySelectorAll(selectors.join(',')))
-        element.setAttribute(routeHeadAttribute, '');
-}
-
-function stylesheetHref(link: HeadLink): string | null {
-    const attributes = new Map(link.attributes.map(([name, value]) => [name.toLowerCase(), value]));
-    return attributes.get('rel')?.toLowerCase().split(/\s+/).includes('stylesheet')
-        ? (attributes.get('href') ?? null)
-        : null;
-}
-
-function createHeadLink(link: HeadLink): HTMLLinkElement {
-    const node = document.createElement('link');
-    for (const [name, value] of link.attributes) node.setAttribute(name, value);
-    node.setAttribute(routeHeadAttribute, '');
-    return node;
-}
-
-async function loadPageStylesheets(page: ApplicationDocument): Promise<void> {
-    const present = new Set(
-        Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"]')).map((link) => link.href)
-    );
-    const loading = page.head.links
-        .filter((link) => {
-            const href = stylesheetHref(link);
-            return href !== null && !present.has(href);
-        })
-        .map(
-            (link) =>
-                new Promise<void>((resolve) => {
-                    const node = createHeadLink(link);
-                    node.addEventListener('load', () => resolve(), { once: true });
-                    node.addEventListener('error', () => resolve(), { once: true });
-                    document.head.append(node);
-                })
-        );
-    if (!loading.length) return;
-    await Promise.race([Promise.all(loading), new Promise((resolve) => window.setTimeout(resolve, 3000))]);
-}
-
-function appendRouteHead(head: PageHead): void {
-    const nextStylesheets = new Set(head.links.map(stylesheetHref));
-    const keptStylesheets = new Set<string>();
-    for (const node of document.head.querySelectorAll(`[${routeHeadAttribute}]`)) {
-        if (
-            node instanceof HTMLLinkElement &&
-            node.relList.contains('stylesheet') &&
-            nextStylesheets.has(node.href) &&
-            !keptStylesheets.has(node.href)
-        ) {
-            keptStylesheets.add(node.href);
-            continue;
-        }
-        node.remove();
-    }
-    for (const meta of head.metas) {
-        const node = document.createElement('meta');
-        for (const [name, value] of meta.attributes) node.setAttribute(name, value);
-        node.setAttribute(routeHeadAttribute, '');
-        document.head.append(node);
-    }
-    for (const link of head.links) {
-        const href = stylesheetHref(link);
-        if (href === null || !keptStylesheets.has(href)) document.head.append(createHeadLink(link));
-    }
-    for (const style of head.styles) {
-        const node = document.createElement('style');
-        if (style.nonce) node.nonce = style.nonce;
-        node.textContent = style.text;
-        node.setAttribute(routeHeadAttribute, '');
-        document.head.append(node);
-    }
-    for (const script of head.scripts) {
-        const node = document.createElement('script');
-        for (const [name, value] of script.attributes) node.setAttribute(name, value);
-        node.type = 'application/ld+json';
-        node.textContent = script.text;
-        node.setAttribute(routeHeadAttribute, '');
-        document.head.append(node);
-    }
-}
-
-function applyDocumentState(page: ApplicationDocument, initial: boolean): void {
-    document.title = page.head.title;
-    if (page.head.lang) document.documentElement.lang = page.head.lang;
-    const allowed = /^(?:class|style|id|dir|lang|hidden|data-[a-z0-9_.:-]+|aria-[a-z0-9_.:-]+)$/i;
-    const preserve = new Set(['data-theme', 'data-theme-preference']);
-    const nextAttributes = new Map(page.bodyAttributes.filter(([name]) => allowed.test(name)));
-    for (const attribute of Array.from(document.body.attributes)) {
-        if (!preserve.has(attribute.name) && !nextAttributes.has(attribute.name))
-            document.body.removeAttribute(attribute.name);
-    }
-    for (const [name, value] of nextAttributes) document.body.setAttribute(name, value);
-    if (initial) markExistingRouteHead();
-    else appendRouteHead(page.head);
 }
 
 function dispatchNavigateEvent(event: Event): void {
@@ -809,47 +230,6 @@ function dispatchNavigateEvent(event: Event): void {
     event.preventDefault();
     saveCurrentPosition();
     visit(`${target.pathname}${target.search}${target.hash}`, detail.replace);
-}
-
-const excludedFileExtension =
-    /\.(?:css|m?js|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|pdf|zip|gz|mp3|mp4|webm|json|txt|xml|webmanifest|md)$/i;
-
-function isInternalApplicationUrl(url: URL): boolean {
-    if (url.origin !== window.location.origin || !['http:', 'https:'].includes(url.protocol)) return false;
-    if (/^\/(?:assets|resources|images|media|api|docs)(?:\/|$)/i.test(url.pathname)) return false;
-    if (excludedFileExtension.test(url.pathname)) return false;
-    if (/^\/login\/(?:start|callback)(?:\/|$)/i.test(url.pathname) || /^\/oauth(?:\/|$)/i.test(url.pathname))
-        return false;
-    return true;
-}
-
-function shouldLeaveLinkNative(anchor: HTMLAnchorElement): boolean {
-    if (
-        anchor.hasAttribute('download') ||
-        anchor.hasAttribute('data-no-spa') ||
-        anchor.hasAttribute('data-blex-native-navigation')
-    )
-        return true;
-    const target = anchor.getAttribute('target');
-    if (target && target.toLowerCase() !== '_self') return true;
-    if (anchor.relList.contains('external')) return true;
-    return false;
-}
-
-function clickedLink(event: MouseEvent): HTMLAnchorElement | null {
-    if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-    )
-        return null;
-    const target = event.target;
-    if (!(target instanceof Element)) return null;
-    const anchor = target.closest<HTMLAnchorElement>('a[href]');
-    return anchor && !anchor.isContentEditable ? anchor : null;
 }
 
 function handleLoginPromptClick(event: MouseEvent): void {
@@ -1086,7 +466,7 @@ async function submitApplicationPost(
         const parsed = new DOMParser().parseFromString(markup, 'text/html');
         const fragment = formReturnFragment(data, action, finalUrl);
         if (fragment && !finalUrl.hash) finalUrl.hash = fragment;
-        const page = readApplicationDocument(parsed, finalUrl.href);
+        const page = readApplicationDocument(parsed, finalUrl.href, shellHydrated);
         if (opensOutsideApplication(response, Boolean(page))) {
             window.location.assign(finalUrl.href);
             return;
@@ -1115,114 +495,8 @@ async function submitApplicationPost(
     }
 }
 
-function readPosition(key: string): PagePosition | null {
-    try {
-        const value: unknown = JSON.parse(sessionStorage.getItem(`${scrollStoragePrefix}${key}`) ?? 'null');
-        if (
-            !isRecord(value) ||
-            typeof value.x !== 'number' ||
-            typeof value.y !== 'number' ||
-            typeof value.focusId !== 'string'
-        )
-            return null;
-        return {
-            x: value.x,
-            y: value.y,
-            focusId: value.focusId
-        };
-    } catch {
-        return null;
-    }
-}
-
-function savePosition(key: string): void {
-    const focused = document.activeElement;
-    const focusId = focused instanceof HTMLElement ? focused.id : '';
-    const value: PagePosition = {
-        x: window.scrollX,
-        y: window.scrollY,
-        focusId
-    };
-    try {
-        sessionStorage.setItem(`${scrollStoragePrefix}${key}`, JSON.stringify(value));
-    } catch {}
-}
-
 function saveCurrentPosition(): void {
     savePosition(currentHistoryKey);
-}
-
-function installPositionTracking(): void {
-    let frame: number | undefined;
-    const update = () => {
-        if (frame !== undefined) return;
-        frame = window.requestAnimationFrame(() => {
-            frame = undefined;
-            saveCurrentPosition();
-        });
-    };
-    const beforePop = () => {
-        if (frame !== undefined) window.cancelAnimationFrame(frame);
-        frame = undefined;
-        saveCurrentPosition();
-    };
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('popstate', beforePop);
-}
-
-function restorePagePosition(type: PageChangeDetail['navigationType'], locationKey: string, hash: string): void {
-    const saved = type === 'POP' ? readPosition(locationKey) : null;
-    if (saved) {
-        window.scrollTo({
-            left: saved.x,
-            top: saved.y,
-            behavior: 'instant'
-        });
-        const target = saved.focusId ? document.getElementById(saved.focusId) : null;
-        if (target instanceof HTMLElement) focusWithoutScroll(target);
-        return;
-    }
-
-    if (hash) {
-        let id = hash.slice(1);
-        try {
-            id = decodeURIComponent(id);
-        } catch {}
-        const target = document.getElementById(id);
-        if (target) {
-            target.scrollIntoView({
-                block: 'start',
-                behavior: 'instant'
-            });
-            if (target instanceof HTMLElement) focusWithoutScroll(target);
-            return;
-        }
-    }
-    window.scrollTo({
-        left: 0,
-        top: 0,
-        behavior: 'instant'
-    });
-    focusPageHeading();
-}
-
-function focusPageHeading(): void {
-    const heading = document.querySelector<HTMLElement>(
-        '#blex-route-content h1, #blex-route-content [data-page-title], #blex-route-content main'
-    );
-    if (heading) focusWithoutScroll(heading);
-}
-
-function focusWithoutScroll(element: HTMLElement): void {
-    if (!element.hasAttribute('tabindex') && !/^(?:A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(element.tagName)) {
-        element.tabIndex = -1;
-        element.dataset.blexRouteFocus = '';
-    }
-    try {
-        element.focus({ preventScroll: true });
-    } catch {
-        element.focus();
-    }
 }
 
 function disposeActivePage(): void {
@@ -1325,11 +599,6 @@ function showWhenLoaded(page: ApplicationDocument, treePage: TreePage): void {
         .catch((error: unknown) => {
             if (currentDocument === page) console.error('The page could not be loaded.', error);
         });
-}
-
-function browserHistoryKey(): string {
-    const state: unknown = window.history.state;
-    return isRecord(state) && typeof state.__TSR_key === 'string' ? state.__TSR_key : 'default';
 }
 
 function commitApplicationPage(page: ApplicationDocument, hash: string): void {
@@ -1443,7 +712,7 @@ const createApplicationRouter = () =>
 type ApplicationRouter = ReturnType<typeof createApplicationRouter>;
 
 const appRoot = document.getElementById('blex-application');
-const initialDocument = readApplicationDocument(document, window.location.href);
+const initialDocument = readApplicationDocument(document, window.location.href, shellHydrated);
 
 if (appRoot && initialDocument) {
     history.scrollRestoration = initialDocument.screen ? 'auto' : 'manual';
@@ -1471,7 +740,7 @@ if (appRoot && initialDocument) {
             document.addEventListener('click', handleLoginPromptClick, true);
             document.addEventListener('click', handleDocumentClick);
             document.addEventListener('submit', handleDocumentSubmit);
-            installPositionTracking();
+            installPositionTracking(saveCurrentPosition);
             hydrateRoot(appRoot, <ApplicationRoute initialPage={initialDocument} />, {
                 onRecoverableError(error) {
                     console.error('BLEX application hydration recovered from an error.', error);

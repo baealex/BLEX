@@ -14,5 +14,4 @@ export const getSettingsIconClass = (variant: keyof typeof SETTINGS_ICON_VARIANT
 const SETTINGS_SELECT_TRIGGER_BASE =
     'block w-full rounded-lg border border-line text-sm px-3 transition-all motion-interaction bg-surface placeholder-content-hint text-content';
 
-export const settingsSelectTriggerStyles = `${SETTINGS_SELECT_TRIGGER_BASE} min-h-11 py-2.5`;
 export const settingsCompactSelectTriggerStyles = `${SETTINGS_SELECT_TRIGGER_BASE} min-h-11 py-2 [@media(pointer:fine)]:min-h-10`;

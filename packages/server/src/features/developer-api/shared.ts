@@ -1,3 +1,4 @@
+import { isoPreservingOffset as toIsoDateTime } from '../../platform/date-format.js';
 import type { FastifyReply } from 'fastify';
 import type { DeveloperRateLimit } from './services/rate-limit.js';
 
@@ -25,18 +26,7 @@ export function readScalar(value: string | string[] | undefined): string | undef
   return value;
 }
 
-export function toIsoDateTime(value: string | Date | null): string | null {
-  if (value === null) return null;
-  const raw = value instanceof Date ? value.toISOString() : value;
-  const match = raw.replace('T', ' ').match(/^(.+\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})?$/);
-  if (!match) return raw;
-
-  const fraction = match[2];
-  const hasMicroseconds = fraction !== undefined && /[1-9]/.test(fraction);
-  const normalizedFraction = hasMicroseconds ? `.${fraction.slice(0, 6).padEnd(6, '0')}` : '';
-  const offset = match[3] === 'Z' ? '+00:00' : (match[3] ?? '+00:00');
-  return `${match[1].replace(' ', 'T')}${normalizedFraction}${offset}`;
-}
+export { toIsoDateTime };
 
 export function sameVersion(expected: string, actual: Date): boolean {
   const milliseconds = expected.replace(/(\.\d{3})\d{3}(?=Z|[+-]\d{2}:\d{2}$|$)/, '$1000');

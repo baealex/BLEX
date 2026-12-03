@@ -1,6 +1,5 @@
 import { getDocumentLocale } from '../../i18n/locale.js';
-import type { ReactNode } from 'react';
-import type { PostRow, StoredDate } from '@blex/contracts/public';
+import type { StoredDate } from '@blex/contracts/public';
 
 export function pageUrl(path: string, params: URLSearchParams, keys: string[], page: number): string {
     const next = new URLSearchParams();
@@ -72,9 +71,4 @@ export function noticeLink(value: string): string | null {
     } catch {
         return null;
     }
-}
-
-export function formatPostDate(post: PostRow): ReactNode {
-    if (!post.publishedDate) return null;
-    return <time dateTime={dateValue(post.publishedDate) ?? undefined}>{dateLabel(post.publishedDate)}</time>;
 }
