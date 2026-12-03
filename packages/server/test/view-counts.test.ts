@@ -317,7 +317,7 @@ test('views counted before the post totals existed are carried into them', () =>
   const migrations = readdirSync(new URL('../../prisma/migrations/', import.meta.url))
     .filter((name) => /^\d/.test(name))
     .sort();
-  const totals = migrations.indexOf('0005_post_visit_totals');
+  const totals = migrations.indexOf('0005_release_4_6');
   const db = new DatabaseSync(':memory:');
   const apply = (name: string) =>
     db.exec(readFileSync(new URL(`../../prisma/migrations/${name}/migration.sql`, import.meta.url), 'utf8'));

@@ -1,3 +1,24 @@
+CREATE TABLE "PostVisitTotal" (
+    "postId" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "count" INTEGER NOT NULL DEFAULT 0,
+    CONSTRAINT "PostVisitTotal_postId_fkey" FOREIGN KEY ("postId") REFERENCES "Post" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+INSERT INTO "PostVisitTotal" ("postId", "count")
+SELECT "postId", SUM("count") FROM "PostDailyVisit" GROUP BY "postId" HAVING SUM("count") > 0;
+
+CREATE INDEX "PostDailyVisit_postId_day_source_count_idx" ON "PostDailyVisit"("postId", "day", "source", "count");
+
+BEGIN;
+
+DROP TABLE "CleanupConfirmation";
+ALTER TABLE "FormTemplate" DROP COLUMN "isPublic";
+CREATE INDEX "DeveloperRequestLog_createdAt_idx" ON "DeveloperRequestLog"("createdAt");
+
+COMMIT;
+
+ALTER TABLE "TwoFactorAuth" ADD COLUMN "lastUsedStep" INTEGER;
+
 PRAGMA defer_foreign_keys=ON;
 PRAGMA foreign_keys=OFF;
 CREATE TABLE "new_WebhookDelivery" (

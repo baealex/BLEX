@@ -95,7 +95,7 @@ Follow the notes below for your release if you need to keep the current database
   ALTER TABLE "FormTemplate" ADD COLUMN "isPublic" BOOLEAN NOT NULL DEFAULT false;
   ```
 
-  Existing templates receive `false`. Keep the `0007_drop_unused_schema` migration record. When returning to 4.6, stop BLEX and run `ALTER TABLE "FormTemplate" DROP COLUMN "isPublic";` before you start it again.
+  Existing templates receive `false`. Keep the `0005_release_4_6` migration record. When returning to 4.6, stop BLEX and run `ALTER TABLE "FormTemplate" DROP COLUMN "isPublic";` before you start it again.
 
 - **4.2 to 4.1:** BLEX 4.2 keeps the author of a deleted comment and marks the comment with `deletedAt`. BLEX 4.1 does not read that column, so it would show those comments again with their author and text. Stop BLEX, back up `db.sqlite3`, and run this before you start 4.1:
 
