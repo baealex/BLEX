@@ -281,6 +281,7 @@ export interface PageProps {
     sign: {
         brand: SiteBrand;
         siteKey: string;
+        showPasswordForm: boolean;
         social: Array<{ key: 'google' | 'github'; name: string }>;
         params: string;
         error: string;

@@ -572,6 +572,7 @@ model LoginSetting {
   welcomeNotificationMessage String   @default("")
   welcomeNotificationUrl     String   @default("/")
   accountDeletionRedirectUrl String   @default("")
+  passwordSignupEnabled      Boolean  @default(true)
   hcaptchaEnabled            Boolean  @default(false)
   hcaptchaSiteKey            String   @default("")
   hcaptchaSecretKey          String   @default("")

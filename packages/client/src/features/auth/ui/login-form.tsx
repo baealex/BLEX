@@ -299,7 +299,7 @@ export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: L
                     </a>
                 </p>
             )}
-            {!showCode && (
+            {!showCode && model.canSignUp && (
                 <AuthSwitch question={ui("Don't have an account?")}>
                     {onSignup ? (
                         <button className={authTextButton} type="button" onClick={onSignup}>

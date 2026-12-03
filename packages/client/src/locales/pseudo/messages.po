@@ -3794,6 +3794,16 @@ msgid "public.Sign up as an author"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:84
+msgid "public.Sign up with {value0}."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:82
+msgid "public.Sign up with Google or GitHub."
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:359
 msgid "public.Sign-in failed. ({value0})"
 msgstr ""
@@ -3806,6 +3816,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:194
 msgid "public.Signed in as"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:85
+msgid "public.Signups are closed."
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5876,6 +5891,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/login/LoginSetting.tsx:620
 msgid "settings.login.member_experience.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/login/PasswordSignupToggle.tsx:14
+msgid "settings.login.password_signup.enable"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/login/PasswordSignupToggle.tsx:24
+msgid "settings.login.password_signup.enable_help"
 msgstr ""
 
 #. js-lingui-explicit-id

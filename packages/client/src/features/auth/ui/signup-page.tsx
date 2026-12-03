@@ -18,6 +18,7 @@ export function SignupPage({ data, footer }: { data: SignupPageData; footer: Rea
                     next={next}
                     providers={data.providers}
                     captchaSiteKey={data.captchaSiteKey}
+                    showPasswordForm={data.showPasswordForm}
                     siteName={data.siteName}
                     invite={data.invite}
                     error={data.error}

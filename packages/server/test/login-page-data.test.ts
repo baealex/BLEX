@@ -64,7 +64,13 @@ test('the sign-in page hydrates from its model fields alone', async () => {
       const data = pageData(body);
       assert.deepEqual(
         data,
-        { csrfToken: visitorToken, next, providers: [{ key: 'github', name: 'GitHub' }], pendingOAuth: null },
+        {
+          csrfToken: visitorToken,
+          next,
+          canSignUp: true,
+          providers: [{ key: 'github', name: 'GitHub' }],
+          pendingOAuth: null,
+        },
         url,
       );
       assert.doesNotMatch(body, /client_id_marker|client_secret_marker/, url);
@@ -96,7 +102,7 @@ test('a pending OAuth challenge adds only the account name to the sign-in data',
     });
     assert.equal(statusCode, 200);
     const data = pageData(body);
-    assert.deepEqual(Object.keys(data), ['csrfToken', 'next', 'providers', 'pendingOAuth']);
+    assert.deepEqual(Object.keys(data), ['csrfToken', 'next', 'canSignUp', 'providers', 'pendingOAuth']);
     assert.equal(data.next, '/@writer');
     assert.deepEqual(data.pendingOAuth, { username: 'writer' });
     assert.doesNotMatch(body, /uid_marker|JBSWY3DPEHPK3PXP/);
