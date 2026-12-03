@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import {
@@ -93,6 +94,79 @@ test('post content cannot forge the page data script', async () => {
     assert.equal(body.match(/<script[^>]*id="blex-post-page-data"/g)?.length, 1);
     assert.match(body, /<\/div><\/div><script type="application\/json" id="blex-post-page-data">/);
     assert.equal((pageData(body) as PostPageData & { title: string }).title, 'Real title');
+  } finally {
+    await app.close();
+    await fixture.cleanup();
+  }
+});
+
+test('stored posts keep their writing classes and drop unrelated classes on every output', async (t) => {
+  const fixture = await createMigratedDatabase();
+  seedEditor(fixture.db, 1, 'writer');
+  seedPost(fixture.db, 10, 1, 'classy');
+  insertRow(fixture.db, 'SiteSetting', { id: 1, aeoEnabled: 1 });
+  const token = 'blex_pat_postclasses1_test-secret';
+  insertRow(fixture.db, 'DeveloperToken', {
+    name: 'Read token',
+    tokenPrefix: 'postclasses1',
+    tokenHash: createHash('sha256').update(token).digest('hex'),
+    scopes: JSON.stringify(['posts:read']),
+    userId: 1,
+  });
+  const expected = [
+    '<div>Stored legacy block</div>',
+    '<pre class="hljs"><code class="language-js hljs"><span class="hljs-keyword">const</span> <span class="hljs-title function_">name</span></code></pre>',
+    '<p><sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup></p>',
+    '<div class="footnote"><ol><li id="fn:1">Note <a class="footnote-backref" href="#fnref:1">↩</a></li></ol></div>',
+    '<ul class="task-list"><li class="task-list-item" data-checked="true">Done</li><li class="checkbox checked">Legacy task</li></ul>',
+    '<ol class="task-list"><li class="task-list-item" data-checked="false">Next</li></ol>',
+    '<aside class="post-callout" data-callout="info"><p>Callout</p></aside>',
+    ...[1, 2, 3].map(
+      (columns) =>
+        `<figure class="col-${columns}" data-align="center"><img src="/photo-${columns}.png" alt="Photo" /><figcaption>Caption</figcaption></figure>`,
+    ),
+    '<p><a class="post-link" href="/@writer/classy">Related</a></p>',
+  ].join('\n');
+  fixture.db
+    .prepare('UPDATE "PostContent" SET html = ? WHERE postId = 10')
+    .run(
+      expected
+        .replace('<div>', '<div class="fixed inset-0 z-50">')
+        .replace('language-js hljs', 'language-js fixed hljs'),
+    );
+  const app = await buildApp(fixture.path, testSiteUrl);
+  try {
+    await t.test('post page', async () => {
+      const response = await app.inject('/@writer/classy');
+      assert.equal(response.statusCode, 200);
+      assert.doesNotMatch(response.body, /class="fixed inset-0 z-50"|language-js fixed/);
+      assert.ok(response.body.includes(expected), 'the post preserves its supported HTML');
+    });
+    for (const url of ['/rss', '/rss/@writer']) {
+      await t.test(url, async () => {
+        const response = await app.inject(url);
+        assert.equal(response.statusCode, 200);
+        assert.doesNotMatch(response.body, /fixed inset-0 z-50|language-js fixed/);
+        assert.match(response.body, /&lt;div&gt;Stored legacy block&lt;\/div&gt;/);
+        assert.match(response.body, /language-js hljs/);
+      });
+    }
+    await t.test('Markdown export', async () => {
+      const response = await app.inject('/@writer/classy.md');
+      assert.equal(response.statusCode, 200);
+      assert.doesNotMatch(response.body, /fixed inset-0 z-50/);
+      assert.match(response.body, /Stored legacy block/);
+      assert.match(response.body, /```js\n/);
+    });
+    await t.test('Developer API post detail', async () => {
+      const response = await app.inject({
+        url: '/api/developer/v1/posts/10',
+        headers: { authorization: `Bearer ${token}` },
+      });
+      assert.equal(response.statusCode, 200);
+      const { content, content_html, rendered_html } = response.json().data;
+      for (const html of [content, content_html, rendered_html]) assert.equal(html, expected);
+    });
   } finally {
     await app.close();
     await fixture.cleanup();

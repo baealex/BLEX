@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { storedDateText } from '../../platform/date-format.js';
 import { publicPostWhere } from './data/visibility.js';
-import { sanitizePostHtml } from './post-html.js';
+import { sanitizePostHtml, sanitizeRichTextHtml } from './post-html.js';
 import { readableDescription } from './shared.js';
 import { readPublicSiteBrand, type SiteBrand } from '../discovery/http/pages.js';
 
@@ -233,7 +233,7 @@ export async function readPostPresentation(
     seriesAuthor: series?.owner.username ?? null,
     tags: tags.map(({ name }) => name),
     banners: banners
-      .map((banner) => ({ ...banner, contentHtml: sanitizePostHtml(banner.contentHtml) }))
+      .map((banner) => ({ ...banner, contentHtml: sanitizeRichTextHtml(banner.contentHtml) }))
       .filter((banner) => banner.contentHtml),
   };
 }

@@ -237,7 +237,7 @@ export function registerPublicDiscovery(app: FastifyInstance, db: PrismaClient, 
       '',
       '---',
       '',
-      htmlToMarkdown(post.contentHtml),
+      htmlToMarkdown(sanitizePostHtml(post.contentHtml)),
     ];
     return sendMarkdown(reply, lines.join('\n'));
   });

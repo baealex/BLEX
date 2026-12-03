@@ -41,7 +41,7 @@ export function registerSearchRoutes(
     if (!/^[+-]?\d+$/.test(rawPage) || !Number.isSafeInteger(page))
       return invalid('invalid_page', systemMessage('Invalid page number.'));
     const started = performance.now();
-    const ranked = await rankPublicSearch(db, query.split(/\s+/), username);
+    const ranked = await rankPublicSearch(db, query, username);
     const totalSize = ranked.length;
     const lastPage = totalPages(totalSize, 30);
     if (page > lastPage) return invalid('invalid_page', systemMessage('Invalid page number.'));
@@ -94,8 +94,7 @@ export function registerSearchRoutes(
     let count = 0;
     let checkedPage = page;
     if (searchText) {
-      const keywords = searchText.split(/\s+/).filter(Boolean);
-      const ranked = await rankPublicSearch(db, keywords, username);
+      const ranked = await rankPublicSearch(db, searchText, username);
       count = ranked.length;
       checkedPage = validPublicPage(reply, page, count, 30) ?? 0;
       if (checkedPage === 0) return reply;

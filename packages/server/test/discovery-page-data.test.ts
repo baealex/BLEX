@@ -141,6 +141,42 @@ test('liked posts and the server search page hydrate from public views', async (
   }
 });
 
+test('public search matches only the first eight distinct keywords', async (t) => {
+  const { app, fixture, close } = await discoveryApp();
+  const readOnly = await buildApp(fixture.path, testSiteUrl);
+  try {
+    const words = ['Z', ...Array.from({ length: 49 }, (_, index) => String.fromCharCode(0xac00 + index))];
+    for (const [index, title] of words.entries()) {
+      seedPost(fixture.db, 100 + index, 1, `keyword-${index}`, { title });
+    }
+    seedPost(fixture.db, 200, 2, 'other-author', { title: words[1] });
+    for (const [name, query, expected] of [
+      ['50 distinct keywords', words.join(' '), words.slice(0, 8)],
+      ['case-insensitive duplicates', ` Z\tz Z z ${words.slice(1, 10).join('  ')} `, words.slice(0, 8)],
+      ['three keywords', words.slice(0, 3).join(' '), words.slice(0, 3)],
+    ] as const) {
+      const parameters = new URLSearchParams({ q: query, username: 'writer' });
+      for (const [server, path] of [
+        [app, '/v1/search'],
+        [readOnly, '/search'],
+      ] as const) {
+        await t.test(`${path} with ${name}`, async () => {
+          const response = await server.inject(`${path}?${parameters}`);
+          assert.equal(response.statusCode, 200);
+          const data = path === '/search' ? pageData(response.body) : response.json().body;
+          assert.deepEqual(
+            data.results.map(({ title }: { title: string }) => title),
+            [...expected].reverse(),
+          );
+        });
+      }
+    }
+  } finally {
+    await readOnly.close();
+    await close();
+  }
+});
+
 test('authored content cannot forge discovery page data', async () => {
   const { app, fixture, close } = await discoveryApp();
   const forged = '</script><script type="application/json" id="blex-discovery-page-data">{"page":"tag"}</script>';

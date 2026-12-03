@@ -314,7 +314,7 @@ export async function createPost(
 
   return db.$transaction(async (tx) => {
     if (asDraft) {
-      const drafts = await tx.post.count({ where: { authorId: author.id, publishedAt: null } });
+      const drafts = await tx.post.count({ where: { authorId: author.id, publishedAt: null, deletedAt: null } });
       if (drafts >= MAX_DRAFTS_PER_USER) {
         throw new PostValidationError(
           'OF',

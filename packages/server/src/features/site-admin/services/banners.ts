@@ -1,5 +1,5 @@
 import type { BannerPosition, BannerType, Prisma, PrismaClient } from '@prisma/client';
-import { sanitizeBannerHtml, sanitizePostHtml } from '../../posts/post-html.js';
+import { sanitizeBannerHtml, sanitizeRichTextHtml } from '../../posts/post-html.js';
 import type { AdminBanner } from '../types.js';
 import { type ApiResult, type Body, isDatabaseInteger, isoDate, orderValue, stringValue } from '../shared.js';
 
@@ -40,7 +40,7 @@ function storedBannerHtml(html: string, scope: BannerScope): string {
 }
 
 export function bannerPreviewHtml(html: string, scope: BannerScope): string {
-  return sanitizePostHtml(storedBannerHtml(html, scope));
+  return sanitizeRichTextHtml(storedBannerHtml(html, scope));
 }
 
 function bannersIn(scope: BannerScope, ownerId: number | null): Prisma.SiteBannerWhereInput {
