@@ -163,6 +163,12 @@ test('serves private owner pages with noindex headers and hides other owners’ 
   assert.equal(unauthenticated.statusCode, 302);
   assert.match(unauthenticated.headers.location ?? '', /^\/login\?next=/);
 
+  for (const userId of [3, 4]) {
+    const denied = await app.inject({ url: '/work-logs/', headers: headers(userId) });
+    assert.equal(denied.statusCode, 403);
+    assert.doesNotMatch(denied.body, /Private notes|Second log|Other notes/);
+  }
+
   const index = await app.inject({ method: 'GET', url: '/work-logs/', headers: headers(1) });
   assert.equal(index.statusCode, 200, index.body);
   assert.match(index.headers['cache-control'] ?? '', /no-store/);

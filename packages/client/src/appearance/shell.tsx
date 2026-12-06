@@ -89,7 +89,6 @@ const mobileItem =
 
 function AccountLinks({ viewer, mobile, newPost }: { viewer: HeaderViewer; mobile?: boolean; newPost?: boolean }) {
     const links: Array<[string, string, SiteIconName]> = [
-        ['/work-logs/', ui('Work logs'), 'book'],
         [
             viewer.hasEditorRole && viewer.username ? `/@${encodeURIComponent(viewer.username)}` : '/settings/account',
             ui('Profile'),
@@ -97,6 +96,7 @@ function AccountLinks({ viewer, mobile, newPost }: { viewer: HeaderViewer; mobil
         ],
         ['/settings/notify', ui('Settings'), 'settings']
     ];
+    if (viewer.hasEditorRole) links.unshift(['/work-logs/', ui('Work logs'), 'book']);
     const spacing = mobile ? 'rounded-lg px-3' : 'px-4';
     const iconWidth = mobile ? 'w-5' : 'w-4';
     return (
