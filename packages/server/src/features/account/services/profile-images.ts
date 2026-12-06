@@ -147,8 +147,13 @@ export async function saveProfileImage(
   }
 }
 
-async function removeScopedProfileImage(mediaRoot: string, path: string | null, username: string): Promise<void> {
-  const relativePath = safeLegacyProfileImagePath(path, username, 'cover');
+async function removeScopedProfileImage(
+  mediaRoot: string,
+  path: string | null,
+  username: string,
+  kind: ProfileImageKind,
+): Promise<void> {
+  const relativePath = safeLegacyProfileImagePath(path, username, kind);
   if (!relativePath) return;
   const requestedRoot = resolve(mediaRoot);
   let root: string;
@@ -162,11 +167,22 @@ async function removeScopedProfileImage(mediaRoot: string, path: string | null, 
   if (!isWithinDirectory(root, target)) return;
   try {
     const realTarget = await realpath(target);
-    if (!isWithinDirectory(root, realTarget)) return;
+    if (!isWithinDirectory(root, realTarget) || realTarget !== target) return;
     await unlink(realTarget);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
+}
+
+export async function deleteProfileAvatar(
+  db: PrismaClient,
+  user: PersonalSettingsUser,
+  mediaRoot: string,
+): Promise<void> {
+  const profile = await db.profile.findUnique({ where: { userId: user.id }, select: { avatar: true } });
+  if (!profile) throw new Error('profile-row-not-found');
+  await removeScopedProfileImage(mediaRoot, profile.avatar, user.username, 'avatar');
+  await db.profile.updateMany({ where: { userId: user.id }, data: { avatar: '' } });
 }
 
 export async function deleteProfileCover(
@@ -176,6 +192,6 @@ export async function deleteProfileCover(
 ): Promise<void> {
   const profile = await db.profile.findUnique({ where: { userId: user.id }, select: { cover: true } });
   if (!profile) throw new Error('profile-row-not-found');
-  await removeScopedProfileImage(mediaRoot, profile.cover, user.username);
+  await removeScopedProfileImage(mediaRoot, profile.cover, user.username, 'cover');
   await db.profile.updateMany({ where: { userId: user.id }, data: { cover: '' } });
 }

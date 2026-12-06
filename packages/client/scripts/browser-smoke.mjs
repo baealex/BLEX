@@ -1562,7 +1562,7 @@ const uploadTheFramedImageRegion = async () => {
     await page.route(avatarUpload, (route) => {
         uploadBody = route.request().postDataBuffer();
         return route.fulfill({
-            json: { status: 'DONE', body: { url: '/resources/assets/images/default-avatar.jpg' } }
+            json: { status: 'DONE', body: { url: '/resources/avatars/smokeadmin.svg' } }
         });
     });
     try {
@@ -1618,6 +1618,57 @@ const uploadTheFramedImageRegion = async () => {
     } finally {
         await page.unroute(avatarUpload);
     }
+};
+
+const resetProfilePicture = async () => {
+    const csrf = (await page.context().cookies(origin)).find((cookie) => cookie.name === 'csrftoken')?.value;
+    const uploaded = await page.request.post(`${origin}/v1/setting/avatar`, {
+        headers: { origin, 'x-csrftoken': csrf },
+        multipart: {
+            avatar: {
+                name: 'profile.png',
+                mimeType: 'image/png',
+                buffer: Buffer.from(await gradientImage(80, 80), 'base64')
+            }
+        }
+    });
+    const result = await uploaded.json();
+    expect(result.status).toBe('DONE');
+    const uploadedPath = new URL(result.body.url, origin).pathname;
+    await open('/settings/profile');
+    const picture = page.getByRole('img', { name: '프로필 이미지', exact: true });
+    await expect(picture).toHaveAttribute('src', `${origin}${uploadedPath}`);
+    const reset = page.getByRole('button', { name: '기본 아바타로 되돌리기', exact: true });
+    const dialog = page.getByRole('dialog', { name: '기본 아바타로 되돌리기', exact: true });
+    await reset.click();
+    await dialog.getByRole('button', { name: '취소', exact: true }).click();
+    await expect(reset).toBeFocused();
+    await expect(picture).toHaveAttribute('src', `${origin}${uploadedPath}`);
+
+    const endpoint = '**/v1/setting/avatar';
+    await page.route(endpoint, (route) => route.fulfill({ status: 503, json: { status: 'FAIL' } }));
+    try {
+        await reset.click();
+        await dialog.getByRole('button', { name: '초기화', exact: true }).click();
+        await expect(page.getByText('기본 아바타로 되돌리지 못했습니다.', { exact: true })).toBeVisible();
+        await expect(reset).toBeFocused();
+        await expect(picture).toHaveAttribute('src', `${origin}${uploadedPath}`);
+    } finally {
+        await page.unroute(endpoint);
+    }
+
+    await reset.click();
+    await dialog.getByRole('button', { name: '초기화', exact: true }).click();
+    await expect(reset).toHaveCount(0);
+    await expect(page.locator('#avatar-input')).toBeFocused();
+    const defaultPath = `/resources/avatars/${account.username}.svg`;
+    await expect(picture).toHaveAttribute('src', `${origin}${defaultPath}`);
+    await page.reload();
+    await expect(picture).toHaveAttribute('src', `${origin}${defaultPath}`);
+    await expect(reset).toHaveCount(0);
+    await open(`/@${account.username}`);
+    await expect(page.getByRole('img', { name: account.username, exact: true })).toHaveAttribute('src', defaultPath);
+    expect((await page.request.get(`${origin}${uploadedPath}`)).status()).toBe(404);
 };
 
 const keepMediaControlFocus = async () => {
@@ -1830,6 +1881,7 @@ try {
             dropAndMoveEditorMedia
         ],
         ['the image crop dialog uploads the region inside its frame', uploadTheFramedImageRegion],
+        ['profile pictures reset to initials and remain reset after reload', resetProfilePicture],
         ...editorPublishingChecks({ page, open, username: account.username, password: account.password }),
         ['rejected publish keeps the post', keepRejectedPublishInEditor]
     ]) {

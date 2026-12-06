@@ -1,5 +1,6 @@
 import { isEditor } from '../authors/services/profile.js';
 import { systemMessage } from '../../platform/messages.js';
+import { defaultAvatarPath } from '../../platform/avatar.js';
 import formBody from '@fastify/formbody';
 import multipart from '@fastify/multipart';
 import type { PrismaClient } from '@prisma/client';
@@ -22,6 +23,7 @@ import {
 import {
   MAX_PROFILE_IMAGE_BYTES,
   type ProfileImageKind,
+  deleteProfileAvatar,
   deleteProfileCover,
   saveProfileImage,
 } from './services/profile-images.js';
@@ -112,6 +114,16 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
       const saved = await saveAuthorAbout(db, user.id, authorAboutInput(body));
       if (!saved) return reply.send(failure('VA', systemMessage('Check your introduction.')));
       return success();
+    });
+
+    routes.delete('/v1/setting/avatar', async (request, reply) => {
+      const user = await authenticatedDatabaseUser(db, request, options);
+      if (!user) return needLogin();
+      if (!user.hasEditorRole) return failure('AT');
+      if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
+      if (!options.mediaRoot) return reply.code(503).send(failure('RJ', 'Profile image storage is unavailable.'));
+      await deleteProfileAvatar(db, user, options.mediaRoot);
+      return success({ url: defaultAvatarPath(user.username) });
     });
 
     routes.delete('/v1/setting/cover', async (request, reply) => {

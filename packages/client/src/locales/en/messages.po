@@ -7926,6 +7926,27 @@ msgid "settings.profile.avatar.crop_title"
 msgstr "Crop profile picture"
 
 #. js-lingui-explicit-id
+#: src/features/settings/profile/ProfileSetting.tsx:240
+msgid "settings.profile.avatar.reset_confirm"
+msgstr "Remove your profile picture and use your initial instead?"
+
+#. js-lingui-explicit-id
+#: src/features/settings/profile/ProfileSetting.tsx:259
+msgid "settings.profile.avatar.reset_failed"
+msgstr "Could not reset the profile picture."
+
+#. js-lingui-explicit-id
+#: src/features/settings/profile/ProfileSetting.tsx:254
+msgid "settings.profile.avatar.reset_success"
+msgstr "Default avatar restored."
+
+#. js-lingui-explicit-id
+#: src/features/settings/profile/ProfileSetting.tsx:236
+#: src/features/settings/profile/ProfileSetting.tsx:408
+msgid "settings.profile.avatar.reset_title"
+msgstr "Use default avatar"
+
+#. js-lingui-explicit-id
 #: src/features/settings/profile/ProfileSetting.tsx:187
 msgid "settings.profile.avatar.save_success"
 msgstr "Profile picture saved."
