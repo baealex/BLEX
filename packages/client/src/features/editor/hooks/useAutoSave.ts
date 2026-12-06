@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
-import { createDraft, updateDraft } from '~/lib/api/posts';
+import { createDraft, updateDraft, type SavedDraft } from '~/lib/api/posts';
 import type { Response } from '~/lib/http.module';
+import { EditorRequestError, type EditorFailure } from '../utils/requestError';
+import { useEditorError } from './useEditorError';
 
 interface AutoSaveData {
     title: string;
@@ -26,8 +28,8 @@ interface UseAutoSaveOptions {
     enabled: boolean;
     intervalMs?: number;
     draftUrl?: string;
-    onSuccess?: (url?: string) => void;
-    onError?: (error: Error) => void;
+    onSuccess?: (url: string | undefined, fullySaved: boolean) => void;
+    initialSavedAt?: string | null;
 }
 
 const buildDraftPayload = (data: AutoSaveData, useFormData: boolean, untitledLabel: string) => {
@@ -70,19 +72,20 @@ const buildDraftPayload = (data: AutoSaveData, useFormData: boolean, untitledLab
     };
 };
 
-const ensureDraftSaved = (response: Response<{ url: string }>, fallbackErrorMessage: string) => {
+const ensureDraftSaved = (response: Response<SavedDraft>) => {
     if (response.status === 'DONE') {
         return response.body;
     }
 
-    throw new Error(response.errorMessage || fallbackErrorMessage);
+    throw new EditorRequestError(response);
 };
 
 export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => {
     const { t } = useLingui();
+    const readError = useEditorError();
     const [lastSaved, setLastSaved] = useState<Date | null>(null);
     const [isSaving, setIsSaving] = useState(false);
-    const [hasSaveError, setHasSaveError] = useState(false);
+    const [saveError, setSaveError] = useState<EditorFailure | null>(null);
     const [hasPendingChanges, setHasPendingChanges] = useState(false);
     const [autoSaveCountdown, setAutoSaveCountdown] = useState<number | null>(null);
 
@@ -92,6 +95,7 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
     const optionsRef = useRef(options);
     const draftUrlRef = useRef<string | undefined>(options.draftUrl);
     const pausedRef = useRef(false);
+    const savingRef = useRef(false);
     const activeSavesRef = useRef(new Set<Promise<string | null>>());
     const hasUnsavedEditsRef = useRef(false);
     const [resumeCount, setResumeCount] = useState(0);
@@ -146,6 +150,11 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
         }
     }, [options.draftUrl]);
 
+    useEffect(() => {
+        const savedAt = options.initialSavedAt ? new Date(options.initialSavedAt) : null;
+        setLastSaved(savedAt && Number.isFinite(savedAt.getTime()) ? savedAt : null);
+    }, [options.initialSavedAt]);
+
     const { intervalMs = 3000 } = options;
 
     const currentDataString = getDataSignature(data);
@@ -155,8 +164,9 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
         const currentData = dataRef.current;
         const currentOptions = optionsRef.current;
 
-        if (isSaving || !currentOptions.enabled || pausedRef.current) return null;
+        if (isSaving || savingRef.current || !currentOptions.enabled || pausedRef.current) return null;
 
+        savingRef.current = true;
         hasUnsavedEditsRef.current = false;
 
         if (autoSaveRef.current) clearTimeout(autoSaveRef.current);
@@ -171,48 +181,37 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
                 id: 'editor.common.untitled',
                 message: 'Untitled'
             });
-            const fallbackErrorMessage = t({
-                id: 'editor.autosave.error',
-                message: 'Could not save the draft.'
-            });
             const payload = buildDraftPayload(currentData, needsFormData, untitledLabel);
 
-            if (draftUrlRef.current) {
-                const response = await updateDraft(draftUrlRef.current, payload);
-                const body = ensureDraftSaved(response.data, fallbackErrorMessage);
-                if (body.url) {
-                    const newUrl = body.url;
-                    if (newUrl !== draftUrlRef.current) {
-                        draftUrlRef.current = newUrl;
-                        currentOptions.onSuccess?.(newUrl);
-                    }
-                }
-            } else {
-                const response = await createDraft(payload);
-                const body = ensureDraftSaved(response.data, fallbackErrorMessage);
-                const url = body.url;
-                if (url) {
-                    draftUrlRef.current = url;
-                }
-                currentOptions.onSuccess?.(url);
-            }
-
-            setLastSaved(new Date());
-            setHasSaveError(false);
-            setHasPendingChanges(false);
+            const response = draftUrlRef.current
+                ? await updateDraft(draftUrlRef.current, payload)
+                : await createDraft(payload);
+            const body = ensureDraftSaved(response.data);
+            if (body.url) draftUrlRef.current = body.url;
+            const savedAt = new Date(body.updatedDate);
+            if (Number.isFinite(savedAt.getTime())) setLastSaved(savedAt);
+            const pending = getDataSignature(dataRef.current) !== getDataSignature(currentData);
+            hasUnsavedEditsRef.current = pending;
+            setSaveError(null);
+            setHasPendingChanges(pending);
             prevDataStringRef.current = getDataSignature(currentData);
             prevContentStringRef.current = getContentSignature(currentData);
-            skipNextImageResetRef.current = true;
-            currentOptions.onSuccess?.();
+            skipNextImageResetRef.current = !pending;
+            currentOptions.onSuccess?.(draftUrlRef.current, !pending);
             return draftUrlRef.current || null;
         } catch (error) {
-            setHasSaveError(true);
-            currentOptions.onError?.(error as Error);
+            setSaveError({
+                operation: 'save',
+                occurredAt: Date.now(),
+                message: readError(error, t({ id: 'editor.autosave.error', message: 'Could not save the draft.' }))
+            });
+            setHasPendingChanges(true);
             return null;
         } finally {
+            savingRef.current = false;
             setIsSaving(false);
         }
-    }, [isSaving, getDataSignature, getContentSignature, t]);
+    }, [isSaving, getDataSignature, getContentSignature, t, readError]);
 
     const manualSave = useCallback(() => {
         const save = runSave();
@@ -294,7 +293,7 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
     return {
         lastSaved,
         isSaving,
-        hasSaveError,
+        saveError,
         hasPendingChanges,
         autoSaveCountdown,
         manualSave,

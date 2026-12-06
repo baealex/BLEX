@@ -182,6 +182,7 @@ export interface AuthoringSaveResult {
   id: number;
   url: string;
   publishedDate: string | null;
+  updatedDate: string;
 }
 
 export function comparableDate(value: DbDate): string | null {
@@ -350,7 +351,7 @@ export async function createPost(
     });
     await setPostTags(tx, postId, normalizedTags(input.tags));
     if (!asDraft) await syncPostPublication(tx, postId, { announce: true });
-    return { id: postId, url: slug, publishedDate: dateAsIso(publishAt) };
+    return { id: postId, url: slug, publishedDate: dateAsIso(publishAt), updatedDate: now.toISOString() };
   });
 }
 
@@ -467,7 +468,7 @@ export async function updatePost(
         await insertRevision(tx, post.id, previousSnapshot, author.id, 'edit', previousUpdatedDate);
       }
     }
-    return { id: post.id, url: nextUrl, publishedDate: dateAsIso(nextPublishDate) };
+    return { id: post.id, url: nextUrl, publishedDate: dateAsIso(nextPublishDate), updatedDate: now.toISOString() };
   });
 }
 

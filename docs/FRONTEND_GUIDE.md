@@ -69,6 +69,8 @@ Persisted React Query cache keys include the viewer, language, and time zone. Cl
 - Put shareable filters and pagination in the URL; keep transient form and interaction state local.
 - Follow the request pattern used by the code you are changing. The main app uses browser `fetch` and forms; web screens use their existing Axios client, React Query, and form libraries.
 - Read the current CSRF cookie when sending browser API requests. Signing in in another tab can rotate it while an open page still holds an earlier form token. Check API error responses before consuming their bodies.
+- Keep editor save, publish, update, and browser-backup failures beside the bottom actions on desktop and mobile. Open the reason without taking focus from the writer, retain the failure indicator when details are closed, and retry the failed operation without discarding input. Preserve explicit API reasons and distinguish network, sign-in, access, and server failures when no reason is supplied.
+- Show server-confirmed save times from draft acknowledgements and restore them when reopening a draft. Edits made during an active save remain pending. A published post's browser backup is separate from its server version; report backup failures and show success only after storage accepts the snapshot.
 - React Compiler runs on screen code only. Public page modules stay outside it, and the build fails if public pages load compiled code. Do not assume it is enabled for public pages, or add memoization without a measured need.
 
 ## Styling and translation

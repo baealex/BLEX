@@ -5,6 +5,8 @@ import { toast } from '~/utils/toast';
 import { hasPublishableContent } from '../utils/publishChecklist';
 import { submitPublish, type PublishFields } from '../utils/publishSubmission';
 import { isFutureScheduleDate, parseScheduleDate } from '../utils/scheduleDate';
+import type { EditorFailure } from '../utils/requestError';
+import { useEditorError } from './useEditorError';
 
 interface UseFormSubmitOptions {
     settleDraft: () => Promise<string | undefined>;
@@ -24,13 +26,20 @@ const normalizeUrlForSubmit = (value: string) => {
 
 export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormSubmitOptions) => {
     const { t } = useLingui();
+    const readError = useEditorError();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState<EditorFailure | null>(null);
     const formRef = useRef<HTMLFormElement>(null);
     const isSubmitLockedRef = useRef(false);
 
+    const reject = (message: string) => {
+        setSubmitError({ operation: 'publish', message, occurredAt: Date.now() });
+        toast.error(message);
+    };
+
     const validateForm = (data: PublishFields) => {
         if (!data.title.trim()) {
-            toast.error(
+            reject(
                 t({
                     id: 'editor.validation.title_required',
                     message: 'Enter a title.'
@@ -40,7 +49,7 @@ export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormS
         }
 
         if (!hasPublishableContent(data.content)) {
-            toast.error(
+            reject(
                 t({
                     id: 'editor.validation.content_required',
                     message: 'Add some content.'
@@ -50,7 +59,7 @@ export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormS
         }
 
         if (!normalizeUrlForSubmit(data.url)) {
-            toast.error(
+            reject(
                 t({
                     id: 'editor.validation.url_required',
                     message: 'Enter a post URL.'
@@ -61,7 +70,7 @@ export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormS
 
         if (data.reservedDate) {
             if (!parseScheduleDate(data.reservedDate)) {
-                toast.error(
+                reject(
                     t({
                         id: 'editor.validation.schedule_invalid',
                         message: 'Check the scheduled time.'
@@ -71,7 +80,7 @@ export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormS
             }
 
             if (!isFutureScheduleDate(data.reservedDate)) {
-                toast.error(
+                reject(
                     t({
                         id: 'editor.validation.schedule_future',
                         message: 'Choose a scheduled time in the future.'
@@ -103,11 +112,12 @@ export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormS
                 message: 'Could not save the post.'
             }),
             onPublished,
+            readError,
             onRejected: (message) => {
                 isSubmitLockedRef.current = false;
                 setIsSubmitting(false);
                 onRejected();
-                toast.error(message);
+                reject(message);
             }
         });
     };
@@ -115,6 +125,7 @@ export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormS
     return {
         formRef,
         isSubmitting,
+        submitError,
         submitForm
     };
 };

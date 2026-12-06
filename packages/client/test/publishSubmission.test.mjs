@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { buildPublishPayload, submitPublish } from '../src/features/editor/utils/publishSubmission.ts';
 import { resolveRecoveredSeries } from '../src/features/editor/utils/postEditRecovery.ts';
+import { EditorRequestError, readEditorRequestError } from '../src/features/editor/utils/requestError.ts';
 
 const fields = {
     title: 'Title',
@@ -171,5 +172,42 @@ describe('publish submission', () => {
             published: ['published-post'],
             rejected: []
         });
+    });
+
+    test('preserves a JSON rejection reason from a failing HTTP response', async () => {
+        const events = await run(async () => {
+            throw {
+                response: {
+                    status: 503,
+                    data: { status: 'ERROR', errorMessage: 'The publication service is temporarily unavailable.' }
+                }
+            };
+        });
+        assert.deepEqual(events.rejected, ['The publication service is temporarily unavailable.']);
+    });
+
+    test('keeps proxy HTML and unexpected client exceptions out of the failure reason', async () => {
+        for (const error of [
+            { response: { status: 502, data: '<html><body>Proxy failure</body></html>' } },
+            new TypeError('Cannot read internal state')
+        ]) {
+            const events = await run(async () => {
+                throw error;
+            });
+            assert.deepEqual(events.rejected, ['Could not save the post.']);
+        }
+    });
+
+    test('distinguishes connectivity, session, permission, and server failures without inventing a reason', () => {
+        for (const [error, kind] of [
+            [{ code: 'ERR_NETWORK' }, 'network'],
+            [{ code: 'ECONNABORTED' }, 'network'],
+            [new EditorRequestError({ status: 'ERROR', errorCode: 'error:NL', errorMessage: '' }), 'session'],
+            [new EditorRequestError({ status: 'ERROR', errorCode: 'error:AT', errorMessage: '' }), 'permission'],
+            [{ response: { status: 404, data: 'Not found' } }, 'not-found'],
+            [{ response: { status: 429 } }, 'rate-limit'],
+            [{ response: { status: 500 } }, 'server']
+        ])
+            assert.deepEqual(readEditorRequestError(error), { kind, message: '' });
     });
 });

@@ -268,7 +268,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         const uploadError = await prepareEditorFields(db, options, user, form);
         if (uploadError) return failed('RJ', uploadError);
         const post = await createPost(db, user, parseAuthoringPostInput(form.body), true);
-        return done({ url: post.url });
+        return done({ url: post.url, updatedDate: post.updatedDate });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
         request.log.error(error);
@@ -309,6 +309,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           reservedDate: await draftReservation(db, post.id),
           series: post.seriesUrl ? { url: post.seriesUrl, name: post.seriesName } : null,
           createdDate: timeSince(post.createdDate),
+          updatedDate: post.updatedDate.toISOString(),
         });
       }
       const form = request.method === 'DELETE' ? { body: {}, isMultipart: false } : await readEditorForm(request);
@@ -321,12 +322,18 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         const uploadError = await prepareEditorFields(db, options, user, form);
         if (uploadError) return failed('RJ', uploadError);
         const body = form.body;
-        await updatePost(db, user, post, await preservePostOmissions(db, post, body, parseAuthoringPostInput(body)), {
-          allowEmptyBody: true,
-          updateDraft: true,
-          preserveTags: !Object.hasOwn(body, 'tags') && !Object.hasOwn(body, 'tag'),
-        });
-        return done({ url: post.url });
+        const saved = await updatePost(
+          db,
+          user,
+          post,
+          await preservePostOmissions(db, post, body, parseAuthoringPostInput(body)),
+          {
+            allowEmptyBody: true,
+            updateDraft: true,
+            preserveTags: !Object.hasOwn(body, 'tags') && !Object.hasOwn(body, 'tag'),
+          },
+        );
+        return done({ url: saved.url, updatedDate: saved.updatedDate });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
         request.log.error(error);

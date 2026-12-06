@@ -290,6 +290,120 @@ export function editorPublishingChecks({ page, open, username, password }) {
         await assertPublishedContent(editedTitle, true);
     };
 
+    const keepFailureFeedback = async () => {
+        const origin = new URL(page.url()).origin;
+        let publishedPath;
+        let publishedTitle;
+        for (const width of [375, 1280]) {
+            await page.setViewportSize({ width, height: 900 });
+            await open('/write');
+            const title = `Save feedback ${width} ${Date.now()}`;
+            const content = Array.from(
+                { length: 16 },
+                (_, index) => `Keep paragraph ${index} after a failed save.`
+            ).join('\n\n');
+            const drafts = /\/v1\/drafts(?:\/[^/?]+)?$/;
+            await page.route(drafts, (route) =>
+                ['POST', 'PUT'].includes(route.request().method()) ? route.abort('connectionrefused') : route.continue()
+            );
+            const details = page.getByRole('region', { name: '저장 오류 안내', exact: true });
+            try {
+                await page.getByPlaceholder('제목을 입력하세요').fill(title);
+                await editor.fill(content);
+                await expect(details).toBeVisible({ timeout: 10000 });
+                await expect(details).toContainText('서버에 연결하지 못했습니다.');
+                await expect(editor).toBeFocused();
+                await editor.press('ControlOrMeta+End');
+                await expect(details).toBeInViewport();
+                await details.getByRole('button', { name: '저장 오류 안내 접기', exact: true }).click();
+                const failure = page.getByRole('button', { name: '저장 실패', exact: true });
+                await expect(failure).toBeVisible();
+                await expect(failure).toBeFocused();
+                await failure.press('Enter');
+                await expect(details).toBeVisible();
+                await details.getByRole('button', { name: '저장 오류 안내 접기', exact: true }).focus();
+                await page.keyboard.press('Escape');
+                await expect(failure).toBeFocused();
+            } finally {
+                await page.unroute(drafts);
+            }
+            await page.getByRole('button', { name: '저장 실패', exact: true }).click();
+            await details.getByRole('button', { name: '다시 저장', exact: true }).click();
+            await expect(details).toHaveCount(0);
+            const saved = page.locator('[data-tour=post-autosave] time[data-server-saved]');
+            await expect(saved).toBeVisible();
+            const savedAt = await saved.getAttribute('datetime');
+            assert.ok(Number.isFinite(Date.parse(savedAt)));
+            await page.reload({ waitUntil: 'networkidle' });
+            await expect(saved).toHaveAttribute('datetime', savedAt);
+            await expect(page.getByPlaceholder('제목을 입력하세요')).toHaveValue(title);
+            await expect(editor).toContainText('Keep paragraph 15');
+            const rejection = '발행 서버가 잠시 응답하지 않습니다. 다시 시도해 주세요.';
+            await page.route('**/v1/posts', (route) =>
+                route.fulfill({ status: 503, json: { status: 'ERROR', errorMessage: rejection } })
+            );
+            try {
+                await page.locator('[data-tour=post-publish]').click();
+                await page.getByRole('button', { name: '확인 후 발행', exact: true }).click();
+                await expect(details).toBeVisible();
+                await expect(details).toContainText(rejection);
+                await expect(page.getByPlaceholder('제목을 입력하세요')).toHaveValue(title);
+                await expect(editor).toContainText('Keep paragraph 15');
+            } finally {
+                await page.unroute('**/v1/posts');
+            }
+            await details.getByRole('button', { name: '다시 발행', exact: true }).click();
+            await page.getByRole('button', { name: '확인 후 발행', exact: true }).click();
+            await page.waitForURL((url) => url.pathname.startsWith(`/@${username}/`));
+            publishedPath = new URL(page.url()).pathname;
+            publishedTitle = title;
+            await expect(page.locator('.blog-post-content')).toContainText('Keep paragraph 15');
+        }
+
+        await open(`${publishedPath}/edit`);
+        const endpoint = `${origin}/v1/users/@${username}/posts/${publishedPath.split('/').at(-1)}`;
+        const restoreStorage = await page.evaluateHandle(() => {
+            const original = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (key, value) {
+                if (key.startsWith('blex:post-edit-recovery:'))
+                    throw new DOMException('Storage is full', 'QuotaExceededError');
+                return original.call(this, key, value);
+            };
+            return () => {
+                Storage.prototype.setItem = original;
+            };
+        });
+        const details = page.getByRole('region', { name: '저장 오류 안내', exact: true });
+        try {
+            await page.getByPlaceholder('제목을 입력하세요').fill(`${publishedTitle} edited`);
+            await expect(details).toContainText('이 브라우저에 수정 내용을 백업하지 못했습니다.');
+            const original = await page.request.get(`${endpoint}?mode=view`);
+            assert.equal((await original.json()).body.title, publishedTitle);
+        } finally {
+            await restoreStorage.evaluate((restore) => restore());
+            await restoreStorage.dispose();
+        }
+        await details.getByRole('button', { name: '백업 다시 시도', exact: true }).click();
+        await expect(details).toHaveCount(0);
+        await expect(page.locator('[data-tour=post-autosave]')).toContainText('이 브라우저에 백업됨');
+        const rejection = '수정 요청을 처리하지 못했습니다. 다시 시도해 주세요.';
+        await page.route(endpoint, (route) =>
+            route.request().method() === 'POST'
+                ? route.fulfill({ status: 400, json: { status: 'ERROR', errorMessage: rejection } })
+                : route.continue()
+        );
+        try {
+            await page.locator('[data-tour=post-publish]').click();
+            await expect(details).toContainText(rejection);
+            await expect(page.getByPlaceholder('제목을 입력하세요')).toHaveValue(`${publishedTitle} edited`);
+        } finally {
+            await page.unroute(endpoint);
+        }
+        await details.getByRole('button', { name: '다시 저장', exact: true }).click();
+        await page.waitForURL(`${origin}${publishedPath}`);
+        await expect(page.getByRole('heading', { name: `${publishedTitle} edited`, exact: true })).toBeVisible();
+    };
+
     const writeAfterSessionRefresh = async () => {
         const origin = new URL(page.url()).origin;
         const title = `Session refresh ${Date.now()}`;
@@ -363,6 +477,7 @@ export function editorPublishingChecks({ page, open, username, password }) {
         ['a saved draft publishes with its content and images', publishSavedDraft],
         ['unsaved edits recover after a reload and persist after updating', recoverAndUpdatePost],
         ['trashing and restoring keeps the post content and images', trashAndRestorePost],
-        ['draft saving, publishing, and editing survive a refreshed sign-in session', writeAfterSessionRefresh]
+        ['draft saving, publishing, and editing survive a refreshed sign-in session', writeAfterSessionRefresh],
+        ['editor failures stay visible near the actions and retries preserve the post', keepFailureFeedback]
     ];
 }

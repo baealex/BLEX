@@ -968,6 +968,146 @@ msgid "editor.error.update"
 msgstr "포스트 수정에 실패했습니다."
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:113
+msgid "editor.feedback.backup_failed"
+msgstr "백업 실패"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:121
+msgid "editor.feedback.backup_title"
+msgstr "수정 내용을 백업하지 못했습니다"
+
+#. js-lingui-explicit-id
+#: src/features/editor/EditPostEditor.tsx:304
+msgid "editor.feedback.backup_unavailable"
+msgstr "이 브라우저에 수정 내용을 백업하지 못했습니다. 페이지를 닫기 전에 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:136
+msgid "editor.feedback.browser_backed_up"
+msgstr "이 브라우저에 백업됨"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:212
+msgid "editor.feedback.close"
+msgstr "저장 오류 안내 접기"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:199
+msgid "editor.feedback.details"
+msgstr "저장 오류 안내"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:237
+msgid "editor.feedback.last_browser_backup"
+msgstr "마지막 브라우저 백업"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:226
+msgid "editor.feedback.last_server_save"
+msgstr "마지막 서버 저장"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:13
+msgid "editor.feedback.network"
+msgstr "서버에 연결하지 못했습니다. 네트워크 상태를 확인하고 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:231
+msgid "editor.feedback.no_server_save"
+msgstr "아직 서버에 저장되지 않음"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:33
+msgid "editor.feedback.not_found"
+msgstr "글을 찾거나 접근할 수 없습니다. 주소와 로그인 상태를 확인한 뒤 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:23
+msgid "editor.feedback.permission"
+msgstr "요청이 허용되지 않았습니다. 로그인 상태와 권한을 확인한 뒤 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:109
+msgid "editor.feedback.publish_failed"
+msgstr "발행 실패"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:117
+msgid "editor.feedback.publish_title"
+msgstr "발행하지 못했습니다"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:28
+msgid "editor.feedback.rate_limit"
+msgstr "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:133
+msgid "editor.feedback.recovery"
+msgstr "복구할 수정본 있음"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:127
+msgid "editor.feedback.retry_backup"
+msgstr "백업 다시 시도"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:125
+msgid "editor.feedback.retry_publish"
+msgstr "다시 발행"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:128
+msgid "editor.feedback.retry_save"
+msgstr "다시 저장"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:122
+msgid "editor.feedback.save_title"
+msgstr "서버에 저장하지 못했습니다"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:39
+msgid "editor.feedback.server"
+msgstr "서버가 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:361
+msgid "editor.feedback.server_saved"
+msgstr "서버 저장"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:18
+msgid "editor.feedback.session"
+msgstr "다시 로그인한 뒤 시도해 주세요. 입력한 내용은 이 페이지에 남아 있습니다."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:132
+msgid "editor.feedback.submitting"
+msgstr "전송 중..."
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:44
+msgid "editor.feedback.unknown"
+msgstr "{reason} 자세한 실패 이유를 확인하지 못했습니다. 입력한 내용은 이 페이지에 남아 있습니다."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:137
+msgid "editor.feedback.unpublished"
+msgstr "미게시 변경사항"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:111
+msgid "editor.feedback.update_failed"
+msgstr "수정 실패"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:119
+msgid "editor.feedback.update_title"
+msgstr "수정하지 못했습니다"
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostForm.tsx:85
 #: src/features/editor/components/PostRevisionDialog.tsx:548
 msgid "editor.fields.content"

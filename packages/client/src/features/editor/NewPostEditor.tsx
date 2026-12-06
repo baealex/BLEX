@@ -115,6 +115,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     const { i18n, t } = useLingui();
     const { confirm } = useConfirm();
     const [isLoadingDraft, setIsLoadingDraft] = useState(Boolean(draftUrl));
+    const [initialSavedAt, setInitialSavedAt] = useState<string | null>(null);
     const [seriesList, setSeriesList] = useState<Series[]>([]);
     const [isDraftsPanelOpen, setIsDraftsPanelOpen] = useState(false);
     const [isSettingsDrawerOpen, setIsSettingsDrawerOpen] = useState(false);
@@ -187,7 +188,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         );
     };
 
-    const handleAutoSaveSuccess = (url?: string) => {
+    const handleAutoSaveSuccess = (url: string | undefined, fullySaved: boolean) => {
         if (url) {
             if (url !== currentDraftUrl) {
                 setCurrentDraftUrl(url);
@@ -200,6 +201,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
             }
         }
 
+        if (!fullySaved) return;
         initialDataRef.current = {
             ...buildDirtySnapshot(),
             imageFilePending: false,
@@ -207,8 +209,6 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         };
         markImageSaved();
     };
-
-    const handleAutoSaveError = () => {};
 
     const sanitizedUrlForSubmit = normalizeUrlForSubmit(formData.url);
 
@@ -235,13 +235,13 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         enabled: !isLoadingDraft && !isEditorMediaUploading,
         draftUrl: currentDraftUrl,
         onSuccess: handleAutoSaveSuccess,
-        onError: handleAutoSaveError
+        initialSavedAt
     };
 
     const {
         lastSaved,
         isSaving,
-        hasSaveError,
+        saveError,
         hasPendingChanges,
         autoSaveCountdown,
         manualSave,
@@ -249,7 +249,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         resumeAutoSave
     } = useAutoSave(autoSaveData, autoSaveOptions);
 
-    const { formRef, isSubmitting, submitForm } = useFormSubmit({
+    const { formRef, isSubmitting, submitForm, submitError } = useFormSubmit({
         settleDraft: pauseAutoSave,
         onPublished: (postUrl) => {
             isIntentionalSubmitRef.current = true;
@@ -257,6 +257,9 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         },
         onRejected: resumeAutoSave
     });
+
+    const failure =
+        submitError && (!saveError || submitError.occurredAt >= saveError.occurredAt) ? submitError : saveError;
 
     const publishChecklist = useMemo(
         () =>
@@ -310,6 +313,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                     const { data: draftResponse } = await getDraft(draftUrl);
                     if (draftResponse.status === 'DONE' && draftResponse.body) {
                         const draftData = draftResponse.body;
+                        setInitialSavedAt(draftData.updatedDate);
                         const newTitle = draftData.title || '';
                         const newContent = draftData.contentHtml || draftData.rawContent || '';
                         const newTags = draftData.tags ? draftData.tags.split(',').filter(Boolean) : [];
@@ -444,13 +448,6 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 t({
                     id: 'editor.autosave.saved',
                     message: 'Draft saved.'
-                })
-            );
-        } else {
-            toast.error(
-                t({
-                    id: 'editor.autosave.error',
-                    message: 'Could not save the draft.'
                 })
             );
         }
@@ -674,7 +671,8 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 isSubmitting={isSubmitting}
                 isMediaUploading={isEditorMediaUploading}
                 lastSaved={lastSaved}
-                hasSaveError={hasSaveError}
+                failure={failure}
+                onRetryFailure={failure?.operation === 'publish' ? handleSubmit : handleManualSave}
                 hasPendingChanges={hasPendingChanges}
                 autoSaveCountdown={autoSaveCountdown}
                 onManualSave={handleManualSave}
