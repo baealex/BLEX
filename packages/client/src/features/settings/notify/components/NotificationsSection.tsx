@@ -8,17 +8,26 @@ import { SettingsEmptyState, SettingsHeader, SettingsHeaderAction, SettingsListI
 import { markNotificationAsRead, type NotifyItem } from '~/lib/api/settings';
 import { getSafeNotificationNavigationUrl } from '../notificationNavigation';
 import { navigateTo } from '~/application/navigation';
+import type { TelegramStatus } from '~/lib/api/telegram';
+import { useTelegramDeliveryFeedback } from '../../integration/delivery-feedback';
 
 interface NotificationsSectionProps {
     notifyList: NotifyItem[];
     showTelegramIntegration: boolean;
     onOpenConfig: () => void;
+    telegramStatus?: TelegramStatus;
 }
 
-const NotificationsSection = ({ notifyList, showTelegramIntegration, onOpenConfig }: NotificationsSectionProps) => {
+const NotificationsSection = ({
+    notifyList,
+    showTelegramIntegration,
+    onOpenConfig,
+    telegramStatus
+}: NotificationsSectionProps) => {
     const { t } = useLingui();
     const [locallyReadNotificationIds, setLocallyReadNotificationIds] = useState<Set<number>>(() => new Set());
     const [markingReadNotificationId, setMarkingReadNotificationId] = useState<number | null>(null);
+    const deliveryFeedback = useTelegramDeliveryFeedback(telegramStatus?.delivery);
 
     const isNotificationRead = (notify: NotifyItem) => {
         return notify.isRead || locallyReadNotificationIds.has(notify.id);
@@ -85,28 +94,54 @@ const NotificationsSection = ({ notifyList, showTelegramIntegration, onOpenConfi
             />
 
             {showTelegramIntegration && (
-                <a
-                    href="/settings/integration"
-                    className="group relative block overflow-hidden rounded-2xl bg-surface ring-1 ring-line/60 transition-all duration-200 hover:ring-line"
+                <SettingsListItem
+                    left={
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-content-secondary">
+                            <Send aria-hidden="true" className="h-5 w-5" />
+                        </div>
+                    }
+                    actions={
+                        <Button
+                            density="compact"
+                            variant="secondary"
+                            size="sm"
+                            rightIcon={<ChevronRight aria-hidden="true" className="h-4 w-4" />}
+                            onClick={() => navigateTo('/settings/integration')}
+                        >
+                            <Trans id="settings.telegram.delivery.check">Check status</Trans>
+                        </Button>
+                    }
                 >
-                    <div className="relative p-5 sm:p-6 flex items-center justify-between">
-                        <div>
-                            <h3 className="text-base font-semibold text-content mb-1.5">
-                                <Trans id="settings.notifications.telegram.title">Connect Telegram</Trans>
-                            </h3>
-                            <p className="text-content-secondary text-sm max-w-xl leading-relaxed">
-                                <Trans id="settings.notifications.telegram.description">
-                                    Connect Telegram to receive notifications about new posts, comments, and follows.
-                                </Trans>
-                            </p>
-                        </div>
-                        <div className="flex-shrink-0 ml-6">
-                            <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-surface-subtle text-content-secondary group-hover:bg-action group-hover:text-content-inverted transition-colors motion-interaction">
-                                <Send aria-hidden="true" className="h-5 w-5" />
-                            </span>
-                        </div>
-                    </div>
-                </a>
+                    <h2 className="text-base font-semibold text-content">
+                        <Trans id="settings.telegram.delivery.summary">Telegram notifications</Trans>
+                    </h2>
+                    <p className="mt-1 text-sm leading-relaxed text-content-secondary">
+                        <span className="block sm:inline">
+                            {telegramStatus
+                                ? telegramStatus.isConnected
+                                    ? t({ id: 'settings.telegram.delivery.connected', message: 'Account connected' })
+                                    : t({
+                                          id: 'settings.telegram.delivery.disconnected',
+                                          message: 'Account not connected'
+                                      })
+                                : t({ id: 'settings.telegram.delivery.check', message: 'Check status' })}
+                        </span>
+                        {telegramStatus?.isConnected && (
+                            <>
+                                <span aria-hidden="true" className="mx-1.5 hidden sm:inline">
+                                    ·
+                                </span>
+                                <span
+                                    className={`block sm:inline ${telegramStatus.delivery?.status === 'failed' || telegramStatus.delivery?.status === 'exhausted' ? 'text-danger' : ''}`}
+                                >
+                                    {!telegramStatus.isConfigured
+                                        ? t({ id: 'settings.telegram.delivery.unavailable', message: 'Unavailable' })
+                                        : deliveryFeedback.label}
+                                </span>
+                            </>
+                        )}
+                    </p>
+                </SettingsListItem>
             )}
 
             <div className="space-y-3">

@@ -7081,16 +7081,6 @@ msgid "settings.notifications.new"
 msgstr "신규"
 
 #. js-lingui-explicit-id
-#: src/features/settings/notify/components/NotificationsSection.tsx:98
-msgid "settings.notifications.telegram.description"
-msgstr "텔레그램을 연결하면 새 포스트, 댓글, 팔로우 알림을 받을 수 있습니다."
-
-#. js-lingui-explicit-id
-#: src/features/settings/notify/components/NotificationsSection.tsx:95
-msgid "settings.notifications.telegram.title"
-msgstr "텔레그램 연결하기"
-
-#. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotificationsSection.tsx:71
 msgid "settings.notifications.title"
 msgstr "알림"
@@ -9786,9 +9776,208 @@ msgid "settings.telegram.connect.retry"
 msgstr "다시 시도"
 
 #. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:122
-msgid "settings.telegram.description"
-msgstr "텔레그램 봇과 연동하여 실시간 알림을 받아보세요."
+#: src/features/settings/integration/IntegrationSetting.tsx:219
+msgid "settings.telegram.delivery.account_connected"
+msgstr "Telegram 계정이 연결되어 있습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:60
+msgid "settings.telegram.delivery.blocked"
+msgstr "Telegram에서 BLEX 봇의 차단을 해제한 뒤 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:111
+#: src/features/settings/notify/components/NotificationsSection.tsx:127
+msgid "settings.telegram.delivery.check"
+msgstr "상태 확인"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:66
+msgid "settings.telegram.delivery.configuration"
+msgstr "사이트 Telegram 봇에 문제가 있습니다. 사이트 관리자에게 문의해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:122
+msgid "settings.telegram.delivery.connected"
+msgstr "계정 연결됨"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:190
+msgid "settings.telegram.delivery.description"
+msgstr "연결 상태와 최근 알림 전송 결과를 확인하세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:72
+msgid "settings.telegram.delivery.destination"
+msgstr "이 계정으로 Telegram 알림을 보내지 못했습니다. 봇과의 대화를 확인하거나 계정을 다시 연결해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:123
+msgid "settings.telegram.delivery.disconnected"
+msgstr "계정 연결 안 됨"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:16
+msgid "settings.telegram.delivery.empty"
+msgstr "전송 기록 없음"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:99
+msgid "settings.telegram.delivery.empty_description"
+msgstr "아직 전송 기록이 없습니다. 시험 알림을 보내 연결을 확인해 보세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:259
+msgid "settings.telegram.delivery.enabled"
+msgstr "켜짐"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:49
+msgid "settings.telegram.delivery.exhausted"
+msgstr "여러 번 시도했지만 전송하지 못했습니다. 시험 알림을 보내 연결을 확인해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:15
+msgid "settings.telegram.delivery.failed"
+msgstr "전송 실패"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:33
+msgid "settings.telegram.delivery.kind.comment"
+msgstr "댓글 알림"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:31
+msgid "settings.telegram.delivery.kind.like"
+msgstr "좋아요 알림"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:35
+msgid "settings.telegram.delivery.kind.mention"
+msgstr "멘션 알림"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:36
+msgid "settings.telegram.delivery.kind.notification"
+msgstr "알림"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:29
+msgid "settings.telegram.delivery.kind.post"
+msgstr "새 글 알림"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:27
+msgid "settings.telegram.delivery.kind.test"
+msgstr "시험 알림"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:290
+msgid "settings.telegram.delivery.last_attempt"
+msgstr "최근 시도"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:299
+#: src/features/settings/layout/WebhookChannelManager.tsx:607
+msgid "settings.telegram.delivery.last_success"
+msgstr "마지막 성공"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:83
+msgid "settings.telegram.delivery.network"
+msgstr "연결 문제로 전송 결과를 확인하지 못했습니다. 다시 시도하기 전에 Telegram을 확인해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:321
+msgid "settings.telegram.delivery.next_retry"
+msgstr "다음 재시도"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:73
+#: src/features/settings/layout/WebhookChannelManager.tsx:614
+msgid "settings.telegram.delivery.no_date"
+msgstr "없음"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:258
+msgid "settings.telegram.delivery.paused"
+msgstr "전송 일시 중지"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:312
+msgid "settings.telegram.delivery.paused_description"
+msgstr "사이트의 Telegram 전송을 사용할 수 없습니다. 계정 연결은 유지됩니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:78
+msgid "settings.telegram.delivery.rate_limit"
+msgstr "Telegram에서 요청을 제한하고 있습니다. 다음 시험 알림을 보내기 전에 잠시 기다려 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:271
+msgid "settings.telegram.delivery.recent"
+msgstr "최근 전송"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:277
+msgid "settings.telegram.delivery.result"
+msgstr "전송 결과"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:13
+msgid "settings.telegram.delivery.retrying"
+msgstr "재시도 중"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:54
+msgid "settings.telegram.delivery.retrying_description"
+msgstr "일시적인 문제로 알림 전송을 재시도하고 있습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:11
+msgid "settings.telegram.delivery.sending"
+msgstr "전송 중"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:44
+msgid "settings.telegram.delivery.sending_description"
+msgstr "전송 결과를 확인하는 중입니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:9
+msgid "settings.telegram.delivery.sent"
+msgstr "전송 완료"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:39
+msgid "settings.telegram.delivery.sent_description"
+msgstr "Telegram에서 메시지를 접수했습니다. Telegram의 봇 대화에서 확인해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:89
+msgid "settings.telegram.delivery.server"
+msgstr "Telegram에서 요청을 처리하지 못했습니다. 나중에 다시 시도해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:248
+msgid "settings.telegram.delivery.site"
+msgstr "사이트 알림 전송"
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:116
+msgid "settings.telegram.delivery.summary"
+msgstr "텔레그램 알림"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:260
+#: src/features/settings/notify/components/NotificationsSection.tsx:138
+msgid "settings.telegram.delivery.unavailable"
+msgstr "사용 불가"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:94
+msgid "settings.telegram.delivery.unknown"
+msgstr "전송 결과를 확인하지 못했습니다. 다시 시도하기 전에 Telegram을 확인해 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:54
@@ -9842,24 +10031,35 @@ msgid "settings.telegram.status.connected"
 msgstr "연동 완료"
 
 #. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:161
-msgid "settings.telegram.status.connected_description"
-msgstr "텔레그램으로 실시간 알림을 받을 수 있습니다."
-
-#. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:154
-msgid "settings.telegram.status.paused"
-msgstr "알림 전송 일시 중지"
-
-#. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:165
-msgid "settings.telegram.status.paused_description"
-msgstr "텔레그램 알림 전송이 현재 중지되어 있습니다."
-
-#. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:130
 msgid "settings.telegram.status.title"
 msgstr "연동 상태"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:349
+msgid "settings.telegram.test.action"
+msgstr "시험 알림 보내기"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:327
+msgid "settings.telegram.test.description"
+msgstr "연결된 내 계정으로 시험 알림 1건을 보냅니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:107
+#: src/features/settings/integration/IntegrationSetting.tsx:114
+msgid "settings.telegram.test.failed"
+msgstr "시험 알림을 보내지 못했습니다."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:342
+msgid "settings.telegram.test.sending"
+msgstr "시험 알림 보내는 중…"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:344
+msgid "settings.telegram.test.wait"
+msgstr "{seconds}초 후 다시 시도"
 
 #. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:118

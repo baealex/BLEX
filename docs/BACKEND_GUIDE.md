@@ -54,6 +54,8 @@ The quickstart is a React SSR view in `packages/client/src/features/developer-ap
 
 ## Refactoring and testing
 
+Telegram notification and test delivery share acknowledgement validation and safe failure classification. `TelegramDeliveryState` retains one recent attempt and the last success per account after queue cleanup. Results are bound to the current encrypted connection and attempt, so reconnecting or an older request finishing cannot replace newer results. The test endpoint sends only to the authenticated account's stored destination, checks CSRF, and reserves a persistent one-minute cooldown before network access. Ordinary notifications retain their bounded queue retries; a failed test is retried only by an explicit request after its cooldown. Status reads never send a message. The result records Telegram's acceptance, not the recipient's receipt or read state.
+
 Preserve routes, response envelopes, URLs, and session behavior during refactors; see [Backend Compatibility](BACKEND_COMPATIBILITY.md). Test observable outcomes, including persisted state and denied access. Mock external services used to deliver notifications or webhooks.
 
 Run `pnpm test` and `pnpm type-check`. See [Testing Guide](TESTING_GUIDE.md) for focused commands and fixtures, and [Translation Guide](TRANSLATION_GUIDE.md) for localized messages.

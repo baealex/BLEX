@@ -29,12 +29,21 @@ async function channels(db: PrismaClient, scope: Scope, owner: number | null) {
   const rows = await db.webhookChannel.findMany({
     where: { scope, ownerId: owner },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    select: { id: true, name: true, url: true, isActive: true, failureCount: true, createdAt: true },
+    select: {
+      id: true,
+      name: true,
+      url: true,
+      isActive: true,
+      failureCount: true,
+      createdAt: true,
+      lastSuccessAt: true,
+    },
   });
-  return rows.map(({ url, createdAt, ...channel }) => ({
+  return rows.map(({ url, createdAt, lastSuccessAt, ...channel }) => ({
     ...channel,
     webhookUrl: url,
     createdDate: isoUtcMillis(createdAt.toISOString()),
+    lastSuccessAt: lastSuccessAt?.toISOString() ?? null,
   }));
 }
 

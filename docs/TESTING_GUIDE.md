@@ -89,6 +89,8 @@ pnpm test:browser
 
 The runner creates a temporary database, media directory, setup token, and local server, then removes them after the check. It does not use a developer's database.
 
+The managed runner also simulates Telegram's external fetch responses in its temporary server process. The Telegram delivery journey uses real authenticated application APIs and persisted rows, with no messages sent to Telegram. The standalone `test:smoke` command excludes this fixture-dependent journey.
+
 To check a running instance, use a temporary database with built assets and a fresh setup token. `BLEX_SMOKE_URL` defaults to `http://127.0.0.1:8040`.
 
 ```sh

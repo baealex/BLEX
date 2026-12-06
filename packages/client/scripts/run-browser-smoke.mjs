@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { access, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,8 +10,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 const serverEntry = fileURLToPath(new URL('../../server/dist/src/main.js', import.meta.url));
 const smokeEntry = fileURLToPath(new URL('./browser-smoke.mjs', import.meta.url));
 
-function launch(entry, options) {
-    const child = spawn(process.execPath, [entry], options);
+function launch(entry, options, preload) {
+    const child = spawn(process.execPath, [...(preload ? ['--import', preload] : []), entry], options);
     let error;
     child.once('error', (failure) => {
         error = failure;
@@ -62,6 +62,38 @@ try {
     const port = await unusedPort();
     const origin = `http://127.0.0.1:${port}`;
     const setupToken = randomBytes(24).toString('hex');
+    const telegramState = join(directory, 'telegram.json');
+    const telegramPreload = join(directory, 'telegram.mjs');
+    await writeFile(telegramState, JSON.stringify({ sendCount: 0 }));
+    await writeFile(
+        telegramPreload,
+        `
+import { readFileSync, writeFileSync } from 'node:fs';
+const originalFetch = globalThis.fetch;
+const statePath = process.env.BLEX_SMOKE_TELEGRAM_STATE;
+globalThis.fetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url ?? input);
+    if (url.hostname !== 'api.telegram.org') return originalFetch(input, init);
+    const state = JSON.parse(readFileSync(statePath, 'utf8'));
+    if (url.pathname.endsWith('/getMe')) return Response.json({ ok: true, result: { username: 'blex_smoke_bot' } });
+    if (url.pathname.endsWith('/setWebhook')) {
+        state.webhookSecret = JSON.parse(String(init.body)).secret_token;
+        writeFileSync(statePath, JSON.stringify(state));
+        return Response.json({ ok: true, result: true });
+    }
+    if (url.pathname.endsWith('/sendMessage')) {
+        const body = JSON.parse(String(init.body));
+        state.sendCount = (state.sendCount ?? 0) + 1;
+        state.lastText = body.text;
+        state.lastChat = body.chat_id;
+        writeFileSync(statePath, JSON.stringify(state));
+        if (state.delayMs) await new Promise(resolve => setTimeout(resolve, state.delayMs));
+        return Response.json(state.sendBody ?? { ok: true }, { status: state.sendStatus ?? 200 });
+    }
+    return Response.json({ ok: true, result: true });
+};
+`
+    );
     const env = {
         ...process.env,
         HOST: '127.0.0.1',
@@ -74,9 +106,10 @@ try {
         BLEX_DEFAULT_LANGUAGE: 'ko',
         INITIAL_SETUP_TOKEN: setupToken,
         SECRET_KEY: randomBytes(32).toString('hex'),
-        CIPHER_KEY: randomBytes(16).toString('hex')
+        CIPHER_KEY: randomBytes(16).toString('hex'),
+        BLEX_SMOKE_TELEGRAM_STATE: telegramState
     };
-    server = launch(serverEntry, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    server = launch(serverEntry, { env, stdio: ['ignore', 'pipe', 'pipe'] }, telegramPreload);
     for (const stream of [server.child.stdout, server.child.stderr]) {
         stream.on('data', (chunk) => {
             serverOutput = (serverOutput + chunk).slice(-16000);

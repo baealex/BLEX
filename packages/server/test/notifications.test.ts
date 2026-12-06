@@ -29,7 +29,7 @@ test('delivers scheduled publication once, retains queued retries, and respects 
   const dbPath = join(directory, 'test.sqlite3');
   const cipher = '0123456789abcdef0123456789abcdef';
   const raw = new DatabaseSync(dbPath);
-  for (const migration of ['0001_init']) {
+  for (const migration of ['0001_init', '0007_telegram_delivery_state']) {
     raw.exec(await readFile(new URL(`../../prisma/migrations/${migration}/migration.sql`, import.meta.url), 'utf8'));
   }
   raw.exec(`
@@ -123,6 +123,14 @@ test('delivers scheduled publication once, retains queued retries, and respects 
 const cipherKey = '0123456789abcdef0123456789abcdef';
 const botToken = '123:dummy-private-listener';
 const neverAborted = new AbortController().signal;
+
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
 
 async function deliveryFixture() {
   const fixture = await createMigratedDatabase();
@@ -384,6 +392,10 @@ test('claims a Telegram job once, backs off, and stops at the attempt limit', as
     const queued = await db.notificationDelivery.findUniqueOrThrow({ where: { notificationId: 1 } });
     assert.equal(queued.attempts, 1);
     assert.ok(queued.availableAt.getTime() >= before + 15_000 && queued.availableAt.getTime() <= Date.now() + 15_000);
+    const pendingResult = await db.telegramDeliveryState.findUniqueOrThrow({ where: { userId: 7 } });
+    assert.equal(pendingResult.status, 'retrying');
+    assert.equal(pendingResult.failureKind, 'server');
+    assert.equal(pendingResult.retryAt?.getTime(), queued.availableAt.getTime());
 
     for (let attempt = 2; attempt <= 8; attempt += 1) {
       await db.notificationDelivery.updateMany({ data: { availableAt: new Date(0) } });
@@ -391,6 +403,11 @@ test('claims a Telegram job once, backs off, and stops at the attempt limit', as
     }
     assert.equal(calls, 8);
     assert.equal(await db.notificationDelivery.count(), 0);
+    const exhausted = await db.telegramDeliveryState.findUniqueOrThrow({ where: { userId: 7 } });
+    assert.equal(exhausted.status, 'exhausted');
+    assert.equal(exhausted.failureKind, 'server');
+    assert.equal(exhausted.lastSuccessAt, null);
+    assert.equal(exhausted.retryAt, null);
   } finally {
     await close();
   }
@@ -657,6 +674,238 @@ test('keeps pending, connected, and expired Telegram codes distinct', async () =
   }
 });
 
+test('Telegram tests enforce ownership, CSRF, cooldown, and localized persisted results', async (context) => {
+  const { db, close } = await deliveryFixture();
+  const app = Fastify();
+  let actor: number | null = 7;
+  let csrf = true;
+  const messages: Array<{ chat_id: string; text: string }> = [];
+  let response = () => Promise.resolve(Response.json({ ok: true }));
+  const originalLanguage = process.env.BLEX_DEFAULT_LANGUAGE;
+  context.after(() => {
+    if (originalLanguage === undefined) delete process.env.BLEX_DEFAULT_LANGUAGE;
+    else process.env.BLEX_DEFAULT_LANGUAGE = originalLanguage;
+  });
+  process.env.BLEX_DEFAULT_LANGUAGE = 'ko';
+  await db.telegramConnection.create({ data: { userId: 7, telegramId: encryptSecret('456', cipherKey) } });
+  await db.telegramConnection.create({ data: { userId: 70, telegramId: encryptSecret('789', cipherKey) } });
+  await db.userPreference.create({ data: { userId: 7, language: 'en' } });
+  registerTelegram(app, db, {
+    currentUser: async () => (actor ? { id: actor, username: 'writer', hasConnectedTelegram: true } : null),
+    validateCsrf: () => csrf,
+    siteUrl: deliverySite,
+    cipherKey,
+    secretKey: 'test-secret',
+    fetchProvider: async (_url, init) => {
+      messages.push(JSON.parse(String(init?.body)));
+      return response();
+    },
+  });
+  const read = async () => (await app.inject('/v1/setting/integration-telegram')).json().body;
+  const testRequest = () =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/telegram/test',
+      headers: { 'accept-language': 'ko' },
+      payload: { userId: 70, chat_id: '789' },
+    });
+  try {
+    assert.equal((await read()).delivery, null);
+    assert.equal(messages.length, 0);
+    actor = null;
+    assert.equal((await testRequest()).json().errorCode, 'error:NL');
+    actor = 7;
+    csrf = false;
+    assert.equal((await testRequest()).statusCode, 403);
+    csrf = true;
+    assert.equal(messages.length, 0);
+
+    const sent = (await testRequest()).json();
+    assert.equal(sent.status, 'DONE');
+    assert.equal(sent.body.delivery.status, 'sent');
+    assert.equal(sent.body.delivery.kind, 'test');
+    assert.equal(messages[0].chat_id, '456');
+    assert.equal(messages[0].text, 'This is a BLEX Telegram connection test.\n\nhttps://site.example');
+    assert.ok(Date.parse(sent.body.delivery.lastSuccessAt) >= Date.parse(sent.body.delivery.lastAttemptAt));
+    assert.ok(Date.parse(sent.body.nextTestAt) > Date.now() + 50_000);
+    const limited = await testRequest();
+    assert.equal(limited.statusCode, 429);
+    assert.ok(Number(limited.headers['retry-after']) > 0);
+    assert.equal(messages.length, 1);
+    assert.deepEqual((await read()).delivery, sent.body.delivery);
+    actor = 70;
+    assert.equal((await read()).delivery, null);
+    actor = 7;
+
+    await db.telegramDeliveryState.update({ where: { userId: 7 }, data: { nextTestAt: new Date(0) } });
+    response = () =>
+      Promise.resolve(
+        Response.json({
+          ok: false,
+          error_code: 403,
+          description: `Forbidden: bot was blocked ${botToken} chat_id=456`,
+        }),
+      );
+    const blocked = (await testRequest()).json().body;
+    assert.equal(blocked.delivery.status, 'failed');
+    assert.equal(blocked.delivery.failureKind, 'blocked');
+    assert.equal(blocked.delivery.lastSuccessAt, sent.body.delivery.lastSuccessAt);
+    assert.deepEqual((await read()).delivery, blocked.delivery);
+    const stored = await db.telegramDeliveryState.findUniqueOrThrow({ where: { userId: 7 } });
+    assert.doesNotMatch(JSON.stringify(stored), /dummy-private-listener|Forbidden|chat_id/);
+    assert.doesNotMatch(JSON.stringify(blocked), /dummy-private-listener|Forbidden|chat_id|connectionKey|attemptId/);
+
+    for (const [makeResponse, failureKind] of [
+      [
+        () => Promise.resolve(Response.json({ ok: false, error_code: 429, parameters: { retry_after: 120 } })),
+        'rate-limit',
+      ],
+      [() => Promise.resolve(Response.json({ ok: false, error_code: 401, description: botToken })), 'authentication'],
+      [
+        () => Promise.resolve(Response.json({ ok: false, error_code: 404, description: 'Not Found' })),
+        'authentication',
+      ],
+      [() => Promise.resolve(Response.json({ ok: false, error_code: 403, description: 'Forbidden' })), 'permission'],
+      [
+        () =>
+          Promise.resolve(Response.json({ ok: false, error_code: 400, description: 'Bad Request: chat not found' })),
+        'destination',
+      ],
+      [() => Promise.resolve(Response.json({ ok: false, error_code: 503 })), 'server'],
+      [() => Promise.reject(new Error(`Network failed ${botToken}`)), 'network'],
+      [() => Promise.resolve(new Response('Invalid acknowledgement', { status: 200 })), 'unknown'],
+    ] as const) {
+      await db.telegramDeliveryState.update({ where: { userId: 7 }, data: { nextTestAt: new Date(0) } });
+      response = makeResponse;
+      const before = Date.now();
+      const result = (await testRequest()).json().body;
+      assert.equal(result.delivery.status, 'failed');
+      assert.equal(result.delivery.failureKind, failureKind);
+      assert.equal(result.delivery.lastSuccessAt, sent.body.delivery.lastSuccessAt);
+      if (failureKind === 'rate-limit') assert.ok(Date.parse(result.nextTestAt) >= before + 120_000);
+    }
+    await db.telegramDeliveryState.update({ where: { userId: 7 }, data: { nextTestAt: new Date(0) } });
+    await db.userPreference.update({ where: { userId: 7 }, data: { language: null } });
+    process.env.BLEX_DEFAULT_LANGUAGE = 'en';
+    response = () => Promise.resolve(Response.json({ ok: true }));
+    await testRequest();
+    assert.match(messages.at(-1)?.text ?? '', /^This is a BLEX Telegram connection test/);
+    await db.telegramDeliveryState.update({ where: { userId: 7 }, data: { nextTestAt: new Date(0) } });
+    await db.userPreference.update({ where: { userId: 7 }, data: { language: 'ko' } });
+    await testRequest();
+    assert.match(messages.at(-1)?.text ?? '', /^BLEX Telegram 연결 시험 알림입니다/);
+
+    await db.integrationSetting.update({ where: { id: 1 }, data: { telegramEnabled: false } });
+    const beforeDisabled = messages.length;
+    assert.equal((await testRequest()).json().errorCode, 'error:NT');
+    const disabled = await read();
+    assert.equal(disabled.isConnected, true);
+    assert.equal(disabled.isConfigured, false);
+    assert.equal(disabled.isEnabled, false);
+    assert.equal(messages.length, beforeDisabled);
+  } finally {
+    await app.close();
+    await close();
+  }
+});
+
+test('concurrent Telegram tests send once and a new connection does not inherit an old result', async () => {
+  const { db, close } = await deliveryFixture();
+  const app = Fastify();
+  await db.telegramConnection.create({ data: { userId: 7, telegramId: encryptSecret('456', cipherKey) } });
+  const entered = deferred();
+  const release = deferred();
+  let calls = 0;
+  registerTelegram(app, db, {
+    currentUser: async () => ({ id: 7, username: 'writer', hasConnectedTelegram: true }),
+    validateCsrf: () => true,
+    siteUrl: deliverySite,
+    cipherKey,
+    secretKey: 'test-secret',
+    fetchProvider: async () => {
+      calls += 1;
+      entered.resolve();
+      await release.promise;
+      return Response.json({ ok: true });
+    },
+  });
+  try {
+    const first = app.inject({ method: 'POST', url: '/v1/telegram/test' });
+    await entered.promise;
+    assert.equal((await app.inject({ method: 'POST', url: '/v1/telegram/test' })).statusCode, 429);
+    assert.equal((await app.inject('/v1/setting/integration-telegram')).json().body.delivery.status, 'sending');
+    assert.equal(calls, 1);
+    release.resolve();
+    const success = (await first).json().body;
+    assert.equal(success.delivery.status, 'sent');
+    await db.telegramConnection.update({ where: { userId: 7 }, data: { telegramId: encryptSecret('789', cipherKey) } });
+    const reconnected = (await app.inject('/v1/setting/integration-telegram')).json().body;
+    assert.equal(reconnected.delivery, null);
+    assert.equal(reconnected.nextTestAt, success.nextTestAt);
+    assert.equal((await app.inject({ method: 'POST', url: '/v1/telegram/test' })).statusCode, 429);
+    assert.equal(calls, 1);
+  } finally {
+    release.resolve();
+    await app.close();
+    await close();
+  }
+});
+
+test('a late Telegram notification result preserves a newer test failure and the last success', async () => {
+  const { fixture, db, close } = await deliveryFixture();
+  const app = Fastify();
+  insertRow(fixture.db, 'TelegramConnection', { userId: 7, telegramId: encryptSecret('456', cipherKey) });
+  insertRow(fixture.db, 'Notification', {
+    id: 1,
+    userId: 7,
+    key: 'late-delivery',
+    content: 'Original notification',
+    messageParams: '{}',
+  });
+  insertRow(fixture.db, 'NotificationDelivery', { notificationId: 1, availableAt: 0 });
+  const entered = deferred();
+  const release = deferred();
+  registerTelegram(app, db, {
+    currentUser: async () => ({ id: 7, username: 'writer', hasConnectedTelegram: true }),
+    validateCsrf: () => true,
+    siteUrl: deliverySite,
+    cipherKey,
+    secretKey: 'test-secret',
+    fetchProvider: async () =>
+      Response.json({ ok: false, error_code: 403, description: 'Forbidden: blocked by the user' }),
+  });
+  let pending: Promise<boolean> | undefined;
+  try {
+    pending = deliverTelegramNotification(
+      db,
+      deliverySite,
+      cipherKey,
+      async () => {
+        entered.resolve();
+        await release.promise;
+        return Response.json({ ok: true });
+      },
+      neverAborted,
+    );
+    await entered.promise;
+    const failed = (await app.inject({ method: 'POST', url: '/v1/telegram/test' })).json().body;
+    assert.equal(failed.delivery.failureKind, 'blocked');
+    release.resolve();
+    await pending;
+    const latest = (await app.inject('/v1/setting/integration-telegram')).json().body.delivery;
+    assert.equal(latest.status, 'failed');
+    assert.equal(latest.kind, 'test');
+    assert.equal(latest.failureKind, 'blocked');
+    assert.ok(latest.lastSuccessAt);
+    assert.equal(await db.notificationDelivery.count(), 0);
+  } finally {
+    release.resolve();
+    await pending;
+    await app.close();
+    await close();
+  }
+});
+
 test('removes only the deleted account notifications, channels, and Telegram connection', async () => {
   const { fixture, db, close } = await deliveryFixture();
   try {
@@ -668,6 +917,7 @@ test('removes only the deleted account notifications, channels, and Telegram con
       insertRow(fixture.db, 'Notification', { id, userId, key: `key-${id}`, messageParams: '{}' });
       insertRow(fixture.db, 'NotificationDelivery', { notificationId: id, availableAt: 0 });
       insertRow(fixture.db, 'TelegramConnection', { userId, telegramId: 'cipher' });
+      insertRow(fixture.db, 'TelegramDeliveryState', { userId, status: 'sent' });
       insertRow(fixture.db, 'WebhookChannel', {
         id,
         ownerId: userId,
@@ -689,6 +939,10 @@ test('removes only the deleted account notifications, channels, and Telegram con
     );
     assert.deepEqual(
       (await db.telegramConnection.findMany()).map((row) => row.userId),
+      [70],
+    );
+    assert.deepEqual(
+      (await db.telegramDeliveryState.findMany()).map((row) => row.userId),
       [70],
     );
     assert.deepEqual(

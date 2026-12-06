@@ -8,6 +8,13 @@ import QRCode from 'qrcode';
 import { formInput } from '../../platform/csrf.js';
 import { decryptSecret, encryptSecret } from '../auth/encrypted-secret.js';
 import { done, failure } from '../../platform/response.js';
+import type { TelegramStatus } from '@blex/contracts/telegram';
+import {
+  beginTelegramDelivery,
+  finishTelegramDelivery,
+  readTelegramDelivery,
+  sendTelegramMessage,
+} from './telegram-delivery.js';
 
 interface TelegramOptions {
   currentUser: (request: FastifyRequest) => Promise<{
@@ -39,7 +46,12 @@ async function telegramConfig(db: PrismaClient, cipherKey: string) {
   const decrypted = row?.telegramEnabled ? decryptSecret(row.telegramBotToken, cipherKey) : null;
   const token = decrypted && /^\d+:[a-zA-Z0-9_-]+$/.test(decrypted) ? decrypted : '';
   const username = row?.telegramBotUsername.trim() ?? '';
-  return { username, token, configured: Boolean(token && /^[a-zA-Z0-9_]{1,64}$/.test(username)) };
+  return {
+    username,
+    token,
+    enabled: row?.telegramEnabled === true,
+    configured: Boolean(token && /^[a-zA-Z0-9_]{1,64}$/.test(username)),
+  };
 }
 
 async function issueConnection(db: PrismaClient, userId: number, username: string) {
@@ -123,6 +135,17 @@ async function handleBotLink(
 }
 
 export function registerTelegram(app: FastifyInstance, db: PrismaClient, options: TelegramOptions) {
+  async function status(userId: number): Promise<TelegramStatus> {
+    const config = await telegramConfig(db, options.cipherKey);
+    const connection = await db.telegramConnection.findUnique({ where: { userId }, select: { telegramId: true } });
+    return {
+      isConnected: Boolean(connection?.telegramId),
+      isConfigured: config.configured,
+      isEnabled: config.enabled,
+      botUsername: config.configured ? config.username : '',
+      ...(await readTelegramDelivery(db, userId, connection?.telegramId ?? '')),
+    };
+  }
   app.register(async (routes) => {
     await routes.register(formBody);
     routes.addHook('onRequest', async (_request, reply) => {
@@ -152,12 +175,41 @@ export function registerTelegram(app: FastifyInstance, db: PrismaClient, options
     routes.get('/v1/setting/integration-telegram', async (request) => {
       const user = await options.currentUser(request);
       if (!user) return failure('NL');
+      return done(await status(user.id));
+    });
+
+    routes.post('/v1/telegram/test', async (request, reply) => {
+      const user = await options.currentUser(request);
+      if (!user) return failure('NL');
+      if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
       const config = await telegramConfig(db, options.cipherKey);
-      return done({
-        isConnected: user.hasConnectedTelegram,
-        isConfigured: config.configured,
-        botUsername: config.configured ? config.username : '',
+      if (!config.configured) return failure('NT', systemMessage('The Telegram bot has not been configured.'));
+      const connection = await db.telegramConnection.findUnique({
+        where: { userId: user.id },
+        select: { telegramId: true },
       });
+      const chat = connection?.telegramId && decryptSecret(connection.telegramId, options.cipherKey);
+      if (!connection?.telegramId || !chat || !/^-?\d+$/.test(chat))
+        return failure('NT', systemMessage('Connect your Telegram account before sending a test.'));
+      const attempt = await beginTelegramDelivery(db, user.id, connection.telegramId, 'test');
+      if (!attempt) {
+        const current = await status(user.id);
+        const seconds = Math.max(1, Math.ceil((Date.parse(current.nextTestAt ?? '') - Date.now()) / 1000) || 60);
+        return reply
+          .header('Retry-After', seconds)
+          .code(429)
+          .send(failure('RL', systemMessage('Wait before sending another Telegram test.')));
+      }
+      const preference = await db.userPreference.findUnique({ where: { userId: user.id }, select: { language: true } });
+      const text = systemMessage(
+        'This is a BLEX Telegram connection test.\n\n{siteUrl}',
+        { siteUrl: options.siteUrl.origin },
+        undefined,
+        resolveUiLocale(preference?.language),
+      );
+      const result = await sendTelegramMessage(config.token, chat, text, options.fetchProvider ?? fetch);
+      await db.$transaction((tx) => finishTelegramDelivery(tx, attempt, result));
+      return done(await status(user.id));
     });
 
     for (const action of ['makeToken', 'unsync'] as const) {
