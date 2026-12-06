@@ -1241,6 +1241,127 @@ msgid "editor.heading.new_post"
 msgstr "New post"
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:367
+msgid "editor.images.choose"
+msgstr "Choose an image"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:211
+msgid "editor.images.choose_files"
+msgstr "Choose files"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:150
+msgid "editor.images.close"
+msgstr "Close image picker"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:144
+msgid "editor.images.cover_description"
+msgstr "Choose one image for this post’s cover."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:366
+msgid "editor.images.cover_selected"
+msgstr "1 cover image selected"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:140
+msgid "editor.images.cover_title"
+msgstr "Choose a cover image"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:188
+msgid "editor.images.drop_area"
+msgstr "Image upload area"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:281
+msgid "editor.images.empty_covers"
+msgstr "Covers used in your posts and drafts will appear here."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:172
+msgid "editor.images.existing_covers"
+msgstr "Uploaded covers"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:104
+msgid "editor.images.invalid_file"
+msgstr "Choose an image file."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:40
+msgid "editor.images.load_failed"
+msgstr "Could not load images. Please try again."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:275
+msgid "editor.images.loading"
+msgstr "Loading images…"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:355
+msgid "editor.images.more"
+msgstr "Load more"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:277
+msgid "editor.images.no_results"
+msgstr "No matching images."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:96
+msgid "editor.images.one_cover"
+msgstr "Choose one cover image."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:297
+msgid "editor.images.reset"
+msgstr "Reset search"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:264
+msgid "editor.images.retry"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:235
+#: src/features/editor/components/PostCoverDialog.tsx:239
+msgid "editor.images.search_covers"
+msgstr "Find covers by post title"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:43
+msgid "editor.images.select"
+msgstr "Select image from {title}"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:165
+msgid "editor.images.source"
+msgstr "Image source"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:169
+msgid "editor.images.upload"
+msgstr "Upload"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:202
+msgid "editor.images.upload_description"
+msgstr "Drag images here or choose files from your device."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:199
+msgid "editor.images.upload_title"
+msgstr "Upload new images"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:383
+msgid "editor.images.use_cover"
+msgstr "Use as cover"
+
+#. js-lingui-explicit-id
 #: src/features/editor/NewPostEditor.tsx:621
 msgid "editor.loading_draft"
 msgstr "Loading draft..."

@@ -21,6 +21,7 @@ import { registerReaderActions } from '../features/engagement/index.js';
 import { registerTelegram } from '../features/integrations/telegram.js';
 import { registerWebhooks } from '../features/integrations/webhooks/index.js';
 import { registerContentMedia } from '../features/media/content-media.js';
+import { registerCoverLibraryRoutes } from '../features/media/http/cover-library.js';
 import { registerPublicMedia } from '../features/media/public-media.js';
 import { registerNotifications } from '../features/notifications/index.js';
 import { registerAuthorForms } from '../features/posts/author-forms.js';
@@ -105,6 +106,7 @@ export async function registerRoutes(
     registerDeveloperTokens(app, db, { ...routeOptions, secretKey: auth.secretKey });
     await registerDeveloperDocumentation(app, db, routeOptions);
     registerContentMedia(app, db, routeOptions);
+    registerCoverLibraryRoutes(app, db, routeOptions);
     registerAuthoring(app, db, routeOptions);
     registerAuthorForms(app, db, routeOptions);
     registerAuthorCollections(app, db, routeOptions);

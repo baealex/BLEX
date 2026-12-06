@@ -153,7 +153,11 @@ export function editorPublishingChecks({ page, open, username, password }) {
         await expect(editor.locator('img')).toBeVisible();
         imageSrc = await editor.locator('img').getAttribute('src');
         assert.ok(imageSrc);
-        await page.locator('input[name=image]').setInputFiles(image);
+        await page.getByRole('button', { name: /커버 이미지 추가/ }).click();
+        const imageDialog = page.getByRole('dialog', { name: '커버 이미지 선택' });
+        await imageDialog.locator('input[type=file]').setInputFiles(image);
+        await imageDialog.getByRole('button', { name: '커버로 사용', exact: true }).click();
+        await expect(imageDialog).toBeHidden();
 
         await expect(editor.locator('aside.post-callout')).toContainText('참고 박스 본문');
         const save = page.getByRole('button', { name: '임시 저장', exact: true });

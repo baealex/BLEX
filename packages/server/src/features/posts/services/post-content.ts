@@ -39,7 +39,7 @@ function storedCoverPath(value: string): string {
   if (
     segments.length < 2 ||
     segments.some((part) => !part || part === '.' || part === '..' || !/^[A-Za-z0-9._-]+$/.test(part)) ||
-    !/\.(?:jpe?g|png|gif)$/i.test(segments.at(-1) ?? '')
+    !/\.(?:jpe?g|png|gif|webp|avif)$/i.test(segments.at(-1) ?? '')
   ) {
     throw new PostValidationError('VA', 'Choose an image URL from the upload page.');
   }
@@ -58,7 +58,10 @@ export async function resolveCoverImage(
   const path = storedCoverPath(requested.trim());
   if (path === current) return current;
   const owned = await db.uploadedImage.findFirst({ where: { path, userId }, select: { id: true } });
-  if (!owned) throw new PostValidationError('VA', 'Choose an image you uploaded.');
+  const used = owned
+    ? null
+    : await db.post.findFirst({ where: { authorId: userId, deletedAt: null, image: path }, select: { id: true } });
+  if (!owned && !used) throw new PostValidationError('VA', 'Choose an image you uploaded.');
   return path;
 }
 

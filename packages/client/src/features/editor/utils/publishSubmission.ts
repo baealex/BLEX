@@ -16,6 +16,8 @@ export interface PublishFields {
     coverImagePosition: string;
     coverImageRatio: string;
     imageDeleted?: boolean;
+    imageFile?: File | null;
+    coverImageUrl?: string;
     reservedDate?: string;
 }
 
@@ -60,9 +62,15 @@ export const buildPublishPayload = (source: FormData, fields: PublishFields, dra
 
     if (fields.imageDeleted) {
         payload.delete('image');
+        payload.delete('coverImageUrl');
         payload.set('imageDelete', 'true');
     } else {
         payload.delete('imageDelete');
+        if (fields.imageFile) payload.set('image', fields.imageFile);
+        else if (fields.coverImageUrl) {
+            payload.delete('image');
+            payload.set('coverImageUrl', fields.coverImageUrl);
+        }
     }
 
     if (draftUrl) {

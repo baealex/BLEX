@@ -1,11 +1,12 @@
 import type React from 'react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { TiptapEditor } from '~/components/shared';
 import { getCsrfToken } from '~/utils/csrf';
 import TagManager from './TagManager';
 import PostCoverEditor from './PostCoverEditor';
 import { searchPostLinks } from '../utils/postLinkSearch';
+import PostCoverDialog from './PostCoverDialog';
 
 interface PostFormData {
     title: string;
@@ -33,7 +34,8 @@ interface PostFormProps {
     onSubtitleChange: (subtitle: string) => void;
     onContentChange: (content: string) => void;
     onTagsChange: (tags: string[]) => void;
-    onImageUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
+    onImageUpload: (file: File) => void;
+    onImageReuse: (url: string) => void;
     onEditorImageUpload?: (file: File) => Promise<string | undefined>;
     onEditorImageUploadError?: (errorMessage: string) => void;
     onEditorTemplateError?: (errorMessage: string) => void;
@@ -53,6 +55,7 @@ const PostForm = ({
     onContentChange,
     onTagsChange,
     onImageUpload,
+    onImageReuse,
     onEditorImageUpload,
     onEditorImageUploadError,
     onEditorTemplateError,
@@ -62,6 +65,8 @@ const PostForm = ({
     const { i18n, t } = useLingui();
     const internalFormRef = useRef<HTMLFormElement>(null);
     const formRef = externalFormRef || internalFormRef;
+    const [isCoverOpen, setIsCoverOpen] = useState(false);
+    const coverOpener = useRef<HTMLElement | null>(null);
 
     return (
         <form ref={formRef} method="POST" encType="multipart/form-data">
@@ -73,7 +78,10 @@ const PostForm = ({
                     imagePreview={imagePreview}
                     onTitleChange={onTitleChange}
                     onSubtitleChange={onSubtitleChange}
-                    onImageUpload={onImageUpload}
+                    onChooseImage={() => {
+                        coverOpener.current = document.activeElement as HTMLElement | null;
+                        setIsCoverOpen(true);
+                    }}
                     onRemoveImage={onRemoveImage}
                 />
 
@@ -110,6 +118,20 @@ const PostForm = ({
                     <TagManager tags={tags} onTagsChange={onTagsChange} />
                 </div>
             </article>
+
+            {isCoverOpen && (
+                <PostCoverDialog
+                    onFile={onImageUpload}
+                    onImage={onImageReuse}
+                    onDismiss={() => setIsCoverOpen(false)}
+                    onClose={() => {
+                        const trigger = coverOpener.current?.isConnected
+                            ? coverOpener.current
+                            : formRef.current?.querySelector<HTMLElement>('[data-post-cover-picker]');
+                        trigger?.focus();
+                    }}
+                />
+            )}
 
             <div className="hidden">
                 <input type="hidden" name="url" value={formData.url} />

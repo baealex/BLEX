@@ -1241,6 +1241,127 @@ msgid "editor.heading.new_post"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:367
+msgid "editor.images.choose"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:211
+msgid "editor.images.choose_files"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:150
+msgid "editor.images.close"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:144
+msgid "editor.images.cover_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:366
+msgid "editor.images.cover_selected"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:140
+msgid "editor.images.cover_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:188
+msgid "editor.images.drop_area"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:281
+msgid "editor.images.empty_covers"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:172
+msgid "editor.images.existing_covers"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:104
+msgid "editor.images.invalid_file"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:40
+msgid "editor.images.load_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:275
+msgid "editor.images.loading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:355
+msgid "editor.images.more"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:277
+msgid "editor.images.no_results"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:96
+msgid "editor.images.one_cover"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:297
+msgid "editor.images.reset"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:264
+msgid "editor.images.retry"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:235
+#: src/features/editor/components/PostCoverDialog.tsx:239
+msgid "editor.images.search_covers"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:43
+msgid "editor.images.select"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:165
+msgid "editor.images.source"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:169
+msgid "editor.images.upload"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:202
+msgid "editor.images.upload_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:199
+msgid "editor.images.upload_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:383
+msgid "editor.images.use_cover"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/editor/NewPostEditor.tsx:621
 msgid "editor.loading_draft"
 msgstr ""

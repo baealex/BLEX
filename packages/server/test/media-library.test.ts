@@ -5,6 +5,9 @@ import { dirname, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import sharp from 'sharp';
+import type { CoverImageLibrary } from '@blex/contracts/cover-images';
+import { PrismaClient } from '@prisma/client';
+import { listAuthorCovers } from '../src/features/media/services/cover-library.js';
 import { buildApp } from '../src/app.js';
 import {
   createMigratedDatabase,
@@ -502,5 +505,175 @@ test('removes date folders left empty by a deletion and keeps folders that still
     assert.deepEqual(await listing('images'), ['avatar', 'content', 'title']);
   } finally {
     await fixture.close();
+  }
+});
+
+test('cover library searches and pages owned covers without listing body-only or foreign images', async () => {
+  const context = await libraryApp();
+  try {
+    const { db, app } = context;
+    const path = 'images/content/2026/11/21/shared.jpg';
+    insertRow(db, 'UploadedImage', { key: 'shared-cover-library', path, userId: 2, size: 10 });
+    seedPost(db, 101, 1, 'own-cover', { title: '여행 사진', image: path, updatedAt: Date.UTC(2026, 11, 1) });
+    seedPost(db, 102, 1, 'own-draft-cover', {
+      title: '초안 여행',
+      image: path,
+      publishedAt: null,
+      updatedAt: Date.UTC(2026, 11, 2),
+    });
+    seedPost(db, 103, 2, 'foreign', { title: 'Secret foreign title', image: 'images/title/secret.jpg', isHidden: 1 });
+    seedPost(db, 104, 1, 'deleted-own', { image: 'images/title/deleted.jpg', deletedAt: Date.now() });
+    seedPost(db, 105, 1, 'legacy-cover', { image: 'images/title/legacy.jpg' });
+    seedPost(db, 106, 1, 'body-only');
+    db.prepare('UPDATE PostContent SET html = ? WHERE postId = 106').run(
+      '<img src="/resources/media/images/content/body-only.jpg">',
+    );
+    insertRow(db, 'UploadedImage', {
+      key: 'unused-own-upload',
+      path: 'images/content/unused.jpg',
+      userId: 1,
+      size: 10,
+    });
+    const headers = signIn(db, 1);
+    const response = await app.inject({ url: '/v1/images/covers', headers });
+    assert.equal(response.headers['cache-control'], 'private, no-store');
+    const result = response.json<{ status: string; body: CoverImageLibrary }>();
+    assert.equal(result.status, 'DONE');
+    assert.equal(result.body.items.length, 2);
+    assert.equal(result.body.hasNext, false);
+    const shared = result.body.items.find((image) => image.url === `/resources/media/${path}`);
+    assert.equal(shared?.title, '초안 여행');
+    assert.equal(shared?.lastUsedAt, new Date(Date.UTC(2026, 11, 2)).toISOString());
+    assert.doesNotMatch(JSON.stringify(result), /Secret foreign|secret\.jpg|deleted\.jpg|body-only\.jpg|unused\.jpg/);
+    const byTitle = (
+      await app.inject({ url: `/v1/images/covers?search=${encodeURIComponent('여행 사진')}`, headers })
+    ).json<{ body: CoverImageLibrary }>();
+    assert.equal(byTitle.body.items.length, 1);
+    assert.equal(byTitle.body.items[0]?.title, '여행 사진');
+    assert.equal((await app.inject({ url: '/v1/images/covers' })).json().errorCode, 'error:NL');
+    assert.equal((await app.inject({ url: '/v1/images/covers', headers: signIn(db, 4) })).json().errorCode, 'error:RJ');
+    for (let index = 0; index < 26; index++)
+      seedPost(db, 200 + index, 1, `page-image-${index}`, { image: `images/title/page-${index}.jpg` });
+    const first = (await app.inject({ url: '/v1/images/covers', headers })).json<{ body: CoverImageLibrary }>().body;
+    const second = (await app.inject({ url: '/v1/images/covers?page=2', headers })).json<{ body: CoverImageLibrary }>()
+      .body;
+    assert.equal(first.items.length, 24);
+    assert.equal(first.hasNext, true);
+    assert.equal(second.hasNext, false);
+    assert.equal(new Set([...first.items, ...second.items].map((image) => image.url)).size, 28);
+    assert.deepEqual((await app.inject({ url: '/v1/images/covers?page=999', headers })).json().body.items, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test('shared and legacy covers persist without body scans and unrelated body images cannot grant cover access', async () => {
+  const context = await libraryApp();
+  try {
+    const { db, app } = context;
+    const path = 'images/content/2026/11/21/shared-cover.jpg';
+    await mediaFile(context.mediaRoot, path);
+    insertRow(db, 'UploadedImage', { key: 'shared-cover-library', path, userId: 2, size: 10 });
+    seedPost(db, 101, 1, 'source-cover', { image: path });
+    seedPost(db, 102, 2, 'foreign-cover', { image: 'images/title/foreign-only.jpg', isHidden: 1 });
+    seedPost(db, 103, 1, 'old-cover', { image: 'images/title/old-import.jpg' });
+    seedPost(db, 104, 1, 'own-body');
+    const bodyPath = 'images/content/foreign-first-body.jpg';
+    insertRow(db, 'UploadedImage', { key: 'foreign-first-body', path: bodyPath, userId: 2, size: 10 });
+    db.prepare('UPDATE PostContent SET html = ? WHERE postId = 104').run(`<img src="/resources/media/${bodyPath}">`);
+    const headers = { ...signIn(db, 1), 'content-type': 'application/json' };
+    const create = await app.inject({
+      method: 'POST',
+      url: '/v1/drafts',
+      headers,
+      payload: { title: 'Reusable cover', content: '<p>Body</p>', coverImageUrl: `/resources/media/${path}` },
+    });
+    assert.equal(create.json().status, 'DONE');
+    const slug = create.json().body.url;
+    const draft = (await app.inject({ url: `/v1/drafts/${slug}`, headers })).json().body;
+    assert.equal(draft.image, `/resources/media/${path}`);
+    assert.equal(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/v1/posts',
+          headers,
+          payload: { title: 'Reusable cover', content: '<p>Body</p>', draftUrl: slug, coverImageUrl: draft.image },
+        })
+      ).json().status,
+      'DONE',
+    );
+    db.prepare('UPDATE Post SET image = ? WHERE id = 101').run('');
+    assert.deepEqual((await context.remove([path])).json().body.kept, [{ path, reason: 'inUse' }]);
+    assert.equal(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/v1/drafts',
+          headers,
+          payload: { title: 'Imported cover', coverImageUrl: '/resources/media/images/title/old-import.jpg' },
+        })
+      ).json().status,
+      'DONE',
+    );
+    for (const url of [
+      '/resources/media/images/title/foreign-only.jpg',
+      `/resources/media/${bodyPath}`,
+      '/resources/media/images/title/%2e%2e/secret.jpg',
+    ]) {
+      assert.equal(
+        (
+          await app.inject({
+            method: 'POST',
+            url: '/v1/drafts',
+            headers,
+            payload: { title: 'Must not save', coverImageUrl: url },
+          })
+        ).json().status,
+        'ERROR',
+      );
+    }
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM UploadedImage').get()?.count, 2);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM Post WHERE title = ?').get('Must not save')?.count, 0);
+  } finally {
+    await context.close();
+  }
+});
+
+test('cover pagination keeps queries bounded as posts grow and never reads PostContent', async () => {
+  const fixture = await createMigratedDatabase();
+  seedEditor(fixture.db, 1, 'writer');
+  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}`, log: [{ level: 'query', emit: 'event' }] });
+  let queries: string[] = [];
+  prisma.$on('query', (event) => {
+    queries.push(event.query);
+  });
+  try {
+    await prisma.$connect();
+    const counts: number[] = [];
+    for (const count of [30, 1000]) {
+      fixture.db.exec('BEGIN');
+      try {
+        const insert = fixture.db.prepare(
+          'INSERT OR IGNORE INTO Post (id, authorId, slug, title, image, updatedAt) VALUES (?, 1, ?, ?, ?, ?)',
+        );
+        for (let id = 1; id <= count; id++)
+          insert.run(id, `cover-${id}`, `Cover ${id}`, `images/title/cover-${id}.jpg`, Date.now() + id);
+        fixture.db.exec('COMMIT');
+      } catch (error) {
+        fixture.db.exec('ROLLBACK');
+        throw error;
+      }
+      queries = [];
+      const result = await listAuthorCovers(prisma, 1, new URLSearchParams({ page: '2' }));
+      assert.ok(result.items.length > 0 && result.items.length <= 24);
+      assert.ok(queries.every((query) => !query.includes('PostContent')));
+      counts.push(queries.filter((query) => query.startsWith('SELECT')).length);
+    }
+    assert.equal(counts[0], counts[1]);
+    assert.ok(counts[1] <= 3);
+  } finally {
+    await prisma.$disconnect();
+    await fixture.cleanup();
   }
 });

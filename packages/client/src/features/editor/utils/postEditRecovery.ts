@@ -17,6 +17,7 @@ export interface PostEditRecoverySnapshot {
     tags: string[];
     seriesUrl: string;
     imageDeleted: boolean;
+    coverImageUrl?: string;
 }
 
 export const resolveRecoveredSeries = <T extends { url: string }>(
@@ -84,6 +85,7 @@ const isRecoverySnapshot = (value: unknown): value is PostEditRecoverySnapshot =
     return (
         stringFields.every((field) => typeof value[field] === 'string') &&
         booleanFields.every((field) => typeof value[field] === 'boolean') &&
+        (value.coverImageUrl === undefined || typeof value.coverImageUrl === 'string') &&
         Array.isArray(value.tags) &&
         value.tags.every((tag) => typeof tag === 'string')
     );
