@@ -12,6 +12,7 @@ export interface SignupPageData {
     query: string;
     providers: SocialProvider[];
     captchaSiteKey: string;
+    showPasswordForm: boolean;
     invite: string;
     error: string;
 }
@@ -44,6 +45,7 @@ export type AuthFormPageData = SignupPageData | SetupPageData | ReauthenticatePa
 export function createSignupPageData({
     brand,
     siteKey,
+    showPasswordForm,
     social,
     params,
     error,
@@ -57,6 +59,7 @@ export function createSignupPageData({
         query: params,
         providers: social.map(({ key, name }) => ({ key, name })),
         captchaSiteKey: siteKey,
+        showPasswordForm,
         invite,
         error
     };
@@ -103,6 +106,7 @@ export function readSignupPageData(value: unknown): SignupPageData | null {
         !isRecord(value) ||
         value.page !== 'sign' ||
         !hasStrings(value, ['siteName', 'csrfToken', 'query', 'captchaSiteKey', 'invite', 'error']) ||
+        typeof value.showPasswordForm !== 'boolean' ||
         !Array.isArray(value.providers)
     )
         return null;
@@ -115,6 +119,7 @@ export function readSignupPageData(value: unknown): SignupPageData | null {
         query: value.query,
         providers: providers.map(({ key, name }) => ({ key, name })),
         captchaSiteKey: value.captchaSiteKey,
+        showPasswordForm: value.showPasswordForm,
         invite: value.invite,
         error: value.error
     };

@@ -161,6 +161,7 @@ export interface AdminSocialProvider {
 }
 
 export interface AdminLoginSettings {
+  passwordSignupEnabled: boolean;
   welcomeNotificationMessage: string;
   welcomeNotificationUrl: string;
   accountDeletionRedirectUrl: string;

@@ -762,6 +762,7 @@ export interface SiteSettingUpdateData {
 }
 
 export interface LoginSettingData {
+    passwordSignupEnabled: boolean;
     welcomeNotificationMessage: string;
     welcomeNotificationUrl: string;
     accountDeletionRedirectUrl: string;
@@ -773,6 +774,7 @@ export interface LoginSettingData {
 }
 
 export interface LoginSettingUpdateData {
+    passwordSignupEnabled?: boolean;
     welcomeNotificationMessage?: string;
     welcomeNotificationUrl?: string;
     accountDeletionRedirectUrl?: string;

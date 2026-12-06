@@ -77,6 +77,7 @@ test('the sign-up form hydrates from its form fields without the captcha secret'
       query: 'next=%2F%40writer',
       providers: [{ key: 'github', name: 'GitHub' }],
       captchaSiteKey: 'site_key_marker',
+      showPasswordForm: true,
       invite: 'invite_marker',
     };
     assert.deepEqual(pageData(page.body), { ...signupData, error: '' });
@@ -108,18 +109,67 @@ test('the sign-up form hydrates from its form fields without the captcha secret'
   }
 });
 
-test('the sign-in dialog options carry public provider names, the captcha site key, and a CSRF cookie', async () => {
-  const { app, close } = await formApp();
+test('the sign-up page offers social signup or an invite form when email signup is off', async () => {
+  const { app, fixture, close } = await formApp();
+  try {
+    fixture.db.prepare('UPDATE LoginSetting SET passwordSignupEnabled = 0 WHERE id = 1').run();
+    const headers = { ...visitor, 'accept-language': 'en' };
+    const social = await app.inject({ url: '/sign', headers });
+    assert.equal(social.statusCode, 200);
+    assert.doesNotMatch(social.body, /name="password"/);
+    assert.equal(pageData(social.body).showPasswordForm, false);
+    assert.equal(pageData(social.body).captchaSiteKey, '');
+    assert.match(social.body, /Sign up with GitHub\./);
+    assert.match(social.body, /href="\/login\/start\/github\?/);
+
+    const emptyInvite = await app.inject({ url: '/sign?invite=', headers });
+    assert.doesNotMatch(emptyInvite.body, /name="password"/);
+    assert.equal(pageData(emptyInvite.body).showPasswordForm, false);
+
+    const invite = await app.inject({ url: '/sign?invite=invite_marker', headers });
+    assert.equal(invite.statusCode, 200);
+    assert.match(invite.body, /name="password"/);
+    assert.equal(pageData(invite.body).showPasswordForm, true);
+    assert.equal(pageData(invite.body).invite, 'invite_marker');
+    assert.equal(pageData(invite.body).captchaSiteKey, 'site_key_marker');
+
+    const login = await app.inject({ url: '/login', headers });
+    assert.match(login.body, /href="\/sign\?/);
+    fixture.db.prepare('UPDATE SocialProvider SET isEnabled = 0').run();
+    const closed = await app.inject({ url: '/sign', headers });
+    assert.match(closed.body, /Signups are closed\./);
+    assert.doesNotMatch(closed.body, /name="password"|href="\/login\/start\//);
+    const loginWithoutSignup = await app.inject({ url: '/login', headers });
+    assert.match(loginWithoutSignup.body, /name="password"/);
+    assert.doesNotMatch(loginWithoutSignup.body, /href="\/sign\?/);
+  } finally {
+    await close();
+  }
+});
+
+test('the sign-in dialog options carry public providers, email signup availability, and a CSRF cookie', async () => {
+  const { app, fixture, close } = await formApp();
   try {
     const fresh = await app.inject({ url: '/v1/login/options' });
     assert.deepEqual(fresh.json(), {
       status: 'DONE',
-      body: { providers: [{ key: 'github', name: 'GitHub' }], captchaSiteKey: 'site_key_marker' },
+      body: {
+        providers: [{ key: 'github', name: 'GitHub' }],
+        captchaSiteKey: 'site_key_marker',
+        passwordSignupEnabled: true,
+      },
     });
     assert.match(String(fresh.headers['set-cookie']), /^csrftoken=[A-Za-z0-9_-]{43};/);
     assert.doesNotMatch(fresh.body, /captcha_secret_marker|client_id_marker|client_secret_marker/);
     const returning = await app.inject({ url: '/v1/login/options', headers: visitor });
     assert.equal(returning.headers['set-cookie'], undefined);
+    fixture.db.prepare('UPDATE LoginSetting SET passwordSignupEnabled = 0 WHERE id = 1').run();
+    const disabled = await app.inject({ url: '/v1/login/options', headers: visitor });
+    assert.deepEqual(disabled.json().body, {
+      providers: [{ key: 'github', name: 'GitHub' }],
+      captchaSiteKey: '',
+      passwordSignupEnabled: false,
+    });
   } finally {
     await close();
   }

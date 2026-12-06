@@ -482,6 +482,13 @@ test('keeps admin API responses private and out of search indexes', async () => 
 test('restricts login settings to active superusers and never returns stored secrets', async () => {
   const staff = await app.inject({ url: '/v1/login-settings', headers: headers(1) });
   assert.equal(body(staff).errorCode, 'error:RJ');
+  const staffUpdate = await app.inject({
+    method: 'PUT',
+    url: '/v1/login-settings',
+    headers: jsonHeaders(1),
+    payload: JSON.stringify({ passwordSignupEnabled: false }),
+  });
+  assert.equal(body(staffUpdate).errorCode, 'error:RJ');
   const inactive = await app.inject({ url: '/v1/login-settings', headers: headers(4) });
   assert.equal(body(inactive).errorCode, 'error:NL');
 
@@ -489,6 +496,7 @@ test('restricts login settings to active superusers and never returns stored sec
   assert.equal(body(get).status, 'DONE');
   assert.doesNotMatch(get.body, /hs_test_secret_99|oauth_test_secret_17|hcaptchaSecretKey|clientSecret/);
   const settings = body(get).body as Record<string, unknown>;
+  assert.equal(settings.passwordSignupEnabled, true);
   assert.equal(settings.hcaptchaHasSecretKey, true);
   const providers = settings.socialAuthProviders as Array<Record<string, unknown>>;
   assert.deepEqual(
@@ -499,6 +507,17 @@ test('restricts login settings to active superusers and never returns stored sec
 });
 
 test('updates hCaptcha and social provider credentials without echoing secrets', async () => {
+  const toggle = await app.inject({
+    method: 'PUT',
+    url: '/v1/login-settings',
+    headers: jsonHeaders(2),
+    payload: JSON.stringify({ passwordSignupEnabled: false }),
+  });
+  assert.equal(body(toggle).status, 'DONE', toggle.body);
+  assert.equal((body(toggle).body as Record<string, unknown>).passwordSignupEnabled, false);
+  const { message } = await prisma.adminLog.findFirstOrThrow({ orderBy: { id: 'desc' } });
+  assert.equal(message, 'Updated login and security settings');
+
   const update = await app.inject({
     method: 'PUT',
     url: '/v1/login-settings',
@@ -519,6 +538,7 @@ test('updates hCaptcha and social provider credentials without echoing secrets',
   assert.equal(body(update).status, 'DONE', update.body);
   assert.doesNotMatch(update.body, /new-captcha-secret|google-new-secret/);
   const settings = body(update).body as Record<string, unknown>;
+  assert.equal(settings.passwordSignupEnabled, false);
   assert.equal(settings.welcomeNotificationMessage, 'Hello {name}');
   assert.equal(settings.hcaptchaSiteKey, 'new-site-key');
   assert.equal(settings.hcaptchaHasSecretKey, true);
@@ -540,6 +560,8 @@ test('updates hCaptcha and social provider credentials without echoing secrets',
   >`SELECT message AS changeMessage FROM AdminLog ORDER BY id DESC LIMIT 1`;
   assert.equal(audit[0]?.changeMessage, 'Updated login and security settings');
   assert.doesNotMatch(JSON.stringify(await prisma.adminLog.findMany()), /google-new-secret/);
+  const get = await app.inject({ url: '/v1/login-settings', headers: headers(2) });
+  assert.equal((body(get).body as Record<string, unknown>).passwordSignupEnabled, false);
 });
 
 test('rejects unsafe login URLs and prevents invalid hCaptcha settings from partial writes', async () => {
@@ -1183,6 +1205,7 @@ test('reading absent singleton settings shows defaults without creating rows, an
     unknown
   >;
   assert.equal(login.welcomeNotificationUrl, '/');
+  assert.equal(login.passwordSignupEnabled, true);
   const integration = body(await app.inject({ url: '/v1/integration-settings', headers: headers(2) })).body as Record<
     string,
     unknown
