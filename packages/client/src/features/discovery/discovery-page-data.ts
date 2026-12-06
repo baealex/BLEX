@@ -190,7 +190,7 @@ function searchResultView(post: PostRow): SearchResultView {
         href: postPath(post),
         title: post.title,
         image: hasImage ? mediaUrl(post.image) : null,
-        author: { username: post.authorUsername, avatar: avatarUrl(post.authorAvatar) },
+        author: { username: post.authorUsername, avatar: avatarUrl(post.authorAvatar, post.authorUsername) },
         date: post.publishedDate ? { iso: dateValue(post.publishedDate), text: dateLabel(post.publishedDate) } : null,
         readTime: post.readTime,
         description: post.description,

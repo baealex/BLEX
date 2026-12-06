@@ -287,7 +287,7 @@ export function createSharedData(props: WorkLogSharedProps): WorkLogSharedData {
         newLinkUrl: !props.preview && props.newLink ? props.shareUrl : null,
         author: props.author && {
             profileUrl: `/@${encodeURIComponent(props.ownerUsername)}`,
-            avatar: avatarUrl(props.author.avatar),
+            avatar: avatarUrl(props.author.avatar, props.ownerUsername),
             hasBio: Boolean(props.author.bio),
             subscription:
                 props.author.subscription && props.shareUrl

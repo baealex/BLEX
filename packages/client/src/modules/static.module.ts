@@ -1,3 +1,5 @@
+import { defaultAvatarUrl } from '../lib/avatar';
+
 const staticRoot = '/resources/';
 const mediaRoot = '/resources/media/';
 
@@ -11,7 +13,7 @@ export const getMediaPath = (resource: string) => {
     return mediaRoot + resource;
 };
 
-export const userResource = (assets?: string) => {
-    if (!assets) return getStaticPath('assets/images/ghost.jpg');
+export const userResource = (assets: string | undefined, username: string) => {
+    if (!assets) return defaultAvatarUrl(username);
     return getMediaPath(assets);
 };

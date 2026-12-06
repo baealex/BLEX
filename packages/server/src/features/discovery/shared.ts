@@ -1,4 +1,5 @@
 import { requestLocale } from '../../platform/request-locale.js';
+import { defaultAvatarPath } from '../../platform/avatar.js';
 import type { Prisma } from '@prisma/client';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { sanitizeRichTextHtml } from '../posts/post-html.js';
@@ -98,12 +99,8 @@ export function mediaUrl(path: string | null | undefined): string | null {
   return `/resources/media/${path.replace(/^\/+/, '')}`;
 }
 
-function resourceUrl(path: string): string {
-  return `/resources/${path.replace(/^\/+/, '')}`;
-}
-
-export function avatarUrl(path: string | null | undefined): string {
-  return mediaUrl(path) ?? resourceUrl('assets/images/default-avatar.jpg');
+export function avatarUrl(path: string | null | undefined, username: string): string {
+  return mediaUrl(path) ?? defaultAvatarPath(username);
 }
 
 export function dateValue(value: StoredDate | null): string | null {

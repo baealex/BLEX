@@ -2,15 +2,8 @@ import type { ReaderAuthorHeader, ReaderPostLikeState, ReaderPostView } from '@b
 import type { PrismaClient } from '@prisma/client';
 import { publicComments } from './comments.js';
 import { subscriptionState } from './subscriptions.js';
-import {
-  type ActiveUserRow,
-  type AuthorRow,
-  DEFAULT_AVATAR,
-  absoluteMediaUrl,
-  ownedPost,
-  publicPost,
-  safeHttpUrl,
-} from '../shared.js';
+import { defaultAvatarPath } from '../../../platform/avatar.js';
+import { type ActiveUserRow, type AuthorRow, absoluteMediaUrl, ownedPost, publicPost, safeHttpUrl } from '../shared.js';
 
 export type { ReaderAuthorHeader, ReaderPostLikeState, ReaderPostView };
 
@@ -80,7 +73,7 @@ export async function readReaderPostView(
       id: author.id,
       username: author.username,
       name: author.name || author.username,
-      avatar: absoluteMediaUrl(author.profile?.avatar) ?? DEFAULT_AVATAR,
+      avatar: absoluteMediaUrl(author.profile?.avatar) ?? defaultAvatarPath(author.username),
       cover: absoluteMediaUrl(author.profile?.cover),
       bio: author.profile?.bio ?? '',
       homepage: safeHttpUrl(author.profile?.homepage ?? null),

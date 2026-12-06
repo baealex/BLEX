@@ -169,7 +169,7 @@ export function WorkLogSharedPage({ data, text }: { data: WorkLogSharedData; tex
                     <div className="mt-6 flex items-center gap-3 sm:mt-7">
                         <AuthorLink href={profileUrl} className="group shrink-0">
                             <img
-                                src={data.author?.avatar ?? avatarUrl(null)}
+                                src={data.author?.avatar ?? avatarUrl(null, data.ownerUsername)}
                                 alt={data.ownerUsername}
                                 className="size-10 rounded-full object-cover ring-1 ring-line transition-shadow duration-150 group-hover:ring-line-strong"
                             />

@@ -39,8 +39,6 @@ export interface AuthorRow {
   profileRole: string | null;
 }
 
-export const DEFAULT_AVATAR = '/resources/assets/images/default-avatar.jpg';
-
 export function absoluteMediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;

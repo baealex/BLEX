@@ -1,4 +1,5 @@
 import { activeEditorWhere, editorProfile } from '../../authors/services/profile.js';
+import { defaultAvatarPath } from '../../../platform/avatar.js';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { htmlToMarkdown } from './markdown.js';
@@ -200,7 +201,7 @@ export function registerPublicDiscovery(app: FastifyInstance, db: PrismaClient, 
     const origin = await rssOrigin(db, siteUrl);
     const imagePath = profile.avatar
       ? `/resources/media/${profile.avatar.replace(/^\/+/, '')}`
-      : '/resources/assets/images/default-avatar.jpg';
+      : defaultAvatarPath(user.username);
     return reply.type('application/xml; charset=utf-8').send(
       buildRss(origin, posts, {
         title: `${user.username} (${user.name})`,

@@ -48,7 +48,11 @@ export function postCardView(
         readTime: post.readTime,
         summary: post.description || post.subtitle,
         author: showAuthor
-            ? { username: post.authorUsername, href: authorHref, avatar: avatarUrl(post.authorAvatar) }
+            ? {
+                  username: post.authorUsername,
+                  href: authorHref,
+                  avatar: avatarUrl(post.authorAvatar, post.authorUsername)
+              }
             : null,
         series:
             !showAuthor && post.seriesUrl

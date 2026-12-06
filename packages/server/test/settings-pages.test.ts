@@ -182,6 +182,6 @@ test('an existing subscription omits a demoted author’s profile fields', async
   const [subscription] = (await mySubscriptions(db, 1)).subscriptions;
   assert.deepEqual(
     [subscription?.avatar, subscription?.bio, subscription?.isPublishing],
-    ['/resources/assets/images/default-avatar.jpg', '', false],
+    ['/resources/avatars/author.svg', '', false],
   );
 });

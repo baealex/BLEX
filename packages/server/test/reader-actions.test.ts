@@ -136,7 +136,7 @@ test('serves anonymous and signed-in public comments with nested permissions and
   assert.equal(parent.author, 'writer');
   assert.deepEqual(
     [parent.replies[0].authorImage, parent.replies[0].authorProfileUrl, parent.authorImage, parent.authorProfileUrl],
-    ['/resources/assets/images/default-avatar.jpg', undefined, '/resources/media/avatars/writer.png', '/@writer'],
+    ['/resources/avatars/reader.svg', undefined, '/resources/media/avatars/writer.png', '/@writer'],
   );
   assert.equal(parent.replies.length, 1);
   assert.equal(parent.replies[0].countLikes, 1);
