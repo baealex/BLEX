@@ -77,6 +77,7 @@ const ProfileSetting = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isAvatarResetting, setIsAvatarResetting] = useState(false);
     const avatarInput = useRef<HTMLInputElement>(null);
+    const avatarFocusTarget = useRef<HTMLElement | null>(null);
     const [imageCropState, setImageCropState] = useState<ImageCropState | null>(null);
     const { confirm } = useConfirm();
 
@@ -120,6 +121,13 @@ const ProfileSetting = () => {
             );
         }
     }, [profileData, reset]);
+
+    useEffect(() => {
+        if (isAvatarResetting || !avatarFocusTarget.current) return;
+        const target = avatarFocusTarget.current;
+        avatarFocusTarget.current = null;
+        (target.isConnected ? target : avatarInput.current)?.focus();
+    }, [isAvatarResetting]);
 
     const onSubmit = async (formData: ProfileFormInputs) => {
         setIsLoading(true);
@@ -258,9 +266,11 @@ const ProfileSetting = () => {
             return;
         }
         setIsAvatarResetting(true);
+        let deleted = false;
         try {
             const { data } = await deleteAvatar();
             if (data.status !== 'DONE') throw new Error('Avatar reset failed.');
+            deleted = true;
             setAvatar(data.body.url);
             await refetch();
             toast.success(
@@ -277,8 +287,8 @@ const ProfileSetting = () => {
                 })
             );
         } finally {
+            avatarFocusTarget.current = deleted ? avatarInput.current : resetButton;
             setIsAvatarResetting(false);
-            requestAnimationFrame(() => (resetButton.isConnected ? resetButton : avatarInput.current)?.focus());
         }
     };
 
