@@ -1,5 +1,5 @@
 import { chromium, expect } from '@playwright/test';
-import { editorPublishingChecks } from './editor-publishing-smoke.mjs';
+import { checkHangulTagInput, editorPublishingChecks } from './editor-publishing-smoke.mjs';
 
 const origin = process.env.BLEX_SMOKE_URL ?? 'http://127.0.0.1:8040';
 const setupToken = process.env.BLEX_SETUP_TOKEN;
@@ -1277,6 +1277,7 @@ const keepTagFocusWithUserAction = async () => {
     const input = page.getByRole('textbox', { name: '새 태그 이름', exact: true });
     await add.click();
     await expect(input).toBeFocused();
+    await checkHangulTagInput(page, input);
     await input.fill('kept-tag');
     await input.press('Enter');
     await expect(input).toBeFocused();
@@ -1293,6 +1294,7 @@ const keepTagFocusWithUserAction = async () => {
     await expect(input).toHaveCount(0);
     await expect(title).toBeFocused();
     await page.getByRole('button', { name: /kept-tag.*태그/ }).click();
+    await page.getByRole('button', { name: /패션.*태그/ }).click();
 };
 
 const keepSearchFocusWithUserAction = async () => {
