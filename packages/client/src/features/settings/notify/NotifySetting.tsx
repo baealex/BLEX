@@ -20,6 +20,7 @@ const NotifySetting = () => {
 
     const { data: notifyData } = useSuspenseQuery({
         queryKey: ['notify-list'],
+        refetchOnMount: 'always',
         queryFn: async () => {
             const { data } = await getNotifications();
             if (data.status === 'DONE') {
@@ -62,7 +63,7 @@ const NotifySetting = () => {
         <div className="space-y-6">
             <NotificationsSection
                 notifyList={notifyList}
-                showTelegramIntegration={canUseTelegramIntegration}
+                showTelegramIntegration={canUseTelegramIntegration && !notifyData.isTelegramSync}
                 onOpenConfig={() => setIsOpenConfig(true)}
             />
 
