@@ -61,6 +61,20 @@ describe('restoring an edit recovery', () => {
 });
 
 describe('publish submission', () => {
+    test('publishes a reused cover URL or the file selected in the image dialog', () => {
+        const source = new FormData();
+        source.set('image', new Blob(['stale']), 'stale.png');
+        const coverImageUrl = '/resources/media/images/content/reused.jpg';
+        const reused = buildPublishPayload(source, { ...fields, coverImageUrl });
+        assert.equal(reused.get('coverImageUrl'), coverImageUrl);
+        assert.equal(reused.has('image'), false);
+        const imageFile = new File(['new'], 'new.png', { type: 'image/png' });
+        const uploaded = buildPublishPayload(new FormData(), { ...fields, imageFile });
+        assert.equal(uploaded.get('image').name, 'new.png');
+        const removed = buildPublishPayload(reused, { ...fields, imageDeleted: true });
+        assert.equal(removed.has('coverImageUrl'), false);
+        assert.equal(removed.get('imageDelete'), 'true');
+    });
     test('leaves out an untouched series and sends an empty one to clear it', () => {
         const stale = new FormData();
         stale.set('series', '9');

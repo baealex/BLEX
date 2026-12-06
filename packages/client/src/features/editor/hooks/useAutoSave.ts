@@ -22,6 +22,7 @@ interface AutoSaveData {
     reservedDate?: string;
     imageFile?: File | null;
     imageDeleted?: boolean;
+    coverImageUrl?: string;
 }
 
 interface UseAutoSaveOptions {
@@ -51,6 +52,7 @@ const buildDraftPayload = (data: AutoSaveData, useFormData: boolean, untitledLab
         if (data.reservedDate !== undefined) formData.append('reservedDate', data.reservedDate);
         if (data.imageFile) formData.append('image', data.imageFile);
         if (data.imageDeleted) formData.append('imageDelete', 'true');
+        if (data.coverImageUrl) formData.append('coverImageUrl', data.coverImageUrl);
         return formData;
     }
 
@@ -68,7 +70,8 @@ const buildDraftPayload = (data: AutoSaveData, useFormData: boolean, untitledLab
         isHide: data.hide,
         isAdvertise: data.advertise,
         blockComment: data.blockComment,
-        reservedDate: data.reservedDate
+        reservedDate: data.reservedDate,
+        coverImageUrl: data.coverImageUrl
     };
 };
 
@@ -115,7 +118,8 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
                 hide: value.hide,
                 advertise: value.advertise,
                 blockComment: value.blockComment,
-                reservedDate: value.reservedDate
+                reservedDate: value.reservedDate,
+                coverImageUrl: value.coverImageUrl
             }),
         []
     );

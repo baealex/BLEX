@@ -228,7 +228,8 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         blockComment: !formData.allowComments,
         reservedDate: formData.reservedDate,
         imageFile,
-        imageDeleted
+        imageDeleted,
+        coverImageUrl: !imageDeleted && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined
     };
 
     const autoSaveOptions = {
@@ -546,6 +547,8 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
             coverImagePosition: formData.coverImagePosition,
             coverImageRatio: formData.coverImageRatio,
             imageDeleted,
+            imageFile,
+            coverImageUrl: !imageDeleted && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined,
             reservedDate: formData.reservedDate
         });
     };
@@ -658,6 +661,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 }
                 onTagsChange={setTags}
                 onImageUpload={handleImageUpload}
+                onImageReuse={setImagePreviewUrl}
                 onEditorImageUpload={handleEditorImageUpload}
                 onEditorImageUploadError={(errorMessage) => toast.error(errorMessage)}
                 onEditorTemplateError={(errorMessage) => toast.error(errorMessage)}

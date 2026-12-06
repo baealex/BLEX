@@ -363,6 +363,7 @@ model Post {
 
   @@index([authorId, publishedAt])
   @@index([authorId, createdAt])
+  @@index([authorId, deletedAt, image, updatedAt])
   @@index([publishedAt])
   @@index([createdAt])
   @@index([deletedAt])

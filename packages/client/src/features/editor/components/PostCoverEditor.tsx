@@ -1,5 +1,3 @@
-import type React from 'react';
-import { useRef } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Button } from '~/ui/button';
 import { IconButton } from '~/ui/icon-button';
@@ -20,7 +18,7 @@ interface PostCoverEditorProps {
     imagePreview: string | null;
     onTitleChange: (title: string) => void;
     onSubtitleChange: (subtitle: string) => void;
-    onImageUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
+    onChooseImage: () => void;
     onRemoveImage: () => void;
 }
 
@@ -130,7 +128,12 @@ const CoverImageSlot = ({
     if (compact) {
         return (
             <div className="mt-6 flex items-center justify-between gap-4 rounded-lg border border-dashed border-line bg-surface-subtle p-3">
-                <button type="button" onClick={onOpenFilePicker} className="flex min-w-0 items-center gap-3 text-left">
+                <button
+                    type="button"
+                    data-post-cover-picker
+                    onClick={onOpenFilePicker}
+                    className="flex min-w-0 items-center gap-3 text-left"
+                >
                     <span className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-elevated text-content-hint ring-1 ring-line-light">
                         {imagePreview ? (
                             <img src={imagePreview} alt="" className="h-full w-full object-cover" />
@@ -154,7 +157,7 @@ const CoverImageSlot = ({
                     </span>
                 </button>
                 <div className="flex shrink-0 items-center gap-1">
-                    <Button type="button" variant="ghost" size="sm" onClick={onOpenFilePicker}>
+                    <Button type="button" data-post-cover-picker variant="ghost" size="sm" onClick={onOpenFilePicker}>
                         {imagePreview ? <Trans id="common.replace">Replace</Trans> : <Trans id="common.add">Add</Trans>}
                     </Button>
                     {imagePreview && (
@@ -180,6 +183,7 @@ const CoverImageSlot = ({
         return (
             <button
                 type="button"
+                data-post-cover-picker
                 onClick={onOpenFilePicker}
                 className={cx(
                     'flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-surface-subtle px-4 py-12 text-center transition-colors duration-150 hover:border-line-strong hover:bg-surface-elevated',
@@ -229,8 +233,8 @@ const ImageActions = ({
     const { t } = useLingui();
 
     return (
-        <div className="absolute right-3 top-3 flex gap-2 sm:opacity-0 sm:transition-opacity sm:duration-150 sm:group-hover:opacity-100">
-            <Button type="button" variant="secondary" size="sm" onClick={onOpenFilePicker}>
+        <div className="absolute right-3 top-3 flex gap-2 sm:opacity-0 sm:transition-opacity sm:duration-150 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+            <Button type="button" data-post-cover-picker variant="secondary" size="sm" onClick={onOpenFilePicker}>
                 <Trans id="common.replace">Replace</Trans>
             </Button>
             <IconButton
@@ -254,38 +258,18 @@ const PostCoverEditor = ({
     imagePreview,
     onTitleChange,
     onSubtitleChange,
-    onImageUpload,
+    onChooseImage,
     onRemoveImage
 }: PostCoverEditorProps) => {
-    const imageInputRef = useRef<HTMLInputElement>(null);
-
-    const openFilePicker = () => {
-        imageInputRef.current?.click();
-    };
+    const openFilePicker = onChooseImage;
 
     const handleRemoveImage = () => {
         onRemoveImage();
-        if (imageInputRef.current) {
-            imageInputRef.current.value = '';
-        }
     };
-
-    const imageInput = (
-        <input
-            ref={imageInputRef}
-            type="file"
-            id="image"
-            name="image"
-            className="hidden"
-            accept="image/*"
-            onChange={onImageUpload}
-        />
-    );
 
     if (formData.coverLayout === 'overlay') {
         return (
             <section className="mb-8">
-                {imageInput}
                 <div className="relative isolate flex min-h-[360px] items-end overflow-hidden rounded-2xl bg-content p-6 sm:p-8">
                     {imagePreview && (
                         <img src={imagePreview} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
@@ -300,7 +284,13 @@ const PostCoverEditor = ({
                             onSubtitleChange={onSubtitleChange}
                         />
                         <div className="mt-6 flex flex-wrap gap-2">
-                            <Button type="button" variant="secondary" size="sm" onClick={openFilePicker}>
+                            <Button
+                                type="button"
+                                data-post-cover-picker
+                                variant="secondary"
+                                size="sm"
+                                onClick={openFilePicker}
+                            >
                                 {imagePreview ? (
                                     <Trans id="editor.cover.replace_image">Replace cover image</Trans>
                                 ) : (
@@ -341,7 +331,6 @@ const PostCoverEditor = ({
 
         return (
             <section className="mb-8">
-                {imageInput}
                 <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
                     {formData.coverImagePosition === 'left' ? imagePanel : textPanel}
                     {formData.coverImagePosition === 'left' ? textPanel : imagePanel}
@@ -352,7 +341,6 @@ const PostCoverEditor = ({
 
     return (
         <section className="mb-8">
-            {imageInput}
             <div className="mb-8">
                 <TitleInputs
                     title={formData.title}

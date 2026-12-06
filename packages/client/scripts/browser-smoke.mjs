@@ -1,5 +1,6 @@
 import { chromium, expect } from '@playwright/test';
 import { checkHangulTagInput, editorPublishingChecks } from './editor-publishing-smoke.mjs';
+import { checkEditorCoverReuse } from './editor-cover-smoke.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 
 const origin = process.env.BLEX_SMOKE_URL ?? 'http://127.0.0.1:8040';
@@ -1807,11 +1808,15 @@ const keepRejectedPublishInEditor = async () => {
     await page.getByPlaceholder('제목을 입력하세요').fill('Rejected publish');
     await page.locator('.ProseMirror').click();
     await page.keyboard.type(body);
-    await page.locator('input[name=image]').setInputFiles({
+    await page.getByRole('button', { name: /커버 이미지 추가/ }).click();
+    const imageDialog = page.getByRole('dialog', { name: '커버 이미지 선택' });
+    await imageDialog.locator('input[type=file]').setInputFiles({
         name: 'broken.png',
         mimeType: 'image/png',
         buffer: Buffer.from('not an image')
     });
+    await imageDialog.getByRole('button', { name: '커버로 사용', exact: true }).click();
+    await expect(imageDialog).toBeHidden();
     await page.locator('[data-tour=post-publish]').click();
     await page.getByRole('button', { name: '확인 후 발행' }).click();
     await expect(page.getByText('이미지 업로드에 실패했습니다.').first()).toBeVisible();
@@ -1948,6 +1953,10 @@ try {
         ['a settings tab shows its own title while its settings load', showSettingsTabTitleWhileItLoads],
         ['a notice focused before the home page hydrates stays shown and focused', keepNoticeFocusWhenCarouselStarts],
         ['editor', openEditor],
+        [
+            'the editor reuses covers and preserves them through draft, publish, and recovery',
+            () => checkEditorCoverReuse({ page, open, username: account.username })
+        ],
         ['the editor opens in the application and warns before unsaved edits leave it', warnBeforeLeavingEditor],
         ['a toast whose code fails to load leaves typed and unsaved work in place', keepUnsavedWorkWhenToastCodeFails],
         ['a toaster that throws leaves the page and the application working', isolateToasterRenderError],
