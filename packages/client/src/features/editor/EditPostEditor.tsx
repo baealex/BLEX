@@ -11,6 +11,8 @@ import ScheduleStatusNotice from './components/ScheduleStatusNotice';
 import EditRecoveryNotice from './components/EditRecoveryNotice';
 import PostRevisionDialog from './components/PostRevisionDialog';
 import { useLeaveWarning } from './hooks/useLeaveWarning';
+import { useEditorError } from './hooks/useEditorError';
+import { EditorRequestError, type EditorFailure } from './utils/requestError';
 import { getSeries } from '~/lib/api/settings';
 import {
     cancelPostSchedule,
@@ -59,6 +61,7 @@ interface DirtySnapshot {
 
 const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const { t } = useLingui();
+    const readError = useEditorError();
     const { confirm } = useConfirm();
     const [isLoading, setIsLoading] = useState(true);
     const [seriesList, setSeriesList] = useState<Series[]>([]);
@@ -92,8 +95,17 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isEditorMediaUploading, setIsEditorMediaUploading] = useState(false);
     const [availableRecovery, setAvailableRecovery] = useState<PostEditRecovery | null>(null);
+    const [lastSaved, setLastSaved] = useState<Date | null>(null);
+    const [browserBackup, setBrowserBackup] = useState<{ savedAt: Date; snapshot: PostEditRecoverySnapshot } | null>(
+        null
+    );
+    const [backupError, setBackupError] = useState<EditorFailure | null>(null);
+    const [updateError, setUpdateError] = useState<EditorFailure | null>(null);
     const [recoveryEditorRevision, setRecoveryEditorRevision] = useState(0);
     const [isRevisionDialogOpen, setIsRevisionDialogOpen] = useState(false);
+
+    const failure =
+        updateError && (!backupError || updateError.occurredAt >= backupError.occurredAt) ? updateError : backupError;
 
     const formRef = useRef<HTMLFormElement>(null);
     const initialDataRef = useRef<DirtySnapshot | null>(null);
@@ -207,6 +219,8 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                         imageDeleted: false
                     };
                     const baseRevision = postData.updatedDate || JSON.stringify(initialRecoverySnapshot);
+                    const serverSaved = postData.updatedDate ? new Date(postData.updatedDate) : null;
+                    setLastSaved(serverSaved && Number.isFinite(serverSaved.getTime()) ? serverSaved : null);
 
                     setFormData(initialFormData);
                     setIsScheduledPost(Boolean(postData.isScheduled));
@@ -269,16 +283,31 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 username,
                 postUrl
             });
+            setBrowserBackup(null);
+            setBackupError(null);
             return;
         }
 
-        writePostEditRecovery({
+        const saved = writePostEditRecovery({
             username,
             postUrl,
             baseRevision,
             snapshot
         });
-    }, [isLoading, availableRecovery, createRecoverySnapshot, username, postUrl]);
+        if (saved) {
+            setBrowserBackup({ savedAt: new Date(), snapshot });
+            setBackupError(null);
+        } else {
+            setBackupError({
+                operation: 'backup',
+                occurredAt: Date.now(),
+                message: t({
+                    id: 'editor.feedback.backup_unavailable',
+                    message: 'Could not back up your edits in this browser. Keep this page open and retry.'
+                })
+            });
+        }
+    }, [isLoading, availableRecovery, createRecoverySnapshot, username, postUrl, t]);
 
     useEffect(() => {
         const baseline = initialRecoverySnapshotRef.current;
@@ -290,6 +319,8 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 username,
                 postUrl
             });
+            setBrowserBackup(null);
+            setBackupError(null);
             return;
         }
 
@@ -475,9 +506,14 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
         );
     };
 
+    const rejectUpdate = (message: string) => {
+        setUpdateError({ operation: 'update', message, occurredAt: Date.now() });
+        toast.error(message);
+    };
+
     const validateForm = () => {
         if (!formData.title.trim()) {
-            toast.error(
+            rejectUpdate(
                 t({
                     id: 'editor.validation.title_required',
                     message: 'Enter a title.'
@@ -488,7 +524,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
 
         if (isScheduledPost && hasReservedDateChanged()) {
             if (!parseScheduleDate(formData.reservedDate)) {
-                toast.error(
+                rejectUpdate(
                     t({
                         id: 'editor.validation.schedule_invalid',
                         message: 'Check the scheduled time.'
@@ -498,7 +534,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             }
 
             if (!isFutureScheduleDate(formData.reservedDate)) {
-                toast.error(
+                rejectUpdate(
                     t({
                         id: 'editor.validation.schedule_future',
                         message: 'Choose a scheduled time in the future.'
@@ -572,12 +608,14 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             if (data.status === 'ERROR') {
                 isSubmitLockedRef.current = false;
                 setIsSubmitting(false);
-                toast.error(
-                    data.errorMessage ||
+                rejectUpdate(
+                    readError(
+                        new EditorRequestError(data),
                         t({
                             id: 'editor.error.update',
                             message: 'Could not update the post.'
                         })
+                    )
                 );
                 return;
             }
@@ -588,14 +626,17 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             });
             isIntentionalSubmitRef.current = true;
             window.location.assign(`/@${encodeURIComponent(username)}/${encodeURIComponent(postUrl)}`);
-        } catch {
+        } catch (error) {
             isSubmitLockedRef.current = false;
             isIntentionalSubmitRef.current = false;
-            toast.error(
-                t({
-                    id: 'editor.error.update',
-                    message: 'Could not update the post.'
-                })
+            rejectUpdate(
+                readError(
+                    error,
+                    t({
+                        id: 'editor.error.update',
+                        message: 'Could not update the post.'
+                    })
+                )
             );
             setIsSubmitting(false);
         }
@@ -903,8 +944,19 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 isSubmitting={isSubmitting}
                 isMediaUploading={isEditorMediaUploading}
                 isSubmitDisabled={Boolean(availableRecovery) || !hasUnsavedChanges()}
-                lastSaved={null}
-                onManualSave={() => {}}
+                lastSaved={lastSaved}
+                lastBackedUp={browserBackup?.savedAt}
+                hasPendingChanges={hasUnsavedChanges()}
+                hasPendingBackup={
+                    Boolean(
+                        browserBackup &&
+                            !postEditRecoverySnapshotsMatch(browserBackup.snapshot, createRecoverySnapshot())
+                    ) || !browserBackup
+                }
+                hasRecovery={Boolean(availableRecovery)}
+                failure={failure}
+                onRetryFailure={failure?.operation === 'backup' ? persistRecovery : () => handleSubmit()}
+                onManualSave={persistRecovery}
                 onSubmit={() => handleSubmit()}
                 onOpenHistory={handleOpenRevisionHistory}
                 onOpenSettings={() => setIsSettingsDrawerOpen(true)}

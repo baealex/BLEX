@@ -1,4 +1,5 @@
 import { toReservedDateValue } from './scheduleDate.ts';
+import { EditorRequestError, readEditorRequestError } from './requestError.ts';
 
 export interface PublishFields {
     title: string;
@@ -28,6 +29,7 @@ interface PublishSubmission {
     fallbackError: string;
     onPublished: (postUrl: string) => void;
     onRejected: (message: string) => void;
+    readError?: (error: unknown, fallback: string) => string;
 }
 
 export const buildPublishPayload = (source: FormData, fields: PublishFields, draftUrl?: string) => {
@@ -72,13 +74,6 @@ export const buildPublishPayload = (source: FormData, fields: PublishFields, dra
     return payload;
 };
 
-const readRejectedRequest = (error: unknown) => {
-    if (typeof error !== 'object' || error === null || !('response' in error)) return '';
-    const { response } = error as { response?: { status?: number; data?: unknown } };
-    if (response?.status === 404 || typeof response?.data !== 'string') return '';
-    return response.data.trim();
-};
-
 export const submitPublish = async ({
     readForm,
     fields,
@@ -86,14 +81,15 @@ export const submitPublish = async ({
     send,
     fallbackError,
     onPublished,
-    onRejected
+    onRejected,
+    readError = (error, fallback) => readEditorRequestError(error).message || fallback
 }: PublishSubmission) => {
     let response: PublishResponse;
     try {
         const draftUrl = await settleDraft();
         ({ data: response } = await send(buildPublishPayload(readForm(), fields, draftUrl)));
     } catch (error) {
-        onRejected(readRejectedRequest(error) || fallbackError);
+        onRejected(readError(error, fallbackError));
         return;
     }
 
@@ -101,5 +97,5 @@ export const submitPublish = async ({
         onPublished(response.body.url);
         return;
     }
-    onRejected(response.errorMessage || fallbackError);
+    onRejected(readError(new EditorRequestError(response), fallbackError));
 };

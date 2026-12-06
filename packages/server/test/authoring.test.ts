@@ -645,6 +645,34 @@ test('serves owner-only revision and timelapse pages with restore and delete act
   assert.doesNotMatch(deletedHistory.body, new RegExp(`/revisions/${restoreId}/delete`));
 });
 
+test('acknowledges a renamed draft and its persisted save time', async () => {
+  const created = await app.inject({
+    method: 'POST',
+    url: '/v1/drafts',
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { title: 'Save feedback original', content: '<p>Keep this draft.</p>' },
+  });
+  const original = created.json().body;
+  const renamed = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${original.url}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { title: 'Save feedback renamed', customUrl: 'save-feedback-renamed' },
+  });
+  assert.equal(renamed.json().body.url, 'save-feedback-renamed');
+  const loaded = await app.inject({ url: '/v1/drafts/save-feedback-renamed', headers: writerHeaders });
+  assert.equal(loaded.json().body.updatedDate, renamed.json().body.updatedDate);
+  assert.ok(Number.isFinite(Date.parse(original.updatedDate)));
+  assert.ok(Date.parse(renamed.json().body.updatedDate) >= Date.parse(original.updatedDate));
+  const savedAgain = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${renamed.json().body.url}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { content: '<p>Saved after the rename.</p>' },
+  });
+  assert.equal(savedAgain.json().status, 'DONE');
+});
+
 test('saves, previews, edits and publishes drafts while keeping only owner access', async () => {
   const created = await app.inject({
     method: 'POST',
@@ -677,7 +705,9 @@ test('saves, previews, edits and publishes drafts while keeping only owner acces
       blockComment: 'false',
     },
   });
-  assert.deepEqual(saveDraft.json(), { status: 'DONE', body: { url: slug } });
+  assert.equal(saveDraft.json().status, 'DONE');
+  assert.equal(saveDraft.json().body.url, slug);
+  assert.ok(Number.isFinite(Date.parse(saveDraft.json().body.updatedDate)));
   const preview = await app.inject({ url: `/write/preview/${slug}`, headers: writerHeaders });
   assert.equal(preview.statusCode, 200, preview.body);
 

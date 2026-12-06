@@ -968,6 +968,146 @@ msgid "editor.error.update"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:113
+msgid "editor.feedback.backup_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:121
+msgid "editor.feedback.backup_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/EditPostEditor.tsx:304
+msgid "editor.feedback.backup_unavailable"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:136
+msgid "editor.feedback.browser_backed_up"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:212
+msgid "editor.feedback.close"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:199
+msgid "editor.feedback.details"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:237
+msgid "editor.feedback.last_browser_backup"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:226
+msgid "editor.feedback.last_server_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:13
+msgid "editor.feedback.network"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:231
+msgid "editor.feedback.no_server_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:33
+msgid "editor.feedback.not_found"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:23
+msgid "editor.feedback.permission"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:109
+msgid "editor.feedback.publish_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:117
+msgid "editor.feedback.publish_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:28
+msgid "editor.feedback.rate_limit"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:133
+msgid "editor.feedback.recovery"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:127
+msgid "editor.feedback.retry_backup"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:125
+msgid "editor.feedback.retry_publish"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:128
+msgid "editor.feedback.retry_save"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:122
+msgid "editor.feedback.save_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:39
+msgid "editor.feedback.server"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:361
+msgid "editor.feedback.server_saved"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:18
+msgid "editor.feedback.session"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:132
+msgid "editor.feedback.submitting"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:44
+msgid "editor.feedback.unknown"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:137
+msgid "editor.feedback.unpublished"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:111
+msgid "editor.feedback.update_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:119
+msgid "editor.feedback.update_title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostForm.tsx:85
 #: src/features/editor/components/PostRevisionDialog.tsx:548
 msgid "editor.fields.content"

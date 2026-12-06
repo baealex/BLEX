@@ -473,7 +473,9 @@ const saveProfileBio = async () => {
 
 const keepUnsavedWorkWhenToastCodeFails = async () => {
     const drafts = '**/v1/drafts';
+    const posts = '**/v1/posts';
     await page.route(drafts, (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
+    await page.route(posts, (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
     await page.route(toasterChunk, (route) => route.abort());
     try {
         const profile = await saveProfileBio();
@@ -491,8 +493,14 @@ const keepUnsavedWorkWhenToastCodeFails = async () => {
         await keepDocumentWhenToastBreaks(
             title,
             'Kept when a toast fails',
-            () => page.getByRole('button', { name: '임시 저장', exact: true }).click(),
+            async () => {
+                await page.locator('[data-tour=post-publish]').click();
+                await page.getByRole('button', { name: '확인 후 발행', exact: true }).click();
+            },
             waitForToasterLoadFailure
+        );
+        await expect(page.getByRole('region', { name: '저장 오류 안내', exact: true })).toContainText(
+            '서버에 연결하지 못했습니다.'
         );
         await page.evaluate(() => document.dispatchEvent(new Event('blex:catalog-failed')));
         await expect(page.locator('.ProseMirror')).toContainText('Body typed before a toast failed');
@@ -500,6 +508,7 @@ const keepUnsavedWorkWhenToastCodeFails = async () => {
     } finally {
         await page.unroute(toasterChunk);
         await page.unroute(drafts);
+        await page.unroute(posts);
     }
 };
 

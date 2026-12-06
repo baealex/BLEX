@@ -134,6 +134,7 @@ export const updatePostSeries = async (username: string, postUrl: string, series
 };
 
 export interface DraftDetail {
+    updatedDate: string;
     url: string;
     title: string;
     subtitle: string;
@@ -164,6 +165,11 @@ export interface DraftSummary {
     updatedDate: string;
 }
 
+export interface SavedDraft {
+    url: string;
+    updatedDate: string;
+}
+
 export const createDraft = async (
     data:
         | {
@@ -184,11 +190,11 @@ export const createDraft = async (
         | FormData
 ) => {
     if (data instanceof FormData) {
-        return http.post<Response<{ url: string }>>('v1/drafts', data, {
+        return http.post<Response<SavedDraft>>('v1/drafts', data, {
             headers: { 'Content-Type': 'multipart/form-data' }
         });
     }
-    return http.post<Response<{ url: string }>>('v1/drafts', data, { headers: { 'Content-Type': 'application/json' } });
+    return http.post<Response<SavedDraft>>('v1/drafts', data, { headers: { 'Content-Type': 'application/json' } });
 };
 
 export const updateDraft = async (
@@ -212,11 +218,11 @@ export const updateDraft = async (
         | FormData
 ) => {
     if (data instanceof FormData) {
-        return http.put<Response<{ url: string }>>(`v1/drafts/${url}`, data, {
+        return http.put<Response<SavedDraft>>(`v1/drafts/${url}`, data, {
             headers: { 'Content-Type': 'multipart/form-data' }
         });
     }
-    return http.put<Response<{ url: string }>>(`v1/drafts/${url}`, data, {
+    return http.put<Response<SavedDraft>>(`v1/drafts/${url}`, data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };

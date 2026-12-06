@@ -968,6 +968,146 @@ msgid "editor.error.update"
 msgstr "Could not update the post."
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:113
+msgid "editor.feedback.backup_failed"
+msgstr "Backup failed"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:121
+msgid "editor.feedback.backup_title"
+msgstr "The edit backup was not saved"
+
+#. js-lingui-explicit-id
+#: src/features/editor/EditPostEditor.tsx:304
+msgid "editor.feedback.backup_unavailable"
+msgstr "Could not back up your edits in this browser. Keep this page open and retry."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:136
+msgid "editor.feedback.browser_backed_up"
+msgstr "Backed up in this browser"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:212
+msgid "editor.feedback.close"
+msgstr "Close save error details"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:199
+msgid "editor.feedback.details"
+msgstr "Save error details"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:237
+msgid "editor.feedback.last_browser_backup"
+msgstr "Last browser backup"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:226
+msgid "editor.feedback.last_server_save"
+msgstr "Last server save"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:13
+msgid "editor.feedback.network"
+msgstr "Could not connect to the server. Check your connection and try again."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:231
+msgid "editor.feedback.no_server_save"
+msgstr "Not saved to the server yet"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:33
+msgid "editor.feedback.not_found"
+msgstr "The post could not be found or accessed. Check the address and your sign-in before retrying."
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:23
+msgid "editor.feedback.permission"
+msgstr "The request was not allowed. Check your sign-in and permissions before retrying."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:109
+msgid "editor.feedback.publish_failed"
+msgstr "Publish failed"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:117
+msgid "editor.feedback.publish_title"
+msgstr "The post was not published"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:28
+msgid "editor.feedback.rate_limit"
+msgstr "Too many requests. Wait a moment and try again."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:133
+msgid "editor.feedback.recovery"
+msgstr "Edit backup available"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:127
+msgid "editor.feedback.retry_backup"
+msgstr "Retry backup"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:125
+msgid "editor.feedback.retry_publish"
+msgstr "Publish again"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:128
+msgid "editor.feedback.retry_save"
+msgstr "Save again"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:122
+msgid "editor.feedback.save_title"
+msgstr "Could not save to the server"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:39
+msgid "editor.feedback.server"
+msgstr "The server could not complete the request. Try again in a moment."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:361
+msgid "editor.feedback.server_saved"
+msgstr "Server saved"
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:18
+msgid "editor.feedback.session"
+msgstr "Sign in again before retrying. Your edits are still on this page."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:132
+msgid "editor.feedback.submitting"
+msgstr "Submitting..."
+
+#. js-lingui-explicit-id
+#: src/features/editor/hooks/useEditorError.ts:44
+msgid "editor.feedback.unknown"
+msgstr "{reason} No further details are available. Your edits are still on this page."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:137
+msgid "editor.feedback.unpublished"
+msgstr "Unpublished changes"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:111
+msgid "editor.feedback.update_failed"
+msgstr "Update failed"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:119
+msgid "editor.feedback.update_title"
+msgstr "The post was not updated"
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostForm.tsx:85
 #: src/features/editor/components/PostRevisionDialog.tsx:548
 msgid "editor.fields.content"
