@@ -244,13 +244,13 @@ const ProfileSetting = () => {
         const confirmed = await confirm({
             title: t({
                 id: 'settings.profile.avatar.reset_title',
-                message: 'Use default avatar'
+                message: 'Delete profile picture'
             }),
             message: t({
                 id: 'settings.profile.avatar.reset_confirm',
-                message: 'Remove your profile picture and use your initial instead?'
+                message: 'Delete the current profile picture?'
             }),
-            confirmText: t({ id: 'common.reset', message: 'Reset' }),
+            confirmText: t({ id: 'common.delete', message: 'Delete' }),
             variant: 'danger'
         });
         if (!confirmed) {
@@ -266,14 +266,14 @@ const ProfileSetting = () => {
             toast.success(
                 t({
                     id: 'settings.profile.avatar.reset_success',
-                    message: 'Default avatar restored.'
+                    message: 'Profile picture deleted.'
                 })
             );
         } catch {
             toast.error(
                 t({
                     id: 'settings.profile.avatar.reset_failed',
-                    message: 'Could not reset the profile picture.'
+                    message: 'Could not delete the profile picture.'
                 })
             );
         } finally {
@@ -415,7 +415,7 @@ const ProfileSetting = () => {
                                 <Button
                                     density="compact"
                                     type="button"
-                                    variant="secondary"
+                                    variant="danger"
                                     size="sm"
                                     className="mt-4"
                                     onClick={handleAvatarReset}
@@ -423,7 +423,7 @@ const ProfileSetting = () => {
                                     isLoading={isAvatarResetting}
                                     leftIcon={<Trash2 aria-hidden="true" className="h-4 w-4" />}
                                 >
-                                    <Trans id="settings.profile.avatar.reset_title">Use default avatar</Trans>
+                                    <Trans id="settings.profile.avatar.reset_title">Delete profile picture</Trans>
                                 </Button>
                             )}
                         </div>

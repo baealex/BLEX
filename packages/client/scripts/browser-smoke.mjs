@@ -1638,8 +1638,8 @@ const resetProfilePicture = async () => {
     await open('/settings/profile');
     const picture = page.getByRole('img', { name: '프로필 이미지', exact: true });
     await expect(picture).toHaveAttribute('src', `${origin}${uploadedPath}`);
-    const reset = page.getByRole('button', { name: '기본 아바타로 되돌리기', exact: true });
-    const dialog = page.getByRole('dialog', { name: '기본 아바타로 되돌리기', exact: true });
+    const reset = page.getByRole('button', { name: '프로필 이미지 삭제', exact: true });
+    const dialog = page.getByRole('dialog', { name: '프로필 이미지 삭제', exact: true });
     await reset.click();
     await dialog.getByRole('button', { name: '취소', exact: true }).click();
     await expect(reset).toBeFocused();
@@ -1649,8 +1649,8 @@ const resetProfilePicture = async () => {
     await page.route(endpoint, (route) => route.fulfill({ status: 503, json: { status: 'FAIL' } }));
     try {
         await reset.click();
-        await dialog.getByRole('button', { name: '초기화', exact: true }).click();
-        await expect(page.getByText('기본 아바타로 되돌리지 못했습니다.', { exact: true })).toBeVisible();
+        await dialog.getByRole('button', { name: '삭제', exact: true }).click();
+        await expect(page.getByText('프로필 이미지 삭제에 실패했습니다.', { exact: true })).toBeVisible();
         await expect(reset).toBeFocused();
         await expect(picture).toHaveAttribute('src', `${origin}${uploadedPath}`);
     } finally {
@@ -1658,7 +1658,7 @@ const resetProfilePicture = async () => {
     }
 
     await reset.click();
-    await dialog.getByRole('button', { name: '초기화', exact: true }).click();
+    await dialog.getByRole('button', { name: '삭제', exact: true }).click();
     await expect(reset).toHaveCount(0);
     await expect(page.locator('#avatar-input')).toBeFocused();
     const defaultPath = `/resources/avatars/${account.username}.svg`;
