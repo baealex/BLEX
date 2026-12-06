@@ -10,6 +10,23 @@ const image = {
     )
 };
 
+export async function checkHangulTagInput(page, input) {
+    await input.dispatchEvent('compositionstart', { data: '션' });
+    await input.fill('패션');
+    await input.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, isComposing: true });
+    await expect(input).toHaveValue('패션');
+    await expect(page.getByRole('button', { name: /패션.*태그/ })).toHaveCount(0);
+    await input.dispatchEvent('compositionend', { data: '션' });
+    await input.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 229, isComposing: false });
+    await expect(input).toHaveValue('패션');
+    await input.press('Enter');
+    const tag = page.getByRole('button', { name: /패션.*태그/ });
+    await expect(tag).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /^션.*태그/ })).toHaveCount(0);
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+}
+
 export function editorPublishingChecks({ page, open, username }) {
     const title = `Writing journey ${Date.now()}`;
     const subtitle = '저장한 부제도 그대로 유지되어야 합니다.';
