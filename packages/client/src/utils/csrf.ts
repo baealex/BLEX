@@ -1,4 +1,10 @@
+import { handyCookie } from '@baejino/handy';
+
 export const getCsrfToken = (): string => {
-    const tokenElement = document.querySelector('[name=csrfmiddlewaretoken]') as HTMLInputElement;
-    return tokenElement ? tokenElement.value : '';
+    if (typeof document === 'undefined') return '';
+    return (
+        handyCookie.get('csrftoken') ||
+        document.querySelector<HTMLInputElement>('[name=csrfmiddlewaretoken]')?.value ||
+        ''
+    );
 };

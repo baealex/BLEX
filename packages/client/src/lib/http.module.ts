@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { handyCookie } from '@baejino/handy';
+import { getCsrfToken } from '../utils/csrf';
 
 export interface DoneResponse<T> {
     status: 'DONE';
@@ -15,14 +15,6 @@ export interface ErrorResponse {
 }
 
 export type Response<T> = DoneResponse<T> | ErrorResponse;
-
-const getCsrfToken = () => {
-    if (typeof document !== 'undefined') {
-        const inputToken = document.querySelector<HTMLInputElement>('[name=csrfmiddlewaretoken]')?.value;
-        return inputToken || handyCookie.get('csrftoken') || '';
-    }
-    return '';
-};
 
 export const http = axios.create({
     baseURL: '/',

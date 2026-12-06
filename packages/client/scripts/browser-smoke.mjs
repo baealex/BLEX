@@ -1828,7 +1828,7 @@ try {
             dropAndMoveEditorMedia
         ],
         ['the image crop dialog uploads the region inside its frame', uploadTheFramedImageRegion],
-        ...editorPublishingChecks({ page, open, username: account.username }),
+        ...editorPublishingChecks({ page, open, username: account.username, password: account.password }),
         ['rejected publish keeps the post', keepRejectedPublishInEditor]
     ]) {
         await step();
