@@ -77,7 +77,8 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
     routes.get('/work-logs/', async (request, reply) => {
       const user = await currentUser(request, reply, options);
       if (!user) return reply;
-      const [total, canWrite] = await Promise.all([countOwnedLogs(db, user.id), isActiveEditor(db, user.id)]);
+      if (!(await isActiveEditor(db, user.id))) return notAllowed(reply);
+      const total = await countOwnedLogs(db, user.id);
       const query = request.query as Record<string, string | string[] | undefined>;
       const page = displayPage(typeof query.page === 'string' ? query.page : undefined, total);
       const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -93,7 +94,7 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
           createdAt: toIsoDateTime(log.createdAt),
           entryCount: entryCounts.get(log.id) ?? 0,
         })),
-        canWrite,
+        canWrite: true,
         csrfToken: csrfCookieValue(request),
         ...(await pageChrome(db, request, user)),
         links: pageLinks(path, page, pages),

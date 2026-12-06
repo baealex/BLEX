@@ -1583,9 +1583,12 @@ test('the signed-in reader uses an initial and opens account settings from the h
       const publicPage = await app.inject({ url: '/', headers: reader });
       assert.match(header(publicPage.body), /href="\/settings\/account"/);
       assert.doesNotMatch(header(publicPage.body), /href="\/@reader"/);
+      assert.doesNotMatch(header(publicPage.body), /href="\/work-logs\/"/);
       assert.match(header(publicPage.body), /<span[^>]*>R<\/span>/);
       assert.match(header(publicPage.body), /<div[^>]*>R<\/div>/);
       assert.doesNotMatch(header(publicPage.body), /old-reader\.png|default-avatar\.jpg/);
+      const editorPage = await app.inject({ url: '/', headers: writer });
+      assert.equal(header(editorPage.body).match(/href="\/work-logs\/"/g)?.length, 2);
     });
   } finally {
     await fixture.close();
