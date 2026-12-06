@@ -18,11 +18,6 @@ const socialIcons: Record<string, SiteIconName> = {
     discord: 'brand-discord'
 };
 
-interface SiteMark {
-    logoUrl?: string | null;
-    darkLogoUrl?: string | null;
-}
-
 const pill =
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-150';
 
@@ -156,66 +151,42 @@ function ProfileLinks({ profile }: { profile: AuthorProfileView }): ReactNode {
     );
 }
 
-function SiteSeal({ brand }: { brand?: SiteMark }): ReactNode {
-    const light = brand?.logoUrl ?? '/resources/logob.svg';
-    const dark = brand?.darkLogoUrl ?? (brand?.logoUrl ? light : '/resources/logow.svg');
-    return (
-        <span aria-hidden="true" className="pointer-events-none shrink-0 select-none opacity-15">
-            <img src={light} alt="" className="blex-site-logo-light h-7 w-auto" data-no-filter="" />
-            <img src={dark} alt="" className="blex-site-logo-dark h-7 w-auto" data-no-filter="" />
-        </span>
-    );
-}
-
-export function ProfileHeader({
-    profile,
-    brand,
-    isHeading
-}: {
-    profile: AuthorProfileView;
-    brand?: SiteMark;
-    isHeading: boolean;
-}): ReactNode {
+export function ProfileHeader({ profile, isHeading }: { profile: AuthorProfileView; isHeading: boolean }): ReactNode {
     const { username, avatar, cover, bio } = profile;
     const Name = isHeading ? 'h1' : 'p';
     const links = <ProfileLinks profile={profile} />;
     const action = <ProfileAction profile={profile} />;
     return (
-        <div className="mx-auto mt-6 w-full max-w-3xl px-4 sm:mt-10 sm:px-6">
-            <div className="relative pt-[21%]">
-                <div className="absolute inset-x-0 top-0 aspect-[3/1] -rotate-2 overflow-hidden rounded-2xl bg-surface-subtle shadow-floating ring-1 ring-line/60">
-                    {cover ? (
+        <div>
+            {cover ? (
+                <div className="mx-auto w-full max-w-6xl sm:mt-6 sm:px-6">
+                    <div className="aspect-[3/1] overflow-hidden bg-surface-subtle sm:rounded-2xl">
                         <img
                             className="h-full w-full object-cover object-center"
                             src={cover}
                             alt={ui("{value0}'s cover", { value0: username })}
                         />
-                    ) : (
-                        <img
-                            className="h-full w-full scale-[1.4] object-cover opacity-85 blur-[28px] saturate-[1.15] [[data-theme=dark]_&]:brightness-75"
-                            src={avatar}
-                            alt=""
-                        />
-                    )}
-                </div>
-                <div className="relative mx-auto max-w-xl rounded-2xl bg-surface p-6 shadow-floating ring-1 ring-line/60 sm:px-8 sm:py-7">
-                    <div className="flex items-start justify-between gap-4">
-                        <img
-                            className={`size-[72px] rounded-full object-cover ring-4 ring-surface sm:size-[76px] ${avatarTransition}`}
-                            src={avatar}
-                            alt={username}
-                        />
-                        <SiteSeal brand={brand} />
-                    </div>
-                    <Name className="mt-4 break-words text-3xl font-bold tracking-tight text-content">{username}</Name>
-                    {bio ? (
-                        <p className="mt-1.5 text-base font-medium leading-relaxed text-content-secondary">{bio}</p>
-                    ) : null}
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 empty:hidden">
-                        {links}
-                        {action}
                     </div>
                 </div>
+            ) : null}
+            <div
+                className={`relative mx-auto w-full max-w-3xl px-4 sm:px-6 ${cover ? '-mt-8 sm:-mt-12' : 'mt-8 sm:mt-12'}`}
+            >
+                <div className="flex items-end justify-between gap-4">
+                    <img
+                        className={`size-24 shrink-0 rounded-full bg-surface object-cover ring-4 ring-surface sm:size-28 ${avatarTransition}`}
+                        src={avatar}
+                        alt={username}
+                    />
+                    <div className="pb-1 sm:pb-2">{action}</div>
+                </div>
+                <Name className="mt-5 break-words text-3xl font-bold tracking-tight text-content sm:text-4xl">
+                    {username}
+                </Name>
+                {bio ? (
+                    <p className="mt-2 break-words text-base leading-relaxed text-content-secondary">{bio}</p>
+                ) : null}
+                <div className="mt-5 empty:hidden">{links}</div>
             </div>
         </div>
     );

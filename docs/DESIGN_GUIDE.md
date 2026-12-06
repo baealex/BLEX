@@ -28,7 +28,7 @@ Use `rem` for explicit font sizes and `px` for fixed dimensions, spacing, border
 
 Use radius to express hierarchy and density. Keep corners within the scale above. Interactive elements need visible hover, focus, and pressed feedback; motion should clarify a transition.
 
-Use flat surfaces except for the author's profile card and the floating bottom bars. Place a slightly rotated cover behind the profile card and give both `shadow-floating`. When a cover is absent, use the enlarged, blurred avatar. Keep the card still on hover.
+Use flat surfaces except for the floating bottom bars. Show an author's cover as a wide, level banner above the profile details. Keep its 3:1 ratio, with only the avatar overlapping its bottom edge. Place the name, bio, links, and profile action on the page surface below it. When a cover is absent, start with the avatar and profile details without an empty banner.
 
 Keep an author's tabs in one column. Use the avatar transition between the overview and the compact author header. Preserve reduced-motion behavior and keep other page transitions immediate.
 
