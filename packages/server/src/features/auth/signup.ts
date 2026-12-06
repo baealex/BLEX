@@ -22,6 +22,7 @@ import { createSession, createToken, loginBody, readSession } from './session.js
 import { hasAdministrator, insertAccount } from './setup.js';
 
 interface SignupSettings {
+  passwordSignupEnabled: boolean;
   captchaEnabled: boolean;
   siteKey: string;
   secretKey: string;
@@ -33,6 +34,7 @@ async function signupSettings(db: PrismaClient) {
   const settings = await db.loginSetting.findUnique({
     where: { id: 1 },
     select: {
+      passwordSignupEnabled: true,
       hcaptchaEnabled: true,
       hcaptchaSiteKey: true,
       hcaptchaSecretKey: true,
@@ -42,6 +44,7 @@ async function signupSettings(db: PrismaClient) {
   });
   return settings
     ? {
+        passwordSignupEnabled: settings.passwordSignupEnabled,
         captchaEnabled: settings.hcaptchaEnabled,
         siteKey: settings.hcaptchaSiteKey,
         secretKey: settings.hcaptchaSecretKey,
@@ -57,8 +60,16 @@ function activeCaptcha(settings: SignupSettings | undefined, cipherKey: string) 
   return secret ? { secret, siteKey: settings.siteKey.trim() } : null;
 }
 
-export async function signupCaptchaSiteKey(db: PrismaClient, cipherKey: string): Promise<string> {
-  return activeCaptcha(await signupSettings(db), cipherKey)?.siteKey ?? '';
+export async function passwordSignupOptions(
+  db: PrismaClient,
+  cipherKey: string,
+): Promise<{ passwordSignupEnabled: boolean; captchaSiteKey: string }> {
+  const settings = await signupSettings(db);
+  const passwordSignupEnabled = settings?.passwordSignupEnabled ?? true;
+  return {
+    passwordSignupEnabled,
+    captchaSiteKey: passwordSignupEnabled ? (activeCaptcha(settings, cipherKey)?.siteKey ?? '') : '',
+  };
 }
 
 function legacyError(code: string, errorMessage: string) {
@@ -107,14 +118,20 @@ async function verifyChallenge(fetchProvider: typeof fetch, secret: string, chal
 }
 
 async function createPasswordAccount(db: PrismaClient, request: FastifyRequest, config: AuthConfig) {
-  if (!(await hasAdministrator(db)))
-    throw new InvalidSignup(systemMessage('Create the first administrator account before continuing.'), 'RJ');
   const input = formInput(request);
   const username = regularField(input, 'username');
   const displayName = regularField(input, 'name').trim() ? regularField(input, 'name') : username;
   const email = regularField(input, 'email');
   const password = regularField(input, 'password');
   const inviteCode = regularField(input, 'inviteCode').trim();
+  const settings = await signupSettings(db);
+  const passwordSignupEnabled = settings?.passwordSignupEnabled ?? true;
+  if (!passwordSignupEnabled) {
+    if (!inviteCode) throw new InvalidSignup(systemMessage('Email signup is disabled.'), 'RJ');
+    await findInvite(db, inviteCode);
+  }
+  if (!(await hasAdministrator(db)))
+    throw new InvalidSignup(systemMessage('Create the first administrator account before continuing.'), 'RJ');
   if (await db.user.findUnique({ where: { username }, select: { id: true } }))
     throw new InvalidSignup(systemMessage('This username is already in use.'));
   if (!accountUsernamePattern.test(username))
@@ -125,8 +142,7 @@ async function createPasswordAccount(db: PrismaClient, request: FastifyRequest, 
     throw new InvalidSignup(systemMessage('Display names must be 150 characters or fewer.'));
   const passwordError = describeInvalidPassword(password, [username, displayName, email]);
   if (passwordError) throw new InvalidSignup(passwordError);
-  await findInvite(db, inviteCode);
-  const settings = await signupSettings(db);
+  if (passwordSignupEnabled) await findInvite(db, inviteCode);
   const attempt = await reserveLoginAttempt(db, `${config.secretKey}:signup`, request.ip, username);
   if (!attempt) throw new InvalidSignup(systemMessage('Too many signup attempts. Try again in a moment.'), 'RJ');
   const captcha = activeCaptcha(settings, config.cipherKey);
@@ -187,10 +203,20 @@ function signupMarkup(
   siteKey: string,
   social: Array<{ key: 'google' | 'github'; name: string }>,
   brand: SiteBrand,
+  showPasswordForm: boolean,
   error = '',
 ) {
   const params = new URLSearchParams(next === '/' ? {} : { next }).toString();
-  return renderPage('sign', { brand, siteKey, social, params, error, csrf, invite });
+  return renderPage('sign', {
+    brand,
+    siteKey: showPasswordForm ? siteKey : '',
+    social,
+    params,
+    error,
+    csrf,
+    invite,
+    showPasswordForm,
+  });
 }
 
 export function registerSignup(app: FastifyInstance, db: PrismaClient, siteUrl: URL, config: AuthConfig) {
@@ -219,6 +245,7 @@ export function registerSignup(app: FastifyInstance, db: PrismaClient, siteUrl: 
       publicOAuthProviders(db, config.cipherKey),
       readPublicSiteBrand(db),
     ]);
+    const invite = request.query.invite;
     return reply
       .setCookie(csrfCookie, csrf, authCookieOptions(siteUrl))
       .type('text/html; charset=utf-8')
@@ -226,10 +253,11 @@ export function registerSignup(app: FastifyInstance, db: PrismaClient, siteUrl: 
         signupMarkup(
           csrf,
           next,
-          typeof request.query.invite === 'string' ? request.query.invite : '',
+          typeof invite === 'string' ? invite : '',
           activeCaptcha(settings, config.cipherKey)?.siteKey ?? '',
           providers.map(({ key, name }) => ({ key, name })),
           brand,
+          settings?.passwordSignupEnabled !== false || (typeof invite === 'string' && invite.trim() !== ''),
         ),
       );
   });
@@ -262,14 +290,16 @@ export function registerSignup(app: FastifyInstance, db: PrismaClient, siteUrl: 
           publicOAuthProviders(db, config.cipherKey),
           readPublicSiteBrand(db),
         ]);
+        const invite = regularField(formInput(request), 'inviteCode');
         return reply.type('text/html; charset=utf-8').send(
           signupMarkup(
             request.cookies[csrfCookie] ?? '',
             next,
-            regularField(formInput(request), 'inviteCode'),
+            invite,
             activeCaptcha(settings, config.cipherKey)?.siteKey ?? '',
             providers.map(({ key, name }) => ({ key, name })),
             brand,
+            settings?.passwordSignupEnabled !== false || Boolean(invite.trim()),
             error.message,
           ),
         );

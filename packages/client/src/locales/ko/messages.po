@@ -3794,6 +3794,16 @@ msgid "public.Sign up as an author"
 msgstr "작가로 가입하기"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:84
+msgid "public.Sign up with {value0}."
+msgstr "{value0} 계정으로 가입해 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:82
+msgid "public.Sign up with Google or GitHub."
+msgstr "Google 또는 GitHub로 가입해 주세요."
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:359
 msgid "public.Sign-in failed. ({value0})"
 msgstr "로그인에 실패했습니다. ({value0})"
@@ -3807,6 +3817,11 @@ msgstr "로그인에 실패했습니다. (HTTP {value0})"
 #: src/appearance/shell.tsx:194
 msgid "public.Signed in as"
 msgstr "로그인한 계정"
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/signup-form.tsx:85
+msgid "public.Signups are closed."
+msgstr "현재 회원가입을 받지 않습니다."
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:310
@@ -5881,6 +5896,16 @@ msgstr "로그인 관리 설정을 불러오는 데 실패했습니다."
 #: src/features/settings/login/LoginSetting.tsx:620
 msgid "settings.login.member_experience.title"
 msgstr "회원 안내"
+
+#. js-lingui-explicit-id
+#: src/features/settings/login/PasswordSignupToggle.tsx:14
+msgid "settings.login.password_signup.enable"
+msgstr "이메일 회원가입 허용"
+
+#. js-lingui-explicit-id
+#: src/features/settings/login/PasswordSignupToggle.tsx:24
+msgid "settings.login.password_signup.enable_help"
+msgstr "끄면 Google, GitHub 또는 작가 초대로만 가입할 수 있습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/login/LoginSetting.tsx:830

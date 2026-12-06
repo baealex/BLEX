@@ -13,6 +13,7 @@ function readLoginRow(db: PrismaClient) {
   return db.loginSetting.findUnique({
     where: { id: 1 },
     select: {
+      passwordSignupEnabled: true,
       welcomeNotificationMessage: true,
       welcomeNotificationUrl: true,
       accountDeletionRedirectUrl: true,
@@ -36,6 +37,7 @@ export async function serializeLoginSettings(db: PrismaClient, cipherKey: string
   const providers = new Map(providerRows.map((provider) => [provider.key, provider]));
   const encryptedCaptchaSecret = row?.hcaptchaSecretKey ?? '';
   return {
+    passwordSignupEnabled: row?.passwordSignupEnabled ?? true,
     welcomeNotificationMessage: row?.welcomeNotificationMessage ?? '',
     welcomeNotificationUrl: row?.welcomeNotificationUrl || '/',
     accountDeletionRedirectUrl: row?.accountDeletionRedirectUrl ?? '',
@@ -129,6 +131,7 @@ export async function updateLoginSettings(
     hcaptchaSecretKey,
     updatedAt: new Date(),
   };
+  if (typeof input.passwordSignupEnabled === 'boolean') changes.passwordSignupEnabled = input.passwordSignupEnabled;
   if (typeof input.welcomeNotificationMessage === 'string')
     changes.welcomeNotificationMessage = input.welcomeNotificationMessage;
   if ('welcomeNotificationUrl' in input) changes.welcomeNotificationUrl = welcomeUrl.body;

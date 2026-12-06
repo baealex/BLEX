@@ -27,7 +27,15 @@ function GoogleMark() {
     );
 }
 
-export function SocialButtons({ providers, next }: { providers: SocialProvider[]; next: string }) {
+export function SocialButtons({
+    providers,
+    next,
+    signupOnly = false
+}: {
+    providers: SocialProvider[];
+    next: string;
+    signupOnly?: boolean;
+}) {
     const [timeZone, setTimeZone] = useState('');
 
     useEffect(() => {
@@ -56,14 +64,18 @@ export function SocialButtons({ providers, next }: { providers: SocialProvider[]
                     </a>
                 ))}
             </nav>
-            <p className="mt-2 text-center text-xs text-content-hint">
-                {ui('Your first social sign-in creates an account.')}
-            </p>
-            <div className="mt-6 flex items-center gap-3 text-xs text-content-hint" aria-hidden="true">
-                <span className="h-px flex-1 bg-line" />
-                {ui('or')}
-                <span className="h-px flex-1 bg-line" />
-            </div>
+            {!signupOnly && (
+                <>
+                    <p className="mt-2 text-center text-xs text-content-hint">
+                        {ui('Your first social sign-in creates an account.')}
+                    </p>
+                    <div className="mt-6 flex items-center gap-3 text-xs text-content-hint" aria-hidden="true">
+                        <span className="h-px flex-1 bg-line" />
+                        {ui('or')}
+                        <span className="h-px flex-1 bg-line" />
+                    </div>
+                </>
+            )}
         </div>
     );
 }
