@@ -66,7 +66,7 @@ Persisted React Query cache keys include the viewer, language, and time zone. Cl
 - Decode screen-host JSON as `unknown` and validate it with `components/screen-props.ts` before rendering: `parseScreenPage` for the page around the screen and `parseScreen` for its props. Keep the screen name paired with its component props, and update the parser when a screen's inputs change.
 - Put shareable filters and pagination in the URL; keep transient form and interaction state local.
 - Follow the request pattern used by the code you are changing. The main app uses browser `fetch` and forms; web screens use their existing Axios client, React Query, and form libraries.
-- Preserve the runtime's CSRF handling and check API error responses before consuming their bodies.
+- Read the current CSRF cookie when sending browser API requests. Signing in in another tab can rotate it while an open page still holds an earlier form token. Check API error responses before consuming their bodies.
 - React Compiler runs on screen code only. Public page modules stay outside it, and the build fails if public pages load compiled code. Do not assume it is enabled for public pages, or add memoization without a measured need.
 
 ## Styling and translation

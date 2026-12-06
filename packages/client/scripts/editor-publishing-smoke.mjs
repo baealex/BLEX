@@ -10,7 +10,7 @@ const image = {
     )
 };
 
-export function editorPublishingChecks({ page, open, username }) {
+export function editorPublishingChecks({ page, open, username, password }) {
     const title = `Writing journey ${Date.now()}`;
     const subtitle = '저장한 부제도 그대로 유지되어야 합니다.';
     const body = '임시 저장부터 발행까지 이 본문과 이미지가 보존되어야 합니다. 😀';
@@ -273,11 +273,79 @@ export function editorPublishingChecks({ page, open, username }) {
         await assertPublishedContent(editedTitle, true);
     };
 
+    const writeAfterSessionRefresh = async () => {
+        const origin = new URL(page.url()).origin;
+        const title = `Session refresh ${Date.now()}`;
+        const body = 'Drafts and publishing keep the content after another sign-in.';
+        const updatedTitle = `${title} updated`;
+        const refreshSession = async () => {
+            const before = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+            assert.ok(before);
+            const response = await page.request.post(`${origin}/v1/login`, {
+                headers: { origin, 'x-csrftoken': before },
+                data: { username, password }
+            });
+            assert.equal((await response.json()).status, 'DONE');
+            const after = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+            assert.ok(after);
+            assert.notEqual(after, before);
+            await expect(page.locator('[name=csrfmiddlewaretoken]').first()).toHaveValue(before);
+        };
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await open('/write');
+        await page.getByPlaceholder('제목을 입력하세요').fill(title);
+        await editor.click();
+        await page.keyboard.insertText(body);
+        await refreshSession();
+        const savedResponse = page.waitForResponse(
+            (response) =>
+                /^\/v1\/drafts(?:\/[^/]+)?$/.test(new URL(response.url()).pathname) &&
+                ['POST', 'PUT'].includes(response.request().method())
+        );
+        await page.getByRole('button', { name: '임시 저장', exact: true }).click();
+        const saved = await savedResponse;
+        assert.equal(saved.status(), 200);
+        assert.equal((await saved.json()).status, 'DONE');
+        await expect(page).toHaveURL((url) => Boolean(url.searchParams.get('draft')));
+        await page.reload({ waitUntil: 'networkidle' });
+        await expect(page.getByPlaceholder('제목을 입력하세요')).toHaveValue(title);
+        await expect(editor).toContainText(body);
+        await refreshSession();
+        const publishedResponse = page.waitForResponse(
+            (response) => new URL(response.url()).pathname === '/v1/posts' && response.request().method() === 'POST'
+        );
+        await page.locator('[data-tour=post-publish]').click();
+        await page.getByRole('button', { name: '확인 후 발행', exact: true }).click();
+        const published = await publishedResponse;
+        assert.equal(published.status(), 200);
+        await page.waitForURL((url) => url.pathname.startsWith(`/@${encodeURIComponent(username)}/`));
+        const path = new URL(page.url()).pathname;
+        const postUrl = decodeURIComponent(path.split('/').at(-1));
+        await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+        await expect(page.locator('.blog-post-content')).toContainText(body);
+        await open(`${path}/edit`);
+        await page.getByPlaceholder('제목을 입력하세요').fill(updatedTitle);
+        await refreshSession();
+        const updatedResponse = page.waitForResponse(
+            (response) =>
+                new URL(response.url()).pathname === `/v1/users/@${username}/posts/${postUrl}` &&
+                response.request().method() === 'POST'
+        );
+        await page.locator('[data-tour=post-publish]').click();
+        const updated = await updatedResponse;
+        assert.equal(updated.status(), 200);
+        await page.waitForURL(`${origin}${path}`);
+        await page.reload({ waitUntil: 'networkidle' });
+        await expect(page.getByRole('heading', { name: updatedTitle, exact: true })).toBeVisible();
+        await expect(page.locator('.blog-post-content')).toContainText(body);
+    };
+
     return [
         ['draft content and images survive a reload', saveAndReloadDraft],
         ['autosave preserves edits typed while an earlier save is pending', saveWhileTyping],
         ['a saved draft publishes with its content and images', publishSavedDraft],
         ['unsaved edits recover after a reload and persist after updating', recoverAndUpdatePost],
-        ['trashing and restoring keeps the post content and images', trashAndRestorePost]
+        ['trashing and restoring keeps the post content and images', trashAndRestorePost],
+        ['draft saving, publishing, and editing survive a refreshed sign-in session', writeAfterSessionRefresh]
     ];
 }
