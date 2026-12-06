@@ -44,6 +44,7 @@ Persisted React Query cache keys include the viewer, language, and time zone. Cl
 
 ### Shared behavior
 
+- Missing profile images use `/resources/avatars/{username}.svg`: the user's initial on a color derived from their username. Use the avatar URL helpers so headers, profiles, posts, comments, search, subscriptions, and settings share the same fallback. Uploaded profile images keep their existing URLs.
 - The sign-up page and the sign-in dialog use the hCaptcha loader in `features/auth/ui/hcaptcha.ts`. The application renders the page's widget once its API is ready and leaves its DOM intact during hydration; the dialog renders its own widget and removes it when it closes.
 - The author introduction editor restores input and waits for Hangul composition to finish before hydration. Its form keeps the writer's text when editor code fails to load.
 - `application/prompts.tsx` hosts shared notices and the sign-in dialog in `features/auth/ui/auth-dialog.tsx`. Links with `data-blex-login-prompt` open it to sign in or sign up without leaving the page, and their `href` still leads to the sign-in or sign-up page. The page and the dialog share the forms in `features/auth/ui/`. Keep the toaster in its own error boundary so an unavailable toaster does not interrupt navigation or erase input.

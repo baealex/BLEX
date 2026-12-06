@@ -3,6 +3,7 @@ import type { PageProps, PostSeriesNavigation, PublicPost, RelatedPost } from '@
 import type { ViewTicket } from '@blex/contracts/visits';
 import { getDocumentLocale } from '../../i18n/locale.js';
 import { storedDateText } from '../../lib/date-format';
+import { defaultAvatarUrl } from '../../lib/avatar';
 import type { PostCommentsModel } from '../engagement/ui/comments.js';
 import { publicPostPath } from './paths';
 
@@ -130,7 +131,7 @@ function relatedPostView(post: RelatedPost): RelatedPostView {
         title: post.title,
         description: post.description,
         image: articleImage(post.image),
-        avatar: articleImage(post.avatar ?? '') ?? '/resources/assets/images/default-avatar.jpg',
+        avatar: articleImage(post.avatar ?? '') ?? defaultAvatarUrl(post.username),
         date: postDate(storedDateText(post.published)),
         readTime: post.readTime,
         username: post.username
@@ -172,7 +173,7 @@ export function createPostPageData({
         coverImagePosition: post.coverImagePosition,
         coverRatio: coverRatios.get(post.coverImageRatio),
         image,
-        avatar: articleImage(post.authorAvatar) ?? '/resources/assets/images/default-avatar.jpg',
+        avatar: articleImage(post.authorAvatar) ?? defaultAvatarUrl(post.username),
         postPath,
         authorPath: `/@${encodeURIComponent(post.username)}`,
         canonical,

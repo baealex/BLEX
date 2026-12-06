@@ -192,7 +192,7 @@ function profileView(
     const homepageText = homepage?.replace(/^https?:\/\//, '') ?? '';
     return {
         username: author.username,
-        avatar: avatarUrl(author.avatar),
+        avatar: avatarUrl(author.avatar, author.username),
         cover: author.cover ? mediaUrl(author.cover) : null,
         bio: author.bio,
         homepage: homepage
@@ -434,7 +434,7 @@ export function createAuthorSeriesData({
         author: {
             username: author.username,
             href: authorPath(author.username),
-            avatar: avatarUrl(series.authorAvatar)
+            avatar: avatarUrl(series.authorAvatar, author.username)
         },
         count,
         updated: dateLabel(series.updatedDate),

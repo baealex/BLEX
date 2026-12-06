@@ -1,6 +1,7 @@
 import fastifyStatic from '@fastify/static';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { fileURLToPath } from 'node:url';
+import { defaultAvatarPath, renderDefaultAvatar } from './avatar.js';
 import { clientAssets, readSiteStylesheets, readUiAsset } from './ui-assets.js';
 
 export function registerSiteAssets(app: FastifyInstance) {
@@ -48,6 +49,13 @@ export function registerSiteAssets(app: FastifyInstance) {
       return reloadsStaleTab(request, reply);
     });
     routes.get('/favicon.ico', (_request, reply) => reply.sendFile('favicon.ico'));
+    routes.get<{ Params: { username: string } }>('/resources/avatars/:username.svg', (request, reply) =>
+      reply
+        .type('image/svg+xml; charset=utf-8')
+        .header('Cache-Control', 'public, max-age=86400')
+        .header('Content-Security-Policy', "default-src 'none'; sandbox")
+        .send(renderDefaultAvatar(request.params.username)),
+    );
     routes.get<{ Params: { name: string } }>('/resources/:name', (request, reply) => {
       const { name } = request.params;
       if (
@@ -59,6 +67,7 @@ export function registerSiteAssets(app: FastifyInstance) {
     });
     routes.get<{ Params: { name: string } }>('/resources/assets/images/:name', (request, reply) => {
       const { name } = request.params;
+      if (name === 'default-avatar.jpg') return reply.redirect(defaultAvatarPath('BLEX'), 302);
       if (!/^(?:default-(?:avatar|cover-[1-6])|ghost)\.jpg$/.test(name)) return reply.code(404).send('Not found');
       return reply.sendFile(`images/${name}`);
     });

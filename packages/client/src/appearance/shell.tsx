@@ -1,4 +1,5 @@
 import { ui } from '../i18n/public-ui.js';
+import { defaultAvatarUrl } from '../lib/avatar';
 import { loginPromptProps } from '../features/engagement/ui/login-prompt.js';
 import { SiteIcon, type SiteIconName } from './icons.js';
 import { QuickSearch } from './quick-search.js';
@@ -176,9 +177,11 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                                         className="relative flex cursor-pointer items-center gap-1.5 rounded-full py-1.5 pr-2 pl-1.5 transition-all duration-150 hover:bg-surface-subtle active:scale-95"
                                         aria-label={ui('User menu')}
                                     >
-                                        <span className="flex size-8 items-center justify-center rounded-full bg-action text-xs font-semibold text-content-inverted">
-                                            {viewer.username?.slice(0, 1).toUpperCase() || 'B'}
-                                        </span>
+                                        <img
+                                            src={defaultAvatarUrl(viewer.username)}
+                                            alt=""
+                                            className="size-8 rounded-full"
+                                        />
                                         {Boolean(viewer.unreadCount) && (
                                             <span className="absolute top-0 left-6 size-3.5 rounded-full bg-danger ring-2 ring-surface" />
                                         )}
@@ -251,9 +254,11 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                         {viewer ? (
                             <>
                                 <div className="mb-1 flex items-center gap-3 px-3 py-3">
-                                    <div className="flex size-9 items-center justify-center rounded-full bg-action text-sm font-semibold text-content-inverted">
-                                        {viewer.username?.slice(0, 1).toUpperCase()}
-                                    </div>
+                                    <img
+                                        src={defaultAvatarUrl(viewer.username)}
+                                        alt=""
+                                        className="size-9 rounded-full"
+                                    />
                                     <div className="min-w-0">
                                         <p className="truncate text-sm font-semibold text-content">{viewer.username}</p>
                                     </div>

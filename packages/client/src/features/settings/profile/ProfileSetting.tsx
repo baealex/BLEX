@@ -8,7 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ImagePlus, Link, Save, Trash2, UserRound } from '~/ui/icons';
 import { useConfirm } from '~/hooks/useConfirm';
-import { getStaticPath } from '~/modules/static.module';
 import { SettingsHeader } from '../layout';
 import { Button, Input, Card, ImageCropDialog } from '~/components/shared';
 import { deleteCover, getProfileSettings, updateProfileSettings, uploadAvatar, uploadCover } from '~/lib/api/settings';
@@ -38,8 +37,6 @@ const IMAGE_CROP_CONFIG = {
     }
 } as const;
 
-const getDefaultAvatarPath = () => getStaticPath('assets/images/default-avatar.jpg');
-
 const ProfileSetting = () => {
     const { t } = useLingui();
     const profileSchema = useMemo(
@@ -68,7 +65,7 @@ const ProfileSetting = () => {
             }),
         [t]
     );
-    const [avatar, setAvatar] = useState(getDefaultAvatarPath);
+    const [avatar, setAvatar] = useState('');
     const [cover, setCover] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [imageCropState, setImageCropState] = useState<ImageCropState | null>(null);
@@ -102,7 +99,7 @@ const ProfileSetting = () => {
 
     useEffect(() => {
         if (profileData) {
-            setAvatar(profileData.avatar || getDefaultAvatarPath());
+            setAvatar(profileData.avatar);
             setCover(profileData.cover || null);
             reset(
                 {
@@ -319,7 +316,7 @@ const ProfileSetting = () => {
                     <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
                         <div className="relative w-24 h-24 sm:w-28 sm:h-28">
                             <img
-                                src={avatar}
+                                src={avatar || profileData.avatar}
                                 alt={t({
                                     id: 'settings.profile.avatar.alt',
                                     message: 'Profile picture'

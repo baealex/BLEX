@@ -1,6 +1,7 @@
 import { editorProfile } from '../../authors/services/profile.js';
 import type { PrismaClient } from '@prisma/client';
-import { type ActiveUserRow, type AuthorRow, DEFAULT_AVATAR, absoluteMediaUrl, localDateOnly } from '../shared.js';
+import { type ActiveUserRow, type AuthorRow, absoluteMediaUrl, localDateOnly } from '../shared.js';
+import { defaultAvatarPath } from '../../../platform/avatar.js';
 
 export function canSubscribe(author: AuthorRow): boolean {
   return author.isActive && author.profileRole === 'EDITOR';
@@ -46,7 +47,7 @@ export async function mySubscriptions(db: PrismaClient, viewerId: number) {
       return {
         username: author.username,
         name: author.name,
-        avatar: absoluteMediaUrl(profile?.avatar) ?? DEFAULT_AVATAR,
+        avatar: absoluteMediaUrl(profile?.avatar) ?? defaultAvatarPath(author.username),
         bio: profile?.bio ?? '',
         isPublishing: profile !== null,
         subscribedDate: localDateOnly(createdAt),

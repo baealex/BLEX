@@ -146,7 +146,7 @@ test('work log pages list their data by hand and leave what the writer wrote in 
             };
       assert.deepEqual(data.author, {
         profileUrl: '/@writer',
-        avatar: '/resources/assets/images/default-avatar.jpg',
+        avatar: '/resources/avatars/writer.svg',
         hasBio: true,
         subscription,
         posts: [

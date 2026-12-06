@@ -1,5 +1,6 @@
 import { systemMessage } from '../../../platform/messages.js';
 import { configuredResourceUrl } from '../../../platform/runtime-config.js';
+import { defaultAvatarPath } from '../../../platform/avatar.js';
 import type { PrismaClient } from '@prisma/client';
 import { postOutline, sanitizeAboutHtml } from '../../posts/post-html.js';
 import { markdownToHtml } from '../../posts/authoring/markdown.js';
@@ -68,16 +69,10 @@ export function uploadedMediaUrl(url: string): string {
   return configuredResourceUrl() ? url : new URL(url).pathname;
 }
 
-function defaultAvatarUrl(siteUrl: URL): string {
-  const resourceUrl = configuredResourceUrl().replace(/\/$/, '');
-  const resourceBase = new URL(`${resourceUrl}/resources/`, siteUrl);
-  return new URL('assets/images/default-avatar.jpg', resourceBase).href;
-}
-
 export async function readProfile(db: PrismaClient, userId: number, siteUrl: URL): Promise<ProfileSettingsView | null> {
   const profile = await db.profile.findUnique({
     where: { userId },
-    select: { avatar: true, cover: true, bio: true, homepage: true },
+    select: { avatar: true, cover: true, bio: true, homepage: true, user: { select: { username: true } } },
   });
   if (!profile) return null;
 
@@ -90,7 +85,9 @@ export async function readProfile(db: PrismaClient, userId: number, siteUrl: URL
     .filter((link) => safeExternalUrl(link.url) !== '')
     .map((link) => ({ id: link.id, name: link.platform, value: safeExternalUrl(link.url), order: link.order }));
   return {
-    avatar: profile.avatar ? mediaUrl(siteUrl, profile.avatar) : defaultAvatarUrl(siteUrl),
+    avatar: profile.avatar
+      ? mediaUrl(siteUrl, profile.avatar)
+      : new URL(defaultAvatarPath(profile.user.username), siteUrl).href,
     cover: profile.cover ? mediaUrl(siteUrl, profile.cover) : null,
     bio: profile.bio,
     homepage: profile.homepage,

@@ -5,7 +5,8 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import { timeSince } from '../../../platform/date-format.js';
 import { publicPostWhere } from '../../posts/data/visibility.js';
 import { sanitizeCommentHtml } from '../../posts/post-html.js';
-import { DEFAULT_AVATAR, absoluteMediaUrl } from '../shared.js';
+import { absoluteMediaUrl } from '../shared.js';
+import { defaultAvatarPath } from '../../../platform/avatar.js';
 
 export interface CommentRow {
   id: number;
@@ -247,7 +248,7 @@ export function serializeComment(
   return {
     id: comment.id,
     author: deleted ? 'Ghost' : (comment.username ?? 'Ghost'),
-    authorImage: deleted ? null : (absoluteMediaUrl(comment.avatar) ?? DEFAULT_AVATAR),
+    authorImage: deleted ? null : (absoluteMediaUrl(comment.avatar) ?? defaultAvatarPath(comment.username)),
     ...(comment.authorProfileUrl ? { authorProfileUrl: comment.authorProfileUrl } : {}),
     isMine: mine,
     isEdited: comment.isEdited,

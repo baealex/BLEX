@@ -87,6 +87,31 @@ test('serves the shared application entry in read-only mode', async () => {
   assert.match(String(asset.headers['cache-control']), /immutable/);
 });
 
+test('serves stable colored initials and replaces the legacy default avatar photo', async () => {
+  const colors = new Set<string>();
+  for (const username of ['writer', 'reader', 'alice', 'bob']) {
+    const path = `/resources/avatars/${username}.svg`;
+    const avatar = await app.inject(path);
+    assert.equal(avatar.statusCode, 200);
+    assert.match(String(avatar.headers['content-type']), /^image\/svg\+xml/);
+    assert.equal(avatar.headers['cache-control'], 'public, max-age=86400');
+    assert.match(avatar.body, new RegExp(`>${username[0].toUpperCase()}<\\/text>`));
+    assert.equal((await app.inject(path)).body, avatar.body);
+    const color = /<rect[^>]*fill="(#[a-f0-9]{6})"/.exec(avatar.body)?.[1];
+    assert.ok(color);
+    colors.add(color);
+  }
+  assert.ok(colors.size > 1);
+  const unicode = await app.inject('/resources/avatars/%ED%95%9C%EA%B8%80.svg');
+  assert.match(unicode.body, />한<\/text>/);
+  const escaped = await app.inject('/resources/avatars/%3Cscript%3E.svg');
+  assert.match(escaped.body, />&lt;<\/text>/);
+  assert.doesNotMatch(escaped.body, /<script/);
+  const legacy = await app.inject('/resources/assets/images/default-avatar.jpg');
+  assert.equal(legacy.statusCode, 302);
+  assert.equal(legacy.headers.location, '/resources/avatars/BLEX.svg');
+});
+
 test('applies the reader theme before the stylesheet paints', async () => {
   const page = await app.inject('/@writer/public');
   const { theme } = await readSiteStylesheets();
@@ -207,7 +232,7 @@ test('includes the body and share metadata in the initial React HTML response', 
   assert.match(response.body, /href="\/resources\/media\/brand\/icon\/default\/hash\/favicon\.ico"/);
   assert.match(response.body, /<img src="\/resources\/media\/brand\/logo\/default\/hash\/logo\.svg"/);
   assert.match(response.body, /name="robots" content="noindex,nofollow"/);
-  assert.match(response.body, /post-cover-split[^\"]*cover-left/);
+  assert.match(response.body, /post-cover-split[^"]*cover-left/);
   assert.ok(response.body.includes(`href="${(await readSiteStylesheets()).theme}"`));
   assert.match(
     response.body,

@@ -1,5 +1,6 @@
 import { getDocumentLocale } from '../../i18n/locale.js';
 import type { StoredDate } from '@blex/contracts/public';
+import { defaultAvatarUrl } from '../../lib/avatar';
 
 export function pageUrl(path: string, params: URLSearchParams, keys: string[], page: number): string {
     const next = new URLSearchParams();
@@ -22,8 +23,8 @@ export function resourceUrl(path: string): string {
     return `/resources/${path.replace(/^\/+/, '')}`;
 }
 
-export function avatarUrl(path: string | null | undefined): string {
-    return mediaUrl(path) ?? resourceUrl('assets/images/default-avatar.jpg');
+export function avatarUrl(path: string | null | undefined, username: string): string {
+    return mediaUrl(path) ?? defaultAvatarUrl(username);
 }
 
 export function dateValue(value: StoredDate | null): string | null {
