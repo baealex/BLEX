@@ -176,7 +176,7 @@ export function AuthorOverviewPage({ data, about }: { data: AuthorOverviewData; 
         <>
             <main>
                 <div>
-                    <ProfileHeader profile={data.profile} brand={data.brand} isHeading={true} />
+                    <ProfileHeader profile={data.profile} isHeading={true} />
                     {data.profile.tabs ? (
                         <div className="mx-auto mt-12 w-full max-w-3xl px-4 sm:mt-16 sm:px-6">
                             <AuthorTabs profile={data.profile} active="overview" />
