@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import type { ChangeEvent } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import type { ChangeEvent, MouseEvent } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { toast } from '~/utils/toast';
 import { useForm } from 'react-hook-form';
@@ -10,7 +10,14 @@ import { ImagePlus, Link, Save, Trash2, UserRound } from '~/ui/icons';
 import { useConfirm } from '~/hooks/useConfirm';
 import { SettingsHeader } from '../layout';
 import { Button, Input, Card, ImageCropDialog } from '~/components/shared';
-import { deleteCover, getProfileSettings, updateProfileSettings, uploadAvatar, uploadCover } from '~/lib/api/settings';
+import {
+    deleteAvatar,
+    deleteCover,
+    getProfileSettings,
+    updateProfileSettings,
+    uploadAvatar,
+    uploadCover
+} from '~/lib/api/settings';
 
 interface ProfileFormInputs {
     bio?: string;
@@ -68,6 +75,9 @@ const ProfileSetting = () => {
     const [avatar, setAvatar] = useState('');
     const [cover, setCover] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isAvatarResetting, setIsAvatarResetting] = useState(false);
+    const avatarInput = useRef<HTMLInputElement>(null);
+    const avatarFocusTarget = useRef<HTMLElement | null>(null);
     const [imageCropState, setImageCropState] = useState<ImageCropState | null>(null);
     const { confirm } = useConfirm();
 
@@ -83,6 +93,7 @@ const ProfileSetting = () => {
 
     const { data: profileData, refetch } = useSuspenseQuery({
         queryKey: ['profile-setting'],
+        refetchOnMount: 'always',
         queryFn: async () => {
             const { data } = await getProfileSettings();
             if (data.status === 'DONE') {
@@ -110,6 +121,13 @@ const ProfileSetting = () => {
             );
         }
     }, [profileData, reset]);
+
+    useEffect(() => {
+        if (isAvatarResetting || !avatarFocusTarget.current) return;
+        const target = avatarFocusTarget.current;
+        avatarFocusTarget.current = null;
+        (target.isConnected ? target : avatarInput.current)?.focus();
+    }, [isAvatarResetting]);
 
     const onSubmit = async (formData: ProfileFormInputs) => {
         setIsLoading(true);
@@ -228,6 +246,52 @@ const ProfileSetting = () => {
         }
     };
 
+    const handleAvatarReset = async (event: MouseEvent<HTMLButtonElement>) => {
+        if (!profileData.hasAvatar || isAvatarResetting) return;
+        const resetButton = event.currentTarget;
+        const confirmed = await confirm({
+            title: t({
+                id: 'settings.profile.avatar.reset_title',
+                message: 'Delete profile picture'
+            }),
+            message: t({
+                id: 'settings.profile.avatar.reset_confirm',
+                message: 'Delete the current profile picture?'
+            }),
+            confirmText: t({ id: 'common.delete', message: 'Delete' }),
+            variant: 'danger'
+        });
+        if (!confirmed) {
+            requestAnimationFrame(() => resetButton.focus());
+            return;
+        }
+        setIsAvatarResetting(true);
+        let deleted = false;
+        try {
+            const { data } = await deleteAvatar();
+            if (data.status !== 'DONE') throw new Error('Avatar reset failed.');
+            deleted = true;
+            setAvatar(data.body.url);
+            await refetch();
+            toast.success(
+                t({
+                    id: 'settings.profile.avatar.reset_success',
+                    message: 'Profile picture deleted.'
+                })
+            );
+        } catch {
+            toast.error(
+                t({
+                    id: 'settings.profile.avatar.reset_failed',
+                    message: 'Could not delete the profile picture.'
+                })
+            );
+        } finally {
+            avatarFocusTarget.current = deleted ? avatarInput.current : resetButton;
+            setIsAvatarResetting(false);
+        }
+    };
+
     const handleCoverDelete = async () => {
         if (!cover) return;
 
@@ -336,8 +400,10 @@ const ProfileSetting = () => {
                                     </span>
                                     <input
                                         id="avatar-input"
+                                        ref={avatarInput}
                                         type="file"
                                         accept="image/*"
+                                        disabled={isAvatarResetting}
                                         onChange={handleAvatarChange}
                                         className="sr-only"
                                     />
@@ -355,6 +421,21 @@ const ProfileSetting = () => {
                                     Recommended: 400 × 400 px, up to 5 MB
                                 </Trans>
                             </p>
+                            {profileData.hasAvatar && (
+                                <Button
+                                    density="compact"
+                                    type="button"
+                                    variant="danger"
+                                    size="sm"
+                                    className="mt-4"
+                                    onClick={handleAvatarReset}
+                                    disabled={isAvatarResetting}
+                                    isLoading={isAvatarResetting}
+                                    leftIcon={<Trash2 aria-hidden="true" className="h-4 w-4" />}
+                                >
+                                    <Trans id="settings.profile.avatar.reset_title">Delete profile picture</Trans>
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </Card>

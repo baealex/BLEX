@@ -30,6 +30,7 @@ export interface AccountUpdateData {
 }
 
 export interface ProfileData {
+    hasAvatar: boolean;
     bio: string;
     homepage: string;
     avatar: string;
@@ -100,6 +101,10 @@ export const uploadAvatar = async (file: File) => {
     return http.post<Response<{ url: string }>>('v1/setting/avatar', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
     });
+};
+
+export const deleteAvatar = async () => {
+    return http.delete<Response<{ url: string }>>('v1/setting/avatar');
 };
 
 export const uploadCover = async (file: File) => {

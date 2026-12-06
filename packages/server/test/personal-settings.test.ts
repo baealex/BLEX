@@ -140,6 +140,7 @@ test('protects personal settings APIs by login', async () => {
     ['PUT', '/v1/setting/regional-preferences'],
     ['PUT', '/v1/setting/profile'],
     ['PUT', '/v1/setting/social'],
+    ['DELETE', '/v1/setting/avatar'],
     ['DELETE', '/v1/setting/cover'],
   ] as const) {
     const denied = await app.inject({ method, url, headers: headers() });
@@ -436,31 +437,89 @@ test('rejects invalid, oversized-dimension, and CSRF-free profile image uploads'
   assert.deepEqual(await readdir(mediaRoot), []);
 });
 
-test('removes only scoped cover files and leaves symlink targets untouched', async () => {
-  const coverPath = legacyImagePath('writer', 'cover', 'Test.png');
-  const coverFile = join(mediaRoot, ...coverPath.split('/'));
-  await mkdir(join(coverFile, '..'), { recursive: true, mode: 0o700 });
-  await writeFile(coverFile, 'synthetic cover', { mode: 0o600 });
-  await db.$executeRaw`UPDATE "Profile" SET cover = ${coverPath} WHERE userId = 1`;
-  const removed = await app.inject({ method: 'DELETE', url: '/v1/setting/cover', headers: headers(1) });
-  assert.deepEqual(removed.json(), { status: 'DONE', body: { url: null } });
-  await assert.rejects(readFile(coverFile), { code: 'ENOENT' });
-  const [cleared] = await db.$queryRaw<Array<{ cover: string }>>`SELECT cover FROM "Profile" WHERE userId = 1`;
-  assert.equal(cleared.cover, '');
+test('resets only the signed-in author avatar and requires CSRF', async () => {
+  const avatarPath = legacyImagePath('writer', 'avatar', 'Test.png');
+  const avatarFile = join(mediaRoot, ...avatarPath.split('/'));
+  await mkdir(join(avatarFile, '..'), { recursive: true });
+  await writeFile(avatarFile, 'synthetic avatar');
+  await db.profile.update({ where: { userId: 1 }, data: { avatar: avatarPath, cover: 'retained-cover.png' } });
+  const withoutCsrf = await app.inject({ method: 'DELETE', url: '/v1/setting/avatar', headers: headers(1, false) });
+  assert.equal(withoutCsrf.statusCode, 403);
+  assert.equal((await db.profile.findUniqueOrThrow({ where: { userId: 1 } })).avatar, avatarPath);
+  assert.equal(await readFile(avatarFile, 'utf8'), 'synthetic avatar');
 
-  const outsideDirectory = join(directory, 'outside-profile-media');
-  await mkdir(outsideDirectory, { recursive: true, mode: 0o700 });
-  const outsideFile = join(outsideDirectory, 'cTest.png');
-  await writeFile(outsideFile, 'must remain', { mode: 0o600 });
-  const userDirectory = join(mediaRoot, ...coverPath.split('/').slice(0, -1));
-  await rm(userDirectory, { recursive: true, force: true });
-  await mkdir(join(userDirectory, '..'), { recursive: true, mode: 0o700 });
-  await symlink(outsideDirectory, userDirectory, 'dir');
-  await db.$executeRaw`UPDATE "Profile" SET cover = ${coverPath} WHERE userId = 1`;
-  const escaped = await app.inject({ method: 'DELETE', url: '/v1/setting/cover', headers: headers(1) });
-  assert.equal(escaped.json().status, 'DONE');
-  assert.equal(await readFile(outsideFile, 'utf8'), 'must remain');
+  const reader = await app.inject({ method: 'DELETE', url: '/v1/setting/avatar', headers: headers(2) });
+  assert.equal(reader.json().errorCode, 'error:AT');
+  assert.equal((await db.profile.findUniqueOrThrow({ where: { userId: 2 } })).avatar, 'other.png');
+
+  const reset = await app.inject({ method: 'DELETE', url: '/v1/setting/avatar', headers: headers(1) });
+  assert.deepEqual(reset.json(), { status: 'DONE', body: { url: '/resources/avatars/writer.svg' } });
+  const profile = await db.profile.findUniqueOrThrow({ where: { userId: 1 } });
+  assert.equal(profile.avatar, '');
+  assert.equal(profile.cover, 'retained-cover.png');
+  assert.equal((await db.profile.findUniqueOrThrow({ where: { userId: 2 } })).avatar, 'other.png');
+  await assert.rejects(readFile(avatarFile), { code: 'ENOENT' });
+  const reloaded = await app.inject({ url: '/v1/setting/profile', headers: headers(1) });
+  assert.equal(reloaded.json().body.hasAvatar, false);
+  assert.equal(reloaded.json().body.avatar, 'https://blog.example/resources/avatars/writer.svg');
+  const again = await app.inject({ method: 'DELETE', url: '/v1/setting/avatar', headers: headers(1) });
+  assert.deepEqual(again.json(), reset.json());
+
+  for (const retainedPath of [
+    legacyImagePath('other', 'avatar', 'Keep.png'),
+    legacyImagePath('writer', 'cover', 'Keep.png'),
+  ]) {
+    const retainedFile = join(mediaRoot, ...retainedPath.split('/'));
+    await mkdir(join(retainedFile, '..'), { recursive: true });
+    await writeFile(retainedFile, 'must remain');
+    await db.profile.update({ where: { userId: 1 }, data: { avatar: retainedPath } });
+    const scoped = await app.inject({ method: 'DELETE', url: '/v1/setting/avatar', headers: headers(1) });
+    assert.equal(scoped.json().status, 'DONE');
+    assert.equal(await readFile(retainedFile, 'utf8'), 'must remain');
+  }
 });
+
+for (const kind of ['avatar', 'cover'] as const) {
+  test(`removes only scoped ${kind} files and leaves symlink targets untouched`, async () => {
+    const coverPath = legacyImagePath('writer', kind, 'Test.png');
+    const coverFile = join(mediaRoot, ...coverPath.split('/'));
+    await mkdir(join(coverFile, '..'), { recursive: true, mode: 0o700 });
+    await writeFile(coverFile, 'synthetic cover', { mode: 0o600 });
+    await db.profile.update({ where: { userId: 1 }, data: { [kind]: coverPath } });
+    const removed = await app.inject({ method: 'DELETE', url: `/v1/setting/${kind}`, headers: headers(1) });
+    assert.deepEqual(removed.json(), {
+      status: 'DONE',
+      body: { url: kind === 'cover' ? null : '/resources/avatars/writer.svg' },
+    });
+    await assert.rejects(readFile(coverFile), { code: 'ENOENT' });
+    const cleared = await db.profile.findUniqueOrThrow({ where: { userId: 1 } });
+    assert.equal(cleared[kind], '');
+
+    const outsideDirectory = join(directory, 'outside-profile-media');
+    await mkdir(outsideDirectory, { recursive: true, mode: 0o700 });
+    const outsideFile = join(outsideDirectory, `${kind === 'avatar' ? 'a' : 'c'}Test.png`);
+    await writeFile(outsideFile, 'must remain', { mode: 0o600 });
+    const userDirectory = join(mediaRoot, ...coverPath.split('/').slice(0, -1));
+    await rm(userDirectory, { recursive: true, force: true });
+    await mkdir(join(userDirectory, '..'), { recursive: true, mode: 0o700 });
+    await symlink(outsideDirectory, userDirectory, 'dir');
+    await db.profile.update({ where: { userId: 1 }, data: { [kind]: coverPath } });
+    const escaped = await app.inject({ method: 'DELETE', url: `/v1/setting/${kind}`, headers: headers(1) });
+    assert.equal(escaped.json().status, 'DONE');
+    assert.equal(await readFile(outsideFile, 'utf8'), 'must remain');
+
+    await rm(userDirectory, { recursive: true, force: true });
+    await mkdir(userDirectory, { recursive: true });
+    const otherFile = join(mediaRoot, ...legacyImagePath('other', kind, 'Keep.png').split('/'));
+    await mkdir(join(otherFile, '..'), { recursive: true });
+    await writeFile(otherFile, 'other account image');
+    await symlink(otherFile, coverFile);
+    await db.profile.update({ where: { userId: 1 }, data: { [kind]: coverPath } });
+    const alias = await app.inject({ method: 'DELETE', url: `/v1/setting/${kind}`, headers: headers(1) });
+    assert.equal(alias.json().status, 'DONE');
+    assert.equal(await readFile(otherFile, 'utf8'), 'other account image');
+  });
+}
 
 test('restricts about editing to its owner and sanitizes saved HTML', async () => {
   const anonymous = await app.inject({ method: 'POST', url: '/@writer/about/edit' });

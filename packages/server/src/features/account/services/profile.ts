@@ -85,6 +85,7 @@ export async function readProfile(db: PrismaClient, userId: number, siteUrl: URL
     .filter((link) => safeExternalUrl(link.url) !== '')
     .map((link) => ({ id: link.id, name: link.platform, value: safeExternalUrl(link.url), order: link.order }));
   return {
+    hasAvatar: Boolean(profile.avatar),
     avatar: profile.avatar
       ? mediaUrl(siteUrl, profile.avatar)
       : new URL(defaultAvatarPath(profile.user.username), siteUrl).href,

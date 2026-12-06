@@ -25,6 +25,7 @@ export interface AccountSettingsView {
 }
 
 export interface ProfileSettingsView {
+  hasAvatar: boolean;
   avatar: string;
   cover: string | null;
   bio: string;
