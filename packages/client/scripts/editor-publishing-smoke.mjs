@@ -1,15 +1,6 @@
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 
-const image = {
-    name: 'writing-journey.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(
-        'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAHElEQVQokWNoIBEwjGogAjAQowgZjGogBtA+lAAlhIAQFdpNuQAAAABJRU5ErkJggg==',
-        'base64'
-    )
-};
-
 export async function checkHangulTagInput(page, input) {
     await input.dispatchEvent('compositionstart', { data: '션' });
     await input.fill('패션');
@@ -26,6 +17,15 @@ export async function checkHangulTagInput(page, input) {
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
 }
+
+const image = {
+    name: 'writing-journey.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAHElEQVQokWNoIBEwjGogAjAQowgZjGogBtA+lAAlhIAQFdpNuQAAAABJRU5ErkJggg==',
+        'base64'
+    )
+};
 
 export function editorPublishingChecks({ page, open, username }) {
     const title = `Writing journey ${Date.now()}`;
