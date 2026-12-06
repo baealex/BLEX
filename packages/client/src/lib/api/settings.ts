@@ -427,6 +427,7 @@ export interface WebhookChannel {
     isActive: boolean;
     failureCount: number;
     createdDate: string;
+    lastSuccessAt: string | null;
 }
 
 export const getWebhookChannels = async () => {

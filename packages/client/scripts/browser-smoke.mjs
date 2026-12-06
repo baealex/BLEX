@@ -1,5 +1,6 @@
 import { chromium, expect } from '@playwright/test';
 import { checkHangulTagInput, editorPublishingChecks } from './editor-publishing-smoke.mjs';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const origin = process.env.BLEX_SMOKE_URL ?? 'http://127.0.0.1:8040';
 const setupToken = process.env.BLEX_SETUP_TOKEN;
@@ -1819,6 +1820,72 @@ const keepRejectedPublishInEditor = async () => {
     await expect(page.locator('.ProseMirror')).toContainText(body);
 };
 
+const checkTelegramDelivery = async () => {
+    const statePath = process.env.BLEX_SMOKE_TELEGRAM_STATE;
+    const state = async () => JSON.parse(await readFile(statePath, 'utf8'));
+    const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+    const headers = { origin, 'x-csrftoken': csrf };
+    const configured = await page.request.put(`${origin}/v1/integration-settings`, {
+        headers,
+        data: { telegramEnabled: true, telegramBotToken: '123456:browser-smoke-only' }
+    });
+    expect((await configured.json()).status).toBe('DONE');
+    const token = await page.request.post(`${origin}/v1/telegram/makeToken`, { headers });
+    const connected = await page.request.post(`${origin}/v1/telegram/webHook`, {
+        headers: { 'x-telegram-bot-api-secret-token': (await state()).webhookSecret },
+        data: { message: { from: { id: 456 }, text: `/start ${(await token.json()).body.token}` } }
+    });
+    expect((await connected.json()).status).toBe('DONE');
+    await writeFile(
+        statePath,
+        JSON.stringify({
+            ...(await state()),
+            delayMs: 250,
+            sendBody: { ok: false, error_code: 403, description: 'Forbidden: bot was blocked browser-smoke-only' }
+        })
+    );
+    const before = (await state()).sendCount;
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await open('/settings/integration');
+    await expect(page.getByRole('heading', { name: '최근 전송', exact: true })).toBeVisible();
+    const action = page.getByRole('button', { name: '시험 알림 보내기', exact: true });
+    await expect(action).toBeEnabled();
+    const sent = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === '/v1/telegram/test' && response.request().method() === 'POST'
+    );
+    await action.focus();
+    await action.press('Enter');
+    await expect(page.getByRole('button', { name: '시험 알림 보내는 중…', exact: true })).toBeDisabled();
+    const saved = await (await sent).json();
+    expect(saved.body.delivery.failureKind).toBe('blocked');
+    const feedback = page.getByRole('status').filter({ hasText: 'BLEX 봇의 차단' });
+    await expect(feedback).toBeVisible();
+    await expect(feedback).toBeFocused();
+    await expect(page.getByRole('button', { name: /초 후 다시 시도/ })).toBeDisabled();
+    for (const width of [375, 1280]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.reload({ waitUntil: 'networkidle' });
+        await expect(feedback).toBeVisible();
+        const status = await page.request.get(`${origin}/v1/setting/integration-telegram`);
+        expect((await status.json()).body.delivery.lastAttemptAt).toBe(saved.body.delivery.lastAttemptAt);
+        await open('/settings/notify');
+        const summary = page.getByRole('heading', { name: '텔레그램 알림', exact: true }).locator('..');
+        await expect(summary).toContainText('계정 연결됨');
+        await expect(summary).toContainText('전송 실패');
+        await page.getByRole('button', { name: '상태 확인', exact: true }).click();
+        await expect(feedback).toBeVisible();
+    }
+    const after = await state();
+    expect(after.sendCount).toBe(before + 1);
+    expect(after.lastChat).toBe('456');
+    await expect(page.locator('main')).not.toContainText('browser-smoke-only');
+};
+
+function telegramDeliveryChecks() {
+    if (!process.env.BLEX_SMOKE_TELEGRAM_STATE) return [];
+    return [['Telegram test failures survive reloads and read-only checks do not send', checkTelegramDelivery]];
+}
+
 try {
     for (const [name, step] of [
         ['first admin, typed before the setup form hydrates', createFirstAdmin],
@@ -1892,7 +1959,8 @@ try {
         ['the image crop dialog uploads the region inside its frame', uploadTheFramedImageRegion],
         ['profile pictures reset to initials and remain reset after reload', resetProfilePicture],
         ...editorPublishingChecks({ page, open, username: account.username, password: account.password }),
-        ['rejected publish keeps the post', keepRejectedPublishInEditor]
+        ['rejected publish keeps the post', keepRejectedPublishInEditor],
+        ...telegramDeliveryChecks()
     ]) {
         await step();
         console.log(`ok: ${name}`);

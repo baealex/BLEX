@@ -1,4 +1,7 @@
 import { http, type Response } from '../http.module';
+import type { TelegramStatus } from '@blex/contracts/telegram';
+
+export type { TelegramStatus } from '@blex/contracts/telegram';
 
 export const TELEGRAM_CONNECT_LINK_QUERY_KEY = ['telegram-connect-link'];
 
@@ -6,13 +9,6 @@ export interface TelegramConnectLink {
     token: string;
     link: string;
     qrCode: string;
-}
-
-export interface TelegramStatus {
-    isConnected: boolean;
-    isConfigured: boolean;
-    botUsername: string;
-    username?: string;
 }
 
 export const getTelegramStatus = async () => {
@@ -25,4 +21,8 @@ export const generateTelegramToken = async () => {
 
 export const disconnectTelegram = async () => {
     return http.post<Response<{ success: boolean }>>('v1/telegram/unsync');
+};
+
+export const testTelegram = async () => {
+    return http.post<Response<TelegramStatus>>('v1/telegram/test');
 };

@@ -290,5 +290,8 @@
   "developer.Descriptions can be up to {limit} characters.": "설명은 최대 {limit}자까지 입력할 수 있습니다.",
   "developer.Post URLs can be up to {limit} characters.": "포스트 URL은 최대 {limit}자까지 입력할 수 있습니다.",
   "developer.Each tag can be up to {limit} characters.": "태그는 각각 최대 {limit}자까지 입력할 수 있습니다.",
-  "developer.Too many requests. Try again later.": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
+  "developer.Too many requests. Try again later.": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+  "server.Connect your Telegram account before sending a test.": "시험 알림을 보내기 전에 Telegram 계정을 연결해 주세요.",
+  "server.Wait before sending another Telegram test.": "다음 시험 알림을 보내기 전에 잠시 기다려 주세요.",
+  "server.This is a BLEX Telegram connection test.\n\n{siteUrl}": "BLEX Telegram 연결 시험 알림입니다.\n\n{siteUrl}"
 }

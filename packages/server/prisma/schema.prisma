@@ -76,6 +76,7 @@ model User {
   preference           UserPreference?
   twoFactor            TwoFactorAuth?
   telegram             TelegramConnection?
+  telegramDeliveryState TelegramDeliveryState?
   socialLinks          SocialLink[]
   socialAccounts       SocialAccount[]
   usernameChanges      UsernameChange[]
@@ -188,6 +189,21 @@ model TelegramConnection {
   authToken          String    @default("")
   authTokenExpiresAt DateTime?
   createdAt          DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TelegramDeliveryState {
+  userId        Int       @id
+  connectionKey String    @default("")
+  attemptId     String    @default("")
+  kind          String    @default("")
+  status        String    @default("")
+  failureKind   String    @default("")
+  lastAttemptAt DateTime  @default(now())
+  lastSuccessAt DateTime?
+  retryAt       DateTime?
+  nextTestAt    DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

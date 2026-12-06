@@ -34,6 +34,8 @@ The request locale is resolved after cookies are parsed, before page or API hand
 
 Set `BLEX_DEFAULT_LANGUAGE=en` to recommend English.
 
+Telegram test notifications use the same saved-recipient-language and site-recommendation fallback as background notifications. The language of the settings page does not override the outgoing test message. Delivery feedback is translated in the viewer's UI language from safe failure kinds; provider error text, tokens, and chat IDs are not returned. Existing webhook tests follow the requesting viewer's UI language.
+
 ## Update translations
 
 Run from the repository root after installing workspace dependencies with `pnpm install`:

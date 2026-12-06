@@ -7081,16 +7081,6 @@ msgid "settings.notifications.new"
 msgstr "New"
 
 #. js-lingui-explicit-id
-#: src/features/settings/notify/components/NotificationsSection.tsx:98
-msgid "settings.notifications.telegram.description"
-msgstr "Connect Telegram to receive notifications about new posts, comments, and follows."
-
-#. js-lingui-explicit-id
-#: src/features/settings/notify/components/NotificationsSection.tsx:95
-msgid "settings.notifications.telegram.title"
-msgstr "Connect Telegram"
-
-#. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotificationsSection.tsx:71
 msgid "settings.notifications.title"
 msgstr "Notifications"
@@ -9786,9 +9776,208 @@ msgid "settings.telegram.connect.retry"
 msgstr "Try again"
 
 #. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:122
-msgid "settings.telegram.description"
-msgstr "Connect the Telegram bot to receive notifications in real time."
+#: src/features/settings/integration/IntegrationSetting.tsx:219
+msgid "settings.telegram.delivery.account_connected"
+msgstr "Your Telegram account is connected."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:60
+msgid "settings.telegram.delivery.blocked"
+msgstr "Unblock the BLEX bot in Telegram and try again."
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:111
+#: src/features/settings/notify/components/NotificationsSection.tsx:127
+msgid "settings.telegram.delivery.check"
+msgstr "Check status"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:66
+msgid "settings.telegram.delivery.configuration"
+msgstr "The site Telegram bot needs attention. Contact the site administrator."
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:122
+msgid "settings.telegram.delivery.connected"
+msgstr "Account connected"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:190
+msgid "settings.telegram.delivery.description"
+msgstr "Check your connection and recent notification delivery results."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:72
+msgid "settings.telegram.delivery.destination"
+msgstr "Telegram could not send to this account. Check the bot conversation or reconnect your account."
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:123
+msgid "settings.telegram.delivery.disconnected"
+msgstr "Account not connected"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:16
+msgid "settings.telegram.delivery.empty"
+msgstr "No delivery records"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:99
+msgid "settings.telegram.delivery.empty_description"
+msgstr "No delivery records yet. Send a test notification to check the connection."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:259
+msgid "settings.telegram.delivery.enabled"
+msgstr "On"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:49
+msgid "settings.telegram.delivery.exhausted"
+msgstr "Delivery failed after repeated attempts. Send a test notification to check the connection."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:15
+msgid "settings.telegram.delivery.failed"
+msgstr "Delivery failed"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:33
+msgid "settings.telegram.delivery.kind.comment"
+msgstr "Comment notification"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:31
+msgid "settings.telegram.delivery.kind.like"
+msgstr "Like notification"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:35
+msgid "settings.telegram.delivery.kind.mention"
+msgstr "Mention notification"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:36
+msgid "settings.telegram.delivery.kind.notification"
+msgstr "Notification"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:29
+msgid "settings.telegram.delivery.kind.post"
+msgstr "New post notification"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:27
+msgid "settings.telegram.delivery.kind.test"
+msgstr "Test notification"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:290
+msgid "settings.telegram.delivery.last_attempt"
+msgstr "Last attempt"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:299
+#: src/features/settings/layout/WebhookChannelManager.tsx:607
+msgid "settings.telegram.delivery.last_success"
+msgstr "Last success"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:83
+msgid "settings.telegram.delivery.network"
+msgstr "The server could not confirm delivery because of a connection problem. Check Telegram before retrying."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:321
+msgid "settings.telegram.delivery.next_retry"
+msgstr "Next retry"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:73
+#: src/features/settings/layout/WebhookChannelManager.tsx:614
+msgid "settings.telegram.delivery.no_date"
+msgstr "None"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:258
+msgid "settings.telegram.delivery.paused"
+msgstr "Delivery paused"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:312
+msgid "settings.telegram.delivery.paused_description"
+msgstr "Site Telegram delivery is unavailable. Your account connection is retained."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:78
+msgid "settings.telegram.delivery.rate_limit"
+msgstr "Telegram is limiting requests. Wait before sending another test."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:271
+msgid "settings.telegram.delivery.recent"
+msgstr "Recent delivery"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:277
+msgid "settings.telegram.delivery.result"
+msgstr "Delivery result"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:13
+msgid "settings.telegram.delivery.retrying"
+msgstr "Retrying"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:54
+msgid "settings.telegram.delivery.retrying_description"
+msgstr "Delivery is being retried after a temporary problem."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:11
+msgid "settings.telegram.delivery.sending"
+msgstr "Sending"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:44
+msgid "settings.telegram.delivery.sending_description"
+msgstr "Waiting for the delivery result."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:9
+msgid "settings.telegram.delivery.sent"
+msgstr "Delivery completed"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:39
+msgid "settings.telegram.delivery.sent_description"
+msgstr "Telegram accepted the message. Check the bot conversation in Telegram."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:89
+msgid "settings.telegram.delivery.server"
+msgstr "Telegram could not process the request. Try again later."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:248
+msgid "settings.telegram.delivery.site"
+msgstr "Site notification delivery"
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:116
+msgid "settings.telegram.delivery.summary"
+msgstr "Telegram notifications"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:260
+#: src/features/settings/notify/components/NotificationsSection.tsx:138
+msgid "settings.telegram.delivery.unavailable"
+msgstr "Unavailable"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:94
+msgid "settings.telegram.delivery.unknown"
+msgstr "The delivery result could not be confirmed. Check Telegram before retrying."
 
 #. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:54
@@ -9842,24 +10031,35 @@ msgid "settings.telegram.status.connected"
 msgstr "Connected"
 
 #. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:161
-msgid "settings.telegram.status.connected_description"
-msgstr "You can receive real-time notifications in Telegram."
-
-#. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:154
-msgid "settings.telegram.status.paused"
-msgstr "Notifications paused"
-
-#. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:165
-msgid "settings.telegram.status.paused_description"
-msgstr "Telegram notification delivery is currently paused."
-
-#. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:130
 msgid "settings.telegram.status.title"
 msgstr "Connection status"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:349
+msgid "settings.telegram.test.action"
+msgstr "Send test notification"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:327
+msgid "settings.telegram.test.description"
+msgstr "Sends one test notification to your connected account."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:107
+#: src/features/settings/integration/IntegrationSetting.tsx:114
+msgid "settings.telegram.test.failed"
+msgstr "Could not send a test notification."
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:342
+msgid "settings.telegram.test.sending"
+msgstr "Sending test…"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:344
+msgid "settings.telegram.test.wait"
+msgstr "Try again in {seconds}s"
 
 #. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:118

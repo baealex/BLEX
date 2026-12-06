@@ -5,6 +5,7 @@ import { useRouter } from '@tanstack/react-router';
 import NotificationsSection from './components/NotificationsSection';
 import NotifyConfigModal from './components/NotifyConfigModal';
 import { getNotifications, getNotifyConfig, type Activity } from '~/lib/api/settings';
+import { getTelegramStatus } from '~/lib/api/telegram';
 
 export type { Activity };
 
@@ -58,12 +59,27 @@ const NotifySetting = () => {
     });
 
     const notifyList = notifyData?.notify || [];
+    const { data: telegramStatus } = useQuery({
+        queryKey: ['telegram-integration'],
+        enabled: canUseTelegramIntegration,
+        refetchOnMount: 'always',
+        refetchInterval: 30000,
+        queryFn: async () => {
+            const { data } = await getTelegramStatus();
+            if (data.status !== 'DONE')
+                throw new Error(
+                    t({ id: 'settings.telegram.load_failed', message: 'Could not load Telegram integration details.' })
+                );
+            return data.body;
+        }
+    });
 
     return (
         <div className="space-y-6">
             <NotificationsSection
                 notifyList={notifyList}
-                showTelegramIntegration={canUseTelegramIntegration && !notifyData.isTelegramSync}
+                showTelegramIntegration={canUseTelegramIntegration}
+                telegramStatus={telegramStatus}
                 onOpenConfig={() => setIsOpenConfig(true)}
             />
 

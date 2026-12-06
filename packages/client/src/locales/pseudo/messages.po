@@ -7077,16 +7077,6 @@ msgid "settings.notifications.new"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/notify/components/NotificationsSection.tsx:98
-msgid "settings.notifications.telegram.description"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/notify/components/NotificationsSection.tsx:95
-msgid "settings.notifications.telegram.title"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotificationsSection.tsx:71
 msgid "settings.notifications.title"
 msgstr ""
@@ -9774,8 +9764,207 @@ msgid "settings.telegram.connect.retry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:122
-msgid "settings.telegram.description"
+#: src/features/settings/integration/IntegrationSetting.tsx:219
+msgid "settings.telegram.delivery.account_connected"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:60
+msgid "settings.telegram.delivery.blocked"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:111
+#: src/features/settings/notify/components/NotificationsSection.tsx:127
+msgid "settings.telegram.delivery.check"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:66
+msgid "settings.telegram.delivery.configuration"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:122
+msgid "settings.telegram.delivery.connected"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:190
+msgid "settings.telegram.delivery.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:72
+msgid "settings.telegram.delivery.destination"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:123
+msgid "settings.telegram.delivery.disconnected"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:16
+msgid "settings.telegram.delivery.empty"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:99
+msgid "settings.telegram.delivery.empty_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:259
+msgid "settings.telegram.delivery.enabled"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:49
+msgid "settings.telegram.delivery.exhausted"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:15
+msgid "settings.telegram.delivery.failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:33
+msgid "settings.telegram.delivery.kind.comment"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:31
+msgid "settings.telegram.delivery.kind.like"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:35
+msgid "settings.telegram.delivery.kind.mention"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:36
+msgid "settings.telegram.delivery.kind.notification"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:29
+msgid "settings.telegram.delivery.kind.post"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:27
+msgid "settings.telegram.delivery.kind.test"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:290
+msgid "settings.telegram.delivery.last_attempt"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:299
+#: src/features/settings/layout/WebhookChannelManager.tsx:607
+msgid "settings.telegram.delivery.last_success"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:83
+msgid "settings.telegram.delivery.network"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:321
+msgid "settings.telegram.delivery.next_retry"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:73
+#: src/features/settings/layout/WebhookChannelManager.tsx:614
+msgid "settings.telegram.delivery.no_date"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:258
+msgid "settings.telegram.delivery.paused"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:312
+msgid "settings.telegram.delivery.paused_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:78
+msgid "settings.telegram.delivery.rate_limit"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:271
+msgid "settings.telegram.delivery.recent"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:277
+msgid "settings.telegram.delivery.result"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:13
+msgid "settings.telegram.delivery.retrying"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:54
+msgid "settings.telegram.delivery.retrying_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:11
+msgid "settings.telegram.delivery.sending"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:44
+msgid "settings.telegram.delivery.sending_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:9
+msgid "settings.telegram.delivery.sent"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:39
+msgid "settings.telegram.delivery.sent_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:89
+msgid "settings.telegram.delivery.server"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:248
+msgid "settings.telegram.delivery.site"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:116
+msgid "settings.telegram.delivery.summary"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:260
+#: src/features/settings/notify/components/NotificationsSection.tsx:138
+msgid "settings.telegram.delivery.unavailable"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:94
+msgid "settings.telegram.delivery.unknown"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -9830,23 +10019,34 @@ msgid "settings.telegram.status.connected"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:161
-msgid "settings.telegram.status.connected_description"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:154
-msgid "settings.telegram.status.paused"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/integration/IntegrationSetting.tsx:165
-msgid "settings.telegram.status.paused_description"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:130
 msgid "settings.telegram.status.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:349
+msgid "settings.telegram.test.action"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:327
+msgid "settings.telegram.test.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:107
+#: src/features/settings/integration/IntegrationSetting.tsx:114
+msgid "settings.telegram.test.failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:342
+msgid "settings.telegram.test.sending"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/IntegrationSetting.tsx:344
+msgid "settings.telegram.test.wait"
 msgstr ""
 
 #. js-lingui-explicit-id

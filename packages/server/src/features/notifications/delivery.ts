@@ -3,6 +3,12 @@ import { decryptSecret } from '../auth/encrypted-secret.js';
 import { deliverPostWebhook } from '../integrations/webhooks/delivery.js';
 import { notificationParams, notificationText, processScheduledPublications } from './model.js';
 import { resolveUiLocale } from '../../platform/locale.js';
+import {
+  beginTelegramDelivery,
+  finishTelegramDelivery,
+  sendTelegramMessage,
+  type TelegramSendResult,
+} from '../integrations/telegram-delivery.js';
 
 const maxAttempts = 8;
 const claimLeaseMs = 120_000;
@@ -54,7 +60,15 @@ export async function deliverTelegramNotification(
   const message = settings?.telegramEnabled ? notification : null;
   const token = message && settings && decryptSecret(settings.telegramBotToken, cipherKey);
   const chat = message?.user.telegram && decryptSecret(message.user.telegram.telegramId, cipherKey);
-  let retry = false;
+  const attempt = message?.user.telegram?.telegramId
+    ? await beginTelegramDelivery(
+        db,
+        message.userId,
+        message.user.telegram.telegramId,
+        message.messageKey || 'notification',
+      )
+    : null;
+  let result: TelegramSendResult = { status: 'failed', failureKind: 'configuration', retryAfterMs: 0 };
   let wait = Math.min(3_600_000, 15_000 * 2 ** (job.attempts - 1));
   if (message && token && /^\d+:[A-Za-z0-9_-]+$/.test(token) && chat && /^-?\d+$/.test(chat)) {
     const url = URL.parse(message.url, siteUrl);
@@ -70,32 +84,18 @@ export async function deliverTelegramNotification(
       message.content,
       language,
     );
-    try {
-      const response = await send(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        body: JSON.stringify({ chat_id: chat, text: `${safeUrl ? `${safeUrl}\n` : ''}${text}`.slice(0, 4_096) }),
-        headers: { 'Content-Type': 'application/json' },
-        redirect: 'error',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
-      });
-      retry = response.status === 429 || response.status >= 500;
-      if (response.status === 429) {
-        const seconds = Number(response.headers.get('Retry-After'));
-        if (Number.isFinite(seconds) && seconds > 0) wait = Math.max(wait, Math.min(seconds * 1_000, 3_600_000));
-      }
-      await response.body?.cancel();
-    } catch {
-      retry = true;
-    }
+    result = await sendTelegramMessage(token, chat, `${safeUrl ? `${safeUrl}\n` : ''}${text}`, send, signal);
+    wait = Math.max(wait, result.retryAfterMs);
   }
-  if (retry && job.attempts < maxAttempts) {
-    await db.notificationDelivery.updateMany({
-      where: { notificationId: job.notificationId, attempts: job.attempts },
-      data: { availableAt: new Date(Date.now() + wait) },
-    });
-  } else {
-    await db.notificationDelivery.deleteMany({ where: { notificationId: job.notificationId, attempts: job.attempts } });
-  }
+  const retryAt = result.status === 'retryable' && job.attempts < maxAttempts ? new Date(Date.now() + wait) : null;
+  await db.$transaction(async (tx) => {
+    const where = { notificationId: job.notificationId, attempts: job.attempts };
+    const { count } = retryAt
+      ? await tx.notificationDelivery.updateMany({ where, data: { availableAt: retryAt } })
+      : await tx.notificationDelivery.deleteMany({ where });
+    if (count && attempt)
+      await finishTelegramDelivery(tx, attempt, result, retryAt, result.status === 'retryable' && !retryAt);
+  });
   return true;
 }
 

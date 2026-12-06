@@ -603,6 +603,16 @@ const WebhookChannelManager = ({
                                         )}
                                     </span>
                                     {getStatusBadge(channel)}
+                                    <span>
+                                        <Trans id="settings.telegram.delivery.last_success">Last success</Trans>:{' '}
+                                        {channel.lastSuccessAt
+                                            ? formatDateTime(
+                                                  channel.lastSuccessAt,
+                                                  normalizeLocale(i18n.locale),
+                                                  channel.lastSuccessAt
+                                              )
+                                            : t({ id: 'settings.telegram.delivery.no_date', message: 'None' })}
+                                    </span>
                                 </div>
                             </SettingsListItem>
                         );
