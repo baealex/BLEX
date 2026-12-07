@@ -34,7 +34,7 @@ RUN pnpm --filter @blex/server run build
 
 FROM build AS traced-files
 WORKDIR /app/packages/server
-RUN node scripts/trace-runtime.mjs /traced dist/src/main.js node_modules/prisma/build/index.js \
+RUN node scripts/trace-runtime.mjs /traced dist/src/main.js dist/src/startup/data-migration-thread.js node_modules/prisma/build/index.js \
     && for engine in /app/node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/*engine*-linux-*; do \
          install -D "$engine" "/traced${engine#/app}"; \
        done \

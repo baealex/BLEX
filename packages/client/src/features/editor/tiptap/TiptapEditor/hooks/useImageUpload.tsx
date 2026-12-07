@@ -401,16 +401,19 @@ export const useImageUpload = ({ editor, onImageUpload, onImageUploadError }: Us
         }
     };
 
-    const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-        const files = event.target.files;
-        if (!files || files.length === 0) return;
-
+    const uploadFiles = async (files: FileList | File[]) => {
         const { mediaFiles, rejectedFiles } = getMediaFiles(files);
         if (rejectedFiles.length > 0) {
             onImageUploadError?.(getSupportedFileMessage());
         }
 
         await uploadMediaFiles(mediaFiles, editor?.state.selection.to ?? 0);
+    };
+
+    const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (!files || files.length === 0) return;
+        await uploadFiles(files);
         event.target.value = '';
     };
 
@@ -477,6 +480,7 @@ export const useImageUpload = ({ editor, onImageUpload, onImageUploadError }: Us
 
     return {
         handleImageUpload,
+        uploadFiles,
         handleVideoUpload,
         handleDrop,
         handlePaste,

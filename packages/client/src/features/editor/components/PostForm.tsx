@@ -7,6 +7,7 @@ import TagManager from './TagManager';
 import PostCoverEditor from './PostCoverEditor';
 import { searchPostLinks } from '../utils/postLinkSearch';
 import PostCoverDialog from './PostCoverDialog';
+import PostBodyImageDialog from './PostBodyImageDialog';
 
 interface PostFormData {
     title: string;
@@ -105,6 +106,7 @@ const PostForm = ({
                         onImageUploadError={onEditorImageUploadError}
                         onTemplateError={onEditorTemplateError}
                         onUploadStateChange={onEditorUploadStateChange}
+                        renderImagePicker={(props) => <PostBodyImageDialog {...props} />}
                         onSearchPostLinks={(query, { signal }) =>
                             searchPostLinks(query, {
                                 signal,

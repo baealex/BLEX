@@ -1,13 +1,27 @@
 import assert from 'node:assert/strict';
+import { fork, type ChildProcess } from 'node:child_process';
+import { EventEmitter, once } from 'node:events';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import sharp from 'sharp';
 import type { CoverImageLibrary } from '@blex/contracts/cover-images';
 import { PrismaClient } from '@prisma/client';
 import { listAuthorCovers } from '../src/features/media/services/cover-library.js';
+import { extractPostImages } from '../src/features/media/services/post-images.js';
+import { listPostImages, hasPostImageAccess } from '../src/features/media/services/post-image-library.js';
+import { runDataMigrations, postImageMigrationId, type DataMigrationProgress } from '../src/startup/data-migrations.js';
+import { startDataMigrationWorker } from '../src/startup/data-migration-worker.js';
+import { loadPost, trashPost } from '../src/features/posts/services/post-store.js';
+import { loadRevision, restoreRevision } from '../src/features/posts/services/revisions.js';
+import {
+  loadTrashedPost,
+  restoreTrashedPost,
+  permanentlyDeleteTrashedPost,
+} from '../src/features/posts/services/management.js';
 import { buildApp } from '../src/app.js';
 import {
   createMigratedDatabase,
@@ -674,6 +688,525 @@ test('cover pagination keeps queries bounded as posts grow and never reads PostC
     assert.ok(counts[1] <= 3);
   } finally {
     await prisma.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+test('post image extraction normalizes local originals without treating foreign URLs as local', () => {
+  const result = extractPostImages(
+    `<img src="/resources/media/images/content/a.jpg.minify.webp?size=1">
+     <img src="http://site.test/resources/media/images/content/a.jpg">
+     <picture><source srcset="/media/images/content/b.png 1x, /resources/media/images/content/c.webp 2x"></picture>
+     <img src="https://foreign.test/resources/media/images/content/foreign.jpg">
+     <img src="/resources/media/images/content/%2e%2e/secret.jpg">
+     <img src="/resources/media/images/content/%ZZ.jpg"><img src="http://site.test/resources/media/images/content/%YY.jpg">`,
+    'images/content/a.jpg',
+    testSiteUrl.origin,
+  );
+  assert.deepEqual(result.images, [
+    { path: 'images/content/a.jpg', kind: 'cover' },
+    { path: 'images/content/a.jpg', kind: 'body' },
+    { path: 'images/content/b.png', kind: 'body' },
+    { path: 'images/content/c.webp', kind: 'body' },
+  ]);
+  assert.equal(result.invalidUrls, 3);
+});
+
+test('HTTP reading and saving stay available during image backfill and shutdown resumes with the latest content', {
+  timeout: 20_000,
+}, async () => {
+  const fixture = await createMigratedDatabase();
+  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  seedEditor(fixture.db, 1, 'writer');
+  seedPost(fixture.db, 10, 1, 'old-photo', { image: 'images/title/old.jpg' });
+  fixture.db.prepare('UPDATE PostContent SET html = ?').run('<img src="/resources/media/images/content/old.jpg">');
+  insertRow(fixture.db, 'DataMigration', { id: postImageMigrationId, nextBatchAt: Date.now() + 60_000 });
+  const headers = { ...signIn(fixture.db, 1), 'content-type': 'application/json' };
+  const createApp = () => buildApp(fixture.path, testSiteUrl, { secretKey: testSecretKey, cipherKey: testCipherKey });
+  let app = await createApp();
+  try {
+    const address = await app.listen({ host: '127.0.0.1', port: 0 });
+    assert.equal((await fetch(`${address}/@writer/old-photo`)).status, 200);
+    const preparing = await fetch(`${address}/v1/images/posts`, { headers });
+    assert.equal(preparing.status, 503);
+    assert.equal(preparing.headers.get('retry-after'), '5');
+    assert.equal(preparing.headers.get('cache-control'), 'private, no-store');
+    assert.equal((await preparing.json()).errorCode, 'error:image_library_preparing');
+    const covers = await fetch(`${address}/v1/images/covers`, { headers });
+    assert.equal(covers.status, 200);
+    assert.equal((await covers.json()).body.items.length, 1);
+    const saved = await fetch(`${address}/v1/users/@writer/posts/old-photo`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        title: 'Edited during backfill',
+        content: '<img src="/resources/media/images/content/latest.jpg">',
+      }),
+    });
+    assert.equal((await saved.json()).status, 'DONE');
+    const draft = await fetch(`${address}/v1/drafts`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ title: 'Draft during backfill', content: '<p>Saved while preparing</p>' }),
+    });
+    assert.equal((await draft.json()).status, 'DONE');
+    assert.equal((await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).cursor, 0);
+    await app.close();
+    const checkpoint = await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } });
+    assert.equal(checkpoint.completedAt, null);
+    assert.equal(checkpoint.cursor, 0);
+    for (let id = 20; id <= 59; id++) seedPost(fixture.db, id, 1, `backfill-${id}`);
+    fixture.db
+      .prepare('UPDATE PostContent SET html = ? WHERE postId = 59')
+      .run('<img src="/resources/media/images/content/stale.jpg">');
+    await prisma.dataMigration.update({ where: { id: postImageMigrationId }, data: { nextBatchAt: null } });
+    app = await createApp();
+    const restartedAddress = await app.listen({ host: '127.0.0.1', port: 0 });
+    const deadline = Date.now() + 10_000;
+    while (!(await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).cursor) {
+      assert.ok(Date.now() < deadline, 'Background image backfill did not start');
+      await delay(20);
+    }
+    assert.equal(
+      (await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).completedAt,
+      null,
+    );
+    const concurrentSave = await fetch(`${restartedAddress}/v1/users/@writer/posts/backfill-59`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        title: 'Saved during active backfill',
+        content: '<img src="/resources/media/images/content/concurrent.jpg">',
+      }),
+    });
+    assert.equal((await concurrentSave.json()).status, 'DONE');
+    while (!(await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).completedAt) {
+      assert.ok(Date.now() < deadline, 'Background image backfill did not resume');
+      await delay(20);
+    }
+    const images = await fetch(`${restartedAddress}/v1/images/posts?kind=body`, { headers });
+    assert.equal(images.status, 200);
+    assert.deepEqual((await images.json()).body.items.map((item: { url: string }) => item.url).sort(), [
+      '/resources/media/images/content/concurrent.jpg',
+      '/resources/media/images/content/latest.jpg',
+    ]);
+    assert.equal(await prisma.postImageReference.count({ where: { path: 'images/content/old.jpg' } }), 0);
+    assert.equal(await prisma.postImageReference.count({ where: { path: 'images/content/stale.jpg' } }), 0);
+    assert.equal(await prisma.post.count({ where: { title: 'Draft during backfill' } }), 1);
+  } finally {
+    await app.close();
+    await prisma.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+test('a failed background image batch retries from its committed checkpoint without losing a saved edit', {
+  timeout: 20_000,
+}, async () => {
+  const fixture = await createMigratedDatabase();
+  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const events = new EventEmitter();
+  seedEditor(fixture.db, 1, 'writer');
+  for (let id = 1; id <= 11; id++) seedPost(fixture.db, id, 1, `photo-${id}`, { image: `images/title/${id}.jpg` });
+  fixture.db.exec(
+    `CREATE TRIGGER reject_background_image BEFORE INSERT ON PostImageReference WHEN NEW.postId = 11 BEGIN SELECT RAISE(ABORT, 'background fixture failure'); END`,
+  );
+  const failed = once(events, 'failed', { signal: AbortSignal.timeout(10_000) });
+  const completed = once(events, 'completed', { signal: AbortSignal.timeout(15_000) });
+  const stop = startDataMigrationWorker(
+    fixture.path,
+    testSiteUrl.origin,
+    (state) => events.emit('completed', state),
+    (error) => events.emit('failed', error),
+  );
+  const app = await buildApp(fixture.path, testSiteUrl, { secretKey: testSecretKey, cipherKey: testCipherKey });
+  try {
+    const [error] = await failed;
+    assert.match(error.message, /background fixture failure|constraint|database/i);
+    const checkpoint = await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } });
+    assert.equal(checkpoint.cursor, 10);
+    assert.equal(checkpoint.processed, 10);
+    assert.equal(checkpoint.completedAt, null);
+    assert.equal(await prisma.postImageReference.count({ where: { postId: 11 } }), 0);
+    const saved = await app.inject({
+      method: 'POST',
+      url: '/v1/users/@writer/posts/photo-11',
+      headers: signIn(fixture.db, 1),
+      payload: { title: 'Saved after migration failure', content: '<p>Retained edit</p>', removeCoverImage: true },
+    });
+    assert.equal(saved.json().status, 'DONE');
+    fixture.db.exec('DROP TRIGGER reject_background_image');
+    const [state] = await completed;
+    assert.equal(state.processed, 11);
+    assert.ok(state.completedAt);
+    const post = await prisma.post.findUniqueOrThrow({ where: { id: 11 }, include: { content: true } });
+    assert.equal(post.title, 'Saved after migration failure');
+    assert.equal(post.content?.html, '<p>Retained edit</p>');
+    assert.equal(await prisma.postImageReference.count({ where: { postId: 11 } }), 0);
+  } finally {
+    await stop();
+    await app.close();
+    await prisma.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+test('post image backfill resumes committed batches, rolls back failures, and skips completed work', async () => {
+  const fixture = await createMigratedDatabase();
+  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}`, log: [{ level: 'query', emit: 'event' }] });
+  let queries: string[] = [];
+  prisma.$on('query', (event) => queries.push(event.query));
+  try {
+    seedEditor(fixture.db, 1, 'writer');
+    seedPost(fixture.db, 10, 1, 'old-body', { image: 'images/title/cover.jpg' });
+    seedPost(fixture.db, 40, 1, 'old-trash', { deletedAt: Date.now() });
+    fixture.db.prepare('UPDATE PostContent SET html = ?').run('<img src="/resources/media/images/content/body.jpg">');
+    fixture.db
+      .prepare('UPDATE PostContent SET html = ? WHERE postId = 40')
+      .run(
+        Array.from(
+          { length: 1001 },
+          (_, index) => `<img src="/resources/media/images/content/body-${index}.jpg">`,
+        ).join(''),
+      );
+    const original = fixture.db.prepare('SELECT * FROM Post').all();
+    const contents = fixture.db.prepare('SELECT * FROM PostContent').all();
+    await assert.rejects(listPostImages(prisma, 1, new URLSearchParams()), /library is being prepared/);
+    await assert.rejects(
+      runDataMigrations(prisma, {
+        batchSize: 1,
+        origin: testSiteUrl.origin,
+        onProgress: (state) => {
+          if (state.cursor === 10) throw new Error('Stopped after committed batch');
+        },
+      }),
+      /Stopped after committed batch/,
+    );
+    assert.equal((await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).cursor, 10);
+    fixture.db.exec(
+      `CREATE TRIGGER reject_image BEFORE INSERT ON PostImageReference WHEN NEW.postId = 40 AND NEW.path = 'images/content/body-1000.jpg' BEGIN SELECT RAISE(ABORT, 'blocked image'); END`,
+    );
+    await assert.rejects(runDataMigrations(prisma, { batchSize: 1 }), /blocked image|constraint|database/i);
+    assert.equal((await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).cursor, 10);
+    assert.equal(await prisma.postImageReference.count({ where: { postId: 40 } }), 0);
+    fixture.db.exec('DROP TRIGGER reject_image');
+    await runDataMigrations(prisma, { batchSize: 1, origin: testSiteUrl.origin });
+    const state = await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } });
+    assert.equal(state.processed, 2);
+    assert.ok(state.completedAt);
+    assert.equal(await prisma.postImageReference.count(), 1003);
+    assert.equal((await listPostImages(prisma, 1, new URLSearchParams())).items.length, 2);
+    assert.deepEqual(fixture.db.prepare('SELECT * FROM Post').all(), original);
+    assert.deepEqual(fixture.db.prepare('SELECT * FROM PostContent').all(), contents);
+    queries = [];
+    await runDataMigrations(prisma);
+    assert.ok(queries.every((query) => !query.includes('PostContent')));
+    assert.deepEqual(await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } }), state);
+    assert.equal(await prisma.postImageReference.count(), 1003);
+    await prisma.post.delete({ where: { id: 40 } });
+    assert.equal(await prisma.postImageReference.count({ where: { postId: 40 } }), 0);
+  } finally {
+    await prisma.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+test('saved draft and published image mappings follow edits, revision restores, trash and permanent deletion', async () => {
+  const context = await libraryApp();
+  const prisma = new PrismaClient({ datasourceUrl: `file:${context.path}` });
+  try {
+    await runDataMigrations(prisma, { origin: testSiteUrl.origin });
+    const headers = { ...signIn(context.db, 1), 'content-type': 'application/json' };
+    const body = 'images/content/original.jpg';
+    const cover = 'images/title/my-cover.jpg';
+    insertRow(context.db, 'UploadedImage', { key: 'mapping-cover', path: cover, userId: 1, size: 10 });
+    const created = await context.app.inject({
+      method: 'POST',
+      url: '/v1/drafts',
+      headers,
+      payload: {
+        title: 'Mapped draft',
+        content: `<img src="${testSiteUrl.origin}/resources/media/${body}">`,
+        coverImageUrl: `/resources/media/${cover}`,
+      },
+    });
+    assert.equal(created.json().status, 'DONE');
+    const slug = created.json().body.url;
+    const post = await prisma.post.findUniqueOrThrow({ where: { slug } });
+    assert.deepEqual(
+      (await prisma.postImageReference.findMany({ where: { postId: post.id }, orderBy: { kind: 'asc' } })).map(
+        (ref) => ref.path,
+      ),
+      [body, cover],
+    );
+    const response = await context.app.inject({ url: '/v1/images/posts?kind=body', headers });
+    assert.equal(response.headers['cache-control'], 'private, no-store');
+    assert.equal(response.json().body.items[0].url, `/resources/media/${body}`);
+    assert.equal((await context.app.inject({ url: '/v1/images/posts' })).json().errorCode, 'error:NL');
+    assert.equal(
+      (await context.app.inject({ url: '/v1/images/posts', headers: signIn(context.db, 4) })).json().errorCode,
+      'error:RJ',
+    );
+    assert.deepEqual(
+      (await context.app.inject({ url: '/v1/images/posts', headers: signIn(context.db, 2) })).json().body.items,
+      [],
+    );
+    assert.equal(await hasPostImageAccess(prisma, 1, body), true);
+    assert.equal(await hasPostImageAccess(prisma, 2, body), false);
+    const published = await context.app.inject({
+      method: 'POST',
+      url: '/v1/posts',
+      headers,
+      payload: { title: 'Mapped draft', draftUrl: slug, content: `<img src="/resources/media/${body}">` },
+    });
+    assert.equal(published.json().status, 'DONE');
+    const changed = await context.app.inject({
+      method: 'POST',
+      url: `/v1/users/@writer/posts/${slug}`,
+      headers,
+      payload: { title: 'Changed image', content: '<img src="/resources/media/images/content/new.jpg">' },
+    });
+    assert.equal(changed.json().status, 'DONE');
+    assert.equal(await prisma.postImageReference.count({ where: { postId: post.id, path: body } }), 0);
+    const author = { id: 1, username: 'writer', isActive: true, role: 'EDITOR' as const };
+    const current = await loadPost(prisma, { userId: 1, slug });
+    assert.ok(current);
+    const revision = await prisma.postRevision.findFirstOrThrow({
+      where: { postId: post.id, type: 'edit' },
+      orderBy: { id: 'desc' },
+    });
+    const storedRevision = await loadRevision(prisma, post.id, revision.id);
+    assert.ok(storedRevision);
+    await restoreRevision(
+      prisma,
+      author,
+      current,
+      storedRevision,
+      current.updatedDate.toISOString(),
+      testSiteUrl.origin,
+    );
+    assert.equal(await hasPostImageAccess(prisma, 1, body), true);
+    assert.equal(await hasPostImageAccess(prisma, 1, 'images/content/new.jpg'), false);
+    const restored = await loadPost(prisma, { userId: 1, slug });
+    assert.ok(restored);
+    const deletedAt = await trashPost(prisma, author, restored);
+    assert.equal(await hasPostImageAccess(prisma, 1, body), false);
+    assert.equal(await prisma.postImageReference.count({ where: { postId: post.id } }), 2);
+    const trashed = await loadTrashedPost(prisma, author, slug);
+    assert.ok(trashed);
+    await restoreTrashedPost(prisma, author, trashed, deletedAt);
+    assert.equal(await hasPostImageAccess(prisma, 1, body), true);
+    const live = await loadPost(prisma, { userId: 1, slug });
+    assert.ok(live);
+    const secondDeletedAt = await trashPost(prisma, author, live);
+    const secondTrash = await loadTrashedPost(prisma, author, slug);
+    assert.ok(secondTrash);
+    await permanentlyDeleteTrashedPost(prisma, author, secondTrash, secondDeletedAt);
+    assert.equal(await prisma.postImageReference.count({ where: { postId: post.id } }), 0);
+  } finally {
+    await prisma.$disconnect();
+    await context.close();
+  }
+});
+
+test('mapped image title search and pages remain bounded without reading bodies as posts grow', async () => {
+  const fixture = await createMigratedDatabase();
+  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}`, log: [{ level: 'query', emit: 'event' }] });
+  let queries: string[] = [];
+  prisma.$on('query', (event) => queries.push(event.query));
+  try {
+    seedEditor(fixture.db, 1, 'writer');
+    const counts: number[] = [];
+    for (const total of [30, 1000]) {
+      fixture.db.exec('BEGIN');
+      try {
+        for (let id = total === 30 ? 1 : 31; id <= total; id++)
+          seedPost(fixture.db, id, 1, `mapped-${id}`, { image: `images/title/${id}.jpg` });
+        fixture.db.exec('COMMIT');
+      } catch (error) {
+        fixture.db.exec('ROLLBACK');
+        throw error;
+      }
+      await prisma.dataMigration.deleteMany();
+      await runDataMigrations(prisma);
+      queries = [];
+      const result = await listPostImages(prisma, 1, new URLSearchParams({ page: '2', search: 'mapped' }));
+      assert.ok(result.items.length > 0 && result.items.length <= 24);
+      assert.ok(queries.every((query) => !query.includes('PostContent')));
+      counts.push(queries.filter((query) => query.startsWith('SELECT')).length);
+    }
+    assert.equal(counts[0], counts[1]);
+    assert.ok(counts[1] <= 4);
+    seedPost(fixture.db, 1001, 1, 'another-use', {
+      title: 'Another matching title',
+      image: 'images/title/1.jpg',
+      updatedAt: Date.now(),
+    });
+    await prisma.dataMigration.deleteMany();
+    await runDataMigrations(prisma);
+    const found = await listPostImages(prisma, 1, new URLSearchParams({ search: 'Another matching' }));
+    assert.equal(found.items.length, 1);
+    assert.equal(found.items[0]?.title, 'Another matching title');
+    assert.equal((await listPostImages(prisma, 1, new URLSearchParams({ page: '999' }))).items.length, 0);
+  } finally {
+    await prisma.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+test('data migrations read one body at a time and checkpoint every processed post when byte limits split a batch', async () => {
+  const fixture = await createMigratedDatabase();
+  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}`, log: [{ level: 'query', emit: 'event' }] });
+  const bodyReads: number[] = [];
+  prisma.$on('query', (event) => {
+    if (!event.query.includes('PostContent')) return;
+    const inside = event.query.match(/\bIN\s*\(([^)]*)\)/);
+    bodyReads.push(inside ? inside[1].split(',').length : 1);
+  });
+  try {
+    seedEditor(fixture.db, 1, 'writer');
+    const html = `<p>${'x'.repeat(512 * 1024)}</p><img src="/resources/media/images/content/body.jpg">`;
+    for (let id = 1; id <= 8; id++) {
+      seedPost(fixture.db, id * 10, 1, `large-${id}`);
+      fixture.db.prepare('UPDATE PostContent SET html = ? WHERE postId = ?').run(html, id * 10);
+    }
+    const batches: DataMigrationProgress[] = [];
+    await runDataMigrations(prisma, { onProgress: (state) => batches.push(state) });
+    assert.equal(bodyReads.length, 8);
+    assert.ok(bodyReads.every((count) => count === 1));
+    assert.ok(batches.length >= 2);
+    assert.ok(batches.every((state) => state.batchPosts <= 4));
+    assert.ok(batches.every((state) => state.batchBytes <= 2 * 1024 * 1024 + Buffer.byteLength(html)));
+    assert.equal(
+      batches.reduce((total, state) => total + state.batchPosts, 0),
+      8,
+    );
+    assert.equal(batches.at(-1)?.processed, 8);
+    assert.equal(batches.at(-1)?.cursor, 80);
+    assert.deepEqual(
+      (await prisma.postImageReference.findMany({ orderBy: { postId: 'asc' } })).map((row) => row.postId),
+      [10, 20, 30, 40, 50, 60, 70, 80],
+    );
+    const completed = await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } });
+    assert.ok(completed.completedAt);
+    assert.equal(completed.nextBatchAt, null);
+    await prisma.dataMigration.deleteMany();
+    fixture.db
+      .prepare('UPDATE PostContent SET html = ? WHERE postId = 10')
+      .run(`<p>${'x'.repeat(3 * 1024 * 1024)}</p><img src="/resources/media/images/content/oversized.jpg">`);
+    await runDataMigrations(prisma);
+    assert.equal(await prisma.postImageReference.count(), 8);
+    assert.equal((await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).processed, 8);
+    assert.equal(await hasPostImageAccess(prisma, 1, 'images/content/oversized.jpg'), true);
+  } finally {
+    await prisma.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+test('independent migration processes share cooldown and never read or commit the same post twice', {
+  timeout: 20000,
+}, async () => {
+  const fixture = await createMigratedDatabase();
+  type WorkerResult = {
+    type: string;
+    reads: Array<{ id: number; at: number }>;
+    batches: Array<{ cursor: number; posts: number; firstReadAt: number | null; nextBatchAt: number | null }>;
+    repeatReads: number;
+    repeatSelects: number;
+    repeatWrites: number;
+    repeatTransactions: number;
+    error?: string;
+  };
+  const workers: Array<{
+    child: ChildProcess;
+    ready: Promise<void>;
+    done: Promise<WorkerResult>;
+    exited: Promise<unknown>;
+  }> = [];
+  try {
+    seedEditor(fixture.db, 1, 'writer');
+    for (let id = 1; id <= 60; id++) {
+      seedPost(fixture.db, id, 1, `concurrent-${id}`);
+      fixture.db
+        .prepare('UPDATE PostContent SET html = ? WHERE postId = ?')
+        .run(`<img src="/resources/media/images/content/${id}.jpg">`, id);
+    }
+    for (let index = 0; index < 3; index++) {
+      const child = fork(new URL('./fixtures/data-migration-worker.js', import.meta.url), [fixture.path], {
+        stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
+      });
+      let stderr = '';
+      child.stderr?.on('data', (data) => {
+        stderr += String(data);
+      });
+      const message = <T>(type: string) =>
+        new Promise<T>((resolve, reject) => {
+          let delivered = false;
+          child.on('message', (raw) => {
+            const result = raw as WorkerResult;
+            if (result.type === 'failure') reject(new Error(result.error));
+            if (result.type === type) {
+              delivered = true;
+              resolve(result as T);
+            }
+          });
+          child.once('error', reject);
+          child.once('exit', (code, signal) => {
+            if (!delivered) reject(new Error(`Migration worker exited before ${type}: ${code ?? signal} ${stderr}`));
+          });
+        });
+      workers.push({
+        child,
+        ready: message<void>('ready'),
+        done: message<WorkerResult>('done'),
+        exited: once(child, 'exit'),
+      });
+    }
+    await Promise.all(workers.map((worker) => worker.ready));
+    const notBefore = Date.now() + 200;
+    insertRow(fixture.db, 'DataMigration', { id: postImageMigrationId, nextBatchAt: notBefore });
+    workers.forEach((worker) => {
+      worker.child.send('start');
+    });
+    const results = await Promise.all(workers.map((worker) => worker.done));
+    await Promise.all(workers.map((worker) => worker.exited));
+    const reads = results.flatMap((result) => result.reads);
+    assert.equal(reads.length, 60);
+    assert.equal(new Set(reads.map((read) => read.id)).size, 60);
+    assert.ok(reads.every((read) => read.at >= notBefore));
+    assert.deepEqual(
+      reads.map((read) => read.id).sort((left, right) => left - right),
+      Array.from({ length: 60 }, (_, index) => index + 1),
+    );
+    const batches = results
+      .flatMap((result) => result.batches)
+      .filter((batch) => batch.posts > 0)
+      .sort((left, right) => left.cursor - right.cursor);
+    for (let index = 1; index < batches.length; index++) {
+      const previous = batches[index - 1].nextBatchAt;
+      const current = batches[index].firstReadAt;
+      assert.ok(previous !== null && current !== null && current >= previous);
+    }
+    assert.ok(
+      results.every(
+        (result) =>
+          result.repeatReads === 0 &&
+          result.repeatSelects === 1 &&
+          result.repeatWrites === 0 &&
+          result.repeatTransactions === 0,
+      ),
+    );
+    assert.equal(
+      fixture.db.prepare('SELECT processed FROM DataMigration WHERE id = ?').get(postImageMigrationId)?.processed,
+      60,
+    );
+    assert.equal(fixture.db.prepare('SELECT COUNT(*) AS n FROM PostImageReference').get()?.n, 60);
+  } finally {
+    workers.forEach((worker) => {
+      if (worker.child.exitCode === null && worker.child.signalCode === null) worker.child.kill('SIGKILL');
+    });
+    await Promise.allSettled(workers.map((worker) => worker.exited));
     await fixture.cleanup();
   }
 });

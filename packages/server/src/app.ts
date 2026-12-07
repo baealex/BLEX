@@ -15,6 +15,7 @@ import { makeConnectionReadOnly } from './platform/data/read-only-connection.js'
 import { applySecurityHeaders } from './platform/security-headers.js';
 import { registerRoutes } from './routes/index.js';
 import { setLanguageHeaders } from './platform/request-locale.js';
+import { startDataMigrationWorker } from './startup/data-migration-worker.js';
 
 const indexableContentType = /^(?:text\/(?:html|markdown|plain)|application\/(?:rss\+)?xml)/;
 
@@ -100,9 +101,25 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
   });
   let stopDelivery: (() => Promise<void>) | undefined;
   let stopLogPruning: (() => Promise<void>) | undefined;
+  let stopDataMigration: (() => Promise<void>) | undefined;
   app.addHook('onClose', async () => {
-    await Promise.all([stopDelivery?.(), stopLogPruning?.()]);
+    await Promise.all([stopDelivery?.(), stopLogPruning?.(), stopDataMigration?.()]);
     await db.$disconnect();
+  });
+  app.addHook('onListen', async () => {
+    if (!auth) return;
+    stopDataMigration = startDataMigrationWorker(
+      file,
+      siteUrl.origin,
+      (state) => {
+        console.info(
+          `Data migration ${state.id}: ${state.processed} posts, ${state.invalidUrls} invalid local image URLs.`,
+        );
+      },
+      (error) => {
+        console.error('BLEX data migration failed; it will retry in the background.', error);
+      },
+    );
   });
   app.addHook('onReady', async () => {
     if (auth) {

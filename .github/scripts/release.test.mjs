@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { inspectImage, parseVersion, planRelease, publishRelease } from './release.mjs';
+import { checkMigrationFiles } from './check-release-migrations.mjs';
 
 const sha = 'a'.repeat(40);
 const digest = `sha256:${'b'.repeat(64)}`;
@@ -179,6 +180,10 @@ test('prepare fixes the dispatch commit and next version without creating a Git 
     git('add', 'package.json');
     git('commit', '-m', 'Initial version');
     git('tag', 'v4.1');
+    const migration = join(checkout, 'packages/server/prisma/migrations/0001_no_schema_changes');
+    mkdirSync(migration, { recursive: true });
+    writeFileSync(join(migration, 'migration.sql'), '');
+    git('add', '.');
     git('commit', '--allow-empty', '-m', 'Release candidate');
     git('push', 'origin', 'main', '--tags');
     const target = git('rev-parse', 'HEAD');
@@ -213,4 +218,19 @@ test('prepare fixes the dispatch commit and next version without creating a Git 
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('each release has exactly one migration, including a release without schema changes', () => {
+  const previous = new Map([['0001_init/migration.sql', 'CREATE TABLE Original (id INTEGER);']]);
+  const current = new Map([...previous, ['0002_no_schema_changes/migration.sql', '']]);
+  assert.equal(checkMigrationFiles(previous, current), '0002_no_schema_changes/migration.sql');
+  assert.throws(() => checkMigrationFiles(previous, previous), /exactly one.*found 0/);
+  assert.throws(
+    () => checkMigrationFiles(previous, new Map([...current, ['0003_feature/migration.sql', '']])),
+    /exactly one.*found 2/,
+  );
+  current.set('0001_init/migration.sql', 'ALTERED');
+  assert.throws(() => checkMigrationFiles(previous, current), /immutable/);
+  current.delete('0001_init/migration.sql');
+  assert.throws(() => checkMigrationFiles(previous, current), /immutable/);
 });

@@ -725,6 +725,68 @@ msgid "editor.autosave.saving"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:152
+msgid "editor.body_images.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:328
+msgid "editor.body_images.empty"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:438
+msgid "editor.body_images.insert"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:113
+msgid "editor.body_images.invalid_files"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:180
+msgid "editor.body_images.library"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:286
+msgid "editor.body_images.preparing"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:291
+msgid "editor.body_images.preparing_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#. placeholder {0}: file.name
+#: src/features/editor/components/PostBodyImageDialog.tsx:237
+msgid "editor.body_images.remove_file"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:264
+#: src/features/editor/components/PostBodyImageDialog.tsx:268
+msgid "editor.body_images.search"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:414
+msgid "editor.body_images.selected"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:148
+msgid "editor.body_images.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:297
+msgid "editor.body_images.upload_now"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:175
 #: src/features/editor/components/PostRevisionDialog.tsx:427
 #: src/features/editor/components/PostRevisionDialog.tsx:505

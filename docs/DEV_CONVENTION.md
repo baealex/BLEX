@@ -30,6 +30,7 @@ Read [Backend Guide](BACKEND_GUIDE.md) and [Testing Guide](TESTING_GUIDE.md).
 
 - Put domain code in `packages/server/src/features/<domain>`: `http` for routes and `services` for business logic and data access. Views belong in `packages/client`. Register routes from `packages/server/src/routes/index.ts`.
 - Keep shared response, CSRF, cookie, date format, and header helpers in `packages/server/src/platform/`. Only the one-time BLEX 3.14 import and its verification belong in `packages/server/src/compat/`.
+- Ship exactly one new SQL migration per release; consolidate unreleased changes and never edit released SQL. Include an empty release migration when there is no schema change.
 - Prisma schema and migrations live in `packages/server/prisma/`. Follow the [migration procedure](BACKEND_GUIDE.md#database-changes) when changing the schema.
 - Use the Prisma model API for database access. Raw SQL needs a documented reason; see the [Backend Guide](BACKEND_GUIDE.md#database-changes).
 - `/v1` request and response fields are camelCase. The Developer API keeps its public snake_case contract through `features/developer-api/wire-format.ts`.

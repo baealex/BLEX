@@ -1,6 +1,6 @@
 import { chromium, expect } from '@playwright/test';
 import { checkHangulTagInput, editorPublishingChecks } from './editor-publishing-smoke.mjs';
-import { checkEditorCoverReuse } from './editor-cover-smoke.mjs';
+import { checkEditorBodyImageReuse, checkEditorCoverReuse } from './editor-cover-smoke.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 
 const origin = process.env.BLEX_SMOKE_URL ?? 'http://127.0.0.1:8040';
@@ -1956,6 +1956,10 @@ try {
         [
             'the editor reuses covers and preserves them through draft, publish, and recovery',
             () => checkEditorCoverReuse({ page, open, username: account.username })
+        ],
+        [
+            'the editor reuses body images at the cursor and preserves them through undo, draft, publish, and editing',
+            () => checkEditorBodyImageReuse({ page, open, username: account.username })
         ],
         ['the editor opens in the application and warns before unsaved edits leave it', warnBeforeLeavingEditor],
         ['a toast whose code fails to load leaves typed and unsaved work in place', keepUnsavedWorkWhenToastCodeFails],

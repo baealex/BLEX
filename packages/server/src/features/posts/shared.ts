@@ -65,6 +65,7 @@ export interface TrashedPostRow {
 }
 
 export interface AuthoringPostInput {
+  mediaOrigin?: string;
   title: string;
   subtitle: string;
   text: string;

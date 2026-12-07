@@ -725,6 +725,68 @@ msgid "editor.autosave.saving"
 msgstr "Saving..."
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:152
+msgid "editor.body_images.description"
+msgstr "Choose images to insert into your post."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:328
+msgid "editor.body_images.empty"
+msgstr "Images used in your posts and drafts will appear here."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:438
+msgid "editor.body_images.insert"
+msgstr "Insert into post"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:113
+msgid "editor.body_images.invalid_files"
+msgstr "Choose image files only."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:180
+msgid "editor.body_images.library"
+msgstr "Used images"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:286
+msgid "editor.body_images.preparing"
+msgstr "Your image library is being prepared"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:291
+msgid "editor.body_images.preparing_description"
+msgstr "Previously used images will appear here shortly. You can upload new images now."
+
+#. js-lingui-explicit-id
+#. placeholder {0}: file.name
+#: src/features/editor/components/PostBodyImageDialog.tsx:237
+msgid "editor.body_images.remove_file"
+msgstr "Remove {0}"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:264
+#: src/features/editor/components/PostBodyImageDialog.tsx:268
+msgid "editor.body_images.search"
+msgstr "Find images by post title"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:414
+msgid "editor.body_images.selected"
+msgstr "{selectedCount, plural, one {# image selected} other {# images selected}}"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:148
+msgid "editor.body_images.title"
+msgstr "Add images"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:297
+msgid "editor.body_images.upload_now"
+msgstr "Upload images"
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:175
 #: src/features/editor/components/PostRevisionDialog.tsx:427
 #: src/features/editor/components/PostRevisionDialog.tsx:505

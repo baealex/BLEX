@@ -20,6 +20,8 @@ Apply the [test review criteria](docs/TESTING_GUIDE.md#review-test-coverage) bef
 
 ## Releases
 
+Every release must contain exactly one new SQL migration. Consolidate all unreleased schema changes into that file, including an empty migration when the schema is unchanged. Name migrations after the actual schema changes, using descriptive snake_case rather than generic release or version names. Preserve migrations from released Git tags byte for byte. Verify the rule with `node .github/scripts/check-release-migrations.mjs`.
+
 For explicit release requests, follow [the release procedure](docs/RELEASING.md). Dispatch the Release workflow on main and monitor it through publication. The workflow creates Git version tags after testing; do not push tags to trigger a release.
 
 ## Development Commands

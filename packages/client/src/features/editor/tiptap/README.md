@@ -28,3 +28,7 @@ To add translations without changing this package, pass message overrides. Messa
 ```
 
 Editor interface labels belong in these catalogs. Post content, template names, captions, alt text, and other authored values must remain untouched.
+
+## Host image picker
+
+Hosts may supply `renderImagePicker` to replace the image command's native file chooser. The callback receives `onFiles`, `onImages`, `onDismiss`, and `onClose`. Pass selected files to `onFiles`, or image objects with a `url` to `onImages`, then dismiss the picker. Call `onClose` after the picker releases focus. The editor maps the opening selection through intervening transactions, restores it for insertion, and groups reused images into one undo step. Without a custom picker, the native image chooser remains available. Direct file drops and clipboard uploads do not open the picker.
