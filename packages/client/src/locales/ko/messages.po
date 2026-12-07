@@ -725,6 +725,68 @@ msgid "editor.autosave.saving"
 msgstr "저장 중..."
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:152
+msgid "editor.body_images.description"
+msgstr "본문에 넣을 이미지를 선택하세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:328
+msgid "editor.body_images.empty"
+msgstr "내 글과 초안에서 사용한 이미지가 여기에 표시됩니다."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:438
+msgid "editor.body_images.insert"
+msgstr "본문에 넣기"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:113
+msgid "editor.body_images.invalid_files"
+msgstr "이미지 파일만 선택하세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:180
+msgid "editor.body_images.library"
+msgstr "사용한 이미지"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:286
+msgid "editor.body_images.preparing"
+msgstr "이미지 목록 준비 중"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:291
+msgid "editor.body_images.preparing_description"
+msgstr "이전에 사용한 이미지를 준비하고 있습니다. 새 이미지는 지금도 업로드할 수 있습니다."
+
+#. js-lingui-explicit-id
+#. placeholder {0}: file.name
+#: src/features/editor/components/PostBodyImageDialog.tsx:237
+msgid "editor.body_images.remove_file"
+msgstr "{0} 선택 해제"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:264
+#: src/features/editor/components/PostBodyImageDialog.tsx:268
+msgid "editor.body_images.search"
+msgstr "글 제목으로 이미지 찾기"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:414
+msgid "editor.body_images.selected"
+msgstr "{selectedCount, plural, other {#장 선택됨}}"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:148
+msgid "editor.body_images.title"
+msgstr "이미지 추가"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostBodyImageDialog.tsx:297
+msgid "editor.body_images.upload_now"
+msgstr "이미지 업로드"
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:175
 #: src/features/editor/components/PostRevisionDialog.tsx:427
 #: src/features/editor/components/PostRevisionDialog.tsx:505

@@ -144,13 +144,14 @@ export function validatePostInput(input: AuthoringPostInput, allowEmptyBody: boo
   return null;
 }
 
-export function parseAuthoringPostInput(body: Record<string, unknown>): AuthoringPostInput {
+export function parseAuthoringPostInput(body: Record<string, unknown>, mediaOrigin?: string): AuthoringPostInput {
   const text = inputField(body, 'contentHtml', 'content', 'textHtml', 'textMd', 'contentMarkdown', 'markdown');
   const contentType =
     field(body.contentType) ||
     (body.contentMarkdown !== undefined || body.markdown !== undefined ? 'markdown' : 'html');
   const tagsValue = Array.isArray(body.tag) ? body.tag : Array.isArray(body.tags) ? body.tags : undefined;
   return {
+    mediaOrigin,
     title: field(body.title),
     subtitle: field(body.subtitle),
     text,

@@ -22,12 +22,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: '24.22.3'
       - name: Check release automation
         run: node --test .github/scripts/release.test.mjs
+      - name: Check release migration
+        run: node .github/scripts/check-release-migrations.mjs
       - run: npm install --global pnpm@11.17.0
       - run: pnpm install --frozen-lockfile
       - name: Check source for comments

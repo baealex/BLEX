@@ -1,4 +1,5 @@
 import { systemMessage } from '../../../platform/messages.js';
+import { syncPostImages, touchPostImages } from '../../media/services/post-images.js';
 import { randomBytes } from 'node:crypto';
 import type { CoverImagePosition, CoverLayout, Prisma, PrismaClient } from '@prisma/client';
 import { syncPostPublication } from '../../notifications/model.js';
@@ -349,6 +350,7 @@ export async function createPost(
       },
       select: { id: true },
     });
+    await syncPostImages(tx, { id: postId, image: coverImage, updatedAt: now }, html, input.mediaOrigin);
     await setPostTags(tx, postId, normalizedTags(input.tags));
     if (!asDraft) await syncPostPublication(tx, postId, { announce: true });
     return { id: postId, url: slug, publishedDate: dateAsIso(publishAt), updatedDate: now.toISOString() };
@@ -455,6 +457,12 @@ export async function updatePost(
     if (html !== null) {
       await tx.postContent.upsert({ where: { postId: post.id }, create: { postId: post.id, html }, update: { html } });
     }
+    await syncPostImages(
+      tx,
+      { id: post.id, image: coverImage, updatedAt: now },
+      html ?? post.contentHtml,
+      input.mediaOrigin,
+    );
     if (input.hide && !post.hide) await tx.pinnedPost.deleteMany({ where: { postId: post.id } });
     if (!options.preserveTags) await setPostTags(tx, post.id, normalizedTags(input.tags));
     if (options.publishDraft || post.hide !== input.hide || (isScheduledPost && Boolean(input.reservedDate))) {
@@ -510,6 +518,7 @@ export async function updatePostSettings(
     await db.$transaction(async (tx) => {
       if (hide) await tx.pinnedPost.deleteMany({ where: { postId: post.id } });
       await tx.post.update({ where: { id: post.id }, data: { isHidden: hide, updatedAt: now }, select: { id: true } });
+      await touchPostImages(tx, post.id, now);
       await syncPostPublication(tx, post.id);
     });
     return { isHide: hide };
@@ -520,13 +529,17 @@ export async function updatePostSettings(
       await setPostTags(tx, post.id, normalizedTags(field(body.tag)));
       if (sameEditorialSnapshot(previous, await captureEditorialSnapshot(tx, post.id))) return;
       await tx.post.update({ where: { id: post.id }, data: { updatedAt: now }, select: { id: true } });
+      await touchPostImages(tx, post.id, now);
       if (post.publishedDate !== null) await insertRevision(tx, post.id, previous, author.id, 'edit', post.updatedDate);
     });
     return { tag: normalizedTags(field(body.tag)).join(',') };
   }
   if (field(query.series)) {
     const seriesId = await publicSeriesId(db, author.id, field(body.series));
-    await db.post.update({ where: { id: post.id }, data: { seriesId, updatedAt: now }, select: { id: true } });
+    await db.$transaction(async (tx) => {
+      await tx.post.update({ where: { id: post.id }, data: { seriesId, updatedAt: now }, select: { id: true } });
+      await touchPostImages(tx, post.id, now);
+    });
     const series =
       seriesId === null ? null : await db.series.findUnique({ where: { id: seriesId }, select: { slug: true } });
     return { series: series?.slug ?? null };
@@ -544,6 +557,7 @@ export async function updatePostSettings(
         where: { id: post.id, authorId: author.id },
         data: { publishedAt: parsed.value, updatedAt: now },
       });
+      await touchPostImages(tx, post.id, now);
       await syncPostPublication(tx, post.id);
     });
     return {};

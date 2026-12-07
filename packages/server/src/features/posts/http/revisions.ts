@@ -91,7 +91,7 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
       const expected = field(bodyObject(request.body).expectedUpdatedDate);
       if (!expected) return forbidden(reply);
       try {
-        const result = await restoreRevision(db, account, post, revision, expected);
+        const result = await restoreRevision(db, account, post, revision, expected, options.siteUrl.origin);
         const state = result.restored ? '1' : 'already';
         return reply.redirect(
           `/@${encodeURIComponent(account.username)}/${encodeURIComponent(post.url)}/revisions?restored=${state}`,
@@ -232,7 +232,7 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
       const expected = field(body.expectedUpdatedDate);
       if (!expected) return failed('VA', 'Check the current post version.');
       try {
-        const result = await restoreRevision(db, account, post, revision, expected);
+        const result = await restoreRevision(db, account, post, revision, expected, options.siteUrl.origin);
         return done({ url: post.url, updatedDate: result.updatedDate, restored: result.restored });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);

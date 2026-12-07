@@ -360,6 +360,7 @@ model Post {
   webhookDeliveries    WebhookDelivery[]
   dailyVisits          PostDailyVisit[]
   visitTotal           PostVisitTotal?
+  imageReferences      PostImageReference[]
 
   @@index([authorId, publishedAt])
   @@index([authorId, createdAt])
@@ -376,6 +377,29 @@ model PostContent {
   html   String
 
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model PostImageReference {
+  postId    Int
+  path      String
+  kind      String
+  updatedAt DateTime
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, path, kind])
+  @@index([path, kind, postId])
+  @@index([kind, updatedAt, path])
+}
+
+model DataMigration {
+  id          String    @id
+  cursor      Int       @default(0)
+  processed   Int       @default(0)
+  invalidUrls Int       @default(0)
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  nextBatchAt DateTime?
 }
 
 model Tag {

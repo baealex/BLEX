@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { sanitizePostHtml } from '../post-html.js';
+import { syncPostImages } from '../../media/services/post-images.js';
 import { readingTime } from './post-content.js';
 import {
   type EditorialSnapshot,
@@ -119,6 +120,7 @@ export async function restoreRevision(
   post: StoredPost,
   revision: StoredRevision,
   expectedUpdatedAt: string,
+  mediaOrigin?: string,
 ): Promise<{ updatedDate: string; restored: boolean }> {
   if (revision.changeType === 'legacy')
     throw new PostValidationError('RJ', 'Legacy revisions cannot be restored safely.');
@@ -153,6 +155,7 @@ export async function restoreRevision(
       create: { postId: post.id, html: target.content },
       update: { html: target.content },
     });
+    await syncPostImages(tx, { id: post.id, image: post.image, updatedAt: now }, target.content, mediaOrigin);
     await setPostTags(tx, post.id, target.tags);
     return now;
   });

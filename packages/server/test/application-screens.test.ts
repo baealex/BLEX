@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { PrismaClient } from '@prisma/client';
+import { runDataMigrations } from '../src/startup/data-migrations.js';
 import { buildApp } from '../src/app.js';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { applicationContentSecurityPolicy, isApplicationDocument } from '../src/platform/document.js';
@@ -176,6 +178,13 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
       contentHtml: '<p>Banner</p>',
       isActive: 1,
     });
+    db.prepare('UPDATE Post SET image = ? WHERE id = 1').run('images/title/contract-cover.jpg');
+    const index = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+    try {
+      await runDataMigrations(index, { origin: testSiteUrl.origin });
+    } finally {
+      await index.$disconnect();
+    }
     const families = [
       {
         headers: signIn(db, 1),
@@ -196,6 +205,8 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
           '/v1/setting/views',
           '/v1/setting/views?period=all',
           '/v1/setting/integration-telegram',
+          '/v1/images/covers',
+          '/v1/images/posts',
           '/v1/drafts',
           '/v1/forms',
           '/v1/series',

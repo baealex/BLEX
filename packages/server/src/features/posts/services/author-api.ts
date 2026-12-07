@@ -129,9 +129,10 @@ export async function createAuthorPost(
   editor: AuthoringUser,
   body: Record<string, unknown>,
   asDraft = false,
+  mediaOrigin?: string,
 ): Promise<AuthoringSaveResult> {
   const author = await verifiedEditor(db, editor);
-  return createPost(db, author, parseAuthoringPostInput(body), asDraft);
+  return createPost(db, author, parseAuthoringPostInput(body, mediaOrigin), asDraft);
 }
 
 export async function updateAuthorPost(
@@ -140,11 +141,12 @@ export async function updateAuthorPost(
   reference: string | number,
   body: Record<string, unknown>,
   expectedUpdatedAt?: string,
+  mediaOrigin?: string,
 ): Promise<AuthoringSaveResult> {
   const author = await verifiedEditor(db, editor);
   const post = await ownedPostByReference(db, author, reference);
   assertExpectedUpdatedAt(post.updatedDate, expectedUpdatedAt);
-  const input = await preservePostOmissions(db, post, body, parseAuthoringPostInput(body));
+  const input = await preservePostOmissions(db, post, body, parseAuthoringPostInput(body, mediaOrigin));
   const isDraft = post.publishedDate === null;
   const hasContent = hasPostContent(body);
   if (!isDraft && Object.hasOwn(body, 'title') && !input.title) throw new PostValidationError('VA', 'Enter a title.');
@@ -165,12 +167,13 @@ export async function publishAuthorDraft(
   reference: string | number,
   body: Record<string, unknown> = {},
   expectedUpdatedAt?: string,
+  mediaOrigin?: string,
 ): Promise<AuthoringSaveResult> {
   const author = await verifiedEditor(db, editor);
   const post = await ownedPostByReference(db, author, reference);
   if (post.publishedDate !== null) throw new PostValidationError('RJ', 'Only drafts can be published here.');
   assertExpectedUpdatedAt(post.updatedDate, expectedUpdatedAt);
-  const input = await preservePostOmissions(db, post, body, parseAuthoringPostInput(body));
+  const input = await preservePostOmissions(db, post, body, parseAuthoringPostInput(body, mediaOrigin));
   if (!input.text) {
     input.text = post.contentHtml;
     input.contentType = 'html';

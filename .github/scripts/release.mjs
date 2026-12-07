@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { checkReleaseMigrations } from './check-release-migrations.mjs';
 
 export function parseVersion(value) {
   if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value)) {
@@ -104,6 +105,7 @@ function main(mode) {
     tags,
     allowExisting: mode === 'publish',
   });
+  checkReleaseMigrations({ version: release.version, tags });
   if (mode === 'prepare') {
     appendFileSync(process.env.GITHUB_OUTPUT, `version=${release.version}\nsha=${sha}\n`);
     console.log(`Preparing ${release.tag} from ${sha}`);

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { touchPostImages } from '../../media/services/post-images.js';
 import { syncPostPublication } from '../../notifications/model.js';
 import { localDate, timeSince } from '../../../platform/date-format.js';
 import { readDraftPreview, readPostPresentation } from '../public-post.js';
@@ -107,7 +108,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         const uploadError = await prepareEditorFields(db, options, user, form);
         if (uploadError) return failed('RJ', uploadError);
       }
-      const input = parseAuthoringPostInput(body);
+      const input = parseAuthoringPostInput(body, options.siteUrl.origin);
       if (draft && form.isMultipart && !Object.hasOwn(body, 'series') && !Object.hasOwn(body, 'seriesUrl')) {
         input.series = draft.seriesUrl ?? '';
       }
@@ -210,7 +211,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           const uploadError = await prepareEditorFields(db, options, user, form);
           if (uploadError) return failed('RJ', uploadError);
         }
-        let input = parseAuthoringPostInput(body);
+        let input = parseAuthoringPostInput(body, options.siteUrl.origin);
         if (post.publishedDate === null) input = await preservePostOmissions(db, post, body, input);
         else {
           if (!Object.hasOwn(body, 'coverLayout')) input.coverLayout = post.coverLayout;
@@ -267,7 +268,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
       try {
         const uploadError = await prepareEditorFields(db, options, user, form);
         if (uploadError) return failed('RJ', uploadError);
-        const post = await createPost(db, user, parseAuthoringPostInput(form.body), true);
+        const post = await createPost(db, user, parseAuthoringPostInput(form.body, options.siteUrl.origin), true);
         return done({ url: post.url, updatedDate: post.updatedDate });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
@@ -326,7 +327,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           db,
           user,
           post,
-          await preservePostOmissions(db, post, body, parseAuthoringPostInput(body)),
+          await preservePostOmissions(db, post, body, parseAuthoringPostInput(body, options.siteUrl.origin)),
           {
             allowEmptyBody: true,
             updateDraft: true,
@@ -362,6 +363,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           where: { id: post.id, authorId: user.id },
           data: { publishedAt: publishDate, updatedAt: updated },
         });
+        await touchPostImages(tx, post.id, updated);
         await syncPostPublication(tx, post.id, { announce: true });
       });
       return done(

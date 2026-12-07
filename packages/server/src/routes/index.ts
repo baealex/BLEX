@@ -126,9 +126,9 @@ export async function registerRoutes(
     mediaRoot,
     rateLimit: auth?.developerRateLimit,
     mutations: {
-      create: (editor, body, draft) => createAuthorPost(db, editor, body, draft),
-      update: (editor, id, body, expected) => updateAuthorPost(db, editor, id, body, expected),
-      publish: (editor, id, body, expected) => publishAuthorDraft(db, editor, id, body, expected),
+      create: (editor, body, draft) => createAuthorPost(db, editor, body, draft, siteUrl.origin),
+      update: (editor, id, body, expected) => updateAuthorPost(db, editor, id, body, expected, siteUrl.origin),
+      publish: (editor, id, body, expected) => publishAuthorDraft(db, editor, id, body, expected, siteUrl.origin),
       trash: async (editor, id) => (await deleteAuthorPost(db, editor, id)).deletedDate,
       error: (failure) => {
         if (!(failure instanceof PostValidationError)) return null;

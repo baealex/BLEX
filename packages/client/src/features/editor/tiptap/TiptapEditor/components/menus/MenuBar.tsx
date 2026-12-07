@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEditorState, type Editor } from '@tiptap/react';
+import type { SelectionBookmark, Transaction } from '@tiptap/pm/state';
+import { closeHistory } from '@tiptap/pm/history';
 import { useEditorI18n } from '../../i18n';
 import YoutubeModal from '../modals/YoutubeModal';
 import FloatingMenuBar from './FloatingMenuBar';
@@ -10,6 +12,14 @@ import EditorHelpText from '../ui/EditorHelpText';
 import { useImageUpload } from '../../hooks/useImageUpload';
 import { useSlashCommand } from '../../hooks/useSlashCommand';
 import { ACCEPTED_IMAGE_INPUT_TYPES, ACCEPTED_VIDEO_INPUT_TYPES } from '../../config/mediaUpload';
+import { normalizeMediaUrlForStorage } from '../../utils/mediaUrls';
+
+export interface EditorImagePickerProps {
+    onFiles: (files: File[]) => void;
+    onImages: (images: Array<{ url: string }>) => void;
+    onDismiss: () => void;
+    onClose: () => void;
+}
 
 interface MenuBarProps {
     editor: Editor | null;
@@ -19,6 +29,7 @@ interface MenuBarProps {
     showTemplates?: boolean;
     onUploadStateChange?: (isUploading: boolean) => void;
     showPostLinkHelp?: boolean;
+    renderImagePicker?: (props: EditorImagePickerProps) => ReactNode;
 }
 
 const MenuBar = ({
@@ -28,7 +39,8 @@ const MenuBar = ({
     onTemplateError,
     showTemplates = true,
     onUploadStateChange,
-    showPostLinkHelp = false
+    showPostLinkHelp = false,
+    renderImagePicker
 }: MenuBarProps) => {
     const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
     const { t } = useEditorI18n();
@@ -36,7 +48,9 @@ const MenuBar = ({
     const [templateAnchor, setTemplateAnchor] = useState<HTMLButtonElement | null>(null);
     const imageInput = useRef<HTMLInputElement>(null);
     const videoInput = useRef<HTMLInputElement>(null);
-    const { handleImageUpload, handleVideoUpload, isUploading } = useImageUpload({
+    const [isImagePickerOpen, setIsImagePickerOpen] = useState(false);
+    const imageSelection = useRef<SelectionBookmark | null>(null);
+    const { handleImageUpload, handleVideoUpload, uploadFiles, isUploading } = useImageUpload({
         editor,
         onImageUpload,
         onImageUploadError
@@ -48,7 +62,24 @@ const MenuBar = ({
         return () => onUploadStateChange?.(false);
     }, [isUploading, onUploadStateChange]);
 
+    useEffect(() => {
+        if (!editor || !isImagePickerOpen) return;
+        const mapSelection = ({ transaction }: { transaction: Transaction }) => {
+            imageSelection.current = imageSelection.current?.map(transaction.mapping) ?? null;
+        };
+        editor.on('transaction', mapSelection);
+        return () => {
+            editor.off('transaction', mapSelection);
+        };
+    }, [editor, isImagePickerOpen]);
+
     if (!editor) return null;
+
+    const restoreImageSelection = () => {
+        if (editor.isDestroyed || !imageSelection.current) return;
+        editor.view.dispatch(editor.state.tr.setSelection(imageSelection.current.resolve(editor.state.doc)));
+        imageSelection.current = null;
+    };
 
     const handleYoutubeUpload = (id: string) => {
         if (id) {
@@ -118,7 +149,10 @@ const MenuBar = ({
                 }}
                 onImageUpload={() => {
                     closeMenu();
-                    imageInput.current?.click();
+                    if (renderImagePicker) {
+                        imageSelection.current = editor.state.selection.getBookmark();
+                        setIsImagePickerOpen(true);
+                    } else imageInput.current?.click();
                 }}
                 onVideoUpload={() => {
                     closeMenu();
@@ -131,6 +165,45 @@ const MenuBar = ({
                     setIsYoutubeModalOpen(true);
                 }}
             />
+
+            {isImagePickerOpen &&
+                renderImagePicker?.({
+                    onFiles: (files) => {
+                        restoreImageSelection();
+                        void uploadFiles(files);
+                    },
+                    onImages: (images) => {
+                        restoreImageSelection();
+                        editor
+                            .chain()
+                            .command(({ tr }) => {
+                                closeHistory(tr);
+                                return true;
+                            })
+                            .insertContentAt(
+                                editor.state.selection.to,
+                                images.flatMap(({ url }) => [
+                                    {
+                                        type: 'image',
+                                        attrs: {
+                                            src: normalizeMediaUrlForStorage(url),
+                                            alt: '',
+                                            align: 'center',
+                                            objectFit: 'cover'
+                                        }
+                                    },
+                                    { type: 'paragraph' }
+                                ])
+                            )
+                            .run();
+                    },
+                    onDismiss: () => setIsImagePickerOpen(false),
+                    onClose: () => {
+                        if (editor.isDestroyed) return;
+                        restoreImageSelection();
+                        editor.commands.focus();
+                    }
+                })}
 
             <YoutubeModal
                 isOpen={isYoutubeModalOpen}

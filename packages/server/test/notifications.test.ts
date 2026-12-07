@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import https from 'node:https';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -29,8 +29,9 @@ test('delivers scheduled publication once, retains queued retries, and respects 
   const dbPath = join(directory, 'test.sqlite3');
   const cipher = '0123456789abcdef0123456789abcdef';
   const raw = new DatabaseSync(dbPath);
-  for (const migration of ['0001_init', '0007_telegram_delivery_state']) {
-    raw.exec(await readFile(new URL(`../../prisma/migrations/${migration}/migration.sql`, import.meta.url), 'utf8'));
+  const migrations = new URL('../../prisma/migrations/', import.meta.url);
+  for (const name of (await readdir(migrations)).filter((name) => /^\d/.test(name)).sort()) {
+    raw.exec(await readFile(new URL(`${name}/migration.sql`, migrations), 'utf8'));
   }
   raw.exec(`
     INSERT INTO "User" ("id", "username", "passwordHash", "email", "name", "joinedAt", "isActive", "isStaff", "isSuperuser") VALUES

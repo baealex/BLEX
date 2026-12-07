@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
-import MenuBar from './components/menus/MenuBar';
+import MenuBar, { type EditorImagePickerProps } from './components/menus/MenuBar';
 import { getEditorExtensions } from './config/editorConfig';
 import { classifyTextMediaDrop } from './config/mediaUpload';
 import type { PostLinkSearch } from './config/postLink';
@@ -26,6 +26,7 @@ export interface TiptapEditorProps {
     onSearchPostLinks?: PostLinkSearch;
     locale?: string;
     messages?: EditorMessageOverrides;
+    renderImagePicker?: (props: EditorImagePickerProps) => ReactNode;
 }
 
 interface HandlersRef {
@@ -51,7 +52,8 @@ const TiptapEditorContent = ({
     onTemplateError,
     showTemplates = true,
     onUploadStateChange,
-    onSearchPostLinks
+    onSearchPostLinks,
+    renderImagePicker
 }: TiptapEditorProps) => {
     const { t } = useEditorI18n();
     const placeholder = placeholderOverride ?? t('placeholder.content');
@@ -272,6 +274,7 @@ const TiptapEditorContent = ({
                     showTemplates={showTemplates}
                     onUploadStateChange={setIsMenuUploading}
                     showPostLinkHelp={Boolean(postLinkSearch)}
+                    renderImagePicker={renderImagePicker}
                 />
             )}
 

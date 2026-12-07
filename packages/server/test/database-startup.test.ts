@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
 import { PrismaClient } from '@prisma/client';
 import { Secret, TOTP } from 'otpauth';
 import { buildApp } from '../src/app.js';
 import { DatabaseSetupError, portMappingProblem, prepareDatabase } from '../src/startup/prepare-database.js';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
-import { insertRow } from './fixtures/migrated-database.js';
+import { insertRow, seedEditor, seedPost } from './fixtures/migrated-database.js';
 
 const shippedMigrations = readdirSync(new URL('../../prisma/migrations/', import.meta.url)).filter((name) =>
   /^\d/.test(name),
@@ -2003,5 +2007,99 @@ test('an unwritable BLEX 4 media folder stops the import with its own ownership 
   } finally {
     await chmod(space.mediaRoot, 0o700);
     await space.cleanup();
+  }
+});
+
+test('released databases upgrade through one release migration and automatically backfill images without rewriting content', async () => {
+  const migrationRoot = new URL('../../prisma/migrations/', import.meta.url);
+  const names = readdirSync(migrationRoot)
+    .filter((name) => /^\d/.test(name))
+    .sort();
+  for (const baseline of [names.slice(0, 1), names.slice(0, -1)]) {
+    const space = await workspace();
+    try {
+      const schemaRoot = join(space.root, 'baseline');
+      await mkdir(join(schemaRoot, 'migrations'), { recursive: true });
+      await cp(new URL('../../prisma/schema.prisma', import.meta.url), join(schemaRoot, 'schema.prisma'));
+      await cp(new URL('migration_lock.toml', migrationRoot), join(schemaRoot, 'migrations/migration_lock.toml'));
+      for (const name of baseline)
+        await cp(new URL(`${name}/`, migrationRoot), join(schemaRoot, 'migrations', name), { recursive: true });
+      await promisify(execFile)(
+        process.execPath,
+        [
+          fileURLToPath(new URL('../../node_modules/prisma/build/index.js', import.meta.url)),
+          'migrate',
+          'deploy',
+          `--schema=${join(schemaRoot, 'schema.prisma')}`,
+        ],
+        {
+          env: { ...process.env, DATABASE_URL: `file:${space.databasePath}`, CHECKPOINT_DISABLE: '1' },
+        },
+      );
+      const old = new DatabaseSync(space.databasePath);
+      seedEditor(old, 1, 'old-writer');
+      seedPost(old, 7, 1, 'old-photo', { image: 'images/title/old.jpg' });
+      old
+        .prepare('UPDATE PostContent SET html = ? WHERE postId = 7')
+        .run('<img src="http://site.test/resources/media/images/content/old.jpg.minify.jpg">');
+      insertRow(old, 'LoginSetting', {
+        id: 1,
+        welcomeNotificationMessage: 'Keep welcome',
+        hcaptchaSecretKey: 'Keep captcha',
+      });
+      const beforePost = old.prepare('SELECT * FROM Post').all();
+      const beforeContent = old.prepare('SELECT * FROM PostContent').all();
+      old.close();
+      await prepareDatabase(space.options);
+      const upgraded = new DatabaseSync(space.databasePath);
+      assert.equal(count(upgraded, '_prisma_migrations'), names.length);
+      assert.equal(count(upgraded, 'DataMigration'), 0);
+      assert.equal(count(upgraded, 'PostImageReference'), 0);
+      const app = await buildApp(space.databasePath, new URL('https://site.test'), {
+        secretKey: 'upgrade-secret',
+        cipherKey: '0123456789abcdef0123456789abcdef',
+      });
+      try {
+        const address = await app.listen({ host: '127.0.0.1', port: 0 });
+        assert.equal((await fetch(address)).status, 200);
+        const deadline = Date.now() + 10_000;
+        while (!upgraded.prepare('SELECT completedAt FROM DataMigration').get()?.completedAt) {
+          assert.ok(Date.now() < deadline, 'Background data migration did not complete');
+          await delay(20);
+        }
+      } finally {
+        await app.close();
+      }
+      assert.equal(count(upgraded, 'PostImageReference'), 2);
+      assert.equal(
+        upgraded.prepare('SELECT processed FROM DataMigration WHERE id = ?').get('post-image-references-v1')?.processed,
+        1,
+      );
+      const login = upgraded.prepare('SELECT * FROM LoginSetting WHERE id = 1').get();
+      assert.equal(login?.welcomeNotificationMessage, 'Keep welcome');
+      assert.equal(login?.hcaptchaSecretKey, 'Keep captcha');
+      assert.equal(login?.passwordSignupEnabled, 1);
+      assert.deepEqual(upgraded.prepare('SELECT * FROM Post').all(), beforePost);
+      assert.deepEqual(upgraded.prepare('SELECT * FROM PostContent').all(), beforeContent);
+      const ledger = upgraded.prepare('SELECT * FROM DataMigration').all();
+      upgraded.close();
+      await prepareDatabase(space.options);
+      const repeated = new DatabaseSync(space.databasePath);
+      assert.deepEqual(repeated.prepare('SELECT * FROM DataMigration').all(), ledger);
+      assert.equal(count(repeated, 'PostImageReference'), 2);
+      repeated.exec('DELETE FROM DataMigration; DELETE FROM PostImageReference;');
+      repeated.close();
+      const beforeReadOnly = await fileHash(space.databasePath);
+      const readOnlyApp = await buildApp(space.databasePath, new URL('https://site.test'));
+      try {
+        const address = await readOnlyApp.listen({ host: '127.0.0.1', port: 0 });
+        assert.equal((await fetch(address)).status, 200);
+      } finally {
+        await readOnlyApp.close();
+      }
+      assert.equal(await fileHash(space.databasePath), beforeReadOnly);
+    } finally {
+      await space.cleanup();
+    }
   }
 });
