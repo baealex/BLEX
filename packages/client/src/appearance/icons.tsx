@@ -25,6 +25,7 @@ import IconChevronsRight from '@tabler/icons-react/icons/IconChevronsRight';
 import IconClock from '@tabler/icons-react/icons/IconClock';
 import IconCode from '@tabler/icons-react/icons/IconCode';
 import IconCompass from '@tabler/icons-react/icons/IconCompass';
+import IconCornerDownRight from '@tabler/icons-react/icons/IconCornerDownRight';
 import IconDotsVertical from '@tabler/icons-react/icons/IconDotsVertical';
 import IconEdit from '@tabler/icons-react/icons/IconEdit';
 import IconExclamationMark from '@tabler/icons-react/icons/IconExclamationMark';
@@ -87,6 +88,7 @@ const glyphs = {
     clock: IconClock,
     code: IconCode,
     compass: IconCompass,
+    'corner-down-right': IconCornerDownRight,
     'dots-vertical': IconDotsVertical,
     edit: IconEdit,
     'exclamation-mark': IconExclamationMark,

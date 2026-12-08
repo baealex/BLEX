@@ -6,6 +6,13 @@ import { timeSince } from '../../../platform/date-format.js';
 import { publicPostWhere } from '../../posts/data/visibility.js';
 import { sanitizeCommentHtml } from '../../posts/post-html.js';
 import { absoluteMediaUrl } from '../shared.js';
+import {
+  leadingMention,
+  linkCommentMentions,
+  type MentionTargets,
+  mentionedUsernames,
+  readMentionTargets,
+} from './comment-mentions.js';
 import { defaultAvatarPath } from '../../../platform/avatar.js';
 
 export interface CommentRow {
@@ -160,8 +167,15 @@ export async function publicComments(
   const select = commentSelect(viewerId);
   const totalComments = await db.comment.count({ where });
   const loaded = new Map<number, { payload: CommentPayload; createdAt: Date }>();
+  const mentions = new Map<string, string | null>();
+  const findMentions = (comments: SelectedComment[]) =>
+    readMentionTargets(
+      db,
+      comments.flatMap(({ html }) => mentionedUsernames(html)),
+      mentions,
+    );
   const serialize = (comment: SelectedComment) => {
-    const payload = serializeComment(commentRow(comment, blocked), viewerId, !blocked);
+    const payload = serializeComment(commentRow(comment, blocked), viewerId, !blocked, mentions);
     if (comment.parentId === null) payload.replies = [];
     return { payload, createdAt: comment.createdAt };
   };
@@ -190,6 +204,7 @@ export async function publicComments(
       const parents = await db.comment.findMany({ where: { id: { in: [...parentIds] }, postId: post.id }, select });
       for (const parent of parents) parentById.set(parent.id, parent);
     }
+    await findMentions([...parentById.values()]);
     for (const comment of page) {
       const parent = comment.parentId === null ? undefined : parentById.get(comment.parentId);
       const additions = (parent ? [parent, comment] : [comment]).filter(({ id }) => !loaded.has(id)).map(serialize);
@@ -211,11 +226,13 @@ export async function publicComments(
   if (targetId !== null && !loaded.has(targetId)) {
     const target = await db.comment.findFirst({ where: { ...where, id: targetId }, select });
     if (target) {
+      const parent =
+        target.parentId !== null && !loaded.has(target.parentId)
+          ? await db.comment.findFirst({ where: { ...where, id: target.parentId }, select })
+          : null;
+      await findMentions(parent ? [target, parent] : [target]);
       loaded.set(target.id, serialize(target));
-      if (target.parentId !== null && !loaded.has(target.parentId)) {
-        const parent = await db.comment.findFirst({ where: { ...where, id: target.parentId }, select });
-        if (parent) loaded.set(parent.id, serialize(parent));
-      }
+      if (parent) loaded.set(parent.id, serialize(parent));
     }
   }
 
@@ -237,6 +254,7 @@ export function serializeComment(
   comment: CommentRow,
   viewerId: number | null,
   canAcceptReplies: boolean,
+  mentions: MentionTargets = new Map(),
 ): CommentPayload {
   const deleted = comment.authorId === null;
   const mine = viewerId !== null && comment.authorId === viewerId;
@@ -244,7 +262,9 @@ export function serializeComment(
   const canEdit = mine && !deleted;
   const canDelete = mine && !deleted;
   const canReply = viewerId !== null && !deleted && canAcceptReplies;
-  const content = deleted ? deletedCommentText() : sanitizeCommentHtml(comment.html);
+  const html = deleted ? '' : sanitizeCommentHtml(comment.html);
+  const content = deleted ? deletedCommentText() : linkCommentMentions(html, mentions);
+  const replyTo = comment.parentId === null ? null : leadingMention(html, mentions);
   return {
     id: comment.id,
     author: deleted ? 'Ghost' : (comment.username ?? 'Ghost'),
@@ -259,5 +279,6 @@ export function serializeComment(
     isLiked: comment.isLiked,
     permissions: { canEdit, canDelete, canLike, canReply },
     ...(comment.parentId === null ? {} : { parentId: comment.parentId }),
+    ...(replyTo ? { replyTo } : {}),
   };
 }

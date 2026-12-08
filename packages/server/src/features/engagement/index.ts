@@ -15,6 +15,7 @@ import {
   publicComments,
   serializeComment,
 } from './services/comments.js';
+import { mentionedUsernames, readMentionTargets } from './services/comment-mentions.js';
 import { createCommentRateLimiter } from './services/comment-rate-limit.js';
 import { softDeleteComment } from './services/deletions.js';
 import { canSubscribe, mySubscriptions, subscriptionState } from './services/subscriptions.js';
@@ -180,15 +181,7 @@ export function registerReaderActions(app: FastifyInstance, db: PrismaClient, op
           key: parent ? 'comment.replied' : 'post.commented',
           preference: 'NOTIFY_POSTS_COMMENT',
         });
-        const mentions = [
-          ...new Set(
-            [
-              ...markdown.matchAll(
-                /(?<![\p{L}\p{N}_@.+\-`*~])@([a-z0-9]{4,15})(?![\p{L}\p{N}_+\-`*~]|\.[a-zA-Z0-9])/gu,
-              ),
-            ].map((match) => match[1]),
-          ),
-        ];
+        const mentions = mentionedUsernames(markdown);
         if (mentions.length) {
           const targets = await tx.user.findMany({
             where: { username: { in: mentions }, comments: { some: { postId: post.id, deletedAt: null } } },
@@ -208,7 +201,8 @@ export function registerReaderActions(app: FastifyInstance, db: PrismaClient, op
       if (!created) return reply.code(500).send({ error: 'Could not complete the request' });
       const returnTo = commentReturnTo(body?.returnTo, created.id);
       if (returnTo) return reply.redirect(returnTo, 303);
-      return done(serializeComment(created, user.id, !post.blockComment));
+      const mentions = await readMentionTargets(db, mentionedUsernames(created.html));
+      return done(serializeComment(created, user.id, !post.blockComment, mentions));
     });
 
     routes.route<{ Params: { id: string } }>({

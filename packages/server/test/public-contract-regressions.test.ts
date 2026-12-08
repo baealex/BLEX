@@ -502,6 +502,34 @@ test('an inactive author disappears from every public surface, and returns untou
   }
 });
 
+test('a reply on a post page names the person it answers and links their mention', async () => {
+  const fixture = await publicApp();
+  try {
+    insertRow(fixture.db, 'User', { id: 2, username: 'conor', passwordHash: 'unused', isActive: 1 });
+    insertRow(fixture.db, 'Profile', { userId: 2, role: 'READER' });
+    const comment = (id: number, authorId: number, parentId: number | null, text: string) =>
+      insertRow(fixture.db, 'Comment', {
+        id,
+        postId: 1,
+        authorId,
+        parentId,
+        markdown: text,
+        html: `<p>${text}</p>`,
+        createdAt: prismaDate(daysAgo(4 - id)),
+      });
+    comment(1, 2, null, 'First');
+    comment(2, 1, 1, '@conor thanks');
+    comment(3, 2, 1, '@writer more please');
+    const { body } = await fixture.app.inject('/@writer/part-one');
+    assert.match(body, /<a class="mention" href="\/@writer">@writer<\/a> more please/);
+    assert.match(body, /<span class="mention">@conor<\/span> thanks/);
+    assert.match(body, /href="#comment-2"(?:(?!<\/a>)[\s\S])*writer님에게 답글/);
+    assert.match(body, /href="#comment-1"(?:(?!<\/a>)[\s\S])*conor님에게 답글/);
+  } finally {
+    await fixture.close();
+  }
+});
+
 test('shows public yearly and recent activity on the author page', async () => {
   const fixture = await publicApp();
   try {

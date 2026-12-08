@@ -12,6 +12,7 @@ import {
     findRootParentId,
     loadOlderComments,
     mergeCommentInTree,
+    replyTargetId,
     updateCommentInTree
 } from './comment-model.js';
 import { CommentEditForm, CommentForm, secondaryButton } from './comment-forms.js';
@@ -57,6 +58,7 @@ const quietAction = 'text-content-secondary hover:bg-surface-subtle hover:text-c
 const icons = {
     heart: 'heart',
     reply: 'arrow-back-up',
+    replyTo: 'corner-down-right',
     lock: 'lock',
     more: 'dots-vertical',
     comment: 'message-dots'
@@ -361,7 +363,35 @@ function CommentActions({ comment, handlers }: { comment: CommentPayload; handle
     );
 }
 
-function CommentItem({ comment, handlers }: { comment: CommentPayload; handlers: CommentHandlers }) {
+function ReplyTarget({ username, targetId }: { username: string; targetId: number | null }) {
+    const label = (
+        <>
+            <Icon name="replyTo" className="size-3.5 shrink-0" />
+            {ui('Reply to {value0}', { value0: username })}
+        </>
+    );
+    const className = 'mb-1 inline-flex items-center gap-1 text-[0.8125rem] font-medium text-content-secondary';
+    return targetId === null ? (
+        <p className={className}>{label}</p>
+    ) : (
+        <a
+            href={`#comment-${targetId}`}
+            className={`${className} rounded-sm transition-colors duration-150 hover:text-content`}
+        >
+            {label}
+        </a>
+    );
+}
+
+function CommentItem({
+    comment,
+    handlers,
+    replyTarget = null
+}: {
+    comment: CommentPayload;
+    handlers: CommentHandlers;
+    replyTarget?: number | null;
+}) {
     const isEditing = handlers.editingId === comment.id;
     const isReply = comment.parentId !== undefined;
     const name = comment.isDeleted ? ui('Deleted user') : comment.author;
@@ -394,6 +424,9 @@ function CommentItem({ comment, handlers }: { comment: CommentPayload; handlers:
                         />
                     ) : (
                         <>
+                            {comment.replyTo && !comment.isDeleted ? (
+                                <ReplyTarget username={comment.replyTo} targetId={replyTarget} />
+                            ) : null}
                             <div
                                 className="comment-content"
                                 dangerouslySetInnerHTML={{ __html: comment.renderedContent }}
@@ -429,7 +462,12 @@ function CommentItem({ comment, handlers }: { comment: CommentPayload; handlers:
             {!isReply && Boolean(comment.replies?.length) && (
                 <ul className="mt-2">
                     {comment.replies?.map((reply) => (
-                        <CommentItem key={reply.id} comment={reply} handlers={handlers} />
+                        <CommentItem
+                            key={reply.id}
+                            comment={reply}
+                            handlers={handlers}
+                            replyTarget={replyTargetId([comment, ...(comment.replies ?? [])], reply)}
+                        />
                     ))}
                 </ul>
             )}

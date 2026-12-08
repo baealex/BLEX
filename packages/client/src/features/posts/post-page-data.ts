@@ -121,6 +121,7 @@ function clientComment(comment: CommentPayload): CommentPayload {
             canReply: comment.permissions.canReply
         },
         ...(comment.parentId === undefined ? {} : { parentId: comment.parentId }),
+        ...(comment.replyTo === undefined ? {} : { replyTo: comment.replyTo }),
         ...(comment.replies ? { replies: comment.replies.map(clientComment) } : {})
     };
 }

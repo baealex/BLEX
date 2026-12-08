@@ -96,6 +96,14 @@ export function appendCommentToTree(comments: CommentPayload[], created: Comment
     }));
 }
 
+export function replyTargetId(thread: CommentPayload[], reply: CommentPayload): number | null {
+    let target: number | null = null;
+    for (const comment of thread) {
+        if (comment.id < reply.id && !comment.isDeleted && comment.author === reply.replyTo) target = comment.id;
+    }
+    return target;
+}
+
 export function findRootParentId(commentId: number, comments: CommentPayload[]): number {
     for (const comment of comments) {
         if (comment.id === commentId || comment.replies?.some((reply) => reply.id === commentId)) return comment.id;
