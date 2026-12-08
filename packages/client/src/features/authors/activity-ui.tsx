@@ -4,6 +4,8 @@ import { SiteIcon, type SiteIconName } from '../../appearance/icons';
 import type { AuthorActivityView } from './author-page-data';
 import { authorSectionTitle, authorTextLink } from './profile-ui';
 
+const asideTitle = 'lg:text-[0.8125rem] lg:font-semibold lg:tracking-normal lg:text-content-secondary';
+
 const activityLabels: Record<AuthorActivityView['recent'][number]['type'], { label: string; icon: SiteIconName }> = {
     post: {
         get label() {
@@ -35,7 +37,7 @@ function ActivityBars({ weeks, months }: Pick<AuthorActivityView, 'weeks' | 'mon
     const max = Math.max(1, ...weeks.map((week) => week.count));
     return (
         <div aria-hidden="true" className="mt-4">
-            <div className="flex h-14 items-end gap-px sm:gap-[3px]">
+            <div className="flex h-14 items-end gap-px sm:gap-[3px] lg:gap-px">
                 {weeks.map((week) => (
                     <span
                         key={week.key}
@@ -51,7 +53,7 @@ function ActivityBars({ weeks, months }: Pick<AuthorActivityView, 'weeks' | 'mon
                 {months.map((month, index) => (
                     <span
                         key={month.index}
-                        className={`absolute top-0${index % 2 ? ' max-sm:hidden' : ''}`}
+                        className={`absolute top-0${index % 2 ? ' max-sm:hidden lg:hidden' : ''}`}
                         style={{ left: `${(month.index / weeks.length) * 100}%` }}
                     >
                         {month.label}
@@ -68,9 +70,9 @@ export function AuthorActivitySection({ total, weeks, months, recent }: AuthorAc
     const shown = 3;
     return (
         <section>
-            <h2 className={`mb-3 ${authorSectionTitle}`}>{ui('Annual activity')}</h2>
+            <h2 className={`mb-3 lg:mb-2 ${authorSectionTitle} ${asideTitle}`}>{ui('Annual activity')}</h2>
             <p className="flex flex-wrap items-baseline gap-x-2">
-                <span className="text-3xl font-bold tracking-tight tabular-nums text-content">{total}</span>
+                <span className="text-3xl font-bold tracking-tight tabular-nums text-content lg:text-2xl">{total}</span>
                 <span className="text-sm text-content-secondary">
                     {ui(
                         '{count, plural, one{public activity in the past year} other{public activities in the past year}}',

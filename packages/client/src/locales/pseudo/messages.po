@@ -2286,11 +2286,6 @@ msgid "public.{value0, plural, one{# entry} other{# entries}}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/authors/author-overview-page.tsx:101
-msgid "public.{value0, plural, one{# notice} other{# notices}}"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/posts/visit-stats.tsx:102
 msgid "public.{value0, plural, one{# other site} other{# other sites}}"
 msgstr ""

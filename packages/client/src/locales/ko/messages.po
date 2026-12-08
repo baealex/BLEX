@@ -2286,11 +2286,6 @@ msgid "public.{value0, plural, one{# entry} other{# entries}}"
 msgstr "기록 {value0}개"
 
 #. js-lingui-explicit-id
-#: src/features/authors/author-overview-page.tsx:101
-msgid "public.{value0, plural, one{# notice} other{# notices}}"
-msgstr "{value0}개"
-
-#. js-lingui-explicit-id
 #: src/features/posts/visit-stats.tsx:102
 msgid "public.{value0, plural, one{# other site} other{# other sites}}"
 msgstr "그 외 {value0}곳"
@@ -2488,7 +2483,7 @@ msgstr "작성자 메뉴"
 #. js-lingui-explicit-id
 #: src/features/authors/author-overview-page.tsx:96
 msgid "public.Author notices"
-msgstr "작성자 공지사항"
+msgstr "작가 공지"
 
 #. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:476

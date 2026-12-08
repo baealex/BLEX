@@ -247,7 +247,7 @@ test('renders author overview and posts and redirects legacy author aliases', as
   assert.doesNotMatch(overview.body, /href="javascript:/);
   assert.doesNotMatch(overview.body, /window\.bad/);
   assert.match(overview.body, /Public new article/);
-  assert.ok(overview.body.indexOf('Public new article') < overview.body.indexOf('About the writer'));
+  assert.ok(overview.body.indexOf('About the writer') < overview.body.indexOf('Public new article'));
   assert.match(overview.body, /A useful subtitle/);
   assert.match(overview.body, /images\/public-new\.jpg/);
   const markup = overview.body.replace(/<script\b[\s\S]*?<\/script>/g, '');
