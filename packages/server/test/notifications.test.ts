@@ -23,7 +23,16 @@ import {
   processScheduledPublications,
   syncPostPublication,
 } from '../src/features/notifications/model.js';
-import { createMigratedDatabase, insertRow, seedPost } from './fixtures/migrated-database.js';
+import { buildApp } from '../src/app.js';
+import {
+  createMigratedDatabase,
+  insertRow,
+  seedPost,
+  signIn,
+  testCipherKey,
+  testSecretKey,
+  testSiteUrl,
+} from './fixtures/migrated-database.js';
 
 test('delivers scheduled publication once, retains queued retries, and respects a removed subscription', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'blex-notifications-'));
@@ -204,6 +213,60 @@ function seedWorkerQueues(fixture: Awaited<ReturnType<typeof createMigratedDatab
 }
 
 const deliverySite = new URL('https://site.example');
+
+test('one comment notifies each person once and keeps the mention when reply notices are off', async () => {
+  const fixture = await createMigratedDatabase();
+  const app = await buildApp(
+    fixture.path,
+    testSiteUrl,
+    { secretKey: testSecretKey, cipherKey: testCipherKey },
+    fixture.mediaRoot,
+  );
+  try {
+    for (const [id, username, role] of [
+      [1, 'writer', 'EDITOR'],
+      [2, 'reader', 'READER'],
+      [3, 'third', 'READER'],
+    ] as const) {
+      insertRow(fixture.db, 'User', { id, username, passwordHash: `pbkdf2_sha256$fixture$${username}`, isActive: 1 });
+      insertRow(fixture.db, 'Profile', { userId: id, role });
+      insertRow(fixture.db, 'UserPreference', {
+        userId: id,
+        notifyMention: 1,
+        notifyPostComment: role === 'EDITOR' ? 1 : null,
+      });
+    }
+    seedPost(fixture.db, 10, 1, 'post');
+    await app.ready();
+    const comment = async (userId: number, commentMd: string, parentId?: number) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/v1/comments?url=post',
+        headers: { ...signIn(fixture.db, userId), 'content-type': 'application/x-www-form-urlencoded' },
+        payload: new URLSearchParams({ commentMd, ...(parentId ? { parentId: String(parentId) } : {}) }).toString(),
+      });
+      return response.json().body.id as number;
+    };
+    const received = (commentId: number) =>
+      fixture.db
+        .prepare(
+          `SELECT u.username, n.messageKey FROM "Notification" n JOIN "User" u ON u.id = n.userId
+          WHERE json_extract(n.messageParams, '$.comment_id') = ? ORDER BY n.id`,
+        )
+        .all(commentId)
+        .map((row) => [row.username, row.messageKey]);
+
+    const writerComment = await comment(1, 'Update below');
+    const readerComment = await comment(2, 'Nice post');
+    assert.deepEqual(received(readerComment), [['writer', 'post.commented']]);
+    assert.deepEqual(received(await comment(2, '@writer cool', writerComment)), [['writer', 'comment.replied']]);
+    assert.deepEqual(received(await comment(3, '@writer great post')), [['writer', 'post.commented']]);
+    assert.deepEqual(received(await comment(1, '@reader thanks', readerComment)), [['reader', 'comment.mentioned']]);
+  } finally {
+    await app.close();
+    await fixture.cleanup();
+  }
+});
 
 test('a comment notification says who did what on which post, previews the comment, and opens it', async () => {
   const { fixture, db, close } = await deliveryFixture();

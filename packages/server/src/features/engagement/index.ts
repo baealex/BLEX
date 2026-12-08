@@ -175,7 +175,7 @@ export function registerReaderActions(app: FastifyInstance, db: PrismaClient, op
           title: post.title,
           commentId: inserted.id,
         };
-        await createNotification(tx, {
+        const notified = await createNotification(tx, {
           ...data,
           recipientId,
           key: parent ? 'comment.replied' : 'post.commented',
@@ -184,7 +184,11 @@ export function registerReaderActions(app: FastifyInstance, db: PrismaClient, op
         const mentions = mentionedUsernames(markdown);
         if (mentions.length) {
           const targets = await tx.user.findMany({
-            where: { username: { in: mentions }, comments: { some: { postId: post.id, deletedAt: null } } },
+            where: {
+              username: { in: mentions },
+              comments: { some: { postId: post.id, deletedAt: null } },
+              ...(notified ? { id: { not: recipientId } } : {}),
+            },
             select: { id: true },
           });
           for (const target of targets)
