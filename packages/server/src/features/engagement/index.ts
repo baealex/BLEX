@@ -1,7 +1,7 @@
 import formBody from '@fastify/formbody';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
-import { createNotification } from '../notifications/model.js';
+import { createNotification, type NotificationKey, type NotificationPreference } from '../notifications/model.js';
 import { decryptSecret } from '../auth/encrypted-secret.js';
 import { timeSince } from '../../platform/date-format.js';
 import { publicPostPath } from '../posts/public-post.js';
@@ -15,7 +15,7 @@ import {
   publicComments,
   serializeComment,
 } from './services/comments.js';
-import { mentionedUsernames, readMentionTargets } from './services/comment-mentions.js';
+import { leadingUsername, mentionedUsernames, readMentionTargets } from './services/comment-mentions.js';
 import { createCommentRateLimiter } from './services/comment-rate-limit.js';
 import { softDeleteComment } from './services/deletions.js';
 import { canSubscribe, mySubscriptions, subscriptionState } from './services/subscriptions.js';
@@ -168,33 +168,44 @@ export function registerReaderActions(app: FastifyInstance, db: PrismaClient, op
           data: { markdown, html, authorId: user.id, postId: post.id, parentId: parent?.id ?? null },
           select: { id: true },
         });
-        const recipientId = parent?.authorId ?? post.authorId;
         const data = {
           actor: user.username,
           url: publicPostPath(post.authorUsername, post.slug),
           title: post.title,
           commentId: inserted.id,
         };
-        await createNotification(tx, {
-          ...data,
-          recipientId,
-          key: parent ? 'comment.replied' : 'post.commented',
-          preference: 'NOTIFY_POSTS_COMMENT',
-        });
-        const mentions = mentionedUsernames(markdown);
-        if (mentions.length) {
-          const targets = await tx.user.findMany({
-            where: { username: { in: mentions }, comments: { some: { postId: post.id, deletedAt: null } } },
-            select: { id: true },
-          });
-          for (const target of targets)
-            await createNotification(tx, {
-              ...data,
-              recipientId: target.id,
-              key: 'comment.mentioned',
-              preference: 'NOTIFY_MENTION',
-            });
+        const notified = new Set([user.id]);
+        const notify = async (
+          recipientId: number | null | undefined,
+          key: NotificationKey,
+          preference: NotificationPreference,
+        ) => {
+          if (!recipientId || notified.has(recipientId)) return;
+          if (await createNotification(tx, { ...data, recipientId, key, preference })) notified.add(recipientId);
+        };
+        if (parent) {
+          const answered = leadingUsername(markdown);
+          const answeredUser = answered
+            ? await tx.user.findFirst({
+                where: {
+                  username: answered,
+                  comments: { some: { deletedAt: null, OR: [{ id: parent.id }, { parentId: parent.id }] } },
+                },
+                select: { id: true },
+              })
+            : null;
+          await notify(answeredUser?.id, 'comment.replied', 'NOTIFY_MENTION');
+          await notify(parent.authorId, 'comment.replied', 'NOTIFY_MENTION');
         }
+        await notify(post.authorId, 'post.commented', 'NOTIFY_POSTS_COMMENT');
+        const mentions = mentionedUsernames(markdown);
+        const mentioned = mentions.length
+          ? await tx.user.findMany({
+              where: { username: { in: mentions }, comments: { some: { postId: post.id, deletedAt: null } } },
+              select: { id: true },
+            })
+          : [];
+        for (const target of mentioned) await notify(target.id, 'comment.mentioned', 'NOTIFY_MENTION');
         return inserted.id;
       });
       const created = await commentForViewer(db, commentId, user.id);

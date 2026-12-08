@@ -34,7 +34,7 @@ const NotifyConfigModal = ({ isOpen, onClose, notifyConfig, isLoading, isError, 
             case 'NOTIFY_MENTION':
                 return t({
                     id: 'settings.notifications.config.mentions',
-                    message: 'Someone mentions me in a comment'
+                    message: 'Someone mentions me or replies to my comment'
                 });
             default:
                 return name;

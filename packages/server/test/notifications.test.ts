@@ -15,14 +15,25 @@ import { deleteAccountRows } from '../src/features/auth/services/deletions.js';
 import { registerTelegram, telegramWebhookSecret } from '../src/features/integrations/telegram.js';
 import { deliverPostWebhook, queuePostWebhooks } from '../src/features/integrations/webhooks/delivery.js';
 import { registerWebhooks } from '../src/features/integrations/webhooks/index.js';
+import { softDeleteComment } from '../src/features/engagement/services/deletions.js';
 import { deliverTelegramNotification, runNotificationTick } from '../src/features/notifications/delivery.js';
 import { registerNotifications } from '../src/features/notifications/index.js';
 import {
   createNotification,
+  type NotificationKey,
   processScheduledPublications,
   syncPostPublication,
 } from '../src/features/notifications/model.js';
-import { createMigratedDatabase, insertRow, seedPost } from './fixtures/migrated-database.js';
+import { buildApp } from '../src/app.js';
+import {
+  createMigratedDatabase,
+  insertRow,
+  seedPost,
+  signIn,
+  testCipherKey,
+  testSecretKey,
+  testSiteUrl,
+} from './fixtures/migrated-database.js';
 
 test('delivers scheduled publication once, retains queued retries, and respects a removed subscription', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'blex-notifications-'));
@@ -203,6 +214,140 @@ function seedWorkerQueues(fixture: Awaited<ReturnType<typeof createMigratedDatab
 }
 
 const deliverySite = new URL('https://site.example');
+
+test('one comment notifies each person once, starting with the person it answers', async () => {
+  const fixture = await createMigratedDatabase();
+  const app = await buildApp(
+    fixture.path,
+    testSiteUrl,
+    { secretKey: testSecretKey, cipherKey: testCipherKey },
+    fixture.mediaRoot,
+  );
+  try {
+    for (const [id, username, role] of [
+      [1, 'writer', 'EDITOR'],
+      [2, 'reader', 'READER'],
+      [3, 'third', 'READER'],
+    ] as const) {
+      insertRow(fixture.db, 'User', { id, username, passwordHash: `pbkdf2_sha256$fixture$${username}`, isActive: 1 });
+      insertRow(fixture.db, 'Profile', { userId: id, role });
+      insertRow(fixture.db, 'UserPreference', {
+        userId: id,
+        notifyMention: 1,
+        notifyPostComment: role === 'EDITOR' ? 1 : null,
+      });
+    }
+    seedPost(fixture.db, 10, 1, 'post');
+    await app.ready();
+    const comment = async (userId: number, commentMd: string, parentId?: number) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/v1/comments?url=post',
+        headers: { ...signIn(fixture.db, userId), 'content-type': 'application/x-www-form-urlencoded' },
+        payload: new URLSearchParams({ commentMd, ...(parentId ? { parentId: String(parentId) } : {}) }).toString(),
+      });
+      return response.json().body.id as number;
+    };
+    const received = (commentId: number) =>
+      fixture.db
+        .prepare(
+          `SELECT u.username, n.messageKey FROM "Notification" n JOIN "User" u ON u.id = n.userId
+          WHERE json_extract(n.messageParams, '$.comment_id') = ? ORDER BY n.id`,
+        )
+        .all(commentId)
+        .map((row) => [row.username, row.messageKey]);
+
+    const writerComment = await comment(1, 'Update below');
+    const readerComment = await comment(2, 'Nice post');
+    assert.deepEqual(received(readerComment), [['writer', 'post.commented']]);
+    assert.deepEqual(received(await comment(3, '@reader agreed', readerComment)), [
+      ['reader', 'comment.replied'],
+      ['writer', 'post.commented'],
+    ]);
+    assert.deepEqual(received(await comment(1, '@third thanks', readerComment)), [
+      ['third', 'comment.replied'],
+      ['reader', 'comment.replied'],
+    ]);
+    assert.deepEqual(received(await comment(2, '@writer cool', writerComment)), [['writer', 'comment.replied']]);
+    assert.deepEqual(received(await comment(3, '@writer great post')), [['writer', 'post.commented']]);
+    fixture.db.exec('UPDATE "UserPreference" SET notifyMention = 0 WHERE userId = 1');
+    assert.deepEqual(received(await comment(2, '@writer again', writerComment)), [['writer', 'post.commented']]);
+  } finally {
+    await app.close();
+    await fixture.cleanup();
+  }
+});
+
+test('a comment notification says who did what on which post, previews the comment, and opens it', async () => {
+  const { fixture, db, close } = await deliveryFixture();
+  try {
+    insertRow(fixture.db, 'TelegramConnection', { userId: 7, telegramId: encryptSecret('456', cipherKey) });
+    insertRow(fixture.db, 'TelegramConnection', { userId: 70, telegramId: encryptSecret('789', cipherKey) });
+    seedPost(fixture.db, 1, 7, 'light-up', { title: 'Light up' });
+    const comment = (id: number, authorId: number, html: string) =>
+      insertRow(fixture.db, 'Comment', { id, postId: 1, authorId, html });
+    comment(24, 70, '<p>@writer more like this &amp; <strong>soon</strong></p>');
+    comment(25, 70, `<p>${'가'.repeat(300)}</p>`);
+    comment(26, 70, '<p>withdrawn</p>');
+    comment(27, 7, '<p>purged</p>');
+    await db.$transaction(async (tx) => {
+      const notify = (commentId: number, key: NotificationKey, recipientId = 7, actor = 'other') =>
+        createNotification(tx, { recipientId, actor, url: '/@writer/light-up', title: 'Light up', commentId, key });
+      await notify(24, 'comment.replied');
+      await notify(25, 'post.commented');
+      await notify(26, 'comment.mentioned');
+      await notify(27, 'comment.replied', 70, 'writer');
+    });
+    await softDeleteComment(db, 26);
+    assert.equal(await db.notificationDelivery.count(), 3);
+    fixture.db.exec('DELETE FROM "Comment" WHERE id = 27');
+    const sent: string[] = [];
+    const send: typeof fetch = async (_url, init) => {
+      sent.push(JSON.parse(String(init?.body)).text);
+      return Response.json({ ok: true });
+    };
+    while (await deliverTelegramNotification(db, deliverySite, cipherKey, send, neverAborted));
+    const link = (id: number) => `https://site.example/@writer/light-up?comment=${id}#comment-${id}`;
+    assert.deepEqual(sent, [
+      `other님이 회원님의 댓글에 답글을 남겼습니다.\n「Light up」\n\n@\u2060writer more like this & soon\n\n댓글 보기: ${link(24)}`,
+      `other님이 회원님의 글에 댓글을 남겼습니다.\n「Light up」\n\n${'가'.repeat(199)}…\n\n댓글 보기: ${link(25)}`,
+    ]);
+    assert.equal(await db.notificationDelivery.count(), 0);
+
+    const pages = Fastify();
+    await pages.register(cookie);
+    const writer = {
+      id: 7,
+      username: 'writer',
+      hasEditorRole: true,
+      isStaff: false,
+      hasConnectedTelegram: true,
+      notifyCount: 2,
+    };
+    registerNotifications(pages, db, {
+      currentUser: async () => writer,
+      validateCsrf: () => true,
+      siteUrl: deliverySite,
+    });
+    await pages.ready();
+    try {
+      const inbox = (await pages.inject('/v1/setting/notify')).json().body.notify as Array<{
+        url: string;
+        content: string;
+      }>;
+      assert.deepEqual(inbox.map(({ url, content }) => [url, content]).sort(), [
+        [link(24).slice(20), '"Light up" 글에 작성한 회원님의 댓글에 @other님이 답글을 남겼습니다.'],
+        [link(25).slice(20), '"Light up" 글에 @other님이 댓글을 남겼습니다.'],
+      ]);
+    } finally {
+      await pages.close();
+    }
+    await db.$transaction((tx) => deleteAccountRows(tx, 70));
+    assert.equal(await db.notification.count({ where: { userId: 7 } }), 0);
+  } finally {
+    await close();
+  }
+});
 
 test('a worker tick delivers up to forty of each kind and the next tick drains the queues', async (context) => {
   const { fixture, db, close } = await deliveryFixture();

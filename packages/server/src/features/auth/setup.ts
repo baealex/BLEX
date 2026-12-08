@@ -48,6 +48,8 @@ export async function insertAccount(db: Prisma.TransactionClient, input: Account
         create: {
           language: input.language ?? null,
           timeZone: input.timeZone ?? '',
+          notifyPostLike: true,
+          notifyPostComment: true,
           notifyMention: true,
           notifyCommentLike: true,
         },

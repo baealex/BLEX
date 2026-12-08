@@ -1212,7 +1212,7 @@ const keepNotificationTogglesOnSavedValues = async () => {
     await page.getByRole('button', { name: '설정', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '알림 설정' });
     const toggle = dialog.getByRole('checkbox', { name: '다른 사용자가 내 포스트를 추천할 때', exact: true });
-    await expect(toggle).not.toBeChecked();
+    await expect(toggle).toBeChecked();
     const config = '**/v1/setting/notify-config';
     await page.route(config, (route) => (route.request().method() === 'PUT' ? route.abort() : route.continue()));
     try {
@@ -1220,14 +1220,14 @@ const keepNotificationTogglesOnSavedValues = async () => {
         await toggle.focus();
         await toggle.press('Space');
         await failed;
-        await expect(toggle).not.toBeChecked();
+        await expect(toggle).toBeChecked();
     } finally {
         await page.unroute(config);
     }
     await toggle.press('Space');
-    await expect(toggle).toBeChecked();
-    await toggle.press('Space');
     await expect(toggle).not.toBeChecked();
+    await toggle.press('Space');
+    await expect(toggle).toBeChecked();
     await dialog.getByRole('button', { name: '닫기', exact: true }).click();
     await expect(dialog).toHaveCount(0);
 };

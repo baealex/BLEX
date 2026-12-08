@@ -7199,7 +7199,7 @@ msgstr "알림 설정 불러오는 중..."
 #. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:36
 msgid "settings.notifications.config.mentions"
-msgstr "다른 사용자가 댓글에서 나를 언급할 때"
+msgstr "다른 사용자가 나를 언급하거나 내 댓글에 답글을 달 때"
 
 #. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:26

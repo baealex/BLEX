@@ -46,10 +46,12 @@ export function linkCommentMentions(html: string, targets: MentionTargets): stri
     .join('');
 }
 
+export function leadingUsername(text: string): string | null {
+  const [first] = text.trimStart().matchAll(mentionPattern);
+  return first?.index === 0 ? first[1] : null;
+}
+
 export function leadingMention(html: string, targets: MentionTargets): string | null {
-  const [first] = html
-    .replace(/<[^>]*>/g, '')
-    .trimStart()
-    .matchAll(mentionPattern);
-  return first?.index === 0 && targets.has(first[1]) ? first[1] : null;
+  const username = leadingUsername(html.replace(/<[^>]*>/g, ''));
+  return username && targets.has(username) ? username : null;
 }
