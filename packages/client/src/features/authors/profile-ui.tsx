@@ -21,9 +21,8 @@ const socialIcons: Record<string, SiteIconName> = {
 const pill =
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-150';
 
-const avatarTransition = '[view-transition-name:blex-author-avatar]';
-
-export const authorSectionTitle = 'text-sm font-semibold text-content-secondary';
+export const authorSectionTitle = 'text-xl font-bold tracking-tight text-content';
+export const authorAsideTitle = 'text-[0.8125rem] font-semibold text-content-secondary';
 export const authorTextLink =
     'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary';
 
@@ -151,42 +150,42 @@ function ProfileLinks({ profile }: { profile: AuthorProfileView }): ReactNode {
     );
 }
 
-export function ProfileHeader({ profile, isHeading }: { profile: AuthorProfileView; isHeading: boolean }): ReactNode {
+export function ProfileCover({ profile }: { profile: AuthorProfileView }): ReactNode {
+    if (!profile.cover) return null;
+    return (
+        <div className="mx-auto w-full max-w-6xl sm:mt-6 sm:px-6">
+            <div className="aspect-[3/1] overflow-hidden bg-surface-subtle sm:rounded-2xl">
+                <img
+                    className="h-full w-full object-cover object-center"
+                    src={profile.cover}
+                    alt={ui("{value0}'s cover", { value0: profile.username })}
+                />
+            </div>
+        </div>
+    );
+}
+
+export function ProfileIdentity({ profile, isHeading }: { profile: AuthorProfileView; isHeading: boolean }): ReactNode {
     const { username, avatar, cover, bio } = profile;
     const Name = isHeading ? 'h1' : 'p';
-    const links = <ProfileLinks profile={profile} />;
-    const action = <ProfileAction profile={profile} />;
     return (
-        <div>
-            {cover ? (
-                <div className="mx-auto w-full max-w-6xl sm:mt-6 sm:px-6">
-                    <div className="aspect-[3/1] overflow-hidden bg-surface-subtle sm:rounded-2xl">
-                        <img
-                            className="h-full w-full object-cover object-center"
-                            src={cover}
-                            alt={ui("{value0}'s cover", { value0: username })}
-                        />
-                    </div>
+        <div className={`relative ${cover ? '-mt-14 lg:-mt-18' : 'mt-8 sm:mt-12'}`}>
+            <div className={`flex justify-between gap-4 ${cover ? 'items-start' : 'items-center'}`}>
+                <img
+                    className="size-28 shrink-0 rounded-full bg-surface object-cover ring-4 ring-surface lg:size-32"
+                    src={avatar}
+                    alt={username}
+                />
+                <div className={cover ? 'pt-17 lg:pt-21' : undefined}>
+                    <ProfileAction profile={profile} />
                 </div>
-            ) : null}
-            <div
-                className={`relative mx-auto w-full max-w-3xl px-4 sm:px-6 ${cover ? '-mt-8 sm:-mt-12' : 'mt-8 sm:mt-12'}`}
-            >
-                <div className="flex items-end justify-between gap-4">
-                    <img
-                        className={`size-24 shrink-0 rounded-full bg-surface object-cover ring-4 ring-surface sm:size-28 ${avatarTransition}`}
-                        src={avatar}
-                        alt={username}
-                    />
-                    <div className="pb-1 sm:pb-2">{action}</div>
-                </div>
-                <Name className="mt-5 break-words text-3xl font-bold tracking-tight text-content sm:text-4xl">
-                    {username}
-                </Name>
-                {bio ? (
-                    <p className="mt-2 break-words text-base leading-relaxed text-content-secondary">{bio}</p>
-                ) : null}
-                <div className="mt-5 empty:hidden">{links}</div>
+            </div>
+            <Name className="mt-5 break-words text-3xl font-bold tracking-tight text-content sm:text-4xl">
+                {username}
+            </Name>
+            {bio ? <p className="mt-2 break-words text-base leading-relaxed text-content-secondary">{bio}</p> : null}
+            <div className="mt-5 empty:hidden">
+                <ProfileLinks profile={profile} />
             </div>
         </div>
     );
@@ -199,7 +198,7 @@ export function ProfileStrip({ profile }: { profile: AuthorProfileView }): React
         <div className="flex items-center gap-3 sm:gap-4">
             <a href={href} className="group flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
                 <img
-                    className={`size-11 shrink-0 rounded-full object-cover ring-1 ring-line sm:size-12 ${avatarTransition}`}
+                    className="size-11 shrink-0 rounded-full object-cover ring-1 ring-line sm:size-12"
                     src={avatar}
                     alt=""
                 />
@@ -213,6 +212,28 @@ export function ProfileStrip({ profile }: { profile: AuthorProfileView }): React
                 </span>
             </a>
             <ProfileAction profile={profile} />
+        </div>
+    );
+}
+
+export function AuthorColumns({
+    aside,
+    after,
+    children,
+    className = ''
+}: {
+    aside: ReactNode;
+    after?: ReactNode;
+    children: ReactNode;
+    className?: string;
+}): ReactNode {
+    return (
+        <div
+            className={`mx-auto grid w-full max-w-6xl px-4 sm:px-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 xl:gap-x-20 ${className}`}
+        >
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1">{aside}</div>
+            <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{children}</div>
+            {after ? <div className="min-w-0 lg:col-start-1 lg:row-start-2">{after}</div> : null}
         </div>
     );
 }

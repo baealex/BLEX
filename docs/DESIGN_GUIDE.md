@@ -28,9 +28,9 @@ Use `rem` for explicit font sizes and `px` for fixed dimensions, spacing, border
 
 Use radius to express hierarchy and density. Keep corners within the scale above. Interactive elements need visible hover, focus, and pressed feedback; motion should clarify a transition.
 
-Use flat surfaces except for the floating bottom bars. Show an author's cover as a wide, level banner above the profile details. Keep its 3:1 ratio, with only the avatar overlapping its bottom edge. Place the name, bio, links, and profile action on the page surface below it. When a cover is absent, start with the avatar and profile details without an empty banner.
+Use flat surfaces except for the floating bottom bars. Show an author's cover as a wide, level banner above the profile details. Keep its 3:1 ratio, with only the avatar overlapping its bottom edge by about half its size. Align the profile action with the avatar's lower half, just below the cover, and place the name, bio, and links on the page surface below them. When a cover is absent, start with the avatar and profile details without an empty banner.
 
-Keep an author's tabs in one column. Use the avatar transition between the overview and the compact author header. Preserve reduced-motion behavior and keep other page transitions immediate.
+On wide screens, split an author's pages into two columns aligned with the cover: who the author is on the left, and the tabs with their content on the right. On the overview, the left column holds the profile, notices, introduction, and yearly activity, and the right column holds posts and series. Keep the same cover and profile on every tab so that only the tab content changes. On narrow screens, show the notices and introduction above the tabs and the activity after the content. Keep page transitions immediate.
 
 Use the shared opaque pill with `floating-bar-surface` for post actions and editor save bars. Separate action groups with `FloatingBarDivider`. In light mode, keep a small, crisp upper-left highlight and a subtle lower-right rim. In dark mode, keep a faint rim. Use an 8px gap between an icon and its count and 16px horizontal padding. Reserve translucent glass for small editor menus.
 

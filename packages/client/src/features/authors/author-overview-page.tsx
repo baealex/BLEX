@@ -7,7 +7,15 @@ import { AuthorActivitySection } from './activity-ui';
 import { authorAboutSelector } from './author-markup';
 import type { AuthorMountContext, AuthorNoticeView, AuthorOverviewData, AuthorTabsView } from './author-page-data';
 import { FeaturedPostsSection } from './featured-posts';
-import { AuthorTabs, ProfileHeader, authorSectionTitle, authorTextLink } from './profile-ui';
+import {
+    AuthorColumns,
+    AuthorTabs,
+    ProfileCover,
+    ProfileIdentity,
+    authorAsideTitle,
+    authorSectionTitle,
+    authorTextLink
+} from './profile-ui';
 
 type AboutEditorType = typeof AboutEditorComponent;
 
@@ -24,11 +32,7 @@ function DeferredAboutEditor({ loading, ...props }: AboutEditorProps & { loading
 }
 
 function AboutHeading() {
-    return (
-        <div className="mb-4">
-            <h2 className={authorSectionTitle}>{ui('Bio')}</h2>
-        </div>
-    );
+    return <h2 className={`mb-2 ${authorAsideTitle}`}>{ui('Bio')}</h2>;
 }
 
 function AboutText({ html, collapsible }: { html: string; collapsible: boolean }) {
@@ -46,7 +50,7 @@ function AboutText({ html, collapsible }: { html: string; collapsible: boolean }
             <div
                 ref={text}
                 id="author-about"
-                className={`prose blog-post-content${open ? '' : ' max-h-60 overflow-hidden [mask-image:linear-gradient(#000_55%,transparent)]'}`}
+                className={`prose blog-post-content text-[0.9375rem]!${open ? '' : ' max-h-40 overflow-hidden [mask-image:linear-gradient(#000_55%,transparent)]'}`}
                 dangerouslySetInnerHTML={{ __html: html }}
             />
             {collapsible ? (
@@ -55,7 +59,7 @@ function AboutText({ html, collapsible }: { html: string; collapsible: boolean }
                     aria-expanded={open}
                     aria-controls="author-about"
                     onClick={() => setOpen(!open)}
-                    className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary"
+                    className={`${authorTextLink} mt-1`}
                 >
                     {open ? ui('Show less') : ui('Show the full introduction')}
                     <SiteIcon
@@ -68,48 +72,33 @@ function AboutText({ html, collapsible }: { html: string; collapsible: boolean }
     );
 }
 
-function NoticeBody({ notice, position }: { notice: AuthorNoticeView; position: string | null }) {
-    return (
-        <div className="flex items-center justify-between gap-4 px-1">
-            <div className="min-w-0 flex-1">
-                <h3 className="truncate text-base font-semibold leading-snug text-content">{notice.title}</h3>
-            </div>
-            <div className="flex shrink-0 items-center gap-2 text-content-secondary">
-                {position ? <span className="text-[0.6875rem] font-medium tabular-nums">{position}</span> : null}
-                <SiteIcon name="arrow-right" className="text-xs" />
-            </div>
-        </div>
-    );
-}
-
 function NoticeSection({ notices }: { notices: AuthorNoticeView[] }) {
     if (!notices.length) return null;
-    const className =
-        'group block py-3.5 transition-colors duration-150 hover:bg-surface-subtle/50 active:bg-surface-subtle/70';
+    const rowClass =
+        '-mx-2 flex items-start gap-2.5 rounded-lg px-2 py-2.5 text-[0.9375rem] font-medium leading-snug text-content lg:py-1.5';
+    const icon = <SiteIcon name="speakerphone" className="mt-1 text-[0.8125rem] text-content-hint" />;
     return (
         <section aria-label={ui('Author notices')}>
-            <div className="mb-3 flex items-center justify-between gap-4">
-                <h2 className={authorSectionTitle}>{ui('Notices')}</h2>
-                {notices.length > 1 ? (
-                    <span className="text-xs font-medium tabular-nums text-content-secondary">
-                        {ui('{value0, plural, one{# notice} other{# notices}}', { value0: notices.length })}
-                    </span>
-                ) : null}
-            </div>
-            <div className="divide-y divide-line-light border-y border-line-light">
-                {notices.map((notice, index) => {
-                    const position = notices.length > 1 ? `${index + 1}/${notices.length}` : null;
-                    return notice.href ? (
-                        <a key={notice.key} className={className} href={notice.href}>
-                            <NoticeBody notice={notice} position={position} />
-                        </a>
-                    ) : (
-                        <div key={notice.key} className={className}>
-                            <NoticeBody notice={notice} position={position} />
-                        </div>
-                    );
-                })}
-            </div>
+            <h2 className={`mb-2 ${authorAsideTitle}`}>{ui('Notices')}</h2>
+            <ul>
+                {notices.map((notice) => (
+                    <li key={notice.key}>
+                        {notice.href ? (
+                            <a className={`group ${rowClass}`} href={notice.href}>
+                                {icon}
+                                <span className="decoration-line-strong underline-offset-4 group-hover:underline">
+                                    {notice.title}
+                                </span>
+                            </a>
+                        ) : (
+                            <p className={rowClass}>
+                                {icon}
+                                <span>{notice.title}</span>
+                            </p>
+                        )}
+                    </li>
+                ))}
+            </ul>
         </section>
     );
 }
@@ -175,27 +164,28 @@ export function AuthorOverviewPage({ data, about }: { data: AuthorOverviewData; 
     return (
         <>
             <main>
-                <div>
-                    <ProfileHeader profile={data.profile} isHeading={true} />
-                    {data.profile.tabs ? (
-                        <div className="mx-auto mt-12 w-full max-w-3xl px-4 sm:mt-16 sm:px-6">
-                            <AuthorTabs profile={data.profile} active="overview" />
-                        </div>
-                    ) : null}
-                    <div
-                        className={`mx-auto mb-20 w-full max-w-3xl px-4 sm:px-6 ${data.profile.tabs ? 'mt-10 sm:mt-12' : 'mt-12 sm:mt-16'}`}
-                    >
-                        <div className="space-y-16">
-                            <NoticeSection notices={data.notices} />
-                            {data.featured ? <FeaturedPostsSection view={data.featured} /> : null}
-                            <AboutSection about={data.about} content={about} />
-                            <AuthorActivitySection {...data.activity} />
-                            {data.series && data.profile.tabs ? (
-                                <SeriesSection series={data.series} all={data.profile.tabs} />
-                            ) : null}
-                        </div>
+                <ProfileCover profile={data.profile} />
+                <AuthorColumns
+                    className="mb-20 gap-y-12 lg:gap-y-10"
+                    aside={
+                        <>
+                            <ProfileIdentity profile={data.profile} isHeading={true} />
+                            <div className="mt-8 space-y-9 border-t border-line-light pt-7 empty:hidden">
+                                <NoticeSection notices={data.notices} />
+                                <AboutSection about={data.about} content={about} />
+                            </div>
+                        </>
+                    }
+                    after={<AuthorActivitySection {...data.activity} />}
+                >
+                    <div className="space-y-14 lg:mt-8">
+                        {data.profile.tabs ? <AuthorTabs profile={data.profile} active="overview" /> : null}
+                        {data.featured ? <FeaturedPostsSection view={data.featured} /> : null}
+                        {data.series && data.profile.tabs ? (
+                            <SeriesSection series={data.series} all={data.profile.tabs} />
+                        ) : null}
                     </div>
-                </div>
+                </AuthorColumns>
             </main>
             <SiteFooter brand={data.brand} year={data.copyrightYear} />
         </>

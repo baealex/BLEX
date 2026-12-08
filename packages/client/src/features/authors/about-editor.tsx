@@ -166,7 +166,7 @@ export function AboutEditor({ aboutHtml, editPath }: { aboutHtml: string; editPa
             <div
                 data-about-content=""
                 hidden={editing || !hasContent}
-                className="prose blog-post-content"
+                className="prose blog-post-content text-[0.9375rem]!"
                 dangerouslySetInnerHTML={{ __html: html }}
             />
             <div
@@ -174,12 +174,12 @@ export function AboutEditor({ aboutHtml, editPath }: { aboutHtml: string; editPa
                 hidden={editing || hasContent}
                 className="rounded-2xl border border-dashed border-line bg-surface px-5 py-6"
             >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start">
                     <p className="min-w-0 text-sm font-semibold text-content">{ui('No introduction yet')}</p>
                     {editLink(ui('Write an introduction'))}
                 </div>
             </div>
-            <div data-about-actions="" hidden={editing || !hasContent} className="mt-6">
+            <div data-about-actions="" hidden={editing || !hasContent} className="mt-4">
                 {editLink(ui('Edit introduction'))}
             </div>
             <div data-about-form="" hidden={!editing}>

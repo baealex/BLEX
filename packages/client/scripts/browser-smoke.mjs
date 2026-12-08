@@ -1665,6 +1665,28 @@ const uploadTheFramedImageRegion = async () => {
     }
 };
 
+const unfoldAuthorIntroduction = async () => {
+    const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+    expect(csrf).toBeTruthy();
+    const saved = await page.request.post(`${origin}/@${account.username}/about/edit`, {
+        headers: { origin, 'x-csrftoken': csrf, accept: 'application/json' },
+        form: { aboutHtml: `<p>${'An introduction long enough to fold on the author page. '.repeat(12)}</p>` }
+    });
+    expect((await saved.json()).status).toBe('success');
+    const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    try {
+        await visitor.goto(`${origin}/@${account.username}`, { waitUntil: 'networkidle' });
+        const toggle = visitor.locator('button[aria-controls="author-about"]');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(async () => {
+            await toggle.click();
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 });
+        }).toPass({ timeout: 15000 });
+    } finally {
+        await visitor.close();
+    }
+};
+
 const resetProfilePicture = async () => {
     const csrf = (await page.context().cookies(origin)).find((cookie) => cookie.name === 'csrftoken')?.value;
     const uploaded = await page.request.post(`${origin}/v1/setting/avatar`, {
@@ -2008,6 +2030,7 @@ try {
         ],
         ['the image crop dialog uploads the region inside its frame', uploadTheFramedImageRegion],
         ['profile pictures reset to initials and remain reset after reload', resetProfilePicture],
+        ['a long introduction on the author page unfolds after the page hydrates', unfoldAuthorIntroduction],
         ...editorPublishingChecks({ page, open, username: account.username, password: account.password }),
         ['rejected publish keeps the post', keepRejectedPublishInEditor],
         ...telegramDeliveryChecks()
