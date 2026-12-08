@@ -22,6 +22,7 @@ import type { AuthorMountContext, AuthorPageData } from '../features/authors/aut
 import type { DeveloperQuickstartData } from '../features/developer-api/quickstart-data';
 import type { ErrorPageData, StaticPageData } from '../features/discovery/content-page-data';
 import type { DiscoveryPageData, SearchPageData } from '../features/discovery/discovery-page-data';
+import { listAllNotices } from '../features/discovery/notice-fallback';
 import type { PostManagementPageData } from '../features/posts/management-page-data';
 import type { PostPageData } from '../features/posts/post-page-data';
 import type { WorkLogPageData } from '../features/work-logs/page-data';
@@ -203,8 +204,10 @@ function readDiscoveryPage(source: Document, pageUrl: URL): TreePage | null {
     }
     if (!['home', 'tags', 'tag', 'interests'].includes(String(value.page))) return null;
     const data = value as unknown as DiscoveryPageData;
-    return createTreePage(key, () =>
-        import('../features/discovery/discovery-page').then(({ DiscoveryPage }) => <DiscoveryPage data={data} />)
+    return createTreePage(
+        key,
+        () => import('../features/discovery/discovery-page').then(({ DiscoveryPage }) => <DiscoveryPage data={data} />),
+        { keepsServerMarkup: true, onLoadFailed: listAllNotices }
     );
 }
 
