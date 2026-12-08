@@ -87,7 +87,12 @@ export function NoticeCarousel({ notices }: { notices: NoticeSlide[] }) {
     }, [interactive, rotates, count]);
 
     return (
-        <section ref={carouselRef} className="mb-6" aria-label={ui('Site notices')} data-notice-carousel="">
+        <section
+            ref={carouselRef}
+            className="mb-6"
+            aria-label={ui('Site notices')}
+            data-notice-carousel={interactive ? 'rotating' : 'static'}
+        >
             {notices.map((notice, index) => {
                 const hidden = interactive && index !== current;
                 const position = rotates ? `${index + 1}/${count}` : null;
@@ -102,11 +107,7 @@ export function NoticeCarousel({ notices }: { notices: NoticeSlide[] }) {
                 );
             })}
             {rotates ? (
-                <div
-                    className="mt-3 flex items-center justify-center gap-2"
-                    data-notice-controls=""
-                    hidden={!interactive}
-                >
+                <div className="mt-3 flex items-center justify-center gap-2" data-notice-controls="">
                     <NoticeControls
                         count={count}
                         current={current}

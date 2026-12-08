@@ -1356,17 +1356,29 @@ const showSettingsTabTitleWhileItLoads = async () => {
     }
 };
 
-const keepNoticeFocusWhenCarouselStarts = async () => {
+const keepNoticesInPlaceWhileHomeHydrates = async () => {
     await open('/');
     const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
     expect(csrf).toBeTruthy();
     const headers = { origin, 'x-csrftoken': csrf };
+    const titles = ['First smoke notice', 'Second smoke notice', 'Third smoke notice'];
     const notices = [];
     const chunk = '**/assets/ui/assets/discovery-page-*.js';
     const { promise: released, resolve: release } = Promise.withResolvers();
     let continued;
+    const reader = await browser.newPage({
+        locale: 'ko-KR',
+        viewport: { width: 1280, height: 900 },
+        javaScriptEnabled: false
+    });
+    const expectEveryNotice = async (target) => {
+        const slides = target.locator('[data-notice-slide]');
+        await expect(slides).toHaveCount(titles.length);
+        for (const slide of await slides.all()) await expect(slide).toBeVisible();
+        await expect(target.locator('[data-notice-controls]')).toBeHidden();
+    };
     try {
-        for (const title of ['First smoke notice', 'Second smoke notice']) {
+        for (const title of titles) {
             const response = await page.request.post(`${origin}/v1/global-notices`, {
                 headers,
                 data: { title, url: '/tags' }
@@ -1380,16 +1392,38 @@ const keepNoticeFocusWhenCarouselStarts = async () => {
             return continued;
         });
         await page.goto(`${origin}/`, { waitUntil: 'commit' });
-        const second = page.locator('[data-notice-slide]').nth(1);
-        await second.focus();
-        release();
+        const carousel = page.locator('[data-notice-carousel]');
+        const slides = page.locator('[data-notice-slide]');
+        await expect(carousel).toHaveAttribute('data-notice-carousel', 'static');
+        await expect(slides.first()).toBeVisible();
+        await expect(slides.nth(1)).toBeHidden();
         await expect(page.locator('[data-notice-controls]')).toBeVisible();
-        await expect(second).toBeVisible();
-        await expect(second).toBeFocused();
+        const { height } = await carousel.boundingBox();
+        release();
+        await expect(carousel).toHaveAttribute('data-notice-carousel', 'rotating');
+        expect((await carousel.boundingBox())?.height).toBe(height);
+        await page.locator('[data-notice-index="1"]').click();
+        await expect(slides.nth(1)).toBeVisible();
+        await expect(slides.first()).toBeHidden();
+        await continued;
+        await page.unroute(chunk);
+
+        await page.route(chunk, (route) => route.abort());
+        const loadFailed = page.waitForEvent('console', (message) =>
+            message.text().includes('The page could not be loaded.')
+        );
+        await page.goto(`${origin}/`, { waitUntil: 'commit' });
+        await loadFailed;
+        await expect(carousel).toHaveAttribute('data-notice-carousel', 'list');
+        await expectEveryNotice(page);
+
+        await reader.goto(`${origin}/`);
+        await expectEveryNotice(reader);
     } finally {
         release();
         await continued;
         await page.unroute(chunk);
+        await reader.close();
         for (const id of notices) await page.request.delete(`${origin}/v1/global-notices/${id}`, { headers });
     }
 };
@@ -1951,7 +1985,10 @@ try {
             keepSearchFocusWithUserAction
         ],
         ['a settings tab shows its own title while its settings load', showSettingsTabTitleWhileItLoads],
-        ['a notice focused before the home page hydrates stays shown and focused', keepNoticeFocusWhenCarouselStarts],
+        [
+            'site notices keep their height while the home page hydrates and all show without its code',
+            keepNoticesInPlaceWhileHomeHydrates
+        ],
         ['editor', openEditor],
         [
             'the editor reuses covers and preserves them through draft, publish, and recovery',

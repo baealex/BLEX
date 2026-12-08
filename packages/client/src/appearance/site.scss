@@ -36,4 +36,11 @@
 .blex-quick-search-result[aria-selected='true'] { background: var(--color-surface-subtle); }
 .blex-notice-dot > span { width: 6px; background: var(--color-line-strong); }
 .blex-notice-dot[aria-pressed='true'] > span { width: 20px; background: var(--color-content); }
+[data-notice-carousel='static'] > [data-notice-controls],
+[data-notice-carousel='list'] > [data-notice-controls] { display: none; }
+
+@media (scripting: enabled) {
+  [data-notice-carousel='static'] > [data-notice-slide]:not(:first-child) { display: none; }
+  [data-notice-carousel='static'] > [data-notice-controls] { display: flex; }
+}
 
