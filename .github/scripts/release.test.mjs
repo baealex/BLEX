@@ -180,9 +180,7 @@ test('prepare fixes the dispatch commit and next version without creating a Git 
     git('add', 'package.json');
     git('commit', '-m', 'Initial version');
     git('tag', 'v4.1');
-    const migration = join(checkout, 'packages/server/prisma/migrations/0001_no_schema_changes');
-    mkdirSync(migration, { recursive: true });
-    writeFileSync(join(migration, 'migration.sql'), '');
+    mkdirSync(join(checkout, 'packages/server/prisma/migrations'), { recursive: true });
     git('add', '.');
     git('commit', '--allow-empty', '-m', 'Release candidate');
     git('push', 'origin', 'main', '--tags');
@@ -220,14 +218,14 @@ test('prepare fixes the dispatch commit and next version without creating a Git 
   }
 });
 
-test('each release has exactly one migration, including a release without schema changes', () => {
+test('a release adds at most one migration and adds none without schema changes', () => {
   const previous = new Map([['0001_init/migration.sql', 'CREATE TABLE Original (id INTEGER);']]);
-  const current = new Map([...previous, ['0002_no_schema_changes/migration.sql', '']]);
-  assert.equal(checkMigrationFiles(previous, current), '0002_no_schema_changes/migration.sql');
-  assert.throws(() => checkMigrationFiles(previous, previous), /exactly one.*found 0/);
+  assert.equal(checkMigrationFiles(previous, previous), null);
+  const current = new Map([...previous, ['0002_reading_list/migration.sql', 'CREATE TABLE ReadingList (id INTEGER);']]);
+  assert.equal(checkMigrationFiles(previous, current), '0002_reading_list/migration.sql');
   assert.throws(
     () => checkMigrationFiles(previous, new Map([...current, ['0003_feature/migration.sql', '']])),
-    /exactly one.*found 2/,
+    /at most one.*found 2/,
   );
   current.set('0001_init/migration.sql', 'ALTERED');
   assert.throws(() => checkMigrationFiles(previous, current), /immutable/);

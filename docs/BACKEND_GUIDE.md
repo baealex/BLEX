@@ -44,7 +44,7 @@ Active editors have public profiles, series pages, author feeds, and activity en
 - Prisma stores dates as epoch milliseconds. Pass `Date` objects to queries and format dates at the response edge with `platform/date-format.ts`.
 - Use transactions when an operation changes related rows or queues notifications and webhooks.
 - Verify migrations against both an empty database and an upgraded database copy. Preserve valid data and relationships when adding constraints.
-- Run `node .github/scripts/check-release-migrations.mjs` before handoff. CI and the release workflow reject multiple or missing release migrations and any change to released SQL.
+- Run `node .github/scripts/check-release-migrations.mjs` before handoff. CI and the release workflow reject more than one unreleased migration and any change to released SQL.
 - Apply migrations with `DATABASE_URL=file:/absolute/path/to/db.sqlite3 pnpm db:migrate`. Build first when using the database verification CLI.
 
 The Developer API reference is served at `/api/developer/v1/docs`.

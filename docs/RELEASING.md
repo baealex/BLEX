@@ -4,7 +4,7 @@ An explicit request to release starts one workflow. The workflow verifies the ma
 
 ## Migration boundary
 
-Every release ships exactly one new SQL migration, even when it is an empty marker for a release without schema changes. Consolidate pending feature migrations into the next numbered release migration before publication. Preserve every migration present in a released Git tag byte for byte. CI and release preparation/publication validate the migration count and immutable history with `node .github/scripts/check-release-migrations.mjs`.
+A release ships at most one new SQL migration. Consolidate pending feature migrations into the next numbered release migration before publication. A release without schema changes ships no migration. Preserve every migration present in a released Git tag byte for byte. CI and release preparation/publication validate the migration count and immutable history with `node .github/scripts/check-release-migrations.mjs`.
 
 Writable startup deploys SQL before listening, then runs versioned data conversion jobs with persistent checkpoints in a background worker. The server serves ordinary reads and writes during conversion; only features requiring the complete new index wait for its completion. HTML parsing/backfills belong in that ordered registry rather than an additional SQL migration or a manual post-upgrade command. Completed jobs are skipped and interrupted batches resume on restart. Read-only mode runs neither SQL deployment nor data conversion.
 

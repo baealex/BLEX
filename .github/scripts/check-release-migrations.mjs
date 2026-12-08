@@ -12,11 +12,11 @@ export function checkMigrationFiles(previous, current) {
     if (current.get(path) !== sql) throw new Error(`Released migrations are immutable: ${path}`);
   }
   const added = [...current.keys()].filter((path) => !previous.has(path));
-  if (added.length !== 1)
+  if (added.length > 1)
     throw new Error(
-      `Each release must contain exactly one new SQL migration; found ${added.length}. Consolidate unreleased changes into one migration.`,
+      `Each release may contain at most one new SQL migration; found ${added.length}. Consolidate unreleased changes into one migration.`,
     );
-  return added[0];
+  return added[0] ?? null;
 }
 
 export function checkReleaseMigrations({ version, tags, directory = process.cwd() }) {
@@ -58,7 +58,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           .filter((parts) => parts?.[0] === major)
           .map((parts) => parts[1]),
       ) + 1;
-    console.log(`Release migration: ${checkReleaseMigrations({ version: `${major}.${minor}`, tags })}`);
+    console.log(`Release migration: ${checkReleaseMigrations({ version: `${major}.${minor}`, tags }) ?? 'none'}`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
