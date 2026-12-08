@@ -19,6 +19,7 @@ import { deliverTelegramNotification, runNotificationTick } from '../src/feature
 import { registerNotifications } from '../src/features/notifications/index.js';
 import {
   createNotification,
+  type NotificationKey,
   processScheduledPublications,
   syncPostPublication,
 } from '../src/features/notifications/model.js';
@@ -203,6 +204,83 @@ function seedWorkerQueues(fixture: Awaited<ReturnType<typeof createMigratedDatab
 }
 
 const deliverySite = new URL('https://site.example');
+
+test('a comment notification says who did what on which post, previews the comment, and opens it', async () => {
+  const { fixture, db, close } = await deliveryFixture();
+  try {
+    insertRow(fixture.db, 'TelegramConnection', { userId: 7, telegramId: encryptSecret('456', cipherKey) });
+    seedPost(fixture.db, 1, 7, 'light-up', { title: 'Light up' });
+    const comment = (id: number, html: string, deleted = false) =>
+      insertRow(fixture.db, 'Comment', {
+        id,
+        postId: 1,
+        authorId: deleted ? null : 70,
+        html,
+        ...(deleted ? { deletedAt: 946684800000 } : {}),
+      });
+    comment(24, '<p>@writer more like this &amp; <strong>soon</strong></p>');
+    comment(25, `<p>${'가'.repeat(300)}</p>`);
+    comment(26, '<p>gone</p>', true);
+    await db.$transaction(async (tx) => {
+      const notify = (commentId: number, key: NotificationKey) =>
+        createNotification(tx, {
+          recipientId: 7,
+          actor: 'other',
+          url: '/@writer/light-up',
+          title: 'Light up',
+          commentId,
+          key,
+        });
+      await notify(24, 'comment.replied');
+      await notify(25, 'post.commented');
+      await notify(26, 'comment.mentioned');
+    });
+    const sent: string[] = [];
+    const send: typeof fetch = async (_url, init) => {
+      sent.push(JSON.parse(String(init?.body)).text);
+      return Response.json({ ok: true });
+    };
+    while (await deliverTelegramNotification(db, deliverySite, cipherKey, send, neverAborted));
+    const link = (id: number) => `https://site.example/@writer/light-up?comment=${id}#comment-${id}`;
+    assert.deepEqual(sent, [
+      `other님이 회원님의 댓글에 답글을 남겼습니다.\n「Light up」\n\n@\u2060writer more like this & soon\n\n댓글 보기: ${link(24)}`,
+      `other님이 회원님의 글에 댓글을 남겼습니다.\n「Light up」\n\n${'가'.repeat(199)}…\n\n댓글 보기: ${link(25)}`,
+      `other님이 댓글에서 회원님을 태그했습니다.\n「Light up」\n\n댓글 보기: ${link(26)}`,
+    ]);
+
+    const pages = Fastify();
+    await pages.register(cookie);
+    const writer = {
+      id: 7,
+      username: 'writer',
+      hasEditorRole: true,
+      isStaff: false,
+      hasConnectedTelegram: true,
+      notifyCount: 3,
+    };
+    registerNotifications(pages, db, {
+      currentUser: async () => writer,
+      validateCsrf: () => true,
+      siteUrl: deliverySite,
+    });
+    await pages.ready();
+    try {
+      const inbox = (await pages.inject('/v1/setting/notify')).json().body.notify as Array<{
+        url: string;
+        content: string;
+      }>;
+      assert.deepEqual(inbox.map(({ url, content }) => [url, content]).sort(), [
+        [link(24).slice(20), '"Light up" 글에 작성한 회원님의 댓글에 @other님이 답글을 남겼습니다.'],
+        [link(25).slice(20), '"Light up" 글에 @other님이 댓글을 남겼습니다.'],
+        [link(26).slice(20), '"Light up" 글에서 @other님이 회원님을 태그했습니다.'],
+      ]);
+    } finally {
+      await pages.close();
+    }
+  } finally {
+    await close();
+  }
+});
 
 test('a worker tick delivers up to forty of each kind and the next tick drains the queues', async (context) => {
   const { fixture, db, close } = await deliveryFixture();

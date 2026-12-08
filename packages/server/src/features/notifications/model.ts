@@ -44,24 +44,19 @@ interface NotificationInput {
 }
 
 export function notificationText(key: string, data: Record<string, unknown>, fallback = '', language = 'ko') {
-  const { actor, post_title: title, comment_id: comment = '' } = data;
-  if (
-    typeof actor !== 'string' ||
-    typeof title !== 'string' ||
-    (typeof comment !== 'number' && typeof comment !== 'string')
-  )
-    return fallback;
-  const values = { actor, title, comment };
+  const { actor, post_title: title } = data;
+  if (typeof actor !== 'string' || typeof title !== 'string') return fallback;
+  const values = { actor, title };
   const locale = language === 'en' ? 'en' : 'ko';
   switch (key) {
     case 'post.commented':
-      return systemMessage('@{actor} commented on "{title}". #{comment}', values, undefined, locale);
+      return systemMessage('@{actor} commented on "{title}".', values, undefined, locale);
     case 'comment.mentioned':
-      return systemMessage('@{actor} mentioned you in "{title}". #{comment}', values, undefined, locale);
+      return systemMessage('@{actor} mentioned you in "{title}".', values, undefined, locale);
     case 'comment.liked':
-      return systemMessage('@{actor} liked your comment #{comment} on "{title}".', values, undefined, locale);
+      return systemMessage('@{actor} liked your comment on "{title}".', values, undefined, locale);
     case 'comment.replied':
-      return systemMessage('@{actor} replied to your comment on "{title}". #{comment}', values, undefined, locale);
+      return systemMessage('@{actor} replied to your comment on "{title}".', values, undefined, locale);
     case 'post.liked':
       return systemMessage('@{actor} liked "{title}".', values, undefined, locale);
     case 'post.published':
@@ -69,6 +64,16 @@ export function notificationText(key: string, data: Record<string, unknown>, fal
     default:
       return fallback;
   }
+}
+
+export function notificationCommentId(data: Record<string, unknown>): number | null {
+  const id = Number(data.comment_id);
+  return Number.isSafeInteger(id) && id > 0 && id <= 2_147_483_647 ? id : null;
+}
+
+export function notificationLink(url: string, data: Record<string, unknown>): string {
+  const comment = notificationCommentId(data);
+  return comment && url.startsWith('/') && !/[?#]/.test(url) ? `${url}?comment=${comment}#comment-${comment}` : url;
 }
 
 export function notificationParams(value: Prisma.JsonValue): Record<string, unknown> {

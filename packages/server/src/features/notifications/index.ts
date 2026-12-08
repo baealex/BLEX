@@ -5,6 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { formInput } from '../../platform/csrf.js';
 import {
   type NotificationPreference,
+  notificationLink,
   notificationParams,
   notificationPreferenceColumns,
   notificationPreferenceSelect,
@@ -59,13 +60,16 @@ async function notificationList(db: PrismaClient, userId: number) {
       createdAt: true,
     },
   });
-  return rows.map((row) => ({
-    id: row.id,
-    url: row.url,
-    isRead: row.isRead,
-    content: notificationText(row.messageKey, notificationParams(row.messageParams), row.content, language),
-    createdDate: relativeTime(row.createdAt, language),
-  }));
+  return rows.map((row) => {
+    const params = notificationParams(row.messageParams);
+    return {
+      id: row.id,
+      url: notificationLink(row.url, params),
+      isRead: row.isRead,
+      content: notificationText(row.messageKey, params, row.content, language),
+      createdDate: relativeTime(row.createdAt, language),
+    };
+  });
 }
 
 function visiblePreferences(user: NotificationUser) {

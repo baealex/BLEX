@@ -168,11 +168,12 @@ test('uses browser preferences for requests and the site recommendation for back
         },
         new AbortController().signal,
       );
+      const postLink = new URL('/@author/original', testSiteUrl).href;
       const deliveryText =
         scenario.delivery === 'en'
-          ? '@author published a new post: "Original 사용자 글".'
-          : '@author님이 새 글을 발행했습니다: "Original 사용자 글"';
-      assert.equal(sentText, `${new URL('/@author/original', testSiteUrl).href}\n${deliveryText}`);
+          ? `author published a new post.\n"Original 사용자 글"\n\nView post: ${postLink}`
+          : `author님이 새 글을 발행했습니다.\n「Original 사용자 글」\n\n글 보기: ${postLink}`;
+      assert.equal(sentText, deliveryText);
 
       const missingPost = await app.inject({
         url: '/api/developer/v1/posts/999',
