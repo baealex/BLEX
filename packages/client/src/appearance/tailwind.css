@@ -284,7 +284,7 @@
     @apply text-content underline-offset-2 no-underline transition-colors hover:underline;
 }
 
-.comment-content a.mention {
+.comment-content .mention {
     color: var(--color-content-secondary);
     @apply inline-flex items-center rounded-md border border-line-light bg-surface-subtle px-1.5 py-0.5 font-medium no-underline transition-colors;
 }

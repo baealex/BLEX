@@ -3771,6 +3771,11 @@ msgid "public.Reply posted."
 msgstr "답글을 작성했습니다."
 
 #. js-lingui-explicit-id
+#: src/features/engagement/ui/comments.tsx:370
+msgid "public.Reply to {value0}"
+msgstr "{value0}님에게 답글"
+
+#. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:639
 msgid "public.Replying to {value0}"
 msgstr "{value0}님에게 답글 작성 중"

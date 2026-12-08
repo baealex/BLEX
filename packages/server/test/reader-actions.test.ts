@@ -206,6 +206,30 @@ test('creates and replies to comments through form and JSON bodies with plain-te
   });
   assert.match(json.json().body.renderedContent, /&lt;em&gt;plain text&lt;\/em&gt;/);
 
+  const mentioning = await app.inject({
+    method: 'POST',
+    url: '/v1/comments?url=public-post',
+    headers: { ...signedIn, 'content-type': 'application/json' },
+    payload: { commentMd: '@writer more like this, @reader, @inactive, and @nobody1', parentId: '10' },
+  });
+  const linked = mentioning.json().body;
+  assert.equal(linked.replyTo, 'writer');
+  assert.equal(
+    linked.renderedContent,
+    '<p><a class="mention" href="/@writer">@writer</a> more like this, <span class="mention">@reader</span>, @inactive, and @nobody1</p>',
+  );
+  const listed = (await app.inject('/v1/posts/public-post/comments')).json().body.comments[0].replies;
+  assert.deepEqual(
+    listed
+      .map(({ replyTo, renderedContent }: { replyTo?: string; renderedContent: string }) => ({
+        replyTo,
+        renderedContent,
+      }))
+      .at(-1),
+    { replyTo: 'writer', renderedContent: linked.renderedContent },
+  );
+  assert.equal(listed[0].replyTo, undefined);
+
   const anonymous = await app.inject({
     method: 'POST',
     url: '/v1/comments?url=public-post',

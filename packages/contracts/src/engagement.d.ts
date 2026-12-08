@@ -17,6 +17,7 @@ export interface CommentPayload {
         canReply: boolean;
     };
     parentId?: number;
+    replyTo?: string;
     replies?: CommentPayload[];
 }
 

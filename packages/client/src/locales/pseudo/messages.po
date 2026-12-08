@@ -3771,6 +3771,11 @@ msgid "public.Reply posted."
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/engagement/ui/comments.tsx:370
+msgid "public.Reply to {value0}"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:639
 msgid "public.Replying to {value0}"
 msgstr ""
