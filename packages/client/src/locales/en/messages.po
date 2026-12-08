@@ -7199,7 +7199,7 @@ msgstr "Loading notification settings..."
 #. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:36
 msgid "settings.notifications.config.mentions"
-msgstr "Someone mentions me in a comment"
+msgstr "Someone mentions me or replies to my comment"
 
 #. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:26

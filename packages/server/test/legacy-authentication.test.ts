@@ -1136,8 +1136,8 @@ test('creates a first administrator against an empty Prisma database once', asyn
         {
           notifyMention: 1,
           notifyCommentLike: 1,
-          notifyPostLike: null,
-          notifyPostComment: null,
+          notifyPostLike: 1,
+          notifyPostComment: 1,
         },
       );
     } finally {

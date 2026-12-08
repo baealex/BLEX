@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 export async function softDeleteComment(db: Prisma.TransactionClient, commentId: number): Promise<void> {
   await db.comment.updateMany({ where: { id: commentId, deletedAt: null }, data: { deletedAt: new Date() } });
+  await db.$executeRaw`DELETE FROM "Notification" WHERE json_extract("messageParams", '$.comment_id') = ${commentId}`;
 }
 
 export async function deleteCommentsForPosts(tx: Prisma.TransactionClient, posts: Prisma.PostWhereInput) {

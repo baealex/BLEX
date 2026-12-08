@@ -47,14 +47,14 @@ function excerpt(text: string): string {
   return shortened.replace(/@(?=[a-z0-9_])/gi, `@${wordJoiner}`);
 }
 
-export async function commentPreview(db: PrismaClient, commentId: number | null): Promise<string | null> {
-  if (!commentId) return null;
+export async function liveComment(db: PrismaClient, commentId: number): Promise<{ preview: string | null } | null> {
   const comment = await db.comment.findFirst({
     where: { id: commentId, deletedAt: null, authorId: { not: null } },
     select: { html: true },
   });
-  const text = comment ? plainText(comment.html) : '';
-  return text ? excerpt(text) : null;
+  if (!comment) return null;
+  const text = plainText(comment.html);
+  return { preview: text ? excerpt(text) : null };
 }
 
 export function telegramNotificationText(input: {
