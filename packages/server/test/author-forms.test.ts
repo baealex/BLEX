@@ -10,7 +10,7 @@ import { after, test } from 'node:test';
 import { registerAuthorForms } from '../src/features/posts/author-forms.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-author-forms-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-author-forms-'));
 const databasePath = join(directory, 'synthetic-author-forms.sqlite3');
 const database = new DatabaseSync(databasePath);
 createMigratedTables(database, 'FormTemplate');

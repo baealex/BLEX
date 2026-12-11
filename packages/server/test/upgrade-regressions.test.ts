@@ -8,7 +8,7 @@ import { processScheduledPublications } from '../src/features/notifications/mode
 import { createAuthorPost, publishAuthorDraft, updateAuthorPost } from '../src/features/posts/authoring/index.js';
 import { sanitizePostHtml } from '../src/features/posts/post-html.js';
 import { registerBodyGuard } from '../src/platform/request-body.js';
-import { trustedProxiesFromEnv } from '../src/platform/runtime-config.js';
+import { storageSettingsFromEnv, trustedProxiesFromEnv } from '../src/platform/runtime-config.js';
 import {
   createMigratedDatabase,
   insertRow,
@@ -228,7 +228,7 @@ test('announces first publication but not hiding, unhiding, or restoring an old 
   }
 });
 
-test('reads the 3.x trusted proxy setting when the BLEX 4 name is absent', () => {
+test('reads the 3.x trusted proxy setting when the current name is absent', () => {
   assert.deepEqual(trustedProxiesFromEnv({ TRUSTED_PROXY_IPS: '172.18.0.1, 10.0.0.0/8' }), [
     '172.18.0.1',
     '10.0.0.0/8',
@@ -238,4 +238,42 @@ test('reads the 3.x trusted proxy setting when the BLEX 4 name is absent', () =>
   ]);
   assert.equal(trustedProxiesFromEnv({}), undefined);
   assert.equal(trustedProxiesFromEnv({ BLEX_TRUSTED_PROXIES: ' , ' }), undefined);
+});
+
+test('keeps storage paths from the previous setting names and asks to rename them', () => {
+  const warnings: string[] = [];
+  const warn = (message: string) => warnings.push(message);
+
+  assert.deepEqual(
+    storageSettingsFromEnv(
+      { BLEX_DB_PATH: '/data/db.sqlite3', BLEX_MEDIA_PATH: '/data/media', BLEX_READ_ONLY: '1' },
+      warn,
+    ),
+    { databasePath: '/data/db.sqlite3', mediaPath: '/data/media', readOnly: true },
+  );
+  assert.deepEqual(warnings, []);
+
+  assert.deepEqual(
+    storageSettingsFromEnv(
+      {
+        BLEX_DB_PATH: '/var/lib/blex/db.sqlite3',
+        BLEX_MEDIA_PATH: '/var/lib/blex/media',
+        BLEX_V4_DB_PATH: '/custom/db.sqlite3',
+        BLEX_V4_MEDIA_PATH: '/custom/media',
+        BLEX_V4_READ_ONLY: '1',
+      },
+      warn,
+    ),
+    { databasePath: '/custom/db.sqlite3', mediaPath: '/custom/media', readOnly: true },
+  );
+  assert.deepEqual(warnings, [
+    'BLEX_V4_DB_PATH is deprecated. Rename it to BLEX_DB_PATH.',
+    'BLEX_V4_MEDIA_PATH is deprecated. Rename it to BLEX_MEDIA_PATH.',
+    'BLEX_V4_READ_ONLY is deprecated. Rename it to BLEX_READ_ONLY.',
+  ]);
+  assert.deepEqual(storageSettingsFromEnv({}, warn), {
+    databasePath: undefined,
+    mediaPath: undefined,
+    readOnly: false,
+  });
 });

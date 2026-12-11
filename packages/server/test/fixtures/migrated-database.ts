@@ -131,7 +131,7 @@ export function createMigratedTables(db: DatabaseSync, ...tables: string[]) {
 }
 
 export async function createMigratedDatabase() {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-v4-migrated-'));
+  const directory = await mkdtemp(join(tmpdir(), 'blex-migrated-'));
   const path = join(directory, 'db.sqlite3');
   const mediaRoot = join(directory, 'media');
   await mkdir(mediaRoot);

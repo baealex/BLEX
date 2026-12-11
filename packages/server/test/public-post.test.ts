@@ -9,7 +9,7 @@ import { buildApp } from '../src/app.js';
 import { readSiteStylesheets } from '../src/platform/ui-assets.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-test-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-test-'));
 const databasePath = join(directory, 'synthetic posts.sqlite3');
 const legacySlug = 'a'.repeat(69);
 const database = new DatabaseSync(databasePath);
@@ -262,7 +262,7 @@ test('serves the default branding at its legacy resource URLs', async () => {
   assert.equal((await app.inject('/resources/non-public.sqlite3')).statusCode, 404);
 });
 
-test('requires the BLEX 4 schema before starting in writable mode', async () => {
+test('requires the BLEX schema before starting in writable mode', async () => {
   const unprepared = await buildApp(databasePath, new URL('https://blog.example'), {
     secretKey: 'synthetic-startup-test',
     cipherKey: '0123456789abcdef0123456789abcdef',

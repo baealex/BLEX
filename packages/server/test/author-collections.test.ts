@@ -9,7 +9,7 @@ import { after, beforeEach, test } from 'node:test';
 import { registerAuthorCollections } from '../src/features/series/index.js';
 import { accountTables, migratedTableSql } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-author-collections-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-author-collections-'));
 const databasePath = join(directory, 'synthetic-author-collections.sqlite3');
 const csrfToken = 'c'.repeat(43);
 

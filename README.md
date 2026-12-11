@@ -27,8 +27,9 @@
 - Visual and Markdown editing, drafts, autosave recovery, revision history, and scheduled publishing
 - Series, tags, search, static pages, comments, likes, and pinned posts
 - Site branding, user roles, webhooks, and Telegram integration
+- Private work logs with photo and video attachments and sharing
 - RSS, sitemaps, public Markdown, and a Developer API
-- GitHub and Google login, with TOTP two-factor authentication
+- Email sign-up, GitHub and Google login, author invites, and TOTP two-factor authentication
 
 ## Run with Docker
 

@@ -9,7 +9,7 @@ import test from 'node:test';
 import { registerPublicDiscovery } from '../src/features/discovery/feeds/index.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-discovery-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-discovery-'));
 const databasePath = join(directory, 'synthetic legacy.sqlite3');
 const fixture = new DatabaseSync(databasePath);
 createMigratedTables(fixture, 'StaticPage', 'SiteSetting');

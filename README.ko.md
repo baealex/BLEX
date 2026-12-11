@@ -27,8 +27,9 @@
 - 시각 편집과 마크다운, 임시저장, 자동저장 복구, 수정 이력, 예약 발행
 - 시리즈, 태그, 검색, 정적 페이지, 댓글, 좋아요, 고정 글
 - 사이트 브랜딩, 사용자 역할, webhook, 텔레그램 연동
+- 사진·동영상 첨부와 공유를 지원하는 비공개 작업 로그
 - RSS, sitemap, 공개 Markdown, Developer API
-- GitHub·Google 로그인과 TOTP 2단계 인증
+- 이메일 가입, GitHub·Google 로그인, 작가 초대, TOTP 2단계 인증
 
 ## Docker로 실행
 

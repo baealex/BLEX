@@ -10,7 +10,7 @@ import { readReaderPostView, registerReaderActions } from '../src/features/engag
 import { installNotificationTables } from './fixtures/notifications.js';
 import { accountTables, migratedTableSql } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-reader-ui-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-reader-ui-'));
 const databasePath = join(directory, 'synthetic-reader-ui.sqlite3');
 const csrfToken = 'r'.repeat(43);
 

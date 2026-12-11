@@ -36,7 +36,7 @@ const guidance: Record<'legacy' | 'prerelease' | 'unknown', string> = {
     'This is a BLEX 3.x database. Mount the 3.x data folder read-only at /legacy, leave the BLEX 4 data directory empty, and start again.',
   prerelease:
     'This database came from a pre-release BLEX 4 build. Remove it and import from your BLEX 3.14 data, or start with an empty data directory.',
-  unknown: 'This file is not a BLEX database. Check the BLEX 4 data directory.',
+  unknown: 'This file is not a BLEX database. Check the BLEX data directory.',
 };
 
 export function portMappingProblem(portMapping: string | undefined, containerPort: string): string | null {
@@ -45,7 +45,7 @@ export function portMappingProblem(portMapping: string | undefined, containerPor
   const mappedPort = parts.at(-1);
   if (mappedPort === containerPort) return null;
   const suggested = [...parts.slice(0, -1), containerPort].join(':');
-  return `BLEX_PORT_MAPPING points to container port ${mappedPort}, but BLEX 4 listens on ${containerPort}. Change it to ${suggested}.`;
+  return `BLEX_PORT_MAPPING points to container port ${mappedPort}, but BLEX listens on ${containerPort}. Change it to ${suggested}.`;
 }
 
 export interface PrepareDatabaseOptions {

@@ -11,7 +11,7 @@ import { PostValidationError, registerAuthoring, updateAuthorPost } from '../src
 import { markdownToHtml } from '../src/features/posts/authoring/markdown.js';
 import { accountTables, createMigratedTables, migratedTableSql, prismaDate } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-authoring-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-authoring-'));
 const databasePath = join(directory, 'synthetic authoring.sqlite3');
 const database = new DatabaseSync(databasePath);
 createMigratedTables(

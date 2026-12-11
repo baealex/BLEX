@@ -11,7 +11,7 @@ import { after, beforeEach, test } from 'node:test';
 import { registerPersonalSettings } from '../src/features/account/index.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-personal-settings-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-personal-settings-'));
 const databasePath = join(directory, 'synthetic-settings.sqlite3');
 const mediaRoot = join(directory, 'media');
 const csrfToken = 's'.repeat(43);

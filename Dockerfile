@@ -80,7 +80,7 @@ RUN case "$TARGETARCH" in \
 
 FROM alpine:3.24.3 AS runtime
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8040 \
-    BLEX_V4_DB_PATH=/var/lib/blex/db.sqlite3 BLEX_V4_MEDIA_PATH=/var/lib/blex/media
+    BLEX_DB_PATH=/var/lib/blex/db.sqlite3 BLEX_MEDIA_PATH=/var/lib/blex/media
 RUN apk upgrade --no-cache \
     && apk add --no-cache libdav1d libgcc libssl3 libstdc++ x264-libs \
     && addgroup -g 1000 node && adduser -u 1000 -G node -s /bin/sh -D node \

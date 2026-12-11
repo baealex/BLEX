@@ -22,7 +22,7 @@ const indexableContentType = /^(?:text\/(?:html|markdown|plain)|application\/(?:
 export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, mediaRoot?: string) {
   const file = resolve(dbPath);
   if (!(await stat(file)).isFile()) {
-    throw new Error('BLEX_V4_DB_PATH must point to an existing SQLite database file.');
+    throw new Error('BLEX_DB_PATH must point to an existing SQLite database file.');
   }
   if (file.includes('?')) {
     throw new Error('Use a SQLite database path without a question mark.');
@@ -134,7 +134,7 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
         await db.postDailyVisit.findFirst({ select: { source: true } });
       } catch (error) {
         throw new Error(
-          'Could not open the BLEX 4 schema. Apply the Prisma migrations and follow the BLEX 3.x upgrade guide for an existing database.',
+          'Could not open the BLEX schema. Apply the Prisma migrations and follow the BLEX 3.x upgrade guide for an existing database.',
           { cause: error },
         );
       }

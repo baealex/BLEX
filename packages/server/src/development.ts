@@ -9,7 +9,7 @@ try {
   if (!(error instanceof Error) || !('code' in error) || error.code !== 'ENOENT') throw error;
 }
 
-if (!process.env.BLEX_V4_DB_PATH) {
+if (!process.env.BLEX_DB_PATH && !process.env.BLEX_V4_DB_PATH) {
   const local = fileURLToPath(new URL('../../.local/', import.meta.url));
   const database = resolve(local, 'db.sqlite3');
   const media = resolve(local, 'media');
@@ -25,8 +25,8 @@ if (!process.env.BLEX_V4_DB_PATH) {
     if (!(error instanceof Error) || !('code' in error) || error.code !== 'EEXIST') throw error;
   }
   process.loadEnvFile(secrets);
-  process.env.BLEX_V4_DB_PATH = database;
-  process.env.BLEX_V4_MEDIA_PATH ??= media;
+  process.env.BLEX_DB_PATH = database;
+  if (!process.env.BLEX_V4_MEDIA_PATH) process.env.BLEX_MEDIA_PATH ??= media;
 }
 
 await import('./main.js');

@@ -18,7 +18,6 @@ import {
   saveAuthorAbout,
   updateDisplayName,
   updateProfile,
-  uploadedMediaUrl,
 } from './services/profile.js';
 import {
   MAX_PROFILE_IMAGE_BYTES,
@@ -67,7 +66,7 @@ export function registerPersonalSettings(app: FastifyInstance, db: PrismaClient,
           if (!options.mediaRoot) return reply.code(503).send(failure('RJ', 'Profile image storage is unavailable.'));
           const url = await saveProfileImage(db, user, kind, upload, options.mediaRoot, options.siteUrl);
           if (!url) return reply.send(failure('VA', 'Upload a valid profile image.'));
-          return success({ url: uploadedMediaUrl(url) });
+          return success({ url: new URL(url).pathname });
         },
       );
     };

@@ -11,7 +11,7 @@ import { registerNotifications } from '../src/features/notifications/index.js';
 import { mySubscriptions } from '../src/features/engagement/services/subscriptions.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-settings-pages-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-settings-pages-'));
 const databasePath = join(directory, 'synthetic-settings.sqlite3');
 const csrfToken = 'n'.repeat(43);
 const siteUrl = new URL('https://blog.example');
