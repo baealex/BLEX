@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { listPosts } from '../src/features/developer-api/services/posts.js';
 import { rankPublicSearch, readSearchPage } from '../src/features/discovery/services/public-posts.js';
-import { createMigratedDatabase, seedEditor, seedPost } from './fixtures/migrated-database.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
+import { seedEditor, seedPost } from './fixtures/migrated-database.js';
 
 const token = {
   id: 1,
@@ -15,7 +16,7 @@ const token = {
 
 test('search cards omit posts deleted or made private after ranking', async () => {
   const fixture = await createMigratedDatabase();
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const db = openPrisma(fixture.path, { pooled: true });
   try {
     seedEditor(fixture.db, 1, 'writer');
     for (let id = 1; id <= 6; id += 1) seedPost(fixture.db, id, 1, `needle-${id}`, { title: `Needle ${id}` });
@@ -42,7 +43,7 @@ test('search cards omit posts deleted or made private after ranking', async () =
 
 test('search ranking rechecks visibility when loading matched publication dates', async () => {
   const fixture = await createMigratedDatabase();
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const db = openPrisma(fixture.path, { pooled: true });
   try {
     seedEditor(fixture.db, 1, 'writer');
     seedPost(fixture.db, 1, 1, 'needle', { title: 'Needle' });
@@ -71,7 +72,7 @@ test('search ranking rechecks visibility when loading matched publication dates'
 for (const mutation of ['trash', 'delete'] as const) {
   test(`developer search tolerates a post being ${mutation === 'trash' ? 'trashed' : 'deleted'} before details load`, async () => {
     const fixture = await createMigratedDatabase();
-    const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+    const db = openPrisma(fixture.path, { pooled: true });
     try {
       seedEditor(fixture.db, 1, 'writer');
       seedPost(fixture.db, 1, 1, 'needle', { title: 'Needle' });

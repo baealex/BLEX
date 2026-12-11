@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Fastify from 'fastify';
 import cookie from '@fastify/cookie';
-import { PrismaClient } from '@prisma/client';
 import { after, test } from 'node:test';
 import { registerAuthorForms } from '../src/features/posts/author-forms.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-author-forms-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('author-forms');
 const databasePath = join(directory, 'synthetic-author-forms.sqlite3');
 const database = new DatabaseSync(databasePath);
 createMigratedTables(database, 'FormTemplate');
@@ -25,7 +23,7 @@ database.exec(`
 `);
 database.close();
 
-const db = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const db = openPrisma(databasePath);
 const app = Fastify();
 await app.register(cookie);
 registerAuthorForms(app, db, {
@@ -45,7 +43,7 @@ await app.ready();
 after(async () => {
   await app.close();
   await db.$disconnect();
-  await rm(directory, { recursive: true, force: true });
+  await removeDirectory();
 });
 
 const csrfToken = 'c'.repeat(43);

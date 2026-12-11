@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import test from 'node:test';
 import { registerPublicPages } from '../src/features/discovery/http/pages.js';
 import { accountTables, createMigratedTables, migratedTableSql, prismaDate } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-public-pages-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('public-pages');
 const databasePath = join(directory, 'synthetic public pages.sqlite3');
 const database = new DatabaseSync(databasePath);
 createMigratedTables(database, 'StaticPage', 'SiteNotice', 'SiteSetting');
@@ -133,7 +131,7 @@ for (let index = 1; index <= 10; index += 1) {
 }
 database.close();
 
-const db = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const db = openPrisma(databasePath);
 const app = Fastify();
 registerPublicPages(app, db, new URL('https://blog.example'), {
   currentUser: async (request) => {
@@ -148,7 +146,7 @@ await app.ready();
 test.after(async () => {
   await app.close();
   await db.$disconnect();
-  await rm(directory, { recursive: true });
+  await removeDirectory();
 });
 
 test('renders the public home, tag cloud, and tag posts from visible published rows', async () => {

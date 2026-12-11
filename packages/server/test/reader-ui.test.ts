@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Fastify from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import { after, beforeEach, test } from 'node:test';
 import { readReaderPostView, registerReaderActions } from '../src/features/engagement/index.js';
 import { installNotificationTables } from './fixtures/notifications.js';
 import { accountTables, migratedTableSql } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-reader-ui-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('reader-ui');
 const databasePath = join(directory, 'synthetic-reader-ui.sqlite3');
 const csrfToken = 'r'.repeat(43);
 
@@ -96,7 +94,7 @@ function seed() {
 }
 
 createSchema();
-const db = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const db = openPrisma(databasePath);
 const app = Fastify();
 registerReaderActions(app, db, {
   currentUser: async (request) => {
@@ -118,7 +116,7 @@ await app.ready();
 after(async () => {
   await app.close();
   await db.$disconnect();
-  await rm(directory, { recursive: true, force: true });
+  await removeDirectory();
 });
 
 beforeEach(seed);

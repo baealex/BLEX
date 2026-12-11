@@ -1,7 +1,4 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { legacyDate } from '../../src/compat/legacy-import.js';
 import { createToken, credentialTag, tokenHash } from '../../src/features/auth/session.js';
@@ -128,23 +125,4 @@ export function migratedTableSql(...tables: string[]): string {
 
 export function createMigratedTables(db: DatabaseSync, ...tables: string[]) {
   db.exec(migratedTableSql(...tables));
-}
-
-export async function createMigratedDatabase() {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-migrated-'));
-  const path = join(directory, 'db.sqlite3');
-  const mediaRoot = join(directory, 'media');
-  await mkdir(mediaRoot);
-  const db = new DatabaseSync(path);
-  const names = (await readdir(migrationsRoot)).filter((name) => /^\d/.test(name)).sort();
-  for (const name of names) db.exec(await readFile(new URL(`${name}/migration.sql`, migrationsRoot), 'utf8'));
-  return {
-    db,
-    path,
-    mediaRoot,
-    async cleanup() {
-      db.close();
-      await rm(directory, { recursive: true, force: true });
-    },
-  };
 }

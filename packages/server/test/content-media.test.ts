@@ -1,24 +1,23 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import sharp from 'sharp';
 import { registerContentMedia } from '../src/features/media/content-media.js';
 import { accountTables, createMigratedTables, insertRow } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
 test('validates photo uploads, creates a preview, and deduplicates the same bytes', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-content-media-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('content-media');
   const dbPath = join(directory, 'test.sqlite3');
   const fixture = new DatabaseSync(dbPath);
   createMigratedTables(fixture, 'UploadedImage');
   createMigratedTables(fixture, ...accountTables);
   insertRow(fixture, 'User', { id: 7, username: 'writer' });
   fixture.close();
-  const db = new PrismaClient({ datasourceUrl: `file:${dbPath}` });
+  const db = openPrisma(dbPath, { pooled: true });
   const app = Fastify();
   registerContentMedia(app, db, {
     mediaRoot: directory,
@@ -60,6 +59,6 @@ test('validates photo uploads, creates a preview, and deduplicates the same byte
   } finally {
     await app.close();
     await db.$disconnect();
-    await rm(directory, { recursive: true, force: true });
+    await removeDirectory();
   }
 });

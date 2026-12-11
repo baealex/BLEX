@@ -4,8 +4,8 @@ import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { createToken } from '../src/features/auth/session.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   signIn,

@@ -1,19 +1,17 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import test from 'node:test';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { registerReaderActions } from '../src/features/engagement/index.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
 import { installNotificationTables } from './fixtures/notifications.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
 const readerCipherKey = '0123456789abcdef0123456789abcdef';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-reader-actions-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('reader-actions');
 const databasePath = join(directory, 'synthetic reader actions.sqlite3');
 const database = new DatabaseSync(databasePath);
 createMigratedTables(database, 'IntegrationSetting');
@@ -68,7 +66,7 @@ database.exec(`
 `);
 database.close();
 
-const db = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const db = openPrisma(databasePath);
 const app = Fastify();
 registerReaderActions(app, db, {
   cipherKey: readerCipherKey,
@@ -88,7 +86,7 @@ await app.ready();
 test.after(async () => {
   await app.close();
   await db.$disconnect();
-  await rm(directory, { recursive: true });
+  await removeDirectory();
 });
 
 const signedIn = { 'x-user-id': '2', 'x-test-csrf': 'valid' };

@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test, { type TestContext } from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
 import { buildApp } from '../src/app.js';
 import { signupRegion } from '../src/features/auth/account-validation.js';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { deliverTelegramNotification } from '../src/features/notifications/delivery.js';
 import { defaultUiLocale, resolveUiLocale, uiLanguageChoices } from '../src/platform/locale.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   signIn,
@@ -73,7 +72,7 @@ test('new accounts follow the browser unless a legacy cookie has an explicit lan
 test('uses browser preferences for requests and the site recommendation for background delivery', async (t) => {
   configureLanguages(t);
   const fixture = await createMigratedDatabase();
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   seedEditor(fixture.db, 1, 'writer');
   insertRow(fixture.db, 'IntegrationSetting', {
     id: 1,

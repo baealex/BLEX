@@ -6,8 +6,8 @@ import type { ViewTicket } from '@blex/contracts/visits';
 import { buildApp } from '../src/app.js';
 import { siteDayLabel, storedDay } from '../src/platform/site-day.js';
 import { readingMs } from '../src/platform/view-tickets.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,

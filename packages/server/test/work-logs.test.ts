@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
-import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import Fastify from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import sharp from 'sharp';
 import { after, beforeEach, test } from 'node:test';
 import { registerPublicMedia } from '../src/features/media/public-media.js';
 import { registerWorkLogs } from '../src/features/work-logs/index.js';
 import { insertRow } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-work-logs-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('work-logs');
 const databasePath = join(directory, 'work-logs.sqlite3');
 const mediaRoot = join(directory, 'media');
 const privateFileName = 'ab/demo.mp4';
@@ -66,7 +65,7 @@ createDatabaseSchema();
 await mkdir(join(mediaRoot, '_work_logs', 'ab'), { recursive: true, mode: 0o700 });
 const mediaBytes = Buffer.from([0, 0, 0, 24, 102, 116, 121, 112, 109, 112, 52, 50, 0, 0, 0, 0]);
 await (await import('node:fs/promises')).writeFile(privateFilePath, mediaBytes, { mode: 0o600 });
-const prisma = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const prisma = openPrisma(databasePath);
 const app = Fastify();
 registerWorkLogs(app, prisma, {
   siteUrl: new URL('https://blog.example'),
@@ -103,7 +102,7 @@ beforeEach(async () => {
 after(async () => {
   await app.close();
   await prisma.$disconnect();
-  await rm(directory, { recursive: true, force: true });
+  await removeDirectory();
 });
 
 function headers(userId?: number, csrf = true) {

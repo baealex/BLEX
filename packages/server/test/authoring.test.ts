@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import test from 'node:test';
 import { processScheduledPublications } from '../src/features/notifications/model.js';
 import { PostValidationError, registerAuthoring, updateAuthorPost } from '../src/features/posts/authoring/index.js';
 import { markdownToHtml } from '../src/features/posts/authoring/markdown.js';
 import { accountTables, createMigratedTables, migratedTableSql, prismaDate } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-authoring-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('authoring');
 const databasePath = join(directory, 'synthetic authoring.sqlite3');
 const database = new DatabaseSync(databasePath);
 createMigratedTables(
@@ -99,7 +97,7 @@ ${migratedTableSql('Post', 'PostImageReference', 'PostContent', 'Tag', '_PostToT
 `);
 database.close();
 
-const db = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const db = openPrisma(databasePath);
 const app = Fastify();
 registerAuthoring(app, db, {
   siteUrl: new URL('https://blog.example'),
@@ -119,7 +117,7 @@ await app.ready();
 test.after(async () => {
   await app.close();
   await db.$disconnect();
-  await rm(directory, { recursive: true });
+  await removeDirectory();
 });
 
 const writerHeaders = { 'x-user-id': '1', 'x-test-csrf': 'good', cookie: 'csrftoken=good' };
