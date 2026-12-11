@@ -4,7 +4,7 @@ BLEX serves the blog, admin pages, and APIs from one Node.js process. The server
 
 ## New installation
 
-Create a `.env` file at the repository root.
+Create a `.env` file at the repository root. [`samples/.env`](../samples/.env) lists the common settings; fill in `SECRET_KEY` and `CIPHER_KEY` before starting.
 
 | Setting | Value |
 | --- | --- |
@@ -84,7 +84,7 @@ docker compose up -d blex
 
 For Compose builds from source, switch the checkout to the intended release and run `docker compose up --build -d blex`. BLEX applies pending migrations at startup.
 
-The storage settings no longer carry a version in their names: `BLEX_V4_DB_PATH`, `BLEX_V4_MEDIA_PATH`, and `BLEX_V4_READ_ONLY` are now `BLEX_DB_PATH`, `BLEX_MEDIA_PATH`, and `BLEX_READ_ONLY`. An environment file that still sets a previous name keeps working, and BLEX logs a warning asking you to rename it. When both names are set, the previous name wins, so a custom path is not replaced by the image default.
+The storage settings no longer carry a version in their names: `BLEX_V4_DB_PATH`, `BLEX_V4_MEDIA_PATH`, and `BLEX_V4_READ_ONLY` are now `BLEX_DB_PATH`, `BLEX_MEDIA_PATH`, and `BLEX_READ_ONLY`. An environment file that still sets a previous name keeps working, and BLEX logs a warning asking you to rename it. When both names are set, the previous name wins, so a custom path is not replaced by the image default. BLEX no longer reads `RESOURCE_URL`; profile picture and cover links use `SITE_URL` like every other media link.
 
 ### Roll back to an earlier 4.x release
 

@@ -10,10 +10,6 @@ export function siteTimeZone(): string {
   return process.env.TZ || 'Asia/Seoul';
 }
 
-export function configuredResourceUrl(): string {
-  return process.env.RESOURCE_URL?.trim() ?? '';
-}
-
 const renamedStorageSettings = {
   BLEX_DB_PATH: 'BLEX_V4_DB_PATH',
   BLEX_MEDIA_PATH: 'BLEX_V4_MEDIA_PATH',

@@ -1,5 +1,4 @@
 import { systemMessage } from '../../../platform/messages.js';
-import { configuredResourceUrl } from '../../../platform/runtime-config.js';
 import { defaultAvatarPath } from '../../../platform/avatar.js';
 import type { PrismaClient } from '@prisma/client';
 import { postOutline, sanitizeAboutHtml } from '../../posts/post-html.js';
@@ -59,14 +58,7 @@ export async function accountExtras(
 }
 
 export function mediaUrl(siteUrl: URL, path: string): string {
-  const resourceUrl = configuredResourceUrl().replace(/\/$/, '');
-  const resourcePath = `${resourceUrl}/resources/`;
-  const resourceBase = new URL(resourcePath, siteUrl);
-  return new URL(`media/${path.replace(/^\/+/, '')}`, resourceBase).href;
-}
-
-export function uploadedMediaUrl(url: string): string {
-  return configuredResourceUrl() ? url : new URL(url).pathname;
+  return new URL(`/resources/media/${path.replace(/^\/+/, '')}`, siteUrl).href;
 }
 
 export async function readProfile(db: PrismaClient, userId: number, siteUrl: URL): Promise<ProfileSettingsView | null> {
