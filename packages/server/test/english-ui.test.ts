@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { buildApp } from '../src/app.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,

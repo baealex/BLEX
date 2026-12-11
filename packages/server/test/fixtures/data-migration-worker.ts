@@ -1,11 +1,8 @@
 import { once } from 'node:events';
-import { PrismaClient } from '@prisma/client';
 import { runDataMigrations } from '../../src/startup/data-migrations.js';
+import { openQueryLoggingPrisma } from '../support/database.js';
 
-const db = new PrismaClient({
-  datasourceUrl: `file:${process.argv[2]}?connection_limit=1`,
-  log: [{ emit: 'event', level: 'query' }],
-});
+const db = openQueryLoggingPrisma(process.argv[2]);
 const reads: Array<{ id: number; at: number }> = [];
 const batches: Array<{ cursor: number; posts: number; firstReadAt: number | null; nextBatchAt: number | null }> = [];
 let previousReads = 0;

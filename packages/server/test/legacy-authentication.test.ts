@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import { Secret, TOTP } from 'otpauth';
 import { buildApp } from '../src/app.js';
 import { verifyPassword } from '../src/features/auth/password-hash.js';
@@ -13,6 +11,7 @@ import { authenticatePassword } from '../src/features/auth/password-login.js';
 import { verifySecondFactor } from '../src/features/auth/two-factor.js';
 import { processScheduledPublications } from '../src/features/notifications/model.js';
 import { accountTables, insertRow, seedPost, migratedTableSql } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
 const password = 'compatibility-비밀번호-2026';
 const olderPasswordHash =
@@ -46,7 +45,7 @@ async function migratedFixture(path: string) {
 }
 
 test('signs up a reader by default and redeems a legacy editor invitation when email signup is off', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-signup-test-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('signup-test');
   const path = join(directory, 'signup.sqlite3');
   const fixture = await migratedFixture(path);
   fixture.exec(`
@@ -68,7 +67,7 @@ test('signs up a reader by default and redeems a legacy editor invitation when e
     return Response.json({ success: true });
   };
   const app = await buildApp(path, siteUrl, { secretKey: 'signup-test-secret', cipherKey, fetchProvider });
-  const db = new PrismaClient({ datasourceUrl: `file:${path}?connection_limit=1` });
+  const db = openPrisma(path);
   try {
     const loginPage = await app.inject('/login');
     assert.equal(loginPage.statusCode, 200, loginPage.body);
@@ -303,12 +302,12 @@ test('signs up a reader by default and redeems a legacy editor invitation when e
   } finally {
     await app.close();
     await db.$disconnect();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });
 
 test('a sign-in form posted before the client starts lands on a page', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-form-login-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('form-login');
   const path = join(directory, 'login.sqlite3');
   const fixture = await migratedFixture(path);
   fixture
@@ -378,12 +377,12 @@ test('a sign-in form posted before the client starts lands on a page', async () 
     assert.equal((await submit('not-the-password', '//evil.example/')).headers.location, '/login');
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });
 
 test('requires recent verification for password and 2FA changes and rotates the existing session', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-security-test-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('security-test');
   const path = join(directory, 'security.sqlite3');
   const fixture = await migratedFixture(path);
   fixture
@@ -480,7 +479,7 @@ test('requires recent verification for password and 2FA changes and rotates the 
     assert.deepEqual(status.json().body, { isEnabled: true, hasRecoveryKey: true });
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });
 
@@ -495,7 +494,7 @@ test('verifies stored Django PBKDF2 hashes and rejects wrong or unusable ones', 
 
 test('keeps the legacy login envelope and issues a new session only after CSRF, password and 2FA checks', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
-  const directory = await mkdtemp(join(tmpdir(), 'blex-http-auth-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('http-auth');
   const path = join(directory, 'accounts.sqlite3');
   const fixture = await migratedFixture(path);
   fixture
@@ -593,13 +592,13 @@ test('keeps the legacy login envelope and issues a new session only after CSRF, 
     assert.equal(limited.json().errorCode, 'error:RJ');
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });
 
 test('signs in with an email address only when one active account uses it', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
-  const directory = await mkdtemp(join(tmpdir(), 'blex-email-login-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('email-login');
   const path = join(directory, 'accounts.sqlite3');
   const fixture = await migratedFixture(path);
   const insert = fixture.prepare(`
@@ -645,12 +644,12 @@ test('signs in with an email address only when one active account uses it', asyn
     assert.equal((await signIn('solo')).json().errorCode, 'error:RJ');
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });
 
 test('a sign-up without a display name uses the username', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-signup-name-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('signup-name');
   const path = join(directory, 'signup.sqlite3');
   const fixture = await migratedFixture(path);
   fixture.exec(`
@@ -679,12 +678,12 @@ test('a sign-up without a display name uses the username', async () => {
     }
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });
 
 test('account deletion checks recent proof, preserves other members, and protects the final active administrator', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-delete-account-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('delete-account');
   const path = join(directory, 'deletion.sqlite3');
   const fixture = await migratedFixture(path);
   fixture
@@ -813,13 +812,13 @@ test('account deletion checks recent proof, preserves other members, and protect
     check.close();
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });
 
 test('binds OAuth callbacks to the initiating browser and reuses an existing social account after 2FA', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
-  const directory = await mkdtemp(join(tmpdir(), 'blex-oauth-test-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('oauth-test');
   const path = join(directory, 'oauth.sqlite3');
   const fixture = await migratedFixture(path);
   fixture.exec(`
@@ -1012,7 +1011,7 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
     check.close();
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });
 
@@ -1030,7 +1029,7 @@ test('reads encrypted 2FA and verifies the same TOTP window and recovery code', 
 });
 
 test('requires 2FA for an active existing account and preserves the account ID upon verification', async () => {
-  const temp = await mkdtemp(join(tmpdir(), 'blex-auth-test-'));
+  const { path: temp, cleanup: removeTemp } = await temporaryDirectory('auth-test');
   const path = join(temp, 'legacy-auth.sqlite3');
   const fixture = new DatabaseSync(path);
   fixture.exec(`
@@ -1047,7 +1046,7 @@ test('requires 2FA for an active existing account and preserves the account ID u
     .run(42, totpSecret, recoveryKey);
   fixture.close();
 
-  const db = new PrismaClient({ datasourceUrl: `file:${path}` });
+  const db = openPrisma(path, { pooled: true });
   try {
     assert.deepEqual(await authenticatePassword(db, 'existing', password, '', cipherKey), {
       status: 'second-factor-required',
@@ -1068,12 +1067,12 @@ test('requires 2FA for an active existing account and preserves the account ID u
     });
   } finally {
     await db.$disconnect();
-    await rm(temp, { recursive: true });
+    await removeTemp();
   }
 });
 
 test('creates a first administrator against an empty Prisma database once', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-setup-test-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('setup-test');
   const path = join(directory, 'setup.sqlite3');
   (await migratedFixture(path)).close();
   const siteUrl = new URL('https://blex.example');
@@ -1145,6 +1144,6 @@ test('creates a first administrator against an empty Prisma database once', asyn
     }
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });

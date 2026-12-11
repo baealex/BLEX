@@ -54,8 +54,9 @@ node --test --test-name-pattern='sitemap' packages/server/dist/test/public-disco
 
 ## Fixtures and assertions
 
-- Use `packages/server/test/fixtures/migrated-database.ts` when constraints, relationships, or mutations matter. `createMigratedDatabase` applies all shipped SQL migrations and creates a temporary database and media directory.
-- Use `seedEditor`, `seedPost`, and `signIn` for common setup. The session helper supplies cookies, CSRF, and origin headers.
+- Set up and reach test databases through `packages/server/test/support/database.ts`. `createMigratedDatabase` applies all shipped SQL migrations and creates a temporary database and media directory. `temporaryDirectory` creates any other scratch directory and removes it. `openPrisma` connects the way the application does; pass `pooled: true` only when a test needs concurrent queries.
+- Use `seedEditor`, `seedPost`, and `signIn` from `packages/server/test/fixtures/migrated-database.ts` for common setup. The session helper supplies cookies, CSRF, and origin headers.
+- Seed and inspect with `node:sqlite` only while no application code can write the database. `app.inject` requests finish before the test continues, so reads between requests are safe. While a listening app runs background work, such as the image backfill, read through `openPrisma` and wait with `waitFor`. `node:sqlite` and Prisma each bundle their own SQLite, and in one process neither sees the other's locks.
 - Small schema fixtures are useful for focused read-only tests, but must not replace migration-backed coverage for writes.
 - Close the Fastify app and database connections before removing temporary files. Never point tests at a developer's data or media directory.
 - Assert status codes, bodies, headers, and persisted state. Cover unauthenticated access, another user's resources, and invalid input where relevant.

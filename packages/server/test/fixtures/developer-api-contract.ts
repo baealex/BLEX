@@ -2,15 +2,8 @@ import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import sharp from 'sharp';
 import { buildApp } from '../../src/app.js';
-import {
-  createMigratedDatabase,
-  insertRow,
-  seedPost,
-  testCipherKey,
-  testSecretKey,
-  testSiteUrl,
-  prismaDate,
-} from './migrated-database.js';
+import { createMigratedDatabase } from '../support/database.js';
+import { insertRow, seedPost, testCipherKey, testSecretKey, testSiteUrl, prismaDate } from './migrated-database.js';
 
 export interface ContractToken {
   id: number;

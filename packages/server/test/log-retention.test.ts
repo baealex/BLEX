@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import { pruneLogs } from '../src/features/site-admin/services/log-retention.js';
-import { createMigratedDatabase, seedEditor } from './fixtures/migrated-database.js';
+import { createMigratedDatabase, openQueryLoggingPrisma } from './support/database.js';
+import { seedEditor } from './fixtures/migrated-database.js';
 
 test('prunes both logs in bounded batches and keeps rows at and after each retention cutoff', async () => {
   const fixture = await createMigratedDatabase();
-  const db = new PrismaClient({
-    datasourceUrl: `file:${fixture.path}?connection_limit=1`,
-    log: [{ emit: 'event', level: 'query' }],
-  });
+  const db = openQueryLoggingPrisma(fixture.path);
   try {
     seedEditor(fixture.db, 1, 'writer');
     const logs = [

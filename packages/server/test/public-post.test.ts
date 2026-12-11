@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -8,8 +7,9 @@ import { runInNewContext } from 'node:vm';
 import { buildApp } from '../src/app.js';
 import { readSiteStylesheets } from '../src/platform/ui-assets.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
+import { temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-test-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('test');
 const databasePath = join(directory, 'synthetic posts.sqlite3');
 const legacySlug = 'a'.repeat(69);
 const database = new DatabaseSync(databasePath);
@@ -72,7 +72,7 @@ const app = await buildApp(databasePath, new URL('https://blog.example'));
 
 test.after(async () => {
   await app.close();
-  await rm(directory, { recursive: true });
+  await removeDirectory();
 });
 
 test('serves the shared application entry in read-only mode', async () => {

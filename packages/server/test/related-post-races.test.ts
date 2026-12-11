@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { relatedPosts } from '../src/features/authors/public-activity.js';
-import { createMigratedDatabase, insertRow, seedEditor, seedPost } from './fixtures/migrated-database.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
+import { insertRow, seedEditor, seedPost } from './fixtures/migrated-database.js';
 
 for (const mutation of ['hidden', 'draft', 'scheduled', 'trash', 'delete', 'inactive'] as const) {
   test(`related posts omit a winner made ${mutation} between ranking and details`, async () => {
     const fixture = await createMigratedDatabase();
-    const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+    const db = openPrisma(fixture.path, { pooled: true });
     try {
       seedEditor(fixture.db, 1, 'writer');
       seedEditor(fixture.db, 2, 'other-writer');

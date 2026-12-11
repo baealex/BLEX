@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { buildApp } from '../src/app.js';
 import { processScheduledPublications, syncPostPublication } from '../src/features/notifications/model.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -58,7 +58,7 @@ test('publishing immediately returns before the worker notifies subscribers and 
     name: 'all',
     url: 'https://hooks.example/a',
   });
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   const app = await buildApp(
     fixture.path,
     testSiteUrl,
@@ -106,7 +106,7 @@ test('a large scheduled post notifies in steps without duplicates', async () => 
     name: 'all',
     url: 'https://hooks.example/a',
   });
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   try {
     await processScheduledPublications(db);
     assert.equal(count(fixture, 'Notification'), 2_000);
@@ -128,8 +128,8 @@ test('a restart resumes a scheduled post without notifying anyone twice', async 
   seedEditor(fixture.db, 1, 'writer');
   addSubscribers(fixture, 1, 100, 2_100);
   schedule(fixture, 10, 1, 'large-post');
-  const first = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
-  const restarted = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const first = openPrisma(fixture.path);
+  const restarted = openPrisma(fixture.path);
   try {
     await processScheduledPublications(first);
     assert.equal(count(fixture, 'Notification'), 2_000);
@@ -151,7 +151,7 @@ test('syncing an edited post keeps the remaining announcement pending', async ()
   seedEditor(fixture.db, 1, 'writer');
   addSubscribers(fixture, 1, 100, 2_100);
   schedule(fixture, 10, 1, 'edited-post');
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   try {
     await processScheduledPublications(db);
     assert.equal(count(fixture, 'Notification'), 2_000);
@@ -174,7 +174,7 @@ test('hiding a partially announced post pauses notifications until it is visible
   seedEditor(fixture.db, 1, 'writer');
   addSubscribers(fixture, 1, 100, 2_100);
   schedule(fixture, 10, 1, 'hidden-post');
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   try {
     await processScheduledPublications(db);
     assert.equal(count(fixture, 'Notification'), 2_000);
@@ -202,7 +202,7 @@ test('older hidden posts do not delay a visible post announcement', async () => 
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');
   addSubscribers(fixture, 1, 100, 1);
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   try {
     const now = Date.now();
     for (let id = 1; id <= 21; id += 1) {
@@ -225,7 +225,7 @@ test('a post reusing a deleted post URL still notifies its subscribers exactly o
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');
   addSubscribers(fixture, 1, 100, 2);
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   try {
     schedule(fixture, 10, 1, 'reused');
     await processScheduledPublications(db);
@@ -267,7 +267,7 @@ test('one failing scheduled post does not stop the next one', async () => {
   schedule(fixture, 11, 2, 'working-post');
   fixture.db.exec(`CREATE TRIGGER reject_one BEFORE INSERT ON "Notification" WHEN NEW.userId = 100
     BEGIN SELECT RAISE(ABORT, 'rejected'); END;`);
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   const logged = console.error;
   console.error = () => undefined;
   try {

@@ -3,11 +3,11 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { buildApp } from '../src/app.js';
 import { deleteModeratedComment } from '../src/features/site-admin/services/moderation.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -37,7 +37,7 @@ async function withSite(run: (fixture: Fixture, app: App, db: PrismaClient) => P
     { secretKey: testSecretKey, cipherKey: testCipherKey },
     fixture.mediaRoot,
   );
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   try {
     await run(fixture, app, db);
   } finally {

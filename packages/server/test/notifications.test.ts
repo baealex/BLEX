@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import https from 'node:https';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test, { type TestContext } from 'node:test';
 import cookie from '@fastify/cookie';
 import Fastify from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import { decryptSecret, encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { deleteAccountRows } from '../src/features/auth/services/deletions.js';
 import { registerTelegram, telegramWebhookSecret } from '../src/features/integrations/telegram.js';
@@ -25,8 +23,8 @@ import {
   syncPostPublication,
 } from '../src/features/notifications/model.js';
 import { buildApp } from '../src/app.js';
+import { createMigratedDatabase, openPrisma, temporaryDirectory } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedPost,
   signIn,
@@ -36,7 +34,7 @@ import {
 } from './fixtures/migrated-database.js';
 
 test('delivers scheduled publication once, retains queued retries, and respects a removed subscription', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-notifications-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('notifications');
   const dbPath = join(directory, 'test.sqlite3');
   const cipher = '0123456789abcdef0123456789abcdef';
   const raw = new DatabaseSync(dbPath);
@@ -65,7 +63,7 @@ test('delivers scheduled publication once, retains queued retries, and respects 
     VALUES (?, 946684800000, 2)`)
     .run(encryptSecret('456', cipher));
   raw.close();
-  const db = new PrismaClient({ datasourceUrl: `file:${dbPath}` });
+  const db = openPrisma(dbPath, { pooled: true });
   try {
     await db.$transaction((tx) => syncPostPublication(tx, 1));
     await processScheduledPublications(db);
@@ -128,7 +126,7 @@ test('delivers scheduled publication once, retains queued retries, and respects 
     }
   } finally {
     await db.$disconnect();
-    await rm(directory, { recursive: true, force: true });
+    await removeDirectory();
   }
 });
 
@@ -154,7 +152,7 @@ async function deliveryFixture() {
     .prepare(`INSERT INTO IntegrationSetting (id, telegramEnabled, telegramBotUsername, telegramBotToken, updatedAt)
     VALUES (1, 1, 'synthetic_bot', ?, 946684800000)`)
     .run(encryptSecret(botToken, cipherKey));
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   return {
     fixture,
     db,

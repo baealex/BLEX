@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import { buildApp } from '../src/app.js';
 import { createPasswordResetToken } from '../src/features/auth/password-reset.js';
 import { hashPassword } from '../src/features/auth/password-hash.js';
@@ -11,8 +10,8 @@ import type {
   AdminModeratedPost,
   AdminPostStatus,
 } from '../src/features/site-admin/types.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -624,7 +623,7 @@ test('staff can read recent admin activity in their language', async () => {
 
 test('a password link stops working when it expires, is altered, or the member is deactivated', async () => {
   await withApp(async ({ app, fixture }) => {
-    const prisma = new PrismaClient({ datasources: { db: { url: `file:${fixture.path}` } } });
+    const prisma = openPrisma(fixture.path, { pooled: true });
     try {
       const account = await prisma.user.findUniqueOrThrow({
         where: { id: 3 },

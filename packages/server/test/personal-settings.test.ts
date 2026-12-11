@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import Fastify from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import sharp from 'sharp';
 import { after, beforeEach, test } from 'node:test';
 import { registerPersonalSettings } from '../src/features/account/index.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-personal-settings-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('personal-settings');
 const databasePath = join(directory, 'synthetic-settings.sqlite3');
 const mediaRoot = join(directory, 'media');
 const csrfToken = 's'.repeat(43);
@@ -52,7 +51,7 @@ function seed() {
 }
 
 createSchema();
-const db = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const db = openPrisma(databasePath);
 const app = Fastify();
 let delegatedPayload: Record<string, unknown> | null = null;
 registerPersonalSettings(app, db, {
@@ -83,7 +82,7 @@ await app.ready();
 after(async () => {
   await app.close();
   await db.$disconnect();
-  await rm(directory, { recursive: true, force: true });
+  await removeDirectory();
 });
 
 beforeEach(async () => {
