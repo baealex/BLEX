@@ -9,7 +9,7 @@ import test from 'node:test';
 import { registerPublicPages } from '../src/features/discovery/http/pages.js';
 import { accountTables, createMigratedTables, migratedTableSql, prismaDate } from './fixtures/migrated-database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-v4-public-pages-'));
+const directory = await mkdtemp(join(tmpdir(), 'blex-public-pages-'));
 const databasePath = join(directory, 'synthetic public pages.sqlite3');
 const database = new DatabaseSync(databasePath);
 createMigratedTables(database, 'StaticPage', 'SiteNotice', 'SiteSetting');

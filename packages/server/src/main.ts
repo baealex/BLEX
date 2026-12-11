@@ -1,17 +1,16 @@
 import { buildApp } from './app.js';
 import { createToken } from './features/auth/session.js';
-import { trustedProxiesFromEnv } from './platform/runtime-config.js';
+import { storageSettingsFromEnv, trustedProxiesFromEnv } from './platform/runtime-config.js';
 import { DatabaseSetupError, prepareDatabase } from './startup/prepare-database.js';
 
-const dbPath = process.env.BLEX_V4_DB_PATH;
-if (!dbPath) throw new Error('Set BLEX_V4_DB_PATH to a migrated SQLite database.');
+const { databasePath: dbPath, mediaPath, readOnly } = storageSettingsFromEnv(process.env);
+if (!dbPath) throw new Error('Set BLEX_DB_PATH to a migrated SQLite database.');
 
 const port = Number(process.env.PORT ?? 8040);
 const siteUrl = new URL(process.env.SITE_URL ?? `http://localhost:${port}`);
 const { SECRET_KEY: secretKey, CIPHER_KEY: cipherKey } = process.env;
-const readOnly = process.env.BLEX_V4_READ_ONLY === '1';
 if (!readOnly && (!secretKey || !cipherKey || Buffer.byteLength(cipherKey, 'utf8') !== 32)) {
-  throw new Error('Set SECRET_KEY and a 32-byte CIPHER_KEY, or use BLEX_V4_READ_ONLY=1 to inspect a backup.');
+  throw new Error('Set SECRET_KEY and a 32-byte CIPHER_KEY, or use BLEX_READ_ONLY=1 to inspect a backup.');
 }
 const setupToken = process.env.INITIAL_SETUP_TOKEN || createToken();
 const trustedProxies = trustedProxiesFromEnv(process.env);
@@ -22,7 +21,7 @@ if (!readOnly) {
   try {
     await prepareDatabase({
       databasePath: dbPath,
-      mediaRoot: process.env.BLEX_V4_MEDIA_PATH,
+      mediaRoot: mediaPath,
       legacyRoot: process.env.BLEX_LEGACY_PATH,
       portMapping: process.env.BLEX_PORT_MAPPING,
       containerPort: String(port),
@@ -37,7 +36,7 @@ const auth =
   !readOnly && secretKey && cipherKey
     ? { secretKey, cipherKey, setupToken, trustedProxies, deliverNotifications: true }
     : undefined;
-const app = await buildApp(dbPath, siteUrl, auth, process.env.BLEX_V4_MEDIA_PATH);
+const app = await buildApp(dbPath, siteUrl, auth, mediaPath);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => void app.close());

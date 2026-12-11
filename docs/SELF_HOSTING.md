@@ -1,6 +1,6 @@
 # Self-hosting BLEX
 
-BLEX 4 serves the blog, admin pages, and APIs from one Node.js process. The server applies Prisma migrations to its data directory when it starts.
+BLEX serves the blog, admin pages, and APIs from one Node.js process. The server applies Prisma migrations to its data directory when it starts.
 
 ## New installation
 
@@ -18,7 +18,7 @@ Create a `.env` file at the repository root.
 | `DEVELOPER_API_MAX_UPLOAD_MB` | Optional. Upload size limit for post images and videos; defaults to 20 MB |
 | `TZ` | Optional. Local time zone |
 | `BLEX_DEFAULT_LANGUAGE` | Optional. Site recommendation and fallback when neither the account nor the browser has a supported preference. Use `ko` (the default) or `en`. See [Translation Guide](TRANSLATION_GUIDE.md) |
-| `BLEX_V4_READ_ONLY` | Optional. Set to `1` to open an already migrated database, such as a backup copy, without changing it. BLEX skips migrations and background jobs, blocks database writes, turns off sign-in, and does not require `SECRET_KEY` or `CIPHER_KEY` |
+| `BLEX_READ_ONLY` | Optional. Set to `1` to open an already migrated database, such as a backup copy, without changing it. BLEX skips migrations and background jobs, blocks database writes, turns off sign-in, and does not require `SECRET_KEY` or `CIPHER_KEY` |
 
 ```sh
 docker compose up --build -d
@@ -50,8 +50,8 @@ BLEX prunes administrator logs older than 365 days and Developer API request log
 To run the container without Compose, build the image from the repository root.
 
 ```sh
-docker build -t blex4 .
-export BLEX_DATA=/absolute/path/to/blex4-data
+docker build -t blex .
+export BLEX_DATA=/absolute/path/to/blex-data
 mkdir -p "$BLEX_DATA/media"
 ```
 
@@ -62,7 +62,7 @@ Start the service with an environment file containing the settings above. BLEX c
 ```sh
 docker run --rm --env-file /absolute/path/to/blex.env \
   --mount "type=bind,source=$BLEX_DATA,target=/var/lib/blex" \
-  -p 127.0.0.1:20002:8040 blex4
+  -p 127.0.0.1:20002:8040 blex
 ```
 
 For later updates, start the new image with the same data directory. The runtime image includes FFmpeg and the compiled assets for both frontend builds.
@@ -83,6 +83,8 @@ docker compose up -d blex
 ```
 
 For Compose builds from source, switch the checkout to the intended release and run `docker compose up --build -d blex`. BLEX applies pending migrations at startup.
+
+The storage settings no longer carry a version in their names: `BLEX_V4_DB_PATH`, `BLEX_V4_MEDIA_PATH`, and `BLEX_V4_READ_ONLY` are now `BLEX_DB_PATH`, `BLEX_MEDIA_PATH`, and `BLEX_READ_ONLY`. An environment file that still sets a previous name keeps working, and BLEX logs a warning asking you to rename it. When both names are set, the previous name wins, so a custom path is not replaced by the image default.
 
 ### Roll back to an earlier 4.x release
 

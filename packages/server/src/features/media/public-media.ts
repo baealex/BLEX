@@ -15,7 +15,7 @@ function publicPath(parts: string[]): boolean {
 
 export async function registerPublicMedia(app: FastifyInstance, mediaRoot: string) {
   const root = await realpath(mediaRoot);
-  if (!(await stat(root)).isDirectory()) throw new Error('BLEX_V4_MEDIA_PATH must point to a directory.');
+  if (!(await stat(root)).isDirectory()) throw new Error('BLEX_MEDIA_PATH must point to a directory.');
 
   app.register(async (media) => {
     await media.register(fastifyStatic, { root, serve: false, maxAge: '1h', immutable: false });
