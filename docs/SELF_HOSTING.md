@@ -18,11 +18,14 @@ Create a `.env` file at the repository root.
 | `DEVELOPER_API_MAX_UPLOAD_MB` | Optional. Upload size limit for post images and videos; defaults to 20 MB |
 | `TZ` | Optional. Local time zone |
 | `BLEX_DEFAULT_LANGUAGE` | Optional. Site recommendation and fallback when neither the account nor the browser has a supported preference. Use `ko` (the default) or `en`. See [Translation Guide](TRANSLATION_GUIDE.md) |
+| `BLEX_V4_READ_ONLY` | Optional. Set to `1` to open an already migrated database, such as a backup copy, without changing it. BLEX skips migrations and background jobs, blocks database writes, turns off sign-in, and does not require `SECRET_KEY` or `CIPHER_KEY` |
 
 ```sh
 docker compose up --build -d
 docker compose logs blex
 ```
+
+To use a published image instead of building from source, replace `build:` in the `blex` service of `docker-compose.yml` with `image: baealex/blex:4`, then start it with `docker compose pull blex` and `docker compose up -d`. Each release is published as `baealex/blex:<version>`, `baealex/blex:<major>`, and `baealex/blex:latest`.
 
 Follow the `/setup` URL in the logs to create the first administrator account. Use the admin settings to configure the site name and other site settings. See [Social Sign-in Setup](SOCIAL_LOGIN.md) to connect Google or GitHub.
 
@@ -72,7 +75,7 @@ For later updates, start the new image with the same data directory. The runtime
 
 Stop BLEX and back up the data volume before updating. Keep the backup until you no longer need to roll back.
 
-For a Compose installation using a published image, set the intended image tag in `docker-compose.yml`. Pull the image and start the service.
+For a Compose installation using a published image, set the intended tag on the `image:` line of the `blex` service in `docker-compose.yml`. Pull the image and start the service.
 
 ```sh
 docker compose pull blex

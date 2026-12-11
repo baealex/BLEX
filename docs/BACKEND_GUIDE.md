@@ -28,13 +28,13 @@ BLEX uses Fastify, TypeScript, Prisma, and SQLite. `packages/server/src/main.ts`
 
 ## Public author profiles
 
-Active editors have public profiles, series pages, author feeds, and activity endpoints. Readers can change their display name in account settings and continue to manage their account, language, notifications, and subscriptions. Comments by readers show their username and the default avatar. Profile details are retained when an editor is demoted and become visible again on promotion. A post is public only if its author is an active editor.
+Active editors have public profiles, series pages, author feeds, and activity endpoints. Readers can change their display name in account settings and continue to manage their account, language, notifications, and subscriptions. Comments by readers show their username and the initial avatar generated from it. Profile details are retained when an editor is demoted and become visible again on promotion. A post is public only if its author is an active editor.
 
 ## Database changes
 
 - Use the Prisma model API for all database access. Raw SQL needs a documented reason: Prisma must be unable to express it, the query lives in the feature's `data/` directory, and the PR description explains why. Today only SQLite `PRAGMA` statements qualify.
 - When raw SQL is justified, bind values through Prisma's tagged templates. Never interpolate user input into SQL text.
-- Keep released migrations byte-for-byte unchanged. Every release has exactly one new SQL migration. Name it after the actual schema changes using descriptive snake_case, following the existing migration names. Combine all unreleased feature migrations into that file; use an empty release migration when no schema change is needed. The 3.14 importer uses `0001_init` as its baseline before applying later migrations. Update `schema.prisma` and generate a new migration against a development database.
+- Keep released migrations byte-for-byte unchanged. A release has at most one new SQL migration. Name it after the actual schema changes using descriptive snake_case, following the existing migration names. Combine all unreleased feature migrations into that file; a release without schema changes adds no migration. The 3.14 importer uses `0001_init` as its baseline before applying later migrations. Update `schema.prisma` and generate a new migration against a development database.
 
   ```sh
   DATABASE_URL=file:/absolute/path/to/dev.sqlite3 pnpm --filter @blex/server exec prisma migrate dev --create-only --name describe-change

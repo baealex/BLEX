@@ -10,7 +10,7 @@ Apply the [test review criteria](docs/TESTING_GUIDE.md#review-test-coverage) bef
 - Server features, which hold APIs and page data: `packages/server/src/features/<domain>` (`http`, `services`)
 - Shared server helpers: `packages/server/src/platform`
 - One-time BLEX 3.14 import and verification: `packages/server/src/compat`, `packages/server/prisma/legacy`
-- SQLite schema and the `0001_init` migration: `packages/server/prisma`
+- SQLite schema and SQL migrations: `packages/server/prisma` (`schema.prisma`, `migrations/`)
 - Tests and fixtures: `packages/server/test`
 - Client routes, where each URL is a file: `packages/client/src/routes` (`*.page.tsx` renders on the server, other files are browser routes)
 - Types for the data the server passes to each page: `packages/contracts/src` (shared by server and client, types only)
