@@ -1055,16 +1055,6 @@ msgid "editor.drafts.total"
 msgstr "{0, plural, other {총 #개의 임시 포스트}}"
 
 #. js-lingui-explicit-id
-#: src/features/editor/NewPostEditor.tsx:368
-msgid "editor.error.load_draft"
-msgstr "임시 포스트를 불러오지 못했습니다."
-
-#. js-lingui-explicit-id
-#: src/features/editor/EditPostEditor.tsx:239
-msgid "editor.error.load_post"
-msgstr "포스트를 불러오지 못했습니다."
-
-#. js-lingui-explicit-id
 #: src/features/editor/NewPostEditor.tsx:372
 msgid "editor.error.load_series"
 msgstr "시리즈 목록을 불러오지 못했습니다."
@@ -1499,6 +1489,71 @@ msgstr "새 이미지를 업로드하세요"
 #: src/features/editor/components/PostCoverDialog.tsx:383
 msgid "editor.images.use_cover"
 msgstr "커버로 사용"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:67
+msgid "editor.load_error.draft_list"
+msgstr "임시 포스트 목록"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:31
+msgid "editor.load_error.draft.not_found_description"
+msgstr "삭제했거나 이미 발행한 포스트일 수 있어요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:16
+msgid "editor.load_error.draft.not_found_title"
+msgstr "이 임시 포스트를 찾을 수 없어요"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:23
+msgid "editor.load_error.draft.title"
+msgstr "임시 포스트를 불러오지 못했어요"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:69
+msgid "editor.load_error.post_list"
+msgstr "포스트 목록"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:35
+msgid "editor.load_error.post.not_found_description"
+msgstr "삭제했거나 주소가 변경됐을 수 있어요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:18
+msgid "editor.load_error.post.not_found_title"
+msgstr "이 포스트를 찾을 수 없어요"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:25
+msgid "editor.load_error.post.title"
+msgstr "포스트를 불러오지 못했어요"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:59
+msgid "editor.load_error.retry"
+msgstr "다시 불러오기"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:40
+msgid "editor.load_error.session_description"
+msgstr "저장된 내용은 그대로 있어요. 다시 로그인하면 이 화면으로 돌아와요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:21
+msgid "editor.load_error.session_title"
+msgstr "로그인이 만료됐어요"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:21
+msgid "editor.load_error.sign_in"
+msgstr "로그인"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:44
+msgid "editor.load_error.temporary_description"
+msgstr "저장된 내용은 그대로 있어요. 연결을 확인하고 다시 불러와 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/NewPostEditor.tsx:621

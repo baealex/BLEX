@@ -1055,16 +1055,6 @@ msgid "editor.drafts.total"
 msgstr "{0, plural, one {# draft} other {# drafts}}"
 
 #. js-lingui-explicit-id
-#: src/features/editor/NewPostEditor.tsx:368
-msgid "editor.error.load_draft"
-msgstr "Could not load the draft."
-
-#. js-lingui-explicit-id
-#: src/features/editor/EditPostEditor.tsx:239
-msgid "editor.error.load_post"
-msgstr "Could not load the post."
-
-#. js-lingui-explicit-id
 #: src/features/editor/NewPostEditor.tsx:372
 msgid "editor.error.load_series"
 msgstr "Could not load the series list."
@@ -1499,6 +1489,71 @@ msgstr "Upload new images"
 #: src/features/editor/components/PostCoverDialog.tsx:383
 msgid "editor.images.use_cover"
 msgstr "Use as cover"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:67
+msgid "editor.load_error.draft_list"
+msgstr "View drafts"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:31
+msgid "editor.load_error.draft.not_found_description"
+msgstr "It may have been deleted or already published."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:16
+msgid "editor.load_error.draft.not_found_title"
+msgstr "This draft can't be found"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:23
+msgid "editor.load_error.draft.title"
+msgstr "Could not load the draft"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:69
+msgid "editor.load_error.post_list"
+msgstr "View posts"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:35
+msgid "editor.load_error.post.not_found_description"
+msgstr "It may have been deleted or moved to another URL."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:18
+msgid "editor.load_error.post.not_found_title"
+msgstr "This post can't be found"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:25
+msgid "editor.load_error.post.title"
+msgstr "Could not load the post"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:59
+msgid "editor.load_error.retry"
+msgstr "Load again"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:40
+msgid "editor.load_error.session_description"
+msgstr "Your saved content is still safe. Sign in again to come back to this page."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:21
+msgid "editor.load_error.session_title"
+msgstr "Your session has expired"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:21
+msgid "editor.load_error.sign_in"
+msgstr "Sign in"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:44
+msgid "editor.load_error.temporary_description"
+msgstr "Your saved content is still safe. Check your connection and try again."
 
 #. js-lingui-explicit-id
 #: src/features/editor/NewPostEditor.tsx:621

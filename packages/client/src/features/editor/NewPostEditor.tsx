@@ -12,6 +12,7 @@ import PostPreviewDialog from './components/PostPreviewDialog';
 import PostConflictDialog from './components/PostConflictDialog';
 import PublishChecklist from './components/PublishChecklist';
 import ScheduleStatusNotice from './components/ScheduleStatusNotice';
+import EditorLoadErrorPanel, { type EditorLoadFailureReason } from './components/EditorLoadErrorPanel';
 import { useAutoSave } from './hooks/useAutoSave';
 import { useImageUpload } from './hooks/useImageUpload';
 import { useFormSubmit } from './hooks/useFormSubmit';
@@ -25,7 +26,7 @@ import { getDraft, getPostForEdit, publishPost } from '~/lib/api/posts';
 import { normalizeLocale } from '~/i18n/locale';
 import { api } from '~/components/shared';
 import type { Series } from './types';
-import { EditorRequestError, type EditorFailure } from './utils/requestError';
+import { EditorRequestError, readEditorRequestError, type EditorFailure } from './utils/requestError';
 import {
     editorConflictSnapshot,
     resolveObservedEditorConflict,
@@ -73,6 +74,11 @@ const EMPTY_FORM_DATA = {
 };
 
 type PostFormData = typeof EMPTY_FORM_DATA;
+
+type EditorLoadState =
+    | { status: 'loading' }
+    | { status: 'ready' }
+    | { status: 'failed'; reason: EditorLoadFailureReason };
 
 type DirtySnapshot = PostFormData & {
     tags: string[];
@@ -123,7 +129,7 @@ const EMPTY_POST_SNAPSHOT = toDirtySnapshot({ formData: EMPTY_FORM_DATA, tags: [
 const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: NewPostEditorProps) => {
     const { i18n, t } = useLingui();
     const { confirm } = useConfirm();
-    const [isLoadingDraft, setIsLoadingDraft] = useState(Boolean(draftUrl));
+    const [loadState, setLoadState] = useState<EditorLoadState>(draftUrl ? { status: 'loading' } : { status: 'ready' });
     const [initialSavedAt, setInitialSavedAt] = useState<string | null>(null);
     const [seriesList, setSeriesList] = useState<Series[]>([]);
     const [isDraftsPanelOpen, setIsDraftsPanelOpen] = useState(false);
@@ -248,7 +254,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     };
 
     const autoSaveOptions = {
-        enabled: !isLoadingDraft && !isEditorMediaUploading,
+        enabled: loadState.status === 'ready' && !isEditorMediaUploading,
         username,
         draftUrl: currentDraftUrl,
         onSuccess: handleAutoSaveSuccess,
@@ -466,91 +472,93 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         <Trans id="editor.heading.new_post">New post</Trans>
     );
 
-    useEffect(() => {
-        const fetchData = async () => {
-            setIsLoadingDraft(Boolean(draftUrl));
-            setHasEditedSeries(false);
-            try {
-                const { data: seriesResponse } = await getSeries();
-                let mappedSeries: Series[] = [];
-                if (seriesResponse.status === 'DONE') {
-                    mappedSeries = (seriesResponse.body.series || []).map((s) => ({
-                        id: String(s.id),
-                        name: s.title,
-                        url: s.url
-                    }));
-                    setSeriesList(mappedSeries);
-                }
-
-                if (draftUrl) {
-                    const { data: draftResponse } = await getDraft(draftUrl);
-                    if (draftResponse.status === 'DONE' && draftResponse.body) {
-                        const draftData = draftResponse.body;
-                        setInitialSavedAt(draftData.updatedDate);
-                        const newTitle = draftData.title || '';
-                        const newContent = draftData.contentHtml || draftData.rawContent || '';
-                        const newTags = draftData.tags ? draftData.tags.split(',').filter(Boolean) : [];
-                        const newSubtitle = draftData.subtitle || '';
-                        const newDescription = draftData.description || '';
-                        const newReservedDate = toReservedDateValue(draftData.reservedDate);
-                        const draftFormData: PostFormData = {
-                            title: newTitle,
-                            subtitle: newSubtitle,
-                            url: draftData.url || '',
-                            content: newContent,
-                            metaDescription: newDescription,
-                            coverLayout: draftData.coverLayout || 'default',
-                            coverImagePosition: draftData.coverImagePosition || 'right',
-                            coverImageRatio: draftData.coverImageRatio || 'auto',
-                            hide: draftData.isHide ?? false,
-                            advertise: draftData.isAdvertise ?? false,
-                            allowComments: !(draftData.blockComment ?? false),
-                            reservedDate: newReservedDate
-                        };
-                        const matchingSeries = draftData.series
-                            ? mappedSeries.find((s) => s.url === draftData.series?.url)
-                            : undefined;
-
-                        setFormData(draftFormData);
-                        setCurrentDraftUrl(draftData.url || draftUrl);
-                        setIsUrlAutoSync(!draftData.url || draftData.url === generateUrlFromTitle(newTitle));
-                        setTags(newTags);
-
-                        if (matchingSeries) {
-                            setSelectedSeries(matchingSeries);
-                        }
-
-                        if (draftData.image) {
-                            setImagePreviewUrl(draftData.image);
-                        }
-
-                        initialDataRef.current = toDirtySnapshot({
-                            formData: draftFormData,
-                            tags: newTags,
-                            seriesUrl: matchingSeries?.url || '',
-                            imagePreview: draftData.image || null
-                        });
-                    }
-                }
-            } catch {
-                toast.error(
-                    draftUrl
-                        ? t({
-                              id: 'editor.error.load_draft',
-                              message: 'Could not load the draft.'
-                          })
-                        : t({
-                              id: 'editor.error.load_series',
-                              message: 'Could not load the series list.'
-                          })
-                );
-            } finally {
-                setIsLoadingDraft(false);
+    const loadEditorData = useCallback(async () => {
+        setLoadState(draftUrl ? { status: 'loading' } : { status: 'ready' });
+        setHasEditedSeries(false);
+        try {
+            const { data: seriesResponse } = await getSeries();
+            if (seriesResponse.status !== 'DONE' || !Array.isArray(seriesResponse.body?.series)) {
+                throw new EditorRequestError(seriesResponse);
             }
-        };
+            const mappedSeries = seriesResponse.body.series.map((series) => ({
+                id: String(series.id),
+                name: series.title,
+                url: series.url
+            }));
+            setSeriesList(mappedSeries);
 
-        fetchData();
+            if (draftUrl) {
+                const { data: draftResponse } = await getDraft(draftUrl);
+                if (
+                    draftResponse.status !== 'DONE' ||
+                    !draftResponse.body ||
+                    !Number.isFinite(new Date(draftResponse.body.updatedDate).getTime())
+                ) {
+                    throw new EditorRequestError(draftResponse);
+                }
+
+                const draftData = draftResponse.body;
+                setInitialSavedAt(draftData.updatedDate);
+                const newTitle = draftData.title || '';
+                const newContent = draftData.contentHtml || draftData.rawContent || '';
+                const newTags = draftData.tags ? draftData.tags.split(',').filter(Boolean) : [];
+                const newSubtitle = draftData.subtitle || '';
+                const newDescription = draftData.description || '';
+                const newReservedDate = toReservedDateValue(draftData.reservedDate);
+                const draftFormData: PostFormData = {
+                    title: newTitle,
+                    subtitle: newSubtitle,
+                    url: draftData.url || '',
+                    content: newContent,
+                    metaDescription: newDescription,
+                    coverLayout: draftData.coverLayout || 'default',
+                    coverImagePosition: draftData.coverImagePosition || 'right',
+                    coverImageRatio: draftData.coverImageRatio || 'auto',
+                    hide: draftData.isHide ?? false,
+                    advertise: draftData.isAdvertise ?? false,
+                    allowComments: !(draftData.blockComment ?? false),
+                    reservedDate: newReservedDate
+                };
+                const matchingSeries = draftData.series
+                    ? mappedSeries.find((series) => series.url === draftData.series?.url)
+                    : undefined;
+                const nextSeries = matchingSeries ?? { id: '', name: '', url: '' };
+
+                setFormData(draftFormData);
+                setCurrentDraftUrl(draftData.url || draftUrl);
+                setIsUrlAutoSync(!draftData.url || draftData.url === generateUrlFromTitle(newTitle));
+                setTags(newTags);
+                setSelectedSeries(nextSeries);
+                setImagePreviewUrl(draftData.image || null);
+
+                initialDataRef.current = toDirtySnapshot({
+                    formData: draftFormData,
+                    tags: newTags,
+                    seriesUrl: nextSeries.url,
+                    imagePreview: draftData.image || null
+                });
+            }
+            setLoadState({ status: 'ready' });
+        } catch (error) {
+            if (draftUrl) {
+                const kind = readEditorRequestError(error).kind;
+                const reason: EditorLoadFailureReason = kind === 'session' || kind === 'not-found' ? kind : 'temporary';
+                setLoadState({ status: 'failed', reason });
+            } else {
+                toast.error(
+                    t({
+                        id: 'editor.error.load_series',
+                        message: 'Could not load the series list.'
+                    })
+                );
+                setLoadState({ status: 'ready' });
+            }
+        }
     }, [draftUrl, setImagePreviewUrl, t]);
+
+    useEffect(() => {
+        void loadEditorData();
+    }, [loadEditorData]);
 
     const hasUnsavedChanges = () =>
         Boolean(conflictCopy) || JSON.stringify(buildDirtySnapshot()) !== JSON.stringify(initialDataRef.current);
@@ -863,7 +871,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         acceptConflictCopy(saved);
     };
 
-    if (isLoadingDraft) {
+    if (loadState.status === 'loading') {
         return (
             <PostEditorWrapper title={editorTitle}>
                 <div className="flex items-center justify-center py-32">
@@ -874,6 +882,14 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                         </p>
                     </div>
                 </div>
+            </PostEditorWrapper>
+        );
+    }
+
+    if (draftUrl && loadState.status === 'failed') {
+        return (
+            <PostEditorWrapper title={editorTitle}>
+                <EditorLoadErrorPanel editor="draft" reason={loadState.reason} onRetry={() => void loadEditorData()} />
             </PostEditorWrapper>
         );
     }

@@ -1055,16 +1055,6 @@ msgid "editor.drafts.total"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/editor/NewPostEditor.tsx:368
-msgid "editor.error.load_draft"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/editor/EditPostEditor.tsx:239
-msgid "editor.error.load_post"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/editor/NewPostEditor.tsx:372
 msgid "editor.error.load_series"
 msgstr ""
@@ -1498,6 +1488,71 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverDialog.tsx:383
 msgid "editor.images.use_cover"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:67
+msgid "editor.load_error.draft_list"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:31
+msgid "editor.load_error.draft.not_found_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:16
+msgid "editor.load_error.draft.not_found_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:23
+msgid "editor.load_error.draft.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:69
+msgid "editor.load_error.post_list"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:35
+msgid "editor.load_error.post.not_found_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:18
+msgid "editor.load_error.post.not_found_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:25
+msgid "editor.load_error.post.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:59
+msgid "editor.load_error.retry"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:40
+msgid "editor.load_error.session_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:21
+msgid "editor.load_error.session_title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:21
+msgid "editor.load_error.sign_in"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/EditorLoadErrorPanel.tsx:44
+msgid "editor.load_error.temporary_description"
 msgstr ""
 
 #. js-lingui-explicit-id

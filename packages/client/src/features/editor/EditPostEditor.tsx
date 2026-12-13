@@ -9,11 +9,12 @@ import PostForm from './components/PostForm';
 import SettingsDrawer from './components/SettingsDrawer';
 import ScheduleStatusNotice from './components/ScheduleStatusNotice';
 import EditRecoveryNotice from './components/EditRecoveryNotice';
+import EditorLoadErrorPanel, { type EditorLoadFailureReason } from './components/EditorLoadErrorPanel';
 import PostRevisionDialog from './components/PostRevisionDialog';
 import PostConflictDialog from './components/PostConflictDialog';
 import { useLeaveWarning } from './hooks/useLeaveWarning';
 import { useEditorError } from './hooks/useEditorError';
-import { EditorRequestError, type EditorFailure } from './utils/requestError';
+import { EditorRequestError, readEditorRequestError, type EditorFailure } from './utils/requestError';
 import { getSeries } from '~/lib/api/settings';
 import {
     cancelPostSchedule,
@@ -49,6 +50,11 @@ interface EditPostEditorProps {
     username: string;
     postUrl: string;
 }
+
+type EditorLoadState =
+    | { status: 'loading' }
+    | { status: 'ready' }
+    | { status: 'failed'; reason: EditorLoadFailureReason };
 
 interface DirtySnapshot {
     title: string;
@@ -136,7 +142,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const { t } = useLingui();
     const readError = useEditorError();
     const { confirm } = useConfirm();
-    const [isLoading, setIsLoading] = useState(true);
+    const [loadState, setLoadState] = useState<EditorLoadState>({ status: 'loading' });
     const [seriesList, setSeriesList] = useState<Series[]>([]);
     const [isSettingsDrawerOpen, setIsSettingsDrawerOpen] = useState(false);
 
@@ -250,115 +256,110 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     currentDirtySnapshotRef.current = createDirtySnapshot();
     currentRecoverySnapshotRef.current = createRecoverySnapshot();
 
-    useEffect(() => {
-        const fetchData = async () => {
-            setIsLoading(true);
-            try {
-                const { data: seriesResponse } = await getSeries();
-                if (seriesResponse.status === 'DONE') {
-                    const mappedSeries = (seriesResponse.body.series || []).map((s) => ({
-                        id: String(s.id),
-                        name: s.title,
-                        url: s.url
-                    }));
-                    setSeriesList(mappedSeries);
-                }
-
-                const { data: postResponse } = await getPostForEdit(username, postUrl);
-                if (postResponse.status === 'DONE') {
-                    const postData = postResponse.body;
-                    const reservedDate = postData.isScheduled
-                        ? toReservedDateValue(postData.publishedDate)
-                        : postData.publishedDate === null
-                          ? toReservedDateValue(postData.reservedDate)
-                          : '';
-                    const initialFormData = {
-                        title: postData.title || '',
-                        subtitle: postData.subtitle || '',
-                        url: postData.url || '',
-                        content: postData.contentHtml || '',
-                        metaDescription: postData.description || '',
-                        hide: postData.isHide || false,
-                        advertise: postData.isAdvertise || false,
-                        allowComments: !(postData.blockComment ?? false),
-                        coverLayout: postData.coverLayout || 'default',
-                        coverImagePosition: postData.coverImagePosition || 'right',
-                        coverImageRatio: postData.coverImageRatio || 'auto',
-                        reservedDate
-                    };
-                    const initialTags = postData.tags || [];
-                    const initialSeries = {
-                        id: postData.series?.id || '',
-                        name: postData.series?.name || '',
-                        url: postData.series?.url || ''
-                    };
-                    const initialImagePreview = postData.image || null;
-                    const initialRecoverySnapshot: PostEditRecoverySnapshot = {
-                        title: initialFormData.title,
-                        subtitle: initialFormData.subtitle,
-                        content: initialFormData.content,
-                        metaDescription: initialFormData.metaDescription,
-                        hide: initialFormData.hide,
-                        advertise: initialFormData.advertise,
-                        allowComments: initialFormData.allowComments,
-                        coverLayout: initialFormData.coverLayout,
-                        coverImagePosition: initialFormData.coverImagePosition,
-                        coverImageRatio: initialFormData.coverImageRatio,
-                        reservedDate,
-                        tags: initialTags,
-                        seriesUrl: initialSeries.url,
-                        imageDeleted: false,
-                        coverImageUrl: initialImagePreview?.startsWith('/resources/media/')
-                            ? initialImagePreview
-                            : undefined
-                    };
-                    const baseRevision = postData.updatedDate || JSON.stringify(initialRecoverySnapshot);
-                    const serverSaved = postData.updatedDate ? new Date(postData.updatedDate) : null;
-                    setLastSaved(serverSaved && Number.isFinite(serverSaved.getTime()) ? serverSaved : null);
-
-                    setFormData(initialFormData);
-                    setIsScheduledPost(Boolean(postData.isScheduled));
-                    setTags(initialTags);
-                    initialDataRef.current = {
-                        ...initialFormData,
-                        tags: initialTags,
-                        seriesUrl: initialSeries.url,
-                        imagePreview: initialImagePreview,
-                        imageDeleted: false,
-                        imageFilePending: false
-                    };
-                    lastSyncedSnapshotRef.current = conflictSnapshotFromDirty(initialDataRef.current);
-                    isDraftPostRef.current = postData.publishedDate === null;
-                    initialRecoverySnapshotRef.current = initialRecoverySnapshot;
-                    baseRevisionRef.current = baseRevision;
-                    initialImagePreviewRef.current = initialImagePreview;
-                    initialSeriesRef.current = initialSeries;
-                    setImagePreview(initialImagePreview);
-                    setSelectedSeries(initialSeries);
-                    setAvailableRecovery(
-                        readPostEditRecovery({
-                            username,
-                            postUrl,
-                            baseRevision,
-                            baseline: initialRecoverySnapshot
-                        })
-                    );
-                    setImageDeleted(false);
-                }
-            } catch {
-                toast.error(
-                    t({
-                        id: 'editor.error.load_post',
-                        message: 'Could not load the post.'
-                    })
-                );
-            } finally {
-                setIsLoading(false);
+    const loadEditorData = useCallback(async () => {
+        setLoadState({ status: 'loading' });
+        try {
+            const { data: seriesResponse } = await getSeries();
+            if (seriesResponse.status !== 'DONE' || !Array.isArray(seriesResponse.body?.series)) {
+                throw new EditorRequestError(seriesResponse);
             }
-        };
+            const mappedSeries = seriesResponse.body.series.map((series) => ({
+                id: String(series.id),
+                name: series.title,
+                url: series.url
+            }));
+            setSeriesList(mappedSeries);
 
-        fetchData();
-    }, [username, postUrl, t]);
+            const { data: postResponse } = await getPostForEdit(username, postUrl);
+            if (postResponse.status !== 'DONE' || !postResponse.body) throw new EditorRequestError(postResponse);
+
+            const postData = postResponse.body;
+            const reservedDate = postData.isScheduled
+                ? toReservedDateValue(postData.publishedDate)
+                : postData.publishedDate === null
+                  ? toReservedDateValue(postData.reservedDate)
+                  : '';
+            const initialFormData = {
+                title: postData.title || '',
+                subtitle: postData.subtitle || '',
+                url: postData.url || '',
+                content: postData.contentHtml || '',
+                metaDescription: postData.description || '',
+                hide: postData.isHide || false,
+                advertise: postData.isAdvertise || false,
+                allowComments: !(postData.blockComment ?? false),
+                coverLayout: postData.coverLayout || 'default',
+                coverImagePosition: postData.coverImagePosition || 'right',
+                coverImageRatio: postData.coverImageRatio || 'auto',
+                reservedDate
+            };
+            const initialTags = postData.tags || [];
+            const initialSeries = {
+                id: postData.series?.id || '',
+                name: postData.series?.name || '',
+                url: postData.series?.url || ''
+            };
+            const initialImagePreview = postData.image || null;
+            const initialRecoverySnapshot: PostEditRecoverySnapshot = {
+                title: initialFormData.title,
+                subtitle: initialFormData.subtitle,
+                content: initialFormData.content,
+                metaDescription: initialFormData.metaDescription,
+                hide: initialFormData.hide,
+                advertise: initialFormData.advertise,
+                allowComments: initialFormData.allowComments,
+                coverLayout: initialFormData.coverLayout,
+                coverImagePosition: initialFormData.coverImagePosition,
+                coverImageRatio: initialFormData.coverImageRatio,
+                reservedDate,
+                tags: initialTags,
+                seriesUrl: initialSeries.url,
+                imageDeleted: false,
+                coverImageUrl: initialImagePreview?.startsWith('/resources/media/') ? initialImagePreview : undefined
+            };
+            const baseRevision = postData.updatedDate || JSON.stringify(initialRecoverySnapshot);
+            const serverSaved = postData.updatedDate ? new Date(postData.updatedDate) : null;
+            setLastSaved(serverSaved && Number.isFinite(serverSaved.getTime()) ? serverSaved : null);
+
+            setFormData(initialFormData);
+            setIsScheduledPost(Boolean(postData.isScheduled));
+            setTags(initialTags);
+            initialDataRef.current = {
+                ...initialFormData,
+                tags: initialTags,
+                seriesUrl: initialSeries.url,
+                imagePreview: initialImagePreview,
+                imageDeleted: false,
+                imageFilePending: false
+            };
+            lastSyncedSnapshotRef.current = conflictSnapshotFromDirty(initialDataRef.current);
+            isDraftPostRef.current = postData.publishedDate === null;
+            initialRecoverySnapshotRef.current = initialRecoverySnapshot;
+            baseRevisionRef.current = baseRevision;
+            initialImagePreviewRef.current = initialImagePreview;
+            initialSeriesRef.current = initialSeries;
+            setImagePreview(initialImagePreview);
+            setSelectedSeries(initialSeries);
+            setAvailableRecovery(
+                readPostEditRecovery({
+                    username,
+                    postUrl,
+                    baseRevision,
+                    baseline: initialRecoverySnapshot
+                })
+            );
+            setImageDeleted(false);
+            setLoadState({ status: 'ready' });
+        } catch (error) {
+            const kind = readEditorRequestError(error).kind;
+            const reason: EditorLoadFailureReason = kind === 'session' || kind === 'not-found' ? kind : 'temporary';
+            setLoadState({ status: 'failed', reason });
+        }
+    }, [username, postUrl]);
+
+    useEffect(() => {
+        void loadEditorData();
+    }, [loadEditorData]);
 
     const hasUnsavedChanges = useCallback(() => {
         if (conflictRef.current) return true;
@@ -373,7 +374,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const persistRecovery = useCallback(() => {
         const baseline = initialRecoverySnapshotRef.current;
         const baseRevision = baseRevisionRef.current;
-        if (isLoading || availableRecovery || !baseline || !baseRevision) return;
+        if (loadState.status !== 'ready' || availableRecovery || !baseline || !baseRevision) return;
 
         const snapshot = createRecoverySnapshot();
         if (postEditRecoverySnapshotsMatch(snapshot, baseline)) {
@@ -405,11 +406,11 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 })
             });
         }
-    }, [isLoading, availableRecovery, createRecoverySnapshot, username, postUrl, t]);
+    }, [loadState.status, availableRecovery, createRecoverySnapshot, username, postUrl, t]);
 
     useEffect(() => {
         const baseline = initialRecoverySnapshotRef.current;
-        if (isLoading || availableRecovery || !baseline || !baseRevisionRef.current) return;
+        if (loadState.status !== 'ready' || availableRecovery || !baseline || !baseRevisionRef.current) return;
 
         const snapshot = createRecoverySnapshot();
         if (postEditRecoverySnapshotsMatch(snapshot, baseline)) {
@@ -424,7 +425,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
 
         const timeoutId = window.setTimeout(persistRecovery, 1000);
         return () => window.clearTimeout(timeoutId);
-    }, [isLoading, availableRecovery, createRecoverySnapshot, persistRecovery, username, postUrl]);
+    }, [loadState.status, availableRecovery, createRecoverySnapshot, persistRecovery, username, postUrl]);
 
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -1110,7 +1111,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
         }
     };
 
-    if (isLoading) {
+    if (loadState.status === 'loading') {
         return (
             <PostEditorWrapper title={<Trans id="editor.heading.edit_post">Edit post</Trans>}>
                 <div className="flex items-center justify-center py-32">
@@ -1121,6 +1122,14 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                         </p>
                     </div>
                 </div>
+            </PostEditorWrapper>
+        );
+    }
+
+    if (loadState.status === 'failed') {
+        return (
+            <PostEditorWrapper title={<Trans id="editor.heading.edit_post">Edit post</Trans>}>
+                <EditorLoadErrorPanel editor="post" reason={loadState.reason} onRetry={() => void loadEditorData()} />
             </PostEditorWrapper>
         );
     }
