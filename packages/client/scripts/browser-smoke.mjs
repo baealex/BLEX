@@ -1585,7 +1585,9 @@ const translateCodeCopyButton = async () => {
             data: {
                 title: 'Code copy labels',
                 url: `code-copy-labels-${Date.now()}`,
-                contentHtml: '<pre><code class="language-javascript">const copied = true;</code></pre>'
+                contentHtml:
+                    '<pre><code class="language-javascript">const copied = true;</code></pre>' +
+                    '<pre><code>const plain = &lt;as written&gt;;</code></pre>'
             }
         })
     ).json();
@@ -1605,14 +1607,27 @@ const translateCodeCopyButton = async () => {
         await page.evaluate(
             () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
         );
-        const button = page.locator('.code-copy-button');
-        await expect(button).toHaveCount(0);
+        const buttons = page.locator('.code-copy-button');
+        const button = buttons.first();
+        await expect(buttons).toHaveCount(0);
         release();
+        await expect(buttons).toHaveCount(2);
         await expect(button).toHaveAttribute('aria-label', '코드 복사');
         await expect(button).toHaveAttribute('title', '코드 복사');
         await button.click();
         await expect(button).toHaveAttribute('title', '복사 완료!');
         await expect(button).toHaveAttribute('aria-label', '코드 복사');
+        const plain = page.locator('.code-block-wrapper').last();
+        await expect(plain.locator('.code-language')).toHaveText('Plain Text');
+        await expect(plain.locator('[class^="hljs-"]')).toHaveCount(0);
+        await plain.locator('.code-copy-button').click();
+        await expect(plain.getByRole('status')).toHaveText('복사 완료!');
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('const plain = <as written>;');
+        await page.evaluate(() => {
+            navigator.clipboard.writeText = () => Promise.reject(new Error('Copy refused'));
+        });
+        await plain.locator('.code-copy-button').click();
+        await expect(plain.getByRole('status')).toHaveText('복사에 실패했습니다.');
     } finally {
         release();
         await page.unroute(catalog);

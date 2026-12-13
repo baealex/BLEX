@@ -768,7 +768,7 @@ function PostDock({ data }: { data: PostPageData }) {
     );
 }
 
-const highlightedBlock = 'pre > code[class*="language-"]';
+const codeBlock = 'pre > code';
 
 function PostBody({ html }: { html: string }) {
     const body = useRef<HTMLDivElement>(null);
@@ -776,7 +776,7 @@ function PostBody({ html }: { html: string }) {
 
     useEffect(() => {
         const element = body.current;
-        if (!element?.querySelector(highlightedBlock)) return;
+        if (!element?.querySelector(codeBlock)) return;
         const controller = new AbortController();
         void import('./code-blocks-client')
             .then(({ decorateCodeBlocks }) => decorateCodeBlocks(element, controller.signal))

@@ -9,6 +9,7 @@ import test from 'node:test';
 import { processScheduledPublications } from '../src/features/notifications/model.js';
 import { PostValidationError, registerAuthoring, updateAuthorPost } from '../src/features/posts/authoring/index.js';
 import { markdownToHtml } from '../src/features/posts/authoring/markdown.js';
+import { descriptionFromHtml } from '../src/features/posts/services/post-content.js';
 import { accountTables, createMigratedTables, migratedTableSql, prismaDate } from './fixtures/migrated-database.js';
 
 const directory = await mkdtemp(join(tmpdir(), 'blex-authoring-'));
@@ -886,6 +887,19 @@ test('saves, previews, edits and publishes drafts while keeping only owner acces
   `;
   assert.ok(published[0]?.published);
   assert.equal(published[0]?.title, 'Draft published');
+});
+
+test('automatic descriptions add spaces at block boundaries without splitting inline text', () => {
+  const html =
+    '<h2>시작하기</h2><p>작은 <strong>서버</strong>에서 <a>실행</a><code>가능</code></p>' +
+    '<ul><li>목록</li></ul><blockquote>인용</blockquote>' +
+    '<table><tr><td>첫 셀</td><th>둘째 셀</th></tr></table>' +
+    '<pre>명령</pre><div>영역</div><figcaption>설명</figcaption>' +
+    '<span>전</span><hr><span>후</span><p>끝<br>다음</p>';
+  assert.equal(
+    descriptionFromHtml(html),
+    '시작하기 작은 서버에서 실행가능 목록 인용 첫 셀 둘째 셀 명령 영역 설명 전 후 끝 다음',
+  );
 });
 
 test('keeps generated and loaded descriptions within the limit so a reloaded draft saves again', async () => {
