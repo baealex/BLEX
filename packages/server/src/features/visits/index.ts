@@ -120,6 +120,10 @@ export function registerViewCounts(app: FastifyInstance, db: PrismaClient, optio
     if (!user.hasEditorRole) return failure('AT');
     const period = visitPeriod(request.query.period);
     if (!period) return reply.code(404).send('Not found');
-    return done({ username: user.username, visits: await authorVisitStats(db, user.id, period) });
+    const [visits, subscriberCount] = await Promise.all([
+      authorVisitStats(db, user.id, period),
+      db.authorSubscription.count({ where: { authorId: user.id, subscriber: { isActive: true } } }),
+    ]);
+    return done({ username: user.username, subscriberCount, visits });
   });
 }

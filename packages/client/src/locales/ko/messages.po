@@ -9961,6 +9961,11 @@ msgid "settings.stats.sources.title"
 msgstr "유입 경로"
 
 #. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:254
+msgid "settings.stats.subscribers"
+msgstr "구독자"
+
+#. js-lingui-explicit-id
 #: src/features/settings/stats/StatsSetting.tsx:241
 msgid "settings.stats.title"
 msgstr "통계"
@@ -10155,6 +10160,11 @@ msgstr "알림"
 #: src/features/settings/integration/delivery-feedback.ts:29
 msgid "settings.telegram.delivery.kind.post"
 msgstr "새 글 알림"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:29
+msgid "settings.telegram.delivery.kind.subscriber"
+msgstr "새 구독자 알림"
 
 #. js-lingui-explicit-id
 #: src/features/settings/integration/delivery-feedback.ts:27

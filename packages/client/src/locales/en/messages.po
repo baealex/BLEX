@@ -9961,6 +9961,11 @@ msgid "settings.stats.sources.title"
 msgstr "Where readers came from"
 
 #. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:254
+msgid "settings.stats.subscribers"
+msgstr "Subscribers"
+
+#. js-lingui-explicit-id
 #: src/features/settings/stats/StatsSetting.tsx:241
 msgid "settings.stats.title"
 msgstr "Stats"
@@ -10155,6 +10160,11 @@ msgstr "Notification"
 #: src/features/settings/integration/delivery-feedback.ts:29
 msgid "settings.telegram.delivery.kind.post"
 msgstr "New post notification"
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:29
+msgid "settings.telegram.delivery.kind.subscriber"
+msgstr "New subscriber notification"
 
 #. js-lingui-explicit-id
 #: src/features/settings/integration/delivery-feedback.ts:27

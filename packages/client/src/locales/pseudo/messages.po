@@ -9949,6 +9949,11 @@ msgid "settings.stats.sources.title"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:254
+msgid "settings.stats.subscribers"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/stats/StatsSetting.tsx:241
 msgid "settings.stats.title"
 msgstr ""
@@ -10142,6 +10147,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/integration/delivery-feedback.ts:29
 msgid "settings.telegram.delivery.kind.post"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:29
+msgid "settings.telegram.delivery.kind.subscriber"
 msgstr ""
 
 #. js-lingui-explicit-id

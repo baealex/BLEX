@@ -1,4 +1,4 @@
-import type { AuthorVisitStats, VisitPeriod, VisitStats } from '@blex/contracts/visits';
+import type { AuthorViewsResponse, VisitPeriod, VisitStats } from '@blex/contracts/visits';
 import { http, type Response } from '../http.module';
 
 export interface Post {
@@ -105,7 +105,7 @@ export const getPostViews = (username: string, postUrl: string, signal?: AbortSi
     );
 
 export const getAuthorViews = (period: VisitPeriod, signal?: AbortSignal) =>
-    http.get<Response<{ username: string; visits: AuthorVisitStats }>>(`v1/setting/views?period=${period}`, { signal });
+    http.get<Response<AuthorViewsResponse>>(`v1/setting/views?period=${period}`, { signal });
 
 export const togglePostVisibility = async (username: string, postUrl: string) => {
     return http.put<Response<{ isHide: boolean }>>(`v1/users/@${username}/posts/${postUrl}?hide=hide`);

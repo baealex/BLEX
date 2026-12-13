@@ -6,9 +6,17 @@ import { DatabaseSync } from 'node:sqlite';
 import { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { registerReaderActions } from '../src/features/engagement/index.js';
-import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
+import {
+  accountTables,
+  createMigratedDatabase,
+  createMigratedTables,
+  insertRow,
+  migratedTableSql,
+  seedEditor,
+} from './fixtures/migrated-database.js';
 import { installNotificationTables } from './fixtures/notifications.js';
 
 const readerCipherKey = '0123456789abcdef0123456789abcdef';
@@ -447,6 +455,99 @@ test('keeps subscriptions idempotent, logs only state changes, and reports accou
     ['subscribe', 'unsubscribe'],
   );
   assert.equal((await app.inject('/v1/subscriptions')).json().errorCode, 'error:NL');
+});
+
+test('notifies only first-time subscribers once per day without identifying them', async () => {
+  const fixture = await createMigratedDatabase();
+  seedEditor(fixture.db, 1, 'writer');
+  for (const [id, username] of [
+    [2, 'reader'],
+    [5, 'second-reader'],
+    [6, 'third-reader'],
+  ] as const)
+    insertRow(fixture.db, 'User', { id, username, passwordHash: `pbkdf2_sha256$fixture$${username}`, isActive: 1 });
+  insertRow(fixture.db, 'IntegrationSetting', {
+    id: 1,
+    telegramEnabled: 1,
+    telegramBotUsername: 'test_bot',
+    telegramBotToken: encryptSecret('123:synthetic-token', readerCipherKey),
+  });
+  insertRow(fixture.db, 'TelegramConnection', { userId: 1, telegramId: 'writer-chat' });
+  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const routes = Fastify();
+  registerReaderActions(routes, db, {
+    cipherKey: readerCipherKey,
+    currentUser: async (request) => {
+      const id = Number(request.headers['x-user-id']);
+      const user = Number.isSafeInteger(id)
+        ? await db.user.findUnique({ where: { id }, select: { username: true } })
+        : null;
+      return user ? { id, username: user.username } : null;
+    },
+    validateCsrf: (request) => request.headers['x-test-csrf'] === 'valid',
+  });
+  await routes.ready();
+  const subscribe = (method: 'POST' | 'DELETE', id: number) =>
+    routes.inject({
+      method,
+      url: '/v1/users/@writer/subscription',
+      headers: { 'x-user-id': String(id), 'x-test-csrf': 'valid' },
+    });
+  try {
+    const first = await subscribe('POST', 2);
+    assert.deepEqual(first.json(), {
+      status: 'DONE',
+      body: { canSubscribe: true, isSubscribed: true, suggestTelegramConnection: true },
+    });
+    let notices = await db.notification.findMany({ where: { userId: 1, messageKey: 'subscriber.new' } });
+    assert.equal(notices.length, 1);
+    const firstNotice = notices[0];
+    assert.ok(firstNotice);
+    assert.deepEqual(firstNotice, {
+      id: firstNotice.id,
+      userId: 1,
+      key: createHash('sha256').update(`new-subscriber:${firstNotice.createdAt.getTime()}:1`).digest('base64'),
+      url: '/settings/stats',
+      content: '새 구독자가 생겼어요. 지금 구독자는 1명이에요.',
+      messageKey: 'subscriber.new',
+      messageParams: { count: 1 },
+      isRead: false,
+      createdAt: firstNotice.createdAt,
+      updatedAt: firstNotice.createdAt,
+    });
+    assert.equal(await db.notificationDelivery.count({ where: { notificationId: firstNotice.id } }), 1);
+
+    await subscribe('DELETE', 2);
+    await subscribe('POST', 2);
+    await subscribe('POST', 5);
+    notices = await db.notification.findMany({ where: { userId: 1, messageKey: 'subscriber.new' } });
+    assert.equal(notices.length, 1);
+
+    await db.notification.update({
+      where: { id: firstNotice.id },
+      data: { createdAt: new Date(Date.now() - 86_400_001) },
+    });
+    await subscribe('DELETE', 2);
+    await subscribe('POST', 2);
+    await subscribe('POST', 6);
+    notices = await db.notification.findMany({
+      where: { userId: 1, messageKey: 'subscriber.new' },
+      orderBy: { createdAt: 'asc' },
+    });
+    assert.equal(notices.length, 2);
+    assert.deepEqual(
+      notices.map(({ url, content, messageParams }) => [url, content, messageParams]),
+      [
+        ['/settings/stats', '새 구독자가 생겼어요. 지금 구독자는 1명이에요.', { count: 1 }],
+        ['/settings/stats', '새 구독자가 생겼어요. 지금 구독자는 3명이에요.', { count: 3 }],
+      ],
+    );
+    assert.equal(await db.notificationDelivery.count(), 2);
+  } finally {
+    await routes.close();
+    await db.$disconnect();
+    await fixture.cleanup();
+  }
 });
 
 test('rejects self, reader and unknown subscriptions while preserving public state lookup', async () => {

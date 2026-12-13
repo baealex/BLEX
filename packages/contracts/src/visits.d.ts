@@ -22,6 +22,12 @@ export interface AuthorVisitStats extends VisitSources {
     posts: Array<{ url: string; title: string; count: number }>;
 }
 
+export interface AuthorViewsResponse {
+    username: string;
+    subscriberCount: number;
+    visits: AuthorVisitStats;
+}
+
 export interface ViewTicket {
     ticket: string;
     key: string;
