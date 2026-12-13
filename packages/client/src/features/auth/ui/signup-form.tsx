@@ -141,6 +141,7 @@ function PasswordSignupForm({
     const [error, setError] = useState(initialError);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const isAuthorInvite = invite !== undefined && invite !== '';
+    const query = next === '/' ? '' : `?${new URLSearchParams({ next })}`;
     const rules = checkPasswordRules(password, [username, email]);
     const usernameFormatValid = usernamePattern.test(username);
 
@@ -241,7 +242,7 @@ function PasswordSignupForm({
         setIsSubmitting(true);
         setError('');
         try {
-            const response = await fetch('/v1/sign', {
+            const response = await fetch(`/v1/sign${query}`, {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: {
@@ -253,9 +254,10 @@ function PasswordSignupForm({
             const result = (await response.json().catch(() => null)) as {
                 status?: unknown;
                 errorMessage?: unknown;
+                redirectTo?: unknown;
             } | null;
             if (response.ok && result?.status === 'DONE') {
-                onSignedUp(next);
+                onSignedUp(typeof result.redirectTo === 'string' ? result.redirectTo : next);
                 return;
             }
             setError(
@@ -272,7 +274,6 @@ function PasswordSignupForm({
         }
     }
 
-    const query = next === '/' ? '' : `?${new URLSearchParams({ next })}`;
     const usernameMessage =
         usernameStatus === 'taken'
             ? { tone: 'text-danger', text: ui('This username is taken.') }

@@ -4545,6 +4545,11 @@ msgid "public.Use a code from your authenticator app or a recovery code. A recov
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/password-reset-page.tsx:80
+msgid "public.Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character."
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/appearance/shell.tsx:182
 msgid "public.User menu"
 msgstr ""
@@ -4759,8 +4764,18 @@ msgid "public.You will be subscribed as soon as you sign in."
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:42
+msgid "public.You will be subscribed as soon as you sign up."
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/auth-dialog.tsx:38
 msgid "public.You will like this post as soon as you sign in."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:43
+msgid "public.You will like this post as soon as you sign up."
 msgstr ""
 
 #. js-lingui-explicit-id
