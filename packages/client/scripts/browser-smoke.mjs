@@ -619,6 +619,54 @@ const detectsStaleDraftAcrossTabs = async () => {
     }
 };
 
+const keepsDraftAfterFailedFirstLoad = async () => {
+    const title = `Safe draft load ${Date.now()}`;
+    const content = '<p>Saved paragraphs stay in the draft.</p>';
+    const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+    expect(csrf).toBeTruthy();
+    const headers = { origin, 'x-csrftoken': csrf };
+    const created = await (
+        await page.request.post(`${origin}/v1/drafts`, {
+            headers,
+            data: { title, content, tags: 'safe-draft' }
+        })
+    ).json();
+    expect(created.status).toBe('DONE');
+    const draftUrl = created.body.url;
+    const draftPath = `/v1/drafts/${encodeURIComponent(draftUrl)}`;
+    const original = await (await page.request.get(`${origin}${draftPath}`)).json();
+    expect(original.status).toBe('DONE');
+
+    let failedFirstGet = false;
+    const draftUrlMatch = (url) => url.pathname === draftPath;
+    await page.route(draftUrlMatch, (route) => {
+        if (route.request().method() === 'GET' && !failedFirstGet) {
+            failedFirstGet = true;
+            return route.abort();
+        }
+        return route.continue();
+    });
+    try {
+        await open(`/write?draft=${encodeURIComponent(draftUrl)}`);
+        const panel = page.getByRole('alert');
+        await expect(panel).toContainText('임시 포스트를 불러오지 못했어요');
+        await expect(page.locator('.ProseMirror')).toHaveCount(0);
+        await expect(panel.getByRole('button', { name: '다시 불러오기', exact: true })).toBeVisible();
+        await page.evaluate(() => {
+            window.__smokeSameDocument = true;
+        });
+        await panel.getByRole('button', { name: '다시 불러오기', exact: true }).click();
+        await expect(page.locator('.ProseMirror')).toContainText('Saved paragraphs stay in the draft.');
+        expect(await page.evaluate(() => window.__smokeSameDocument)).toBe(true);
+
+        const saved = await (await page.request.get(`${origin}${draftPath}`)).json();
+        expect(saved.status).toBe('DONE');
+        expect(saved.body).toEqual(original.body);
+    } finally {
+        await page.unroute(draftUrlMatch);
+    }
+};
+
 const warnBeforeLeavingEditor = async () => {
     const drafts = '**/v1/drafts';
     const series = '**/v1/setting/series';
@@ -2096,6 +2144,10 @@ try {
         [
             'editor autosave survives countdown rerenders and rejects a stale second tab without losing the first save',
             detectsStaleDraftAcrossTabs
+        ],
+        [
+            'a failed draft load keeps the editor closed until the unchanged draft reloads',
+            keepsDraftAfterFailedFirstLoad
         ],
         [
             'the editor reuses covers and preserves them through draft, publish, and recovery',
