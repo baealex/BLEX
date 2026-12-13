@@ -14,15 +14,17 @@ import {
     ACCEPTED_IMAGE_INPUT_TYPES,
     ACCEPTED_IMAGE_TYPES
 } from '../tiptap/TiptapEditor/config/mediaUpload';
+import type { UploadLimit } from '../tiptap/TiptapEditor/hooks/useImageUpload';
 
 interface Props {
+    uploadLimit?: UploadLimit;
     onFile: (file: File) => void;
     onImage: (url: string) => void;
     onDismiss: () => void;
     onClose: () => void;
 }
 
-const PostCoverDialog = ({ onFile, onImage, onDismiss, onClose }: Props) => {
+const PostCoverDialog = ({ uploadLimit, onFile, onImage, onDismiss, onClose }: Props) => {
     const { t } = useLingui();
     const [tab, setTab] = useState('upload');
     const [file, setFile] = useState<File | null>(null);
@@ -102,6 +104,10 @@ const PostCoverDialog = ({ onFile, onImage, onDismiss, onClose }: Props) => {
             !ACCEPTED_IMAGE_EXTENSIONS.some((extension) => next.name.toLowerCase().endsWith(`.${extension}`))
         ) {
             setError(t({ id: 'editor.images.invalid_file', message: 'Choose an image file.' }));
+            return;
+        }
+        if (uploadLimit && next.size > uploadLimit.maxBytes) {
+            setError(uploadLimit.describe());
             return;
         }
         setError('');
@@ -184,6 +190,11 @@ const PostCoverDialog = ({ onFile, onImage, onDismiss, onClose }: Props) => {
                                         event.target.value = '';
                                     }}
                                 />
+                                {error && (
+                                    <p role="alert" className="mb-3 text-sm text-danger">
+                                        {error}
+                                    </p>
+                                )}
                                 <section
                                     aria-label={t({ id: 'editor.images.drop_area', message: 'Image upload area' })}
                                     className="flex min-h-44 flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line-strong bg-surface-subtle p-4 text-center"
@@ -220,11 +231,6 @@ const PostCoverDialog = ({ onFile, onImage, onDismiss, onClose }: Props) => {
                                         />
                                         <p className="min-w-0 break-all text-sm">{file.name}</p>
                                     </div>
-                                )}
-                                {error && (
-                                    <p role="alert" className="mt-3 text-sm text-danger">
-                                        {error}
-                                    </p>
                                 )}
                             </div>
                         </Tabs.Content>

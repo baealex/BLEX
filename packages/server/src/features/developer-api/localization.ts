@@ -71,8 +71,8 @@ export function localizeDeveloperOpenApi<T>(document: T, locale: DeveloperLocale
 function errorText(locale: DeveloperLocale, source: string, code: string): string {
   const scope = /^(posts:(?:read|write)) scope is required\.$/.exec(source);
   if (scope) return developerText(locale, '{scope} scope is required.', { scope: scope[1] });
-  const imageLimit = /^Image files must be ([\d.]+) MiB or smaller\.$/.exec(source);
-  if (imageLimit) return developerText(locale, 'Image files must be {limit} MiB or smaller.', { limit: imageLimit[1] });
+  const mediaLimit = /^Media files must be ([\d.]+) MiB or smaller\.$/.exec(source);
+  if (mediaLimit) return developerText(locale, 'Media files must be {limit} MiB or smaller.', { limit: mediaLimit[1] });
   const lengthLimit = /^(Titles|Subtitles|Descriptions|Post URLs|Each tag) can be up to (\d+) characters\.$/.exec(
     source,
   );

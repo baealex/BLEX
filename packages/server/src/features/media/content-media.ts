@@ -26,7 +26,7 @@ const MAX_GIF_FRAME_PIXELS = 8_000_000;
 const MAX_GIF_OUTPUT_SIDE = 1920;
 let uploading = 0;
 
-export const contentUploadTooLargeMessage = `Image files must be ${contentUploadLimit / 1_048_576} MiB or smaller.`;
+export const contentUploadTooLargeMessage = `Media files must be ${contentUploadLimit / 1_048_576} MiB or smaller.`;
 
 function limitError() {
   return new ContentUploadError('image.too_large', contentUploadTooLargeMessage, 400);

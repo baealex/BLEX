@@ -9,7 +9,7 @@ import MediaFloatingMenu from './MediaFloatingMenu';
 import ColumnsFloatingMenu from './ColumnsFloatingMenu';
 import SlashCommandMenu from './SlashCommandMenu';
 import EditorHelpText from '../ui/EditorHelpText';
-import { useImageUpload } from '../../hooks/useImageUpload';
+import { useImageUpload, type UploadLimit } from '../../hooks/useImageUpload';
 import { useSlashCommand } from '../../hooks/useSlashCommand';
 import { ACCEPTED_IMAGE_INPUT_TYPES, ACCEPTED_VIDEO_INPUT_TYPES } from '../../config/mediaUpload';
 import { normalizeMediaUrlForStorage } from '../../utils/mediaUrls';
@@ -28,6 +28,7 @@ interface MenuBarProps {
     onTemplateError?: (errorMessage: string) => void;
     showTemplates?: boolean;
     onUploadStateChange?: (isUploading: boolean) => void;
+    uploadLimit?: UploadLimit;
     showPostLinkHelp?: boolean;
     renderImagePicker?: (props: EditorImagePickerProps) => ReactNode;
 }
@@ -39,6 +40,7 @@ const MenuBar = ({
     onTemplateError,
     showTemplates = true,
     onUploadStateChange,
+    uploadLimit,
     showPostLinkHelp = false,
     renderImagePicker
 }: MenuBarProps) => {
@@ -53,7 +55,8 @@ const MenuBar = ({
     const { handleImageUpload, handleVideoUpload, uploadFiles, isUploading } = useImageUpload({
         editor,
         onImageUpload,
-        onImageUploadError
+        onImageUploadError,
+        uploadLimit
     });
     const { isVisible: isSlashMenuVisible, slashPos, closeMenu } = useSlashCommand(editor);
 

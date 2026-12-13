@@ -17,6 +17,7 @@ import { useAutoSave } from './hooks/useAutoSave';
 import { useImageUpload } from './hooks/useImageUpload';
 import { useFormSubmit } from './hooks/useFormSubmit';
 import { useLeaveWarning } from './hooks/useLeaveWarning';
+import { useSeriesRefresh } from './hooks/useSeriesRefresh';
 import { Info } from '~/ui/icons';
 import { startFirstPublishTour as startFirstPublishTourDriver } from './utils/firstPublishTour';
 import { getPublishChecklist } from './utils/publishChecklist';
@@ -132,6 +133,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     const [loadState, setLoadState] = useState<EditorLoadState>(draftUrl ? { status: 'loading' } : { status: 'ready' });
     const [initialSavedAt, setInitialSavedAt] = useState<string | null>(null);
     const [seriesList, setSeriesList] = useState<Series[]>([]);
+    const [contentUploadLimitMb, setContentUploadLimitMb] = useState<number | null>(null);
     const [isDraftsPanelOpen, setIsDraftsPanelOpen] = useState(false);
     const [isSettingsDrawerOpen, setIsSettingsDrawerOpen] = useState(false);
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -185,12 +187,14 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     );
 
     const handleEditorImageUpload = async (file: File) => {
-        const { data } = await api.uploadImage(file).catch(() => {
+        const { data } = await api.uploadImage(file).catch((error) => {
+            const message = readEditorRequestError(error).message;
             throw new Error(
-                t({
-                    id: 'editor.media.error.upload',
-                    message: 'File upload failed.'
-                })
+                message ||
+                    t({
+                        id: 'editor.media.error.upload',
+                        message: 'File upload failed.'
+                    })
             );
         });
 
@@ -472,6 +476,8 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         <Trans id="editor.heading.new_post">New post</Trans>
     );
 
+    useSeriesRefresh(isSettingsDrawerOpen, setSeriesList);
+
     const loadEditorData = useCallback(async () => {
         setLoadState(draftUrl ? { status: 'loading' } : { status: 'ready' });
         setHasEditedSeries(false);
@@ -480,6 +486,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
             if (seriesResponse.status !== 'DONE' || !Array.isArray(seriesResponse.body?.series)) {
                 throw new EditorRequestError(seriesResponse);
             }
+            setContentUploadLimitMb(seriesResponse.body.contentUploadLimitMb);
             const mappedSeries = seriesResponse.body.series.map((series) => ({
                 id: String(series.id),
                 name: series.title,
@@ -926,6 +933,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 formData={formData}
                 tags={tags}
                 imagePreview={imagePreview}
+                contentUploadLimitMb={contentUploadLimitMb}
                 selectedSeries={selectedSeries}
                 onTitleChange={handleTitleChange}
                 onSubtitleChange={handleSubtitleChange}

@@ -14,10 +14,16 @@ import {
 import { useEditorI18n } from '../i18n';
 import { normalizeMediaUrlForStorage } from '../utils/mediaUrls';
 
+export interface UploadLimit {
+    maxBytes: number;
+    describe: (fileNames?: string[]) => string;
+}
+
 interface UseImageUploadProps {
     editor: Editor | null;
     onImageUpload?: (file: File) => Promise<string | undefined>;
     onImageUploadError?: (errorMessage: string) => void;
+    uploadLimit?: UploadLimit;
 }
 
 interface TransactionEvent {
@@ -61,7 +67,7 @@ const createPositionTracker = (
     };
 };
 
-export const useImageUpload = ({ editor, onImageUpload, onImageUploadError }: UseImageUploadProps) => {
+export const useImageUpload = ({ editor, onImageUpload, onImageUploadError, uploadLimit }: UseImageUploadProps) => {
     const { t } = useEditorI18n();
     const [uploadingCount, setUploadingCount] = useState(0);
 
@@ -352,8 +358,14 @@ export const useImageUpload = ({ editor, onImageUpload, onImageUploadError }: Us
 
         let nextPosition = position;
         const uploadSlots: UploadSlot[] = [];
+        const isOversized = (file: File) => uploadLimit !== undefined && file.size > uploadLimit.maxBytes;
+        const oversizedNames = files.filter(isOversized).map((file) => file.name);
+        if (uploadLimit && oversizedNames.length > 0) {
+            onImageUploadError?.(uploadLimit.describe(files.length > 1 ? oversizedNames : undefined));
+        }
 
         for (const file of files) {
+            if (isOversized(file)) continue;
             const slot = prepareUploadSlot(file, nextPosition);
             if (!slot) continue;
 

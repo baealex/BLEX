@@ -834,7 +834,9 @@ test('saves, previews, edits and publishes drafts while keeping only owner acces
   assert.equal(detail.json().body.url, slug);
   assert.match(detail.json().body.contentHtml, /<h2 id="private-draft">Private draft<\/h2>/);
   const list = await app.inject({ url: '/v1/drafts', headers: { 'x-user-id': '1' } });
-  assert.ok(list.json().body.drafts.some((draft: { url: string }) => draft.url === slug));
+  const listedDraft = list.json().body.drafts.find((draft: { url: string; updatedAt: string }) => draft.url === slug);
+  assert.ok(listedDraft);
+  assert.ok(Number.isFinite(Date.parse(listedDraft.updatedAt)));
   assert.equal((await app.inject({ url: `/v1/drafts/${slug}`, headers: { 'x-user-id': '2' } })).statusCode, 404);
 
   const saveDraft = await app.inject({
@@ -856,6 +858,11 @@ test('saves, previews, edits and publishes drafts while keeping only owner acces
   assert.equal(saveDraft.json().status, 'DONE');
   assert.equal(saveDraft.json().body.url, slug);
   assert.ok(Number.isFinite(Date.parse(saveDraft.json().body.updatedDate)));
+  const updatedList = await app.inject({ url: '/v1/drafts', headers: { 'x-user-id': '1' } });
+  const updatedListedDraft = updatedList
+    .json()
+    .body.drafts.find((draft: { url: string; updatedAt: string }) => draft.url === slug);
+  assert.equal(updatedListedDraft.updatedAt, saveDraft.json().body.updatedDate);
   const preview = await app.inject({ url: `/write/preview/${slug}`, headers: writerHeaders });
   assert.equal(preview.statusCode, 200, preview.body);
 

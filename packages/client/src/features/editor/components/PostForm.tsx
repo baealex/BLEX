@@ -29,6 +29,7 @@ interface PostFormProps {
     formData: PostFormData;
     tags: string[];
     imagePreview: string | null;
+    contentUploadLimitMb: number | null;
     selectedSeries: { id: string; name: string };
 
     onTitleChange: (title: string) => void;
@@ -50,6 +51,7 @@ const PostForm = ({
     formData,
     tags,
     imagePreview,
+    contentUploadLimitMb,
     selectedSeries,
     onTitleChange,
     onSubtitleChange,
@@ -68,6 +70,23 @@ const PostForm = ({
     const formRef = externalFormRef || internalFormRef;
     const [isCoverOpen, setIsCoverOpen] = useState(false);
     const coverOpener = useRef<HTMLElement | null>(null);
+    const uploadLimit = contentUploadLimitMb
+        ? {
+              maxBytes: contentUploadLimitMb * 1024 * 1024,
+              describe: (fileNames?: string[]) =>
+                  fileNames
+                      ? i18n._({
+                            id: 'editor.media.error.too_large_named',
+                            message: 'Too large to upload: {files}. Choose files up to {limit} MB.',
+                            values: { files: fileNames.join(', '), limit: contentUploadLimitMb }
+                        })
+                      : i18n._({
+                            id: 'editor.media.error.too_large',
+                            message: 'This file is too large. Choose one up to {limit} MB.',
+                            values: { limit: contentUploadLimitMb }
+                        })
+          }
+        : undefined;
 
     return (
         <form ref={formRef} method="POST" encType="multipart/form-data">
@@ -104,9 +123,10 @@ const PostForm = ({
                         })}
                         onImageUpload={onEditorImageUpload}
                         onImageUploadError={onEditorImageUploadError}
+                        uploadLimit={uploadLimit}
                         onTemplateError={onEditorTemplateError}
                         onUploadStateChange={onEditorUploadStateChange}
-                        renderImagePicker={(props) => <PostBodyImageDialog {...props} />}
+                        renderImagePicker={(props) => <PostBodyImageDialog {...props} uploadLimit={uploadLimit} />}
                         onSearchPostLinks={(query, { signal }) =>
                             searchPostLinks(query, {
                                 signal,
@@ -123,6 +143,7 @@ const PostForm = ({
 
             {isCoverOpen && (
                 <PostCoverDialog
+                    uploadLimit={uploadLimit}
                     onFile={onImageUpload}
                     onImage={onImageReuse}
                     onDismiss={() => setIsCoverOpen(false)}

@@ -38,6 +38,10 @@ test('a post hydrates from a public view that leaves its body in the server mark
   fixture.db.prepare('UPDATE "Profile" SET role = ? WHERE userId = ?').run('READER', 2);
   fixture.db.prepare('UPDATE "User" SET email = ? WHERE id = 1').run('writer-private@example.test');
   seedPost(fixture.db, 10, 1, 'with-code');
+  seedPost(fixture.db, 11, 1, 'private-post', { isHidden: 1 });
+  seedPost(fixture.db, 12, 1, 'scheduled-post', {
+    publishedAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+  });
   fixture.db
     .prepare('UPDATE "PostContent" SET html = ? WHERE postId = 10')
     .run('<pre><code class="language-python">unique_body_marker = 1</code></pre>');
@@ -98,8 +102,32 @@ test('a post hydrates from a public view that leaves its body in the server mark
     );
     assert.equal((subscriber.body.match(/name="action" value="unsubscribe"/g) ?? []).length, 2);
 
-    const owner = await app.inject({ url: '/@writer/with-code', headers: signIn(fixture.db, 1) });
+    const ownerHeaders = signIn(fixture.db, 1);
+    const owner = await app.inject({ url: '/@writer/with-code', headers: ownerHeaders });
     assert.doesNotMatch(owner.body, /data-blex-engagement-action="subscribe"|data-blex-login-prompt="subscribe"/);
+
+    const hidden = await app.inject({
+      url: '/@writer/private-post',
+      headers: { ...ownerHeaders, 'accept-language': 'en' },
+    });
+    assert.equal(hidden.statusCode, 200);
+    assert.match(hidden.body, /post-action-bar/);
+    assert.match(hidden.body, /href="\/@writer\/private-post\/edit"/);
+    assert.doesNotMatch(hidden.body, /aria-label="Share post or copy link"/);
+    assert.doesNotMatch(hidden.body, /data-copy-link="http:\/\/site\.test\/@writer\/private-post"/);
+    assert.doesNotMatch(hidden.body, /post-action-divider/);
+
+    const scheduled = await app.inject({
+      url: '/@writer/scheduled-post',
+      headers: { ...ownerHeaders, 'accept-language': 'en' },
+    });
+    assert.equal(scheduled.statusCode, 200);
+    assert.match(scheduled.body, /data-copy-link="http:\/\/site\.test\/@writer\/scheduled-post"/);
+    assert.match(scheduled.body, /Others can open it after the scheduled time\./);
+    assert.doesNotMatch(
+      scheduled.body,
+      /twitter\.com\/intent\/tweet|threads\.com\/intent\/post|bsky\.app\/intent\/compose|linkedin\.com\/sharing|facebook\.com\/sharer|data-copy-link="http:\/\/site\.test\/@writer\/scheduled-post\.md"/,
+    );
   } finally {
     await app.close();
     await fixture.cleanup();

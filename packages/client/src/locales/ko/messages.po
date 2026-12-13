@@ -1034,22 +1034,27 @@ msgstr "임시 포스트 목록을 불러오지 못했습니다"
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:56
 msgid "editor.drafts.time.days_ago"
-msgstr "{count, plural, other {#일 전}}"
+msgstr "{count, plural, other {#일 전에 수정했어요}}"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/DraftsPanel.tsx:86
+msgid "editor.drafts.time.edited_date"
+msgstr "{date}에 수정했어요"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:49
 msgid "editor.drafts.time.hours_ago"
-msgstr "{count, plural, other {#시간 전}}"
+msgstr "{count, plural, other {#시간 전에 수정했어요}}"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:36
 msgid "editor.drafts.time.just_now"
-msgstr "방금 전"
+msgstr "방금 수정했어요"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:42
 msgid "editor.drafts.time.minutes_ago"
-msgstr "{count, plural, other {#분 전}}"
+msgstr "{count, plural, other {#분 전에 수정했어요}}"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:118
@@ -1306,6 +1311,11 @@ msgstr "URL"
 #: src/features/editor/components/SettingsDrawer.tsx:577
 msgid "editor.fields.url_collision_hint"
 msgstr "이미 사용 중인 주소는 충돌하지 않도록 자동 조정됩니다"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/SettingsDrawer.tsx:602
+msgid "editor.fields.url_immutable"
+msgstr "발행했거나 예약한 포스트의 주소는 바꿀 수 없어요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/SettingsDrawer.tsx:571
@@ -1574,6 +1584,17 @@ msgstr "임시 포스트를 불러오는 중..."
 #: src/features/editor/EditPostEditor.tsx:844
 msgid "editor.loading_post"
 msgstr "포스트를 불러오는 중..."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:110
+#: src/features/editor/components/PostForm.tsx:120
+msgid "editor.media.error.too_large"
+msgstr "파일이 너무 커요. {limit}MB 이하로 올려 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostForm.tsx:112
+msgid "editor.media.error.too_large_named"
+msgstr "올리지 못한 큰 파일이 있어요: {files}. {limit}MB 이하로 올려 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:458
@@ -2219,6 +2240,11 @@ msgstr "기존 댓글은 유지하고 새 댓글과 답글을 막습니다"
 #: src/features/editor/components/SettingsDrawer.tsx:355
 msgid "editor.settings.comments_enabled_description"
 msgstr "독자가 새 댓글과 답글을 작성할 수 있습니다"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/SettingsDrawer.tsx:464
+msgid "editor.settings.create_series"
+msgstr "새 시리즈 만들기"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/SettingsDrawer.tsx:445
@@ -3718,6 +3744,11 @@ msgstr "별도 페이지에서 열기"
 #: src/features/auth/ui/social-buttons.tsx:64
 msgid "public.or"
 msgstr "또는"
+
+#. js-lingui-explicit-id
+#: src/features/posts/post-page.tsx:704
+msgid "public.Others can open it after the scheduled time."
+msgstr "예약 시각이 지나야 다른 사람이 열 수 있어요."
 
 #. js-lingui-explicit-id
 #: src/features/authors/profile-ui.tsx:274
@@ -7124,6 +7155,11 @@ msgstr "알림"
 #: src/features/settings/layout/SettingsNavigation.tsx:513
 msgid "settings.navigation.open_menu"
 msgstr "{settings} 메뉴 열기, 현재 페이지: {current}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:132
+msgid "settings.navigation.pinned_posts"
+msgstr "고정 포스트"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:118

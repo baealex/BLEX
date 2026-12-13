@@ -4,7 +4,7 @@ import MenuBar, { type EditorImagePickerProps } from './components/menus/MenuBar
 import { getEditorExtensions } from './config/editorConfig';
 import { classifyTextMediaDrop } from './config/mediaUpload';
 import type { PostLinkSearch } from './config/postLink';
-import { useImageUpload } from './hooks/useImageUpload';
+import { useImageUpload, type UploadLimit } from './hooks/useImageUpload';
 import { EditorI18nProvider, useEditorI18n } from './i18n';
 import type { EditorMessageOverrides } from './i18n';
 import { normalizeMediaUrlsInHtml } from './utils/mediaUrls';
@@ -23,6 +23,7 @@ export interface TiptapEditorProps {
     onTemplateError?: (errorMessage: string) => void;
     showTemplates?: boolean;
     onUploadStateChange?: (isUploading: boolean) => void;
+    uploadLimit?: UploadLimit;
     onSearchPostLinks?: PostLinkSearch;
     locale?: string;
     messages?: EditorMessageOverrides;
@@ -52,6 +53,7 @@ const TiptapEditorContent = ({
     onTemplateError,
     showTemplates = true,
     onUploadStateChange,
+    uploadLimit,
     onSearchPostLinks,
     renderImagePicker
 }: TiptapEditorProps) => {
@@ -197,7 +199,8 @@ const TiptapEditorContent = ({
     } = useImageUpload({
         editor,
         onImageUpload,
-        onImageUploadError
+        onImageUploadError,
+        uploadLimit
     });
     const isEditorUploading = isUploading || isMenuUploading;
 
@@ -270,6 +273,7 @@ const TiptapEditorContent = ({
                     editor={editor}
                     onImageUpload={onImageUpload}
                     onImageUploadError={onImageUploadError}
+                    uploadLimit={uploadLimit}
                     onTemplateError={onTemplateError}
                     showTemplates={showTemplates}
                     onUploadStateChange={setIsMenuUploading}

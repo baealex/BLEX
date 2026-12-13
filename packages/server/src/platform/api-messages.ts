@@ -19,6 +19,13 @@ export function registerApiMessages(app: FastifyInstance) {
     if (response.errorCode === 'error:NL' && loginMessages.has(String(response.errorMessage ?? ''))) {
       response.errorMessage = silentLoginPaths.test(request.url) ? '' : 'Login required.';
     }
+    const mediaLimit = /^Media files must be ([\d.]+) MiB or smaller\.$/.exec(String(response.errorMessage ?? ''));
+    if (status === 'ERROR' && mediaLimit && requestLocale() === 'ko') {
+      response.errorMessage = koreanMessages['Media files must be {limit} MiB or smaller.'].replace(
+        '{limit}',
+        mediaLimit[1],
+      );
+    }
     if (
       status === 'ERROR' &&
       typeof response.errorMessage === 'string' &&

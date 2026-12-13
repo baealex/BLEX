@@ -291,7 +291,7 @@
   "developer.must be integer": "정수여야 합니다.",
   "developer.must be boolean": "참·거짓 값이어야 합니다.",
   "developer.must be equal to one of the allowed values": "허용된 값 중 하나를 사용해 주세요.",
-  "developer.Image files must be {limit} MiB or smaller.": "이미지 파일은 {limit} MiB 이하여야 합니다.",
+  "developer.Media files must be {limit} MiB or smaller.": "미디어 파일은 {limit} MiB 이하여야 합니다.",
   "developer.Image upload failed.": "이미지 업로드에 실패했습니다.",
   "developer.No image was provided.": "이미지가 없습니다.",
   "developer.Image uploads are busy. Try again in a moment.": "이미지 업로드가 진행 중입니다. 잠시 후 다시 시도해 주세요.",

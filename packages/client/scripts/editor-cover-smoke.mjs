@@ -51,6 +51,19 @@ export async function checkEditorCoverReuse({ page, open, username }) {
         ).status,
         'DONE'
     );
+    const { contentUploadLimitMb } = (await (await page.request.get(`${origin}/v1/setting/series`)).json()).body;
+    const oversized = {
+        name: 'oversized.png',
+        mimeType: 'image/png',
+        buffer: Buffer.alloc(contentUploadLimitMb * 1024 * 1024 + 1)
+    };
+    const rejectOversized = async (dialog, submit) => {
+        await dialog.locator('input[type=file]').setInputFiles(oversized);
+        await expect(dialog.getByRole('alert')).toHaveText(
+            `파일이 너무 커요. ${contentUploadLimitMb}MB 이하로 올려 주세요.`
+        );
+        await expect(dialog.getByRole('button', { name: submit, exact: true })).toBeDisabled();
+    };
     let uploadCount = 0;
     const countUpload = (request) => {
         if (request.method() === 'POST' && new URL(request.url()).pathname === '/v1/image') uploadCount++;
@@ -70,6 +83,7 @@ export async function checkEditorCoverReuse({ page, open, username }) {
             'aria-selected',
             'true'
         );
+        await rejectOversized(bodyPicker, '본문에 넣기');
         const fileChooserReady = page.waitForEvent('filechooser');
         await bodyPicker.getByRole('button', { name: '파일 선택', exact: true }).click();
         await (await fileChooserReady).setFiles({ name: 'body-direct.png', mimeType: 'image/png', buffer: image });
@@ -81,6 +95,7 @@ export async function checkEditorCoverReuse({ page, open, username }) {
         const picker = page.getByRole('dialog');
         await expect(picker.getByRole('heading', { name: '커버 이미지 선택', exact: true })).toBeVisible();
         await expect(picker.getByRole('tab', { name: '업로드', exact: true })).toHaveAttribute('aria-selected', 'true');
+        await rejectOversized(picker, '커버로 사용');
         await picker.getByRole('tab', { name: '업로드한 커버', exact: true }).click();
         await picker.getByRole('textbox', { name: '글 제목으로 커버 찾기' }).fill(sourceTitle);
         await expect(picker.locator(`img[src="${bodyUrl}"]`)).toHaveCount(0);

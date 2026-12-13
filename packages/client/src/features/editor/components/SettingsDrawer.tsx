@@ -7,6 +7,7 @@ import { Toggle } from '~/ui/toggle';
 import {
     CirclePause,
     Clock,
+    ExternalLink,
     EyeOff,
     FileText,
     Image,
@@ -455,6 +456,15 @@ const SettingsDrawer = ({
                                             message: 'No series'
                                         })}
                                     />
+                                    <a
+                                        href="/settings/series/create"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm text-content-secondary transition-colors hover:text-content [@media(pointer:fine)]:min-h-9"
+                                    >
+                                        <Trans id="editor.settings.create_series">Create a series</Trans>
+                                        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                                    </a>
                                 </div>
                             </div>
 
@@ -554,7 +564,7 @@ const SettingsDrawer = ({
                                     <Trans id="editor.settings.search_and_sharing">Search and sharing</Trans>
                                 </h3>
                                 <div className="space-y-4">
-                                    {!isEdit && (
+                                    {!isEdit ? (
                                         <div>
                                             <Input
                                                 id="drawer-url"
@@ -573,6 +583,26 @@ const SettingsDrawer = ({
                                                 <Trans id="editor.fields.url_collision_hint">
                                                     Addresses already in use are adjusted automatically to avoid
                                                     conflicts
+                                                </Trans>
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div>
+                                            <p className="block text-sm font-medium text-content">
+                                                {t({
+                                                    id: 'editor.fields.url',
+                                                    message: 'URL'
+                                                })}
+                                            </p>
+                                            <p
+                                                title={url}
+                                                className="mt-2 flex min-h-11 min-w-0 items-center overflow-hidden rounded-lg border border-line bg-surface-subtle px-3 text-sm text-content-secondary"
+                                            >
+                                                <span className="truncate">{url}</span>
+                                            </p>
+                                            <p className="text-xs text-content-hint mt-2">
+                                                <Trans id="editor.fields.url_immutable">
+                                                    The address of a published or scheduled post cannot be changed.
                                                 </Trans>
                                             </p>
                                         </div>
