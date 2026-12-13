@@ -10,6 +10,7 @@ import SettingsDrawer from './components/SettingsDrawer';
 import ScheduleStatusNotice from './components/ScheduleStatusNotice';
 import EditRecoveryNotice from './components/EditRecoveryNotice';
 import PostRevisionDialog from './components/PostRevisionDialog';
+import PostConflictDialog from './components/PostConflictDialog';
 import { useLeaveWarning } from './hooks/useLeaveWarning';
 import { useEditorError } from './hooks/useEditorError';
 import { EditorRequestError, type EditorFailure } from './utils/requestError';
@@ -25,6 +26,15 @@ import { api } from '~/components/shared';
 import { logger } from '~/utils/logger';
 import type { Series } from './types';
 import { isFutureScheduleDate, parseScheduleDate, toReservedDateValue } from './utils/scheduleDate';
+import {
+    editorConflictSnapshot,
+    clearUnknownSaveAttempts,
+    saveWithConflictResolution,
+    type EditorConflictSnapshot,
+    type EditorSaveHistory,
+    type VersionedEditorCopy
+} from './utils/saveConflict';
+import { cloneFormData, versionedPostCopy } from './utils/editorSaveData';
 import {
     clearPostEditRecovery,
     postEditRecoverySnapshotsMatch,
@@ -59,6 +69,68 @@ interface DirtySnapshot {
     imageDeleted: boolean;
     imageFilePending: boolean;
 }
+
+const conflictSnapshotFromDirty = (value: DirtySnapshot): EditorConflictSnapshot =>
+    editorConflictSnapshot({
+        title: value.title,
+        subtitle: value.subtitle,
+        url: value.url,
+        content: value.content,
+        description: value.metaDescription,
+        tags: value.tags,
+        seriesUrl: value.seriesUrl,
+        coverImage: value.imagePreview,
+        pendingCover: value.imageFilePending ? 'pending' : '',
+        imageDeleted: value.imageDeleted,
+        hide: value.hide,
+        advertise: value.advertise,
+        allowComments: value.allowComments,
+        coverLayout: value.coverLayout,
+        coverImagePosition: value.coverImagePosition,
+        coverImageRatio: value.coverImageRatio,
+        reservedDate: value.reservedDate
+    });
+
+const dirtyFromConflictSnapshot = (snapshot: EditorConflictSnapshot, image: string | null): DirtySnapshot => ({
+    title: snapshot.title,
+    subtitle: snapshot.subtitle,
+    url: snapshot.url,
+    content: snapshot.content,
+    metaDescription: snapshot.description,
+    hide: snapshot.hide,
+    advertise: snapshot.advertise,
+    allowComments: snapshot.allowComments,
+    coverLayout: snapshot.coverLayout,
+    coverImagePosition: snapshot.coverImagePosition,
+    coverImageRatio: snapshot.coverImageRatio,
+    reservedDate: snapshot.reservedDate,
+    tags: snapshot.tags,
+    seriesUrl: snapshot.seriesUrl,
+    imagePreview: image,
+    imageDeleted: false,
+    imageFilePending: false
+});
+
+const recoveryFromDirtySnapshot = (snapshot: DirtySnapshot): PostEditRecoverySnapshot => ({
+    title: snapshot.title,
+    subtitle: snapshot.subtitle,
+    content: snapshot.content,
+    metaDescription: snapshot.metaDescription,
+    hide: snapshot.hide,
+    advertise: snapshot.advertise,
+    allowComments: snapshot.allowComments,
+    coverLayout: snapshot.coverLayout,
+    coverImagePosition: snapshot.coverImagePosition,
+    coverImageRatio: snapshot.coverImageRatio,
+    reservedDate: snapshot.reservedDate,
+    tags: snapshot.tags,
+    seriesUrl: snapshot.seriesUrl,
+    imageDeleted: snapshot.imageDeleted,
+    coverImageUrl:
+        !snapshot.imageDeleted && snapshot.imagePreview?.startsWith('/resources/media/')
+            ? snapshot.imagePreview
+            : undefined
+});
 
 const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const { t } = useLingui();
@@ -105,6 +177,8 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const [updateError, setUpdateError] = useState<EditorFailure | null>(null);
     const [recoveryEditorRevision, setRecoveryEditorRevision] = useState(0);
     const [isRevisionDialogOpen, setIsRevisionDialogOpen] = useState(false);
+    const [conflictCopy, setConflictCopy] = useState<VersionedEditorCopy | null>(null);
+    const [isConflictDialogOpen, setConflictDialogOpen] = useState(false);
 
     const failure =
         updateError && (!backupError || updateError.occurredAt >= backupError.occurredAt) ? updateError : backupError;
@@ -114,6 +188,10 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const initialDataRef = useRef<DirtySnapshot | null>(null);
     const initialRecoverySnapshotRef = useRef<PostEditRecoverySnapshot | null>(null);
     const baseRevisionRef = useRef('');
+    const lastSyncedSnapshotRef = useRef<EditorConflictSnapshot | null>(null);
+    const conflictRef = useRef<VersionedEditorCopy | null>(null);
+    const saveHistoryRef = useRef<EditorSaveHistory>({ unknownAttempts: [] });
+    const isDraftPostRef = useRef(false);
     const initialImagePreviewRef = useRef<string | null>(null);
     const initialSeriesRef = useRef<Series>({
         id: '',
@@ -167,6 +245,10 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
         }),
         [formData, tags, selectedSeries.url, imageDeleted, imagePreview]
     );
+    const currentDirtySnapshotRef = useRef(createDirtySnapshot());
+    const currentRecoverySnapshotRef = useRef(createRecoverySnapshot());
+    currentDirtySnapshotRef.current = createDirtySnapshot();
+    currentRecoverySnapshotRef.current = createRecoverySnapshot();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -185,7 +267,11 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 const { data: postResponse } = await getPostForEdit(username, postUrl);
                 if (postResponse.status === 'DONE') {
                     const postData = postResponse.body;
-                    const reservedDate = postData.isScheduled ? toReservedDateValue(postData.publishedDate) : '';
+                    const reservedDate = postData.isScheduled
+                        ? toReservedDateValue(postData.publishedDate)
+                        : postData.publishedDate === null
+                          ? toReservedDateValue(postData.reservedDate)
+                          : '';
                     const initialFormData = {
                         title: postData.title || '',
                         subtitle: postData.subtitle || '',
@@ -241,6 +327,8 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                         imageDeleted: false,
                         imageFilePending: false
                     };
+                    lastSyncedSnapshotRef.current = conflictSnapshotFromDirty(initialDataRef.current);
+                    isDraftPostRef.current = postData.publishedDate === null;
                     initialRecoverySnapshotRef.current = initialRecoverySnapshot;
                     baseRevisionRef.current = baseRevision;
                     initialImagePreviewRef.current = initialImagePreview;
@@ -273,6 +361,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     }, [username, postUrl, t]);
 
     const hasUnsavedChanges = useCallback(() => {
+        if (conflictRef.current) return true;
         if (!initialDataRef.current) return false;
         return JSON.stringify(createDirtySnapshot()) !== JSON.stringify(initialDataRef.current);
     }, [createDirtySnapshot]);
@@ -560,7 +649,11 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
         return true;
     };
 
-    const submitCurrentPost = async () => {
+    const submitCurrentPost = async (expectedUpdatedDate?: string, overwrite = false) => {
+        if (conflictRef.current && !overwrite) {
+            setConflictDialogOpen(true);
+            return;
+        }
         if (availableRecovery) {
             toast.warning(
                 t({
@@ -586,63 +679,110 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
         const form = formRef.current;
         if (!form) return;
 
+        const attemptedDirty = createDirtySnapshot();
+        const attemptedSnapshot = conflictSnapshotFromDirty(attemptedDirty);
+        const sourcePayload = new FormData(form);
+        sourcePayload.set('title', formData.title);
+        sourcePayload.set('subtitle', formData.subtitle);
+        sourcePayload.set('url', formData.url);
+        sourcePayload.set('contentHtml', formData.content);
+        sourcePayload.set('metaDescription', formData.metaDescription);
+        sourcePayload.set('hide', formData.hide ? 'true' : 'false');
+        sourcePayload.set('advertise', formData.advertise ? 'true' : 'false');
+        sourcePayload.set('blockComment', formData.allowComments ? 'false' : 'true');
+        sourcePayload.set('tag', tags.join(','));
+        sourcePayload.set('coverLayout', formData.coverLayout);
+        sourcePayload.set('coverImagePosition', formData.coverImagePosition);
+        sourcePayload.set('coverImageRatio', formData.coverImageRatio);
+        sourcePayload.set('series', selectedSeries.id);
+        if (isScheduledPost && hasReservedDateChanged()) {
+            sourcePayload.set('reservedDate', toReservedDateValue(formData.reservedDate));
+        } else {
+            sourcePayload.delete('reservedDate');
+        }
+        if (imageDeleted) {
+            sourcePayload.set('imageDelete', 'true');
+        } else {
+            sourcePayload.delete('imageDelete');
+            if (imageFile) sourcePayload.set('image', imageFile);
+            else if (imagePreview?.startsWith('/resources/media/')) sourcePayload.set('coverImageUrl', imagePreview);
+        }
+
         isSubmitLockedRef.current = true;
         setIsSubmitting(true);
         try {
-            const payload = new FormData(form);
-            payload.set('title', formData.title);
-            payload.set('subtitle', formData.subtitle);
-            payload.set('url', formData.url);
-            payload.set('contentHtml', formData.content);
-            payload.set('metaDescription', formData.metaDescription);
-            payload.set('hide', formData.hide ? 'true' : 'false');
-            payload.set('advertise', formData.advertise ? 'true' : 'false');
-            payload.set('blockComment', formData.allowComments ? 'false' : 'true');
-            payload.set('tag', tags.join(','));
-            payload.set('coverLayout', formData.coverLayout);
-            payload.set('coverImagePosition', formData.coverImagePosition);
-            payload.set('coverImageRatio', formData.coverImageRatio);
-
-            payload.set('series', selectedSeries.id);
-
-            if (isScheduledPost && hasReservedDateChanged()) {
-                payload.set('reservedDate', toReservedDateValue(formData.reservedDate));
-            } else {
-                payload.delete('reservedDate');
-            }
-
-            if (imageDeleted) {
-                payload.set('imageDelete', 'true');
-            } else {
-                payload.delete('imageDelete');
-                if (imageFile) payload.set('image', imageFile);
-                else if (imagePreview?.startsWith('/resources/media/')) payload.set('coverImageUrl', imagePreview);
-            }
-
-            const { data } = await submitPostEdit(username, postUrl, payload);
-            if (data.status === 'ERROR') {
-                isSubmitLockedRef.current = false;
-                setIsSubmitting(false);
-                rejectUpdate(
-                    readError(
-                        new EditorRequestError(data),
-                        t({
-                            id: 'editor.error.update',
-                            message: 'Could not update the post.'
-                        })
-                    )
-                );
-                return;
-            }
-
-            clearPostEditRecovery({
-                username,
-                postUrl
+            const result = await saveWithConflictResolution({
+                expectedUpdatedDate: expectedUpdatedDate ?? baseRevisionRef.current,
+                attempted: attemptedSnapshot,
+                lastSynced: lastSyncedSnapshotRef.current ?? attemptedSnapshot,
+                saveHistory: saveHistoryRef.current,
+                fetchLatest: async () => {
+                    const { data } = await getPostForEdit(username, postUrl);
+                    if (data.status !== 'DONE') throw new EditorRequestError(data);
+                    return versionedPostCopy(data.body);
+                },
+                send: async (expected, forceDraftRevision) => {
+                    const payload = cloneFormData(sourcePayload);
+                    if (expected) payload.set('expectedUpdatedDate', expected);
+                    else payload.delete('expectedUpdatedDate');
+                    if (forceDraftRevision && isDraftPostRef.current) payload.set('forceDraftRevision', 'true');
+                    else payload.delete('forceDraftRevision');
+                    const { data } = await submitPostEdit(username, postUrl, payload);
+                    if (data.status !== 'DONE') throw new EditorRequestError(data);
+                    return data.body;
+                },
+                onVersion: (copy) => {
+                    baseRevisionRef.current = copy.updatedDate;
+                },
+                onSaved: (copy, snapshot) => {
+                    const savedImage = 'image' in copy ? (copy.image ?? null) : imagePreview;
+                    const savedDirty = dirtyFromConflictSnapshot(
+                        'snapshot' in copy ? copy.snapshot : snapshot,
+                        savedImage
+                    );
+                    const syncedSnapshot = 'snapshot' in copy ? copy.snapshot : conflictSnapshotFromDirty(savedDirty);
+                    baseRevisionRef.current = copy.updatedDate;
+                    lastSyncedSnapshotRef.current = syncedSnapshot;
+                    initialDataRef.current = savedDirty;
+                    initialRecoverySnapshotRef.current = recoveryFromDirtySnapshot(savedDirty);
+                    const savedAt = new Date(copy.updatedDate);
+                    if (Number.isFinite(savedAt.getTime())) setLastSaved(savedAt);
+                    setUpdateError(null);
+                    conflictRef.current = null;
+                    setConflictCopy(null);
+                    setConflictDialogOpen(false);
+                    const current = currentDirtySnapshotRef.current;
+                    if (JSON.stringify(current) === JSON.stringify(attemptedDirty)) {
+                        clearPostEditRecovery({ username, postUrl });
+                        setBrowserBackup(null);
+                        setBackupError(null);
+                        isIntentionalSubmitRef.current = true;
+                        window.location.assign(`/@${encodeURIComponent(username)}/${encodeURIComponent(postUrl)}`);
+                    } else {
+                        const currentRecovery = currentRecoverySnapshotRef.current;
+                        const baseline = initialRecoverySnapshotRef.current;
+                        if (baseline && !postEditRecoverySnapshotsMatch(currentRecovery, baseline)) {
+                            const saved = writePostEditRecovery({
+                                username,
+                                postUrl,
+                                baseRevision: baseRevisionRef.current,
+                                snapshot: currentRecovery
+                            });
+                            if (saved) setBrowserBackup({ savedAt: new Date(), snapshot: currentRecovery });
+                        }
+                    }
+                },
+                onConflict: (copy) => {
+                    baseRevisionRef.current = copy.updatedDate;
+                    conflictRef.current = copy;
+                    setConflictCopy(copy);
+                    setConflictDialogOpen(true);
+                    setUpdateError(null);
+                },
+                overwrite
             });
-            isIntentionalSubmitRef.current = true;
-            window.location.assign(`/@${encodeURIComponent(username)}/${encodeURIComponent(postUrl)}`);
+            if (result === 'conflict') setUpdateError(null);
         } catch (error) {
-            isSubmitLockedRef.current = false;
             isIntentionalSubmitRef.current = false;
             rejectUpdate(
                 readError(
@@ -653,12 +793,74 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                     })
                 )
             );
+        } finally {
+            isSubmitLockedRef.current = false;
             setIsSubmitting(false);
         }
     };
 
     const handleSubmit = async () => {
         await submitCurrentPost();
+    };
+
+    const handleOverwriteConflict = async () => {
+        const saved = conflictRef.current;
+        if (!saved) return;
+        setUpdateError(null);
+        await submitCurrentPost(saved.updatedDate, true);
+    };
+
+    const handleLoadConflictCopy = () => {
+        const saved = conflictRef.current;
+        if (!saved) return;
+        clearUnknownSaveAttempts(saveHistoryRef.current);
+        const snapshot = saved.snapshot;
+        const nextFormData = {
+            title: snapshot.title,
+            subtitle: snapshot.subtitle,
+            url: snapshot.url,
+            content: snapshot.content,
+            metaDescription: snapshot.description,
+            hide: snapshot.hide,
+            advertise: snapshot.advertise,
+            allowComments: snapshot.allowComments,
+            coverLayout: snapshot.coverLayout,
+            coverImagePosition: snapshot.coverImagePosition,
+            coverImageRatio: snapshot.coverImageRatio,
+            reservedDate: toReservedDateValue(snapshot.reservedDate)
+        };
+        const nextSeries = seriesList.find((series) => series.url === snapshot.seriesUrl) ?? {
+            id: '',
+            name: '',
+            url: snapshot.seriesUrl
+        };
+        const nextDirtySnapshot = dirtyFromConflictSnapshot(snapshot, saved.image ?? snapshot.coverImage);
+        const nextRecoverySnapshot = recoveryFromDirtySnapshot(nextDirtySnapshot);
+        setFormData(nextFormData);
+        setTags(snapshot.tags);
+        setSelectedSeries(nextSeries);
+        setImageFile(null);
+        imageReadRef.current += 1;
+        setImagePreview(saved.image ?? snapshot.coverImage);
+        setImageDeleted(false);
+        initialImagePreviewRef.current = saved.image ?? snapshot.coverImage;
+        initialSeriesRef.current = nextSeries;
+        isDraftPostRef.current = saved.publishedDate === null;
+        setIsScheduledPost(Boolean(saved.publishedDate && Date.parse(saved.publishedDate) > Date.now()));
+        initialDataRef.current = nextDirtySnapshot;
+        initialRecoverySnapshotRef.current = nextRecoverySnapshot;
+        lastSyncedSnapshotRef.current = snapshot;
+        baseRevisionRef.current = saved.updatedDate;
+        setLastSaved(new Date(saved.updatedDate));
+        clearPostEditRecovery({ username, postUrl });
+        setAvailableRecovery(null);
+        setBrowserBackup(null);
+        setBackupError(null);
+        setUpdateError(null);
+        conflictRef.current = null;
+        setConflictCopy(null);
+        setConflictDialogOpen(false);
+        setRecoveryEditorRevision((revision) => revision + 1);
     };
 
     const handleDelete = async () => {
@@ -756,6 +958,11 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     };
 
     const canRunScheduleAction = () => {
+        if (conflictRef.current) {
+            setConflictDialogOpen(true);
+            return false;
+        }
+
         if (availableRecovery) {
             toast.warning(
                 t({
@@ -976,6 +1183,8 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 }
                 hasRecovery={Boolean(availableRecovery)}
                 failure={failure}
+                isConflict={Boolean(conflictCopy)}
+                onOpenConflict={() => setConflictDialogOpen(true)}
                 onRetryFailure={failure?.operation === 'backup' ? persistRecovery : () => handleSubmit()}
                 onManualSave={persistRecovery}
                 onSubmit={() => handleSubmit()}
@@ -1022,6 +1231,16 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 returnFocusTo={revisionTriggerRef.current}
                 onClose={() => setIsRevisionDialogOpen(false)}
                 onRestored={handleRevisionRestored}
+            />
+
+            <PostConflictDialog
+                isOpen={isConflictDialogOpen}
+                current={conflictSnapshotFromDirty(currentDirtySnapshotRef.current)}
+                saved={conflictCopy}
+                isSaving={isSubmitting}
+                onClose={() => setConflictDialogOpen(false)}
+                onOverwrite={handleOverwriteConflict}
+                onLoadSaved={handleLoadConflictCopy}
             />
         </PostEditorWrapper>
     );

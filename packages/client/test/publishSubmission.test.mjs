@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 import { buildPublishPayload, submitPublish } from '../src/features/editor/utils/publishSubmission.ts';
 import { resolveRecoveredSeries } from '../src/features/editor/utils/postEditRecovery.ts';
 import { EditorRequestError, readEditorRequestError } from '../src/features/editor/utils/requestError.ts';
+import { editorConflictSnapshot } from '../src/features/editor/utils/saveConflict.ts';
 
 const fields = {
     title: 'Title',
@@ -186,6 +187,40 @@ describe('publish submission', () => {
             published: ['published-post'],
             rejected: []
         });
+    });
+
+    test('remembers a draft publish whose request failed without a server response', async () => {
+        const history = { unknownAttempts: [] };
+        const attempted = editorConflictSnapshot({
+            title: fields.title,
+            subtitle: fields.subtitle,
+            url: fields.url,
+            content: fields.content,
+            description: fields.metaDescription,
+            hide: fields.hide,
+            advertise: fields.advertise,
+            allowComments: fields.allowComments,
+            tags: fields.tags,
+            seriesUrl: '',
+            coverImage: null,
+            coverLayout: fields.coverLayout,
+            coverImagePosition: fields.coverImagePosition,
+            coverImageRatio: fields.coverImageRatio,
+            reservedDate: fields.reservedDate
+        });
+        const events = await run(
+            async () => {
+                throw Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' });
+            },
+            {
+                settleDraft: async () => 'saved-draft',
+                saveHistory: history,
+                getConflictSnapshot: () => attempted
+            }
+        );
+
+        assert.deepEqual(history.unknownAttempts, [attempted]);
+        assert.deepEqual(events.published, []);
     });
 
     test('preserves a JSON rejection reason from a failing HTTP response', async () => {

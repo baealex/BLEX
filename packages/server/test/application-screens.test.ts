@@ -1079,9 +1079,14 @@ test('publishes a new post from the editor form with every field', async () => {
       headers: { ...headers, 'content-type': form.contentType },
       payload: form.payload,
     });
-    assert.deepEqual(created.json(), { status: 'DONE', body: { url: 'editor-post' } });
     const row = postRow(fixture.db, 'editor-post');
     assert.ok(row);
+    const result = created.json();
+    assert.deepEqual(
+      [result.status, result.body.url, result.body.image],
+      ['DONE', 'editor-post', `/resources/media/${row.image}`],
+    );
+    assert.ok(Number.isFinite(Date.parse(result.body.updatedDate)));
     assert.ok(String(row.image).startsWith('images/content/'));
     assert.ok(Buffer.byteLength(String(row.html)) > 1024 * 1024);
     assert.deepEqual(
@@ -1172,9 +1177,11 @@ test('publishes and schedules an owned draft from the editor form', async () => 
       headers: { ...headers, 'content-type': form.contentType },
       payload: form.payload,
     });
-    assert.deepEqual(published.json(), { status: 'DONE', body: { url: 'draft' } });
     const row = postRow(fixture.db, 'draft');
     assert.ok(row);
+    const result = published.json();
+    assert.deepEqual([result.status, result.body.url, result.body.image], ['DONE', 'draft', null]);
+    assert.ok(Number.isFinite(Date.parse(result.body.updatedDate)));
     assert.deepEqual(
       [row.published, row.image, row.series, row.advertise, row.layout, row.tags],
       [Date.parse(publishAt), '', null, 1, 'split', 'one,two'],
@@ -1252,9 +1259,14 @@ test('edits a post from the editor form and keeps what it leaves out', async () 
       headers: { ...headers, 'content-type': form.contentType },
       payload: form.payload,
     });
-    assert.deepEqual(saved.json(), { status: 'DONE', body: {} });
     const row = postRow(fixture.db, 'kept');
     assert.ok(row);
+    const result = saved.json();
+    assert.deepEqual(
+      [result.status, result.body.url, result.body.image],
+      ['DONE', 'kept', `/resources/media/${row.image}`],
+    );
+    assert.ok(Number.isFinite(Date.parse(result.body.updatedDate)));
     assert.deepEqual(
       [row.title, row.series, row.tags, row.advertise, row.layout],
       ['Kept edited', 7, 'kept-tag', 1, 'split'],
