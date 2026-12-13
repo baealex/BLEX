@@ -13,6 +13,8 @@ export function postPath(post: Pick<PostRow, 'authorUsername' | 'slug'>): string
 
 export interface PostCardView {
     href: string;
+    authorUsername: string;
+    slug: string;
     title: string;
     image: string | null;
     date: { iso: string; text: string } | null;
@@ -42,6 +44,8 @@ export function postCardView(
     const iso = dateValue(published);
     return {
         href: postPath(post),
+        authorUsername: post.authorUsername,
+        slug: post.slug,
         title: post.title,
         image: hasImage ? mediaUrl(post.image) : null,
         date: published && iso ? { iso, text: relativeDate ? timeSince(published) : dateLabel(published) } : null,
@@ -87,6 +91,7 @@ function PostCardLike({ card, likes }: { card: PostCardView; likes?: PostCardLik
             <LoginPromptLink
                 returnTo={likes?.returnTo ?? card.href}
                 action="like"
+                intentTarget={{ kind: 'post', username: card.authorUsername, slug: card.slug }}
                 className={className}
                 aria-label={label}
             >
@@ -94,7 +99,13 @@ function PostCardLike({ card, likes }: { card: PostCardView; likes?: PostCardLik
             </LoginPromptLink>
         );
     return (
-        <form method="post" action={card.likeAction}>
+        <form
+            method="post"
+            action={card.likeAction}
+            data-blex-engagement-action="like"
+            data-blex-engagement-username={card.authorUsername}
+            data-blex-engagement-slug={card.slug}
+        >
             <input type="hidden" name="csrfmiddlewaretoken" value={likes.csrfToken} />
             <input type="hidden" name="returnTo" value={likes.returnTo} />
             <button type="submit" className={`cursor-pointer ${className}`} aria-label={label} aria-pressed={liked}>

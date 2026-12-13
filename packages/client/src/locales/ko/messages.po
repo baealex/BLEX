@@ -3200,6 +3200,11 @@ msgid "public.Like ({value0})"
 msgstr "좋아요 ({value0})"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:33
+msgid "public.Like this post"
+msgstr "이 글에 좋아요 남기기"
+
+#. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:27
 #: src/features/discovery/discovery-page.tsx:195
 msgid "public.Liked posts"
@@ -4094,6 +4099,11 @@ msgid "public.Sign in with a social account"
 msgstr "소셜 계정으로 로그인"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:206
+msgid "public.Sign in with username and password"
+msgstr "사용자 이름과 비밀번호로 로그인"
+
+#. js-lingui-explicit-id
 #: src/appearance/shell.tsx:125
 msgid "public.Sign out"
 msgstr "로그아웃"
@@ -4202,6 +4212,11 @@ msgid "public.Subscribe"
 msgstr "구독"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:32
+msgid "public.Subscribe to new posts"
+msgstr "구독하고 새 글 받기"
+
+#. js-lingui-explicit-id
 #: src/features/authors/profile-ui.tsx:51
 #: src/features/posts/post-page.tsx:375
 msgid "public.Subscribe to new posts by {value0}"
@@ -4214,6 +4229,11 @@ msgstr "{value0}님의 새 글 구독"
 #: src/features/posts/post-page.tsx:404
 msgid "public.Subscribed"
 msgstr "구독 중"
+
+#. js-lingui-explicit-id
+#: src/features/engagement/ui/subscription-confirmation.tsx:37
+msgid "public.Subscribed to @{value0}."
+msgstr "@{value0}님의 새 글을 구독했어요."
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:86
@@ -4640,6 +4660,16 @@ msgstr "이 이메일로도 로그인할 수 있어요."
 #: src/features/discovery/forbidden-page.tsx:26
 msgid "public.You do not have permission to access this page."
 msgstr "이 페이지에 접근할 권한이 없습니다."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:37
+msgid "public.You will be subscribed as soon as you sign in."
+msgstr "로그인하면 바로 구독돼요."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:38
+msgid "public.You will like this post as soon as you sign in."
+msgstr "로그인하면 바로 좋아요가 남아요."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:166

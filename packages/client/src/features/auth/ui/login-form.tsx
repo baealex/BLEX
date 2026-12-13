@@ -20,6 +20,9 @@ export type { LoginModel };
 interface LoginFormProps {
     model: LoginModel;
     Frame: AuthFrame;
+    promptTitle?: string;
+    promptDescription?: string;
+    collapsePasswordForm?: boolean;
     onSignup?: () => void;
     onSignedIn?: (destination: string) => void;
 }
@@ -36,7 +39,15 @@ interface LoginError {
     code?: string;
 }
 
-export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: LoginFormProps) {
+export function LoginForm({
+    model,
+    Frame,
+    promptTitle,
+    promptDescription,
+    collapsePasswordForm = false,
+    onSignup,
+    onSignedIn = navigateTo
+}: LoginFormProps) {
     const requestController = useRef<AbortController | null>(null);
     const usernameInput = useRef<HTMLInputElement>(null);
     const passwordInput = useRef<HTMLInputElement>(null);
@@ -49,6 +60,7 @@ export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: L
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<LoginError | null>(null);
     const [statusMessage, setStatusMessage] = useState('');
+    const [passwordFormExpanded, setPasswordFormExpanded] = useState(!collapsePasswordForm);
     const isOAuthChallenge = model.pendingOAuth !== null;
 
     useLayoutEffect(() => {
@@ -68,6 +80,10 @@ export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: L
     useEffect(() => {
         if (showCode) codeInput.current?.focus();
     }, [showCode]);
+
+    useEffect(() => {
+        if (collapsePasswordForm && passwordFormExpanded && !showCode) usernameInput.current?.focus();
+    }, [collapsePasswordForm, passwordFormExpanded, showCode]);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
@@ -167,17 +183,29 @@ export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: L
         ? ui('Two-factor authentication')
         : showCode
           ? ui('Verify authentication code')
-          : ui('Sign in');
+          : (promptTitle ?? ui('Sign in'));
     const description = showCode
         ? ui('Enter the authentication code or recovery code for @{value0}.', { value0: accountName })
-        : ui('Welcome back');
+        : (promptDescription ?? ui('Welcome back'));
     const codeHelp = ui(
         'Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used.'
     );
+    const passwordFormVisible = !collapsePasswordForm || passwordFormExpanded || showCode || error !== null;
 
     return (
         <Frame title={title} description={description} lock={showCode}>
             {!showCode && <SocialButtons providers={model.providers} next={model.next} />}
+            {collapsePasswordForm && !showCode && error === null && (
+                <button
+                    type="button"
+                    className={`${authTextButton} mb-4 min-h-11 w-full rounded-lg border border-line px-4 py-3 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-action`}
+                    aria-expanded={passwordFormExpanded}
+                    aria-controls="blex-login-form"
+                    onClick={() => setPasswordFormExpanded((expanded) => !expanded)}
+                >
+                    {ui('Sign in with username and password')}
+                </button>
+            )}
             {error && (
                 <div className={`${authError} mb-4`} role="alert">
                     <span>{error.message}</span>
@@ -190,9 +218,11 @@ export function LoginForm({ model, Frame, onSignup, onSignedIn = navigateTo }: L
             )}
 
             <form
+                id="blex-login-form"
                 action="/v1/login"
                 method="post"
                 className="space-y-4"
+                hidden={!passwordFormVisible}
                 onSubmit={handleSubmit}
                 aria-busy={isSubmitting}
             >

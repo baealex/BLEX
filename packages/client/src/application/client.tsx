@@ -14,7 +14,13 @@ import {
     shouldLeaveLinkNative,
     type BlexNavigateDetail
 } from './navigation.js';
-import { ApplicationPrompts, offerTelegramHint, openLoginPromptFrom } from './prompts.js';
+import {
+    ApplicationPrompts,
+    offerSubscriptionConfirmation,
+    offerTelegramHint,
+    openLoginPromptFrom
+} from './prompts.js';
+import { submitPendingEngagementFormForPage } from '../features/engagement/ui/pending-engagement.js';
 import { countView } from './view-count.js';
 import { applyDocumentState, loadPageStylesheets } from './page-head.js';
 import {
@@ -43,6 +49,12 @@ let router: ApplicationRouter | null = null;
 let navigationType: PageChangeDetail['navigationType'] = 'PUSH';
 let showApplicationPage: ((view: ApplicationView) => void) | null = null;
 let visitingFromApplication = false;
+let committedApplicationPageVersion = 0;
+let pendingAutomaticSubscribeConfirmation: {
+    username: string;
+    returnTo: string;
+    submittedAtPageVersion: number;
+} | null = null;
 let markShellHydrated = () => {};
 let failShellHydration: (error: unknown) => void = () => {};
 const shellHydrated = new Promise<void>((resolve, reject) => {
@@ -233,7 +245,7 @@ function dispatchNavigateEvent(event: Event): void {
 
 function handleLoginPromptClick(event: MouseEvent): void {
     const anchor = clickedLink(event);
-    if (anchor && openLoginPromptFrom(anchor)) event.preventDefault();
+    if (anchor && openLoginPromptFrom(anchor, event.isTrusted)) event.preventDefault();
 }
 
 function handleDocumentClick(event: MouseEvent): void {
@@ -381,6 +393,51 @@ function formPostData(form: HTMLFormElement, submitter: HTMLElement | null): For
 function csrfHeader(data: FormData): Record<string, string> {
     const token = data.get('csrfmiddlewaretoken');
     return typeof token === 'string' && token ? { 'X-CSRFToken': token } : {};
+}
+
+function completePendingEngagement(page: ApplicationDocument, content: ParentNode): void {
+    const viewerUsername = page.view.header?.viewer?.username;
+    if (!viewerUsername) return;
+    submitPendingEngagementFormForPage(
+        content.querySelectorAll<HTMLFormElement>('form[data-blex-engagement-action]'),
+        viewerUsername,
+        window.location.href,
+        (intent) => {
+            if (intent.action === 'subscribe')
+                pendingAutomaticSubscribeConfirmation = {
+                    username: intent.target.username,
+                    returnTo: intent.returnTo,
+                    submittedAtPageVersion: committedApplicationPageVersion
+                };
+        }
+    );
+}
+
+function completeAutomaticSubscribeConfirmation(
+    page: ApplicationDocument,
+    content: ParentNode,
+    telegramHintShown: boolean
+): void {
+    const pending = pendingAutomaticSubscribeConfirmation;
+    if (!pending || committedApplicationPageVersion <= pending.submittedAtPageVersion) return;
+    pendingAutomaticSubscribeConfirmation = null;
+    let expected: URL;
+    let current: URL;
+    try {
+        expected = new URL(pending.returnTo, window.location.href);
+        current = new URL(page.url, window.location.href);
+    } catch {
+        return;
+    }
+    if (expected.pathname !== current.pathname || expected.search !== current.search) return;
+    const pressed = Array.from(
+        content.querySelectorAll<HTMLFormElement>('form[data-blex-engagement-action="subscribe"]')
+    )
+        .find((form) => form.dataset.blexEngagementUsername === pending.username)
+        ?.querySelector<HTMLButtonElement>('button[aria-pressed]')
+        ?.getAttribute('aria-pressed');
+    if (pressed !== 'true' || telegramHintShown) return;
+    offerSubscriptionConfirmation(pending.username, document.querySelector('.post-action-dock') !== null);
 }
 
 function showPostFeedback(form: HTMLFormElement, message: string): void {
@@ -612,6 +669,7 @@ function commitApplicationPage(page: ApplicationDocument, hash: string): void {
 
     const previousUrl = currentDocument?.url ?? page.url;
     const changeType = navigationType;
+    committedApplicationPageVersion += 1;
     currentDocument = page;
     currentHistoryKey = key;
     history.scrollRestoration = page.screen ? 'auto' : 'manual';
@@ -636,7 +694,12 @@ function commitApplicationPage(page: ApplicationDocument, hash: string): void {
                 to: page.url,
                 navigationType: changeType
             });
-            offerTelegramHint();
+            completePendingEngagement(page, content);
+            const pageVersion = committedApplicationPageVersion;
+            void offerTelegramHint().then((shown) => {
+                if (pageVersion === committedApplicationPageVersion && currentDocument === page)
+                    completeAutomaticSubscribeConfirmation(page, content, shown);
+            });
         });
     }
     hasCommittedInitialDocument = true;

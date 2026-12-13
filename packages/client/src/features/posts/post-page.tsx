@@ -378,6 +378,7 @@ function ColophonSubscription({ data }: { data: PostPageData }) {
             <LoginPromptLink
                 returnTo={postPath}
                 action="subscribe"
+                intentTarget={{ kind: 'author', username: author.username }}
                 aria-label={label}
                 className={`${subscribeButton} shrink-0 text-content ring-line hover:ring-line-strong`}
             >
@@ -390,6 +391,8 @@ function ColophonSubscription({ data }: { data: PostPageData }) {
             className="mb-0 shrink-0"
             action={`/v1/users/@${encodeURIComponent(author.username)}/subscription`}
             method="post"
+            data-blex-engagement-action="subscribe"
+            data-blex-engagement-username={author.username}
         >
             <input type="hidden" name="returnTo" value={postPath} />
             <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
@@ -648,7 +651,13 @@ function PostDock({ data }: { data: PostPageData }) {
                     {data.visibility === 'public' && (
                         <>
                             {like?.canLike ? (
-                                <form method="post" action={`/like/${encodeURIComponent(data.slug)}`}>
+                                <form
+                                    method="post"
+                                    action={`/like/${encodeURIComponent(data.slug)}`}
+                                    data-blex-engagement-action="like"
+                                    data-blex-engagement-username={data.username}
+                                    data-blex-engagement-slug={data.slug}
+                                >
                                     <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
                                     <input type="hidden" name="returnTo" value={postPath} />
                                     <button
@@ -668,6 +677,7 @@ function PostDock({ data }: { data: PostPageData }) {
                                 <LoginPromptLink
                                     returnTo={postPath}
                                     action="like"
+                                    intentTarget={{ kind: 'post', username: data.username, slug: data.slug }}
                                     className={`${dockButton} gap-2 px-4 text-sm font-medium`}
                                     aria-label={ui('Like ({value0})', { value0: like?.countLikes ?? 0 })}
                                 >
