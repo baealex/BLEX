@@ -4,6 +4,7 @@ import { ui } from '../../i18n/public-ui.js';
 import { EmptyState, PageNavigation } from '../discovery/post-list';
 import { seriesDescriptionSelector } from './author-markup';
 import type { AuthorSeriesData } from './author-page-data';
+import { SubscriptionControl } from './profile-ui';
 
 const pill =
     'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-150 active:scale-[0.98] sm:w-auto';
@@ -56,7 +57,7 @@ export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: Author
                                                 alt={author.username}
                                             />
                                         </a>
-                                        <div className="min-w-0">
+                                        <div className="min-w-0 flex-1">
                                             <a
                                                 href={author.href}
                                                 className="text-sm font-semibold text-content transition-colors duration-150 hover:text-content-secondary"
@@ -73,6 +74,14 @@ export function AuthorSeriesDetailPage({ data, descriptionHtml }: { data: Author
                                                 <span>{ui('Updated {value0}', { value0: data.updated })}</span>
                                             </p>
                                         </div>
+                                        {data.subscription ? (
+                                            <SubscriptionControl
+                                                username={author.username}
+                                                state={data.subscription}
+                                                quiet
+                                                compact
+                                            />
+                                        ) : null}
                                     </div>
                                     {action}
                                 </div>

@@ -81,8 +81,8 @@ test('an intent is removed before it can be sent and cannot be taken twice', asy
 test('a matching engagement form is submitted once after consuming its intent', () => {
     const storage = createStorage();
     savePendingEngagement(subscribeIntent, 100, storage);
-    let submissions = 0;
-    const form = {
+    const submissions = [0, 0];
+    const forms = submissions.map((_, index) => ({
         dataset: {
             blexEngagementAction: 'subscribe',
             blexEngagementUsername: 'writer'
@@ -92,16 +92,16 @@ test('a matching engagement form is submitted once after consuming its intent', 
         },
         requestSubmit() {
             assert.equal(storage.getItem(pendingEngagementStorageKey), null);
-            submissions += 1;
+            submissions[index] += 1;
         }
-    };
+    }));
     const submit = () =>
-        submitPendingEngagementFormForPage([form], 'reader', 'https://blex.invalid/@writer', () => {}, 200, storage);
+        submitPendingEngagementFormForPage(forms, 'reader', 'https://blex.invalid/@writer', () => {}, 200, storage);
 
     assert.equal(submit(), 'submitted');
-    assert.equal(submissions, 1);
+    assert.deepEqual(submissions, [1, 0]);
     assert.equal(submit(), 'none');
-    assert.equal(submissions, 1);
+    assert.deepEqual(submissions, [1, 0]);
 });
 
 test('already-pressed forms are discarded and nonmatching forms wait', () => {

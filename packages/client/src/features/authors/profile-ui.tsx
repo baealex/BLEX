@@ -28,22 +28,29 @@ export const authorTextLink =
 
 const quietSubscribe =
     'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[0.8125rem] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98] sm:w-auto';
+const compactQuietSubscribe =
+    'touch-target relative inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-[0.8125rem] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98]';
 
 export function SubscriptionControl({
     username,
     state,
-    quiet = false
+    quiet = false,
+    compact = false,
+    inverted = false
 }: {
     username: string;
     state: AuthorSubscriptionView;
     quiet?: boolean;
+    compact?: boolean;
+    inverted?: boolean;
 }): ReactNode {
     const subscribeLabel = ui('Subscribe to new posts by {value0}', { value0: username });
+    const quietButton = compact ? compactQuietSubscribe : quietSubscribe;
     const subscribe = quiet
-        ? `${quietSubscribe} text-content ring-line hover:ring-line-strong`
+        ? `${quietButton} ${inverted ? 'text-white ring-white/70 hover:ring-white' : 'text-content ring-line hover:ring-line-strong'}`
         : `${pill} bg-action text-content-inverted hover:bg-action-hover`;
     const subscribed = quiet
-        ? `${quietSubscribe} text-content-secondary ring-line hover:text-content`
+        ? `${quietButton} ${inverted ? 'text-white/80 ring-white/70 hover:text-white hover:ring-white' : 'text-content-secondary ring-line hover:text-content'}`
         : `${pill} bg-surface text-content-secondary ring-1 ring-line hover:text-content hover:ring-line-strong`;
     if (state.csrfToken === null) {
         return (
