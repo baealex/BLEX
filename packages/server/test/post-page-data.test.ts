@@ -52,6 +52,7 @@ test('a post hydrates from a public view that leaves its body in the server mark
     markdown: 'comment-source-marker',
     html: '<p>closing </script> tag</p>',
   });
+  insertRow(fixture.db, 'Notification', { id: 30, userId: 1, key: 'unread', messageParams: '{}' });
   const app = await buildApp(
     fixture.path,
     testSiteUrl,
@@ -105,6 +106,8 @@ test('a post hydrates from a public view that leaves its body in the server mark
     const ownerHeaders = signIn(fixture.db, 1);
     const owner = await app.inject({ url: '/@writer/with-code', headers: ownerHeaders });
     assert.doesNotMatch(owner.body, /data-blex-engagement-action="subscribe"|data-blex-login-prompt="subscribe"/);
+    const home = await app.inject({ url: '/', headers: ownerHeaders });
+    for (const { body } of [owner, home]) assert.match(body, /&quot;unreadCount&quot;:[1-9]/);
 
     const hidden = await app.inject({
       url: '/@writer/private-post',

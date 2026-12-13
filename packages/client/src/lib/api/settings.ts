@@ -162,7 +162,16 @@ export const markNotificationAsRead = async (notifyId: number) => {
     const formData = new URLSearchParams();
     formData.append('id', notifyId.toString());
 
-    return http.put<Response<{ success: boolean }>>('v1/setting/notify', formData, {
+    return http.put<Response<{ unreadCount: number }>>('v1/setting/notify', formData, {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+};
+
+export const markAllNotificationsAsRead = async (latestNotifyId: number) => {
+    const formData = new URLSearchParams();
+    formData.append('id', latestNotifyId.toString());
+
+    return http.put<Response<{ unreadCount: number }>>('v1/setting/notify/read-all', formData, {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
     });
 };

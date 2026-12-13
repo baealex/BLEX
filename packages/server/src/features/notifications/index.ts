@@ -103,11 +103,26 @@ async function savePreferences(db: PrismaClient, user: NotificationUser, input: 
   });
 }
 
-async function markRead(db: PrismaClient, userId: number, input: unknown) {
+function notificationId(input: unknown) {
   const id = typeof input === 'string' && /^\d+$/.test(input) ? Number(input) : input;
-  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) return 0;
+  return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+async function markRead(db: PrismaClient, userId: number, input: unknown) {
+  const id = notificationId(input);
+  if (id === null) return 0;
   const { count } = await db.notification.updateMany({ where: { id, userId }, data: { isRead: true } });
   return count;
+}
+
+async function markAllReadThrough(db: PrismaClient, userId: number, input: unknown) {
+  const id = notificationId(input);
+  if (id === null) return null;
+  await db.notification.updateMany({
+    where: { userId, isRead: false, id: { lte: id } },
+    data: { isRead: true },
+  });
+  return db.notification.count({ where: { userId, isRead: false } });
 }
 
 export function registerNotifications(app: FastifyInstance, db: PrismaClient, options: NotificationOptions) {
@@ -142,9 +157,17 @@ export function registerNotifications(app: FastifyInstance, db: PrismaClient, op
       const user = await options.currentUser(request);
       if (!user) return failure('NL');
       if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
-      return (await markRead(db, user.id, formInput(request).id))
-        ? done()
-        : failure('NF', systemMessage('Notification not found.'));
+      if (!(await markRead(db, user.id, formInput(request).id))) {
+        return failure('NF', systemMessage('Notification not found.'));
+      }
+      return done({ unreadCount: await db.notification.count({ where: { userId: user.id, isRead: false } }) });
+    });
+    routes.put('/v1/setting/notify/read-all', async (request, reply) => {
+      const user = await options.currentUser(request);
+      if (!user) return failure('NL');
+      if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
+      const unreadCount = await markAllReadThrough(db, user.id, formInput(request).id);
+      return unreadCount === null ? failure('NF', systemMessage('Notification not found.')) : done({ unreadCount });
     });
   });
 }

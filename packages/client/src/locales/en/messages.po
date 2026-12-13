@@ -7481,6 +7481,11 @@ msgid "settings.notifications.load_failed"
 msgstr "Could not load notifications."
 
 #. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:237
+msgid "settings.notifications.mark_all_read"
+msgstr "Mark all as read"
+
+#. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotificationsSection.tsx:137
 msgid "settings.notifications.mark_read"
 msgstr "Mark as read"

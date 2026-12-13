@@ -96,7 +96,7 @@ export async function readViewer(
 ): Promise<PublicPageViewer | null> {
   const viewer = (await options.currentUser?.(request)) ?? null;
   if (viewer) reply.header('Cache-Control', 'private, no-store').header('Vary', 'Cookie');
-  return viewer;
+  return viewer && { ...viewer, unreadCount: viewer.notifyCount };
 }
 
 export function csrfCookie(request: FastifyRequest): string {

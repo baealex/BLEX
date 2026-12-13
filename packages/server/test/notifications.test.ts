@@ -642,12 +642,82 @@ test('deduplicates notifications by key and leaves updatedAt alone when read', a
     try {
       const marked = await pages.inject({ method: 'PUT', url: '/v1/setting/notify', payload: { id: created.id } });
       assert.equal(marked.json().status, 'DONE');
+      assert.deepEqual(marked.json().body, { unreadCount: 0 });
     } finally {
       await pages.close();
     }
     const read = await db.notification.findFirstOrThrow();
     assert.equal(read.isRead, true);
     assert.equal(read.updatedAt.getTime(), created.updatedAt.getTime());
+  } finally {
+    await close();
+  }
+});
+
+test('marks only the owner notifications through the supplied id and requires CSRF', async () => {
+  const { fixture, db, close } = await deliveryFixture();
+  try {
+    for (const [id, userId] of [
+      [11, 7],
+      [12, 70],
+      [13, 7],
+      [14, 7],
+    ] as const) {
+      insertRow(fixture.db, 'Notification', {
+        id,
+        userId,
+        key: `notification-${id}`,
+        url: `/notification-${id}`,
+        messageParams: '{}',
+      });
+    }
+
+    const pages = Fastify();
+    await pages.register(cookie);
+    registerNotifications(pages, db, {
+      currentUser: async () => ({ id: 7, username: 'writer', hasEditorRole: true, hasConnectedTelegram: false }),
+      validateCsrf: (request) => request.headers['x-csrftoken'] === 'valid',
+      siteUrl: deliverySite,
+    });
+    await pages.ready();
+    try {
+      const marked = await pages.inject({
+        method: 'PUT',
+        url: '/v1/setting/notify/read-all',
+        headers: { 'x-csrftoken': 'valid' },
+        payload: { id: 13 },
+      });
+      assert.equal(marked.json().status, 'DONE');
+      assert.deepEqual(marked.json().body, { unreadCount: 1 });
+
+      const invalid = await pages.inject({
+        method: 'PUT',
+        url: '/v1/setting/notify/read-all',
+        headers: { 'x-csrftoken': 'valid' },
+        payload: { id: '0' },
+      });
+      assert.equal(invalid.json().errorCode, 'error:NF');
+
+      const missingCsrf = await pages.inject({
+        method: 'PUT',
+        url: '/v1/setting/notify/read-all',
+        payload: { id: 13 },
+      });
+      assert.equal(missingCsrf.statusCode, 403);
+    } finally {
+      await pages.close();
+    }
+
+    const notices = await db.notification.findMany({
+      orderBy: { id: 'asc' },
+      select: { id: true, userId: true, isRead: true },
+    });
+    assert.deepEqual(notices, [
+      { id: 11, userId: 7, isRead: true },
+      { id: 12, userId: 70, isRead: false },
+      { id: 13, userId: 7, isRead: true },
+      { id: 14, userId: 7, isRead: false },
+    ]);
   } finally {
     await close();
   }
