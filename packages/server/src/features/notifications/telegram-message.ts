@@ -9,7 +9,9 @@ const wordJoiner = String.fromCodePoint(0x2060);
 const commentKeys = new Set(['post.commented', 'comment.mentioned', 'comment.liked', 'comment.replied']);
 const postKeys = new Set(['post.liked', 'post.published']);
 
-function headline(key: string, actor: string, locale: UiLocale): string | null {
+function headline(key: string, actor: string | null, locale: UiLocale, params: Record<string, unknown>): string | null {
+  if (key === 'subscriber.new') return notificationText(key, params, '', locale);
+  if (actor === null) return null;
   const values = { actor };
   switch (key) {
     case 'post.commented':
@@ -67,12 +69,16 @@ export function telegramNotificationText(input: {
 }): string {
   const { key, params, link, locale } = input;
   const { actor, post_title: title } = params;
-  const lead = typeof actor === 'string' && typeof title === 'string' ? headline(key, actor, locale) : null;
+  const lead = headline(key, typeof actor === 'string' ? actor : null, locale, params);
   const blocks = lead
-    ? [
-        `${lead}\n${systemMessage('"{title}"', { title }, undefined, locale)}`,
-        ...(input.preview ? [input.preview] : []),
-      ]
+    ? key === 'subscriber.new'
+      ? [lead]
+      : typeof title === 'string'
+        ? [
+            `${lead}\n${systemMessage('"{title}"', { title }, undefined, locale)}`,
+            ...(input.preview ? [input.preview] : []),
+          ]
+        : [notificationText(key, params, input.fallback, locale)]
     : [notificationText(key, params, input.fallback, locale)];
   if (link) blocks.push(`${linkLabel(key, locale)}: ${link}`);
   return blocks.filter(Boolean).join('\n\n');

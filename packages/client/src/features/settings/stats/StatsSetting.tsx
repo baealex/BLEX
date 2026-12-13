@@ -246,6 +246,21 @@ const StatsSetting = () => {
                 })}
             />
 
+            {stats.data && (
+                <section className={`${CARD} mb-6`}>
+                    <dl className="grid max-w-md grid-cols-2 gap-4 tabular-nums">
+                        <div>
+                            <dt className="text-xs text-content-secondary">
+                                <Trans id="settings.stats.subscribers">Subscribers</Trans>
+                            </dt>
+                            <dd className="mt-1 text-3xl font-semibold text-content">
+                                {i18n.number(stats.data.subscriberCount)}
+                            </dd>
+                        </div>
+                    </dl>
+                </section>
+            )}
+
             <Tabs.Root value={period} onValueChange={handlePeriodChange}>
                 <Tabs.List
                     ariaLabel={t({ id: 'settings.stats.period.aria', message: 'Period' })}

@@ -30,7 +30,8 @@ export type NotificationKey =
   | 'comment.liked'
   | 'comment.replied'
   | 'post.liked'
-  | 'post.published';
+  | 'post.published'
+  | 'subscriber.new';
 
 interface NotificationInput {
   recipientId: number;
@@ -44,6 +45,14 @@ interface NotificationInput {
 }
 
 export function notificationText(key: string, data: Record<string, unknown>, fallback = '', language = 'ko') {
+  if (key === 'subscriber.new') {
+    const count = data.count;
+    if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) return fallback;
+    const locale = language === 'en' ? 'en' : 'ko';
+    return count === 1
+      ? systemMessage('You have a new subscriber. You now have {count} subscriber.', { count }, undefined, locale)
+      : systemMessage('You have a new subscriber. You now have {count} subscribers.', { count }, undefined, locale);
+  }
   const { actor, post_title: title } = data;
   if (typeof actor !== 'string' || typeof title !== 'string') return fallback;
   const values = { actor, title };
@@ -122,12 +131,12 @@ async function storeNotification(
     'key' | 'userId' | 'url' | 'content' | 'messageKey' | 'messageParams'
   >,
   telegramEnabled?: boolean,
+  createdAt = new Date(),
 ): Promise<boolean> {
-  const timestamp = new Date();
   let notificationId: number;
   try {
     ({ id: notificationId } = await tx.notification.create({
-      data: { ...data, createdAt: timestamp, updatedAt: timestamp },
+      data: { ...data, createdAt, updatedAt: createdAt },
       select: { id: true },
     }));
   } catch (error) {
@@ -136,6 +145,37 @@ async function storeNotification(
   }
   await queueNotification(tx, notificationId, data.userId, telegramEnabled);
   return true;
+}
+
+export async function createNewSubscriberNotification(
+  tx: Prisma.TransactionClient,
+  authorId: number,
+  count: number,
+  now = new Date(),
+): Promise<boolean> {
+  const recent = await tx.notification.findFirst({
+    where: {
+      userId: authorId,
+      messageKey: 'subscriber.new',
+      createdAt: { gt: new Date(now.getTime() - 86_400_000) },
+    },
+    select: { id: true },
+  });
+  if (recent) return false;
+  const messageParams = { count };
+  return storeNotification(
+    tx,
+    {
+      key: subscriberNotificationKey(authorId, `new-subscriber:${now.getTime()}`),
+      userId: authorId,
+      url: '/settings/stats',
+      content: notificationText('subscriber.new', messageParams),
+      messageKey: 'subscriber.new',
+      messageParams,
+    },
+    undefined,
+    now,
+  );
 }
 
 export async function createNotification(

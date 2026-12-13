@@ -190,6 +190,8 @@
   "server.{actor} replied to your comment.": "{actor}님이 회원님의 댓글에 답글을 남겼습니다.",
   "server.{actor} liked your post.": "{actor}님이 회원님의 글을 추천했습니다.",
   "server.{actor} published a new post.": "{actor}님이 새 글을 발행했습니다.",
+  "server.You have a new subscriber. You now have {count} subscriber.": "새 구독자가 생겼어요. 지금 구독자는 {count}명이에요.",
+  "server.You have a new subscriber. You now have {count} subscribers.": "새 구독자가 생겼어요. 지금 구독자는 {count}명이에요.",
   "server.\"{title}\"": "「{title}」",
   "server.View comment": "댓글 보기",
   "server.View post": "글 보기",

@@ -25,15 +25,17 @@ export function useTelegramDeliveryFeedback(delivery: TelegramDeliveryInfo | nul
     const kind =
         delivery?.kind === 'test'
             ? t({ id: 'settings.telegram.delivery.kind.test', message: 'Test notification' })
-            : delivery?.kind === 'post.published'
-              ? t({ id: 'settings.telegram.delivery.kind.post', message: 'New post notification' })
-              : delivery?.kind === 'post.liked' || delivery?.kind === 'comment.liked'
-                ? t({ id: 'settings.telegram.delivery.kind.like', message: 'Like notification' })
-                : delivery?.kind === 'post.commented' || delivery?.kind === 'comment.replied'
-                  ? t({ id: 'settings.telegram.delivery.kind.comment', message: 'Comment notification' })
-                  : delivery?.kind === 'comment.mentioned'
-                    ? t({ id: 'settings.telegram.delivery.kind.mention', message: 'Mention notification' })
-                    : t({ id: 'settings.telegram.delivery.kind.notification', message: 'Notification' });
+            : delivery?.kind === 'subscriber.new'
+              ? t({ id: 'settings.telegram.delivery.kind.subscriber', message: 'New subscriber notification' })
+              : delivery?.kind === 'post.published'
+                ? t({ id: 'settings.telegram.delivery.kind.post', message: 'New post notification' })
+                : delivery?.kind === 'post.liked' || delivery?.kind === 'comment.liked'
+                  ? t({ id: 'settings.telegram.delivery.kind.like', message: 'Like notification' })
+                  : delivery?.kind === 'post.commented' || delivery?.kind === 'comment.replied'
+                    ? t({ id: 'settings.telegram.delivery.kind.comment', message: 'Comment notification' })
+                    : delivery?.kind === 'comment.mentioned'
+                      ? t({ id: 'settings.telegram.delivery.kind.mention', message: 'Mention notification' })
+                      : t({ id: 'settings.telegram.delivery.kind.notification', message: 'Notification' });
     const reason = () => {
         if (status === 'sent')
             return t({
