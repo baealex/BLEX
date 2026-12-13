@@ -4600,6 +4600,11 @@ msgid "public.Use a code from your authenticator app or a recovery code. A recov
 msgstr "Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/password-reset-page.tsx:80
+msgid "public.Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character."
+msgstr "Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character."
+
+#. js-lingui-explicit-id
 #: src/appearance/shell.tsx:182
 msgid "public.User menu"
 msgstr "User menu"
@@ -4814,9 +4819,19 @@ msgid "public.You will be subscribed as soon as you sign in."
 msgstr "You will be subscribed as soon as you sign in."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:42
+msgid "public.You will be subscribed as soon as you sign up."
+msgstr "You will be subscribed as soon as you sign up."
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/auth-dialog.tsx:38
 msgid "public.You will like this post as soon as you sign in."
 msgstr "You will like this post as soon as you sign in."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:43
+msgid "public.You will like this post as soon as you sign up."
+msgstr "You will like this post as soon as you sign up."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:166

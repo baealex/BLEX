@@ -59,16 +59,28 @@ export function PasswordResetPage({
                                 )}
                                 <form action={action} method="post" className="mt-5 space-y-4">
                                     <input type="hidden" name="csrfmiddlewaretoken" value={data.csrfToken} />
-                                    <label className="block space-y-1">
-                                        <span className="text-sm text-content">{ui('New password')}</span>
+                                    <div className="space-y-1">
+                                        <label className="text-sm text-content" htmlFor="blex-password-reset-password">
+                                            {ui('New password')}
+                                        </label>
                                         <input
                                             className={fieldClass}
+                                            id="blex-password-reset-password"
                                             type="password"
                                             name="password"
                                             autoComplete="new-password"
+                                            aria-describedby="blex-password-reset-password-help"
                                             required
                                         />
-                                    </label>
+                                        <p
+                                            className="text-xs text-content-secondary"
+                                            id="blex-password-reset-password-help"
+                                        >
+                                            {ui(
+                                                'Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character.'
+                                            )}
+                                        </p>
+                                    </div>
                                     <label className="block space-y-1">
                                         <span className="text-sm text-content">{ui('Confirm new password')}</span>
                                         <input

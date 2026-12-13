@@ -207,6 +207,10 @@ function signupMarkup(
   });
 }
 
+function signupDestination(next: string, inviteCode: string): string {
+  return next === '/' && inviteCode.trim() ? '/write' : next;
+}
+
 export function registerSignup(app: FastifyInstance, db: PrismaClient, siteUrl: URL, config: AuthConfig) {
   app.patch('/v1/sign', async (request, reply) => {
     const user = await readSession(db, request.cookies[sessionCookie], config.secretKey);
@@ -268,8 +272,9 @@ export function registerSignup(app: FastifyInstance, db: PrismaClient, siteUrl: 
         const user = await readSession(db, token ?? undefined, config.secretKey);
         if (!token || !user) return reply.code(500).send(legacyError('AT', ''));
         setSessionCookies(reply, siteUrl, token);
-        if (route === '/sign') return reply.redirect(next, 302);
-        return { status: 'DONE', body: loginBody(user, true) };
+        const redirectTo = signupDestination(next, regularField(input, 'inviteCode'));
+        if (route === '/sign') return reply.redirect(redirectTo, 302);
+        return { status: 'DONE', body: loginBody(user, true), redirectTo };
       } catch (error) {
         if (!(error instanceof InvalidSignup)) throw error;
         if (route === '/v1/sign') return legacyError(error.code, error.message);

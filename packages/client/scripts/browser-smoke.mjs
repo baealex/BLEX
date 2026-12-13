@@ -396,11 +396,21 @@ const keepPostMarkupWhenItsCodeFails = async () => {
         await visitor.route(chunk, (route) => route.abort());
         await visitor.goto(`${origin}${postPath}`, { waitUntil: 'networkidle' });
         await visitor.locator('.post-action-dock [data-blex-login-prompt="like"]').click();
-        await expect(visitor.locator('#blex-login-prompt')).toBeVisible();
+        const likePrompt = visitor.locator('#blex-login-prompt');
+        await expect(likePrompt.getByText('로그인하면 바로 좋아요가 남아요.', { exact: true })).toBeVisible();
+        await likePrompt.getByRole('button', { name: '회원가입', exact: true }).click();
+        await expect(likePrompt.getByText('가입하면 바로 좋아요가 남아요.', { exact: true })).toBeVisible();
         await expect(visitor).toHaveURL(`${origin}${postPath}`);
 
         await visitor.unroute(chunk);
-        await visitor.reload({ waitUntil: 'networkidle' });
+        await visitor.goto(`${origin}/@${account.username}`, { waitUntil: 'networkidle' });
+        await visitor.locator('[data-blex-login-prompt="subscribe"]').click();
+        const subscribePrompt = visitor.locator('#blex-login-prompt');
+        await expect(subscribePrompt.getByText('로그인하면 바로 구독돼요.', { exact: true })).toBeVisible();
+        await subscribePrompt.getByRole('button', { name: '회원가입', exact: true }).click();
+        await expect(subscribePrompt.getByText('가입하면 바로 구독돼요.', { exact: true })).toBeVisible();
+        await visitor.keyboard.press('Escape');
+        await visitor.goto(`${origin}${postPath}`, { waitUntil: 'networkidle' });
         const thread = visitor.locator('#post-comments [data-comment-id]').filter({ hasText: text });
         const commentId = await thread.getAttribute('data-comment-id');
         expect(commentId).toMatch(/^\d+$/);
@@ -877,15 +887,34 @@ const renderScreensInApplicationRoot = async () => {
 const keepSignupDestination = async () => {
     const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     try {
-        await visitor.goto(`${origin}/sign?next=/tags&invite=smoke-invite`, { waitUntil: 'networkidle' });
+        const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+        expect(csrf).toBeTruthy();
+        const createdInvite = await page.request.post(`${origin}/v1/admin/author-invites`, {
+            headers: { origin, 'x-csrftoken': csrf, 'content-type': 'application/json' },
+            data: { note: 'Hydrated signup destination' }
+        });
+        expect(createdInvite.ok()).toBe(true);
+        const inviteCode = (await createdInvite.json()).body.invite.code;
+        await visitor.goto(`${origin}/sign?next=/tags&invite=${inviteCode}`, { waitUntil: 'networkidle' });
         const content = visitor.locator('#blex-route-content');
         const form = content.locator('form[action^="/sign"]');
         await expect(form).toHaveAttribute('action', '/sign?next=%2Ftags');
-        await expect(form.locator('input[name=inviteCode]')).toHaveValue('smoke-invite');
+        await expect(form.locator('input[name=inviteCode]')).toHaveValue(inviteCode);
         await form.locator('input[name=username]').fill('NewReader');
         await expect(form.locator('input[name=username]')).toHaveValue('newreader');
         await expect(content.locator('a[href^="/login"]')).toHaveAttribute('href', '/login?next=%2Ftags');
         expect(await visitor.evaluate(() => 'configuration' in window || 'NEXT_URL' in window)).toBe(false);
+
+        await visitor.goto(`${origin}/sign`, { waitUntil: 'networkidle' });
+        const invitedForm = visitor.locator('#blex-route-content form[action^="/sign"]');
+        const username = `invite${Date.now().toString(36).slice(-9)}`;
+        await invitedForm.locator('input[name=username]').fill(username);
+        await invitedForm.locator('input[name=email]').fill(`${username}@example.invalid`);
+        await invitedForm.locator('input[name=password]').fill('quiet-river-2847');
+        await invitedForm.locator('summary').click();
+        await invitedForm.locator('input[name=inviteCode]').fill(inviteCode);
+        await invitedForm.locator('button[type=submit]').click();
+        await expect(visitor).toHaveURL(`${origin}/write`);
     } finally {
         await visitor.close();
     }

@@ -228,7 +228,10 @@ test('the password reset page posts to its link without copying the token into i
       passwordHash: string;
     };
     const { token } = createPasswordResetToken(account, testSecretKey);
-    const form = await app.inject({ url: `/password-reset/${token}`, headers: visitor });
+    const form = await app.inject({
+      url: `/password-reset/${token}`,
+      headers: { ...visitor, 'accept-language': 'en' },
+    });
     assert.equal(form.statusCode, 200);
     assert.deepEqual(pageData(form.body), {
       page: 'password-reset',
@@ -239,6 +242,14 @@ test('the password reset page posts to its link without copying the token into i
     });
     assert.equal(form.body.split(token).length - 1, 1, 'only the form action carries the token');
     assert.ok(form.body.includes(` action="/password-reset/${token}" method="post">`));
+    assert.match(
+      form.body,
+      /<input(?=[^>]*name="password")(?=[^>]*aria-describedby="blex-password-reset-password-help")[^>]*>/,
+    );
+    assert.match(
+      form.body,
+      /id="blex-password-reset-password-help"[^>]*>Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character\./,
+    );
 
     const invalid = await app.inject({ url: '/password-reset/1.1.invalid', headers: visitor });
     assert.equal(invalid.statusCode, 404);

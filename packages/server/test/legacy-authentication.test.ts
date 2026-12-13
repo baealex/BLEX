@@ -53,7 +53,9 @@ test('signs up a reader by default and redeems a legacy editor invitation when e
     (1, 'owner', '!unusable', '', 'Owner', 946684800000, 1, 1, 1);
     INSERT INTO "AuthorInvite" ("code", "note", "isActive", "createdById", "createdAt") VALUES
     ('synthetic-invite', '', 1, 1, 946684800000),
-    ('disabled-invite', '', 0, 1, 946684800000);
+    ('disabled-invite', '', 0, 1, 946684800000),
+    ('form-default', '', 1, 1, 946684800000),
+    ('form-next', '', 1, 1, 946684800000);
     INSERT INTO LoginSetting (id, welcomeNotificationMessage, welcomeNotificationUrl, updatedAt)
     VALUES (1, 'Hello {name}', '/welcome', 946684800000);
   `);
@@ -106,6 +108,28 @@ test('signs up a reader by default and redeems a legacy editor invitation when e
     assert.equal(reader.json().body.hasEditorRole, false);
     assert.equal(reader.json().body.isFirstLogin, true);
     assert.equal(reader.json().body.notifyCount, 1);
+    assert.equal(reader.json().redirectTo, '/');
+    for (const [username, inviteCode, url, destination] of [
+      ['plainreader', '', '/sign', '/'],
+      ['plaininvited', 'form-default', '/sign', '/write'],
+      ['plainnext', 'form-next', '/sign?next=%2Ftags', '/tags'],
+    ] as const) {
+      const form = await app.inject({
+        method: 'POST',
+        url,
+        headers: { ...headers, 'content-type': 'application/x-www-form-urlencoded' },
+        payload: new URLSearchParams({
+          ...fields,
+          username,
+          name: username,
+          email: `${username}@example.invalid`,
+          inviteCode,
+          csrfmiddlewaretoken: headers['x-csrftoken'],
+        }).toString(),
+      });
+      assert.equal(form.statusCode, 302, form.body);
+      assert.equal(form.headers.location, destination);
+    }
     const signupSettings = new DatabaseSync(path);
     try {
       signupSettings
@@ -163,6 +187,7 @@ test('signs up a reader by default and redeems a legacy editor invitation when e
     });
     assert.equal(editor.json().body.hasEditorRole, true);
     assert.equal(editor.json().body.email, 'editor@example.invalid');
+    assert.equal(editor.json().redirectTo, '/write');
     assert.match(headersFor(editor, siteUrl).cookie, /blexsessionid=/);
     const claimed = await db.authorInvite.findUniqueOrThrow({ where: { code: 'synthetic-invite' } });
     assert.equal(claimed.claimedById, (await db.user.findUniqueOrThrow({ where: { username: fields.username } })).id);

@@ -38,6 +38,11 @@ function promptDescription(action: LoginPromptAction): string | undefined {
     if (action === 'like') return ui('You will like this post as soon as you sign in.');
 }
 
+function signupPromptDescription(action: LoginPromptAction): string | undefined {
+    if (action === 'subscribe') return ui('You will be subscribed as soon as you sign up.');
+    if (action === 'like') return ui('You will like this post as soon as you sign up.');
+}
+
 const FrameContext = createContext<DialogFrameContext>({ close: () => undefined });
 
 function readCsrfCookie(): string {
@@ -135,6 +140,11 @@ export function AuthDialog({ action, next, intentTarget, onClose }: AuthDialogPr
         (action === 'subscribe' && intentTarget?.kind === 'author') ||
         (action === 'like' && intentTarget?.kind === 'post');
     const title = needsActionCopy ? promptTitle(action) : undefined;
+    const description = needsActionCopy
+        ? mode === 'signup'
+            ? signupPromptDescription(action)
+            : promptDescription(action)
+        : undefined;
 
     useLayoutEffect(() => {
         dialog.current?.showModal();
@@ -179,9 +189,7 @@ export function AuthDialog({ action, next, intentTarget, onClose }: AuthDialogPr
             }}
         >
             <div ref={content} className="p-6 sm:p-8">
-                <FrameContext.Provider
-                    value={{ description: needsActionCopy ? undefined : actionDescriptions[action]?.(), close }}
-                >
+                <FrameContext.Provider value={{ description: description ?? actionDescriptions[action]?.(), close }}>
                     {options ? (
                         mode === 'login' ? (
                             <LoginForm
@@ -194,7 +202,7 @@ export function AuthDialog({ action, next, intentTarget, onClose }: AuthDialogPr
                                 }}
                                 Frame={DialogFrame}
                                 promptTitle={title}
-                                promptDescription={needsActionCopy ? promptDescription(action) : undefined}
+                                promptDescription={mode === 'login' ? description : undefined}
                                 collapsePasswordForm={needsActionCopy && options.providers.length > 0}
                                 onSignup={() => setMode('signup')}
                                 onSignedIn={continueAt}
@@ -215,7 +223,7 @@ export function AuthDialog({ action, next, intentTarget, onClose }: AuthDialogPr
                     ) : (
                         <DialogFrame
                             title={mode === 'signup' ? ui('Sign up') : (title ?? ui('Sign in'))}
-                            description={mode === 'login' && needsActionCopy ? promptDescription(action) : undefined}
+                            description={description}
                         >
                             {failed ? (
                                 <p className="text-sm text-content-secondary">
