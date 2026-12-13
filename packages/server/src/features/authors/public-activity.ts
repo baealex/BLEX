@@ -186,17 +186,32 @@ export interface RelatedPost {
 
 export async function relatedPosts(db: PrismaClient, sourceId: number, sourceAuthor: number): Promise<RelatedPost[]> {
   const now = new Date();
-  const sourceTags = (
-    await db.tag.findMany({ where: { posts: { some: { id: sourceId } } }, select: { id: true } })
-  ).map(({ id }) => id);
-  if (!sourceTags.length) return [];
+  const [sourceTags, source] = await Promise.all([
+    db.tag.findMany({ where: { posts: { some: { id: sourceId } } }, select: { id: true } }),
+    db.post.findUnique({
+      where: { id: sourceId },
+      select: { publishedAt: true, series: { select: { id: true, isHidden: true } } },
+    }),
+  ]);
+  const sourceTagIds = sourceTags.map(({ id }) => id);
+  if (!sourceTagIds.length) return [];
+  const visibleSeriesId =
+    source?.publishedAt != null && source.series && !source.series.isHidden ? source.series.id : null;
+  const seriesFilter =
+    visibleSeriesId === null ? null : { OR: [{ seriesId: null }, { seriesId: { not: visibleSeriesId } }] };
   const candidates = await db.post.findMany({
-    where: { AND: [publicPostWhere(now), { id: { not: sourceId }, tags: { some: { id: { in: sourceTags } } } }] },
+    where: {
+      AND: [
+        publicPostWhere(now),
+        { id: { not: sourceId }, tags: { some: { id: { in: sourceTagIds } } } },
+        ...(seriesFilter ? [seriesFilter] : []),
+      ],
+    },
     select: {
       id: true,
       authorId: true,
       publishedAt: true,
-      tags: { where: { id: { in: sourceTags } }, select: { id: true } },
+      tags: { where: { id: { in: sourceTagIds } }, select: { id: true } },
       _count: { select: { tags: true, likes: true, comments: true } },
     },
   });

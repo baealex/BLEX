@@ -51,7 +51,8 @@ function headerFor(code: HTMLElement): HTMLElement | null {
 }
 
 export async function decorateCodeBlocks(body: ParentNode, signal: AbortSignal): Promise<DecoratedCodeBlock[]> {
-    const blocks = Array.from(body.querySelectorAll<HTMLElement>('pre > code[class*="language-"]'));
+    const blocks = Array.from(body.querySelectorAll<HTMLElement>('pre > code'));
+    for (const code of blocks) if (!languageOf(code)) code.classList.add('language-plaintext');
     const languages = new Set(blocks.map(languageOf).filter((language): language is string => language !== null));
     await Promise.all(Array.from(languages, loadLanguage));
     if (signal.aborted) return [];

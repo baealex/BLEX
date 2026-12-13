@@ -63,3 +63,50 @@ for (const mutation of ['hidden', 'draft', 'scheduled', 'trash', 'delete', 'inac
     }
   });
 }
+
+test('related posts omit members of the visible source series and keep ungrouped candidates eligible', async () => {
+  const fixture = await createMigratedDatabase();
+  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  try {
+    seedEditor(fixture.db, 1, 'writer');
+    seedEditor(fixture.db, 2, 'other-writer');
+    insertRow(fixture.db, 'Series', { id: 1, ownerId: 1, name: 'Visible series', slug: 'visible-series' });
+    insertRow(fixture.db, 'Series', { id: 2, ownerId: 2, name: 'Other series', slug: 'other-series' });
+    seedPost(fixture.db, 1, 1, 'source', { seriesId: 1 });
+    seedPost(fixture.db, 2, 1, 'same-series-one', { seriesId: 1 });
+    seedPost(fixture.db, 3, 1, 'same-series-two', { seriesId: 1 });
+    seedPost(fixture.db, 4, 1, 'other-series-post', { seriesId: 2 });
+    for (let id = 5; id <= 11; id++) seedPost(fixture.db, id, 1, `without-series-${id}`);
+    let commentId = 1;
+    for (const postId of [2, 3]) {
+      for (let index = 0; index < 10; index++)
+        insertRow(fixture.db, 'Comment', {
+          id: commentId++,
+          authorId: 2,
+          postId,
+          markdown: 'comment',
+          html: '<p>comment</p>',
+        });
+    }
+    insertRow(fixture.db, 'Tag', { id: 1, name: 'shared' });
+    for (let id = 1; id <= 11; id++) insertRow(fixture.db, '_PostToTag', { A: id, B: 1 });
+
+    const visibleSeriesResults = await relatedPosts(db, 1, 1);
+    const visibleSlugs = visibleSeriesResults.map(({ slug }) => slug);
+    assert.equal(visibleSlugs.length, 8);
+    assert.ok(visibleSlugs.includes('other-series-post'));
+    assert.ok(visibleSlugs.some((slug) => slug.startsWith('without-series-')));
+    assert.equal(visibleSlugs.includes('same-series-one'), false);
+    assert.equal(visibleSlugs.includes('same-series-two'), false);
+
+    await db.series.update({ where: { id: 1 }, data: { isHidden: true } });
+    const hiddenSeriesResults = await relatedPosts(db, 1, 1);
+    const hiddenSlugs = hiddenSeriesResults.map(({ slug }) => slug);
+    assert.equal(hiddenSlugs.length, 8);
+    assert.ok(hiddenSlugs.includes('same-series-one'));
+    assert.ok(hiddenSlugs.includes('same-series-two'));
+  } finally {
+    await db.$disconnect();
+    await fixture.cleanup();
+  }
+});
