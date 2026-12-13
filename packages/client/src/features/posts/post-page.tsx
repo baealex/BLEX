@@ -4,6 +4,7 @@ import { SiteIcon, type SiteIconName } from '../../appearance/icons.js';
 import { SiteFooter } from '../../appearance/shell.js';
 import type { PostSeriesEntry, PostSeriesNavigation } from '@blex/contracts/pages';
 import { ui } from '../../i18n/public-ui.js';
+import { SubscriptionControl } from '../authors/profile-ui';
 import { PostCommentsApp } from '../engagement/ui/comments.js';
 import { PostRows } from '../discovery/list-rows';
 import { LoginPromptLink } from '../engagement/ui/login-prompt-link.js';
@@ -56,56 +57,59 @@ function PostCover({ data }: { data: PostPageData }) {
                     {data.subtitle}
                 </p>
             )}
-            <div
-                className="mt-6 flex items-center gap-3 sm:mt-7"
-                itemProp="author"
-                itemScope
-                itemType="https://schema.org/Person"
-            >
-                <a href={authorPath} className="group shrink-0">
-                    <img
-                        src={avatar}
-                        alt={data.username}
-                        className={`size-10 rounded-full object-cover ring-1 transition-shadow duration-150 ${inverted ? 'ring-white/60 group-hover:ring-white' : 'ring-line group-hover:ring-line-strong'}`}
-                    />
-                </a>
-                <div className="min-w-0">
-                    <a
-                        href={authorPath}
-                        className={`text-sm font-semibold transition-colors duration-150 ${inverted ? 'text-white hover:text-white/80' : 'text-content hover:text-content-secondary'}`}
-                        itemProp="name"
-                    >
-                        {data.username}
+            <div className="mt-6 flex min-w-0 items-center gap-3 sm:mt-7">
+                <div
+                    className="flex min-w-0 flex-1 items-center gap-3"
+                    itemProp="author"
+                    itemScope
+                    itemType="https://schema.org/Person"
+                >
+                    <a href={authorPath} className="group shrink-0">
+                        <img
+                            src={avatar}
+                            alt={data.username}
+                            className={`size-10 rounded-full object-cover ring-1 transition-shadow duration-150 ${inverted ? 'ring-white/60 group-hover:ring-white' : 'ring-line group-hover:ring-line-strong'}`}
+                        />
                     </a>
-                    <div
-                        className={`flex flex-wrap items-center gap-x-2 text-[0.8125rem] leading-[calc(24/13)] ${metadataColor}`}
-                    >
-                        {published && (
-                            <>
-                                <time dateTime={published.iso}>
-                                    {data.visibility === 'draft'
-                                        ? `${published.text} ${ui('Preview')}`
-                                        : published.text}
-                                </time>
-                                <MetaDot inverted={inverted} />
-                            </>
-                        )}
-                        <span>
-                            <span className="sr-only">{`${ui('Reading time:')} `}</span>
-                            {ui('{minutes} min read', { minutes: data.readTime })}
-                        </span>
-                        {timelapsePath && (
-                            <>
-                                <MetaDot inverted={inverted} />
-                                <a
-                                    href={timelapsePath}
-                                    className={`underline decoration-1 underline-offset-[3px] transition-colors duration-150 ${inverted ? 'decoration-white/50 hover:text-white' : 'decoration-line-strong hover:text-content'}`}
-                                >
-                                    {ui('See how it was written')}
-                                </a>
-                            </>
-                        )}
+                    <div className="min-w-0 flex-1">
+                        <a
+                            href={authorPath}
+                            className={`break-words text-sm font-semibold transition-colors duration-150 ${inverted ? 'text-white hover:text-white/80' : 'text-content hover:text-content-secondary'}`}
+                            itemProp="name"
+                        >
+                            {data.username}
+                        </a>
+                        <div
+                            className={`flex flex-wrap items-center gap-x-2 text-[0.8125rem] leading-[calc(24/13)] ${metadataColor}`}
+                        >
+                            {published && (
+                                <>
+                                    <time dateTime={published.iso}>
+                                        {data.visibility === 'draft'
+                                            ? `${published.text} ${ui('Preview')}`
+                                            : published.text}
+                                    </time>
+                                    <MetaDot inverted={inverted} />
+                                </>
+                            )}
+                            <span>
+                                <span className="sr-only">{`${ui('Reading time:')} `}</span>
+                                {ui('{minutes} min read', { minutes: data.readTime })}
+                            </span>
+                            {timelapsePath && (
+                                <>
+                                    <MetaDot inverted={inverted} />
+                                    <a
+                                        href={timelapsePath}
+                                        className={`underline decoration-1 underline-offset-[3px] transition-colors duration-150 ${inverted ? 'decoration-white/50 hover:text-white' : 'decoration-line-strong hover:text-content'}`}
+                                    >
+                                        {ui('See how it was written')}
+                                    </a>
+                                </>
+                            )}
+                        </div>
                     </div>
+                    <PostSubscription data={data} compact inverted={inverted} />
                 </div>
             </div>
         </>
@@ -366,48 +370,24 @@ function PostSeries({
     );
 }
 
-const subscribeButton =
-    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[0.8125rem] font-semibold ring-1 transition-colors duration-150 active:scale-[0.98] sm:w-auto';
-
-function ColophonSubscription({ data }: { data: PostPageData }) {
+function PostSubscription({
+    data,
+    compact = false,
+    inverted = false
+}: {
+    data: PostPageData;
+    compact?: boolean;
+    inverted?: boolean;
+}) {
     const { postPath, csrfToken, subscription: author } = data;
     if (!author) return null;
-    const label = ui('Subscribe to new posts by {value0}', { value0: author.username });
-    if (!data.viewerAuthenticated)
-        return (
-            <LoginPromptLink
-                returnTo={postPath}
-                action="subscribe"
-                intentTarget={{ kind: 'author', username: author.username }}
-                aria-label={label}
-                className={`${subscribeButton} shrink-0 text-content ring-line hover:ring-line-strong`}
-            >
-                <SiteIcon name="bell" className="text-xs" />
-                {ui('Subscribe')}
-            </LoginPromptLink>
-        );
-    return (
-        <form
-            className="mb-0 shrink-0"
-            action={`/v1/users/@${encodeURIComponent(author.username)}/subscription`}
-            method="post"
-            data-blex-engagement-action="subscribe"
-            data-blex-engagement-username={author.username}
-        >
-            <input type="hidden" name="returnTo" value={postPath} />
-            <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
-            {author.isSubscribed && <input type="hidden" name="action" value="unsubscribe" />}
-            <button
-                type="submit"
-                className={`${subscribeButton} ${author.isSubscribed ? 'text-content-secondary ring-line hover:text-content' : 'text-content ring-line hover:ring-line-strong'}`}
-                aria-label={label}
-                aria-pressed={author.isSubscribed}
-            >
-                <SiteIcon name={author.isSubscribed ? 'check' : 'bell'} className="text-xs" />
-                {author.isSubscribed ? ui('Subscribed') : ui('Subscribe')}
-            </button>
-        </form>
-    );
+    const state = {
+        action: `/v1/users/@${encodeURIComponent(author.username)}/subscription`,
+        returnTo: postPath,
+        subscribed: author.isSubscribed,
+        csrfToken: data.viewerAuthenticated ? csrfToken : null
+    };
+    return <SubscriptionControl username={author.username} state={state} quiet compact={compact} inverted={inverted} />;
 }
 
 const colophonRow = 'grid gap-4 border-b border-line sm:grid-cols-[96px_minmax(0,1fr)]';
@@ -483,7 +463,7 @@ function PostColophon({ data }: { data: PostPageData }) {
                                 )}
                             </div>
                         </div>
-                        <ColophonSubscription data={data} />
+                        <PostSubscription data={data} />
                     </dd>
                 </div>
                 {published &&

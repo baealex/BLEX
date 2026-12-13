@@ -243,6 +243,8 @@ export interface PageProps {
         series: SeriesDetailRow;
         seriesHtml: string;
         author: AuthorRow;
+        subscription: SubscriptionState;
+        csrfToken: string;
         count: number;
         viewer: null | PublicPageViewer;
         posts: Array<PostRow>;

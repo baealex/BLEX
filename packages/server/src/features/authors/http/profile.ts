@@ -408,6 +408,8 @@ export function registerProfileRoutes(
         }),
       ]);
       const { brand, siteName, viewer } = await getLayoutContext(request, reply, db, options);
+      const subscription = await subscriptionState(db, author, viewer);
+      const csrfToken = csrfCookie(request);
       const pages = totalPages(count, 10);
       const metaDescription = description(
         series.textHtml || series.textMarkdown,
@@ -489,6 +491,8 @@ export function registerProfileRoutes(
           series,
           seriesHtml,
           author,
+          subscription,
+          csrfToken,
           count,
           viewer,
           posts,
