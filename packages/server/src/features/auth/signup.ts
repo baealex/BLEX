@@ -20,6 +20,7 @@ import { reserveLoginAttempt } from './login-attempts.js';
 import { publicOAuthProviders, safeReturnPath } from './oauth.js';
 import { createSession, createToken, loginBody, readSession } from './session.js';
 import { hasAdministrator, insertAccount } from './setup.js';
+import { createWelcomeNotification } from './welcome-notification.js';
 
 interface SignupSettings {
   passwordSignupEnabled: boolean;
@@ -177,20 +178,7 @@ async function createPasswordAccount(db: PrismaClient, request: FastifyRequest, 
       });
       if (count !== 1) throw new InvalidSignup(usedInvite(), 'RJ');
     }
-    if (settings?.welcome) {
-      const createdAt = new Date();
-      await tx.notification.create({
-        data: {
-          key: createToken(),
-          url: settings.welcomeUrl || '/',
-          userId: id,
-          content: settings.welcome.replaceAll('{name}', () => displayName),
-          messageParams: {},
-          createdAt,
-          updatedAt: createdAt,
-        },
-      });
-    }
+    await createWelcomeNotification(tx, id, displayName, settings?.welcome, settings?.welcomeUrl);
     return id;
   });
   return { userId, passwordHash };

@@ -3422,6 +3422,11 @@ msgid "public.New posts will appear here."
 msgstr "New posts will appear here."
 
 #. js-lingui-explicit-id
+#: src/features/engagement/ui/telegram-hint.tsx:155
+msgid "public.New posts will arrive on Telegram."
+msgstr "New posts will arrive on Telegram."
+
+#. js-lingui-explicit-id
 #: src/features/work-logs/index-page.tsx:21
 msgid "public.New work log"
 msgstr "New work log"
@@ -3778,6 +3783,11 @@ msgid "public.Published posts will appear here."
 msgstr "Published posts will appear here."
 
 #. js-lingui-explicit-id
+#: src/features/engagement/ui/telegram-hint.tsx:178
+msgid "public.QR code that opens the Telegram bot"
+msgstr "QR code that opens the Telegram bot"
+
+#. js-lingui-explicit-id
 #: src/appearance/quick-search.tsx:79
 #: src/appearance/quick-search.tsx:81
 #: src/appearance/quick-search.tsx:101
@@ -3923,6 +3933,11 @@ msgstr "Save entry"
 #: src/features/engagement/ui/comments.tsx:330
 msgid "public.Saving..."
 msgstr "Saving..."
+
+#. js-lingui-explicit-id
+#: src/features/engagement/ui/telegram-hint.tsx:188
+msgid "public.Scan with your phone"
+msgstr "Scan with your phone"
 
 #. js-lingui-explicit-id
 #: src/appearance/quick-search.tsx:162
@@ -10309,6 +10324,21 @@ msgstr "Disconnect Telegram"
 #: src/features/settings/integration/components/TelegramConnectCard.tsx:51
 msgid "settings.telegram.instructions.title"
 msgstr "How to connect"
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:116
+msgid "settings.telegram.invite.connect"
+msgstr "Connect"
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:132
+msgid "settings.telegram.invite.description"
+msgstr "New posts, replies and mentions arrive right away."
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:125
+msgid "settings.telegram.invite.title"
+msgstr "Get notifications on Telegram"
 
 #. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:32
