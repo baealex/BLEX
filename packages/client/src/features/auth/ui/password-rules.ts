@@ -35,3 +35,7 @@ export function checkPasswordRules(password: string, personalDetails: string[]):
 }
 
 export const usernamePattern = /^[a-z0-9]{4,15}$/;
+
+export function isUsernameValidForSettings(value: string, currentUsername: string): boolean {
+    return value === currentUsername || usernamePattern.test(value);
+}

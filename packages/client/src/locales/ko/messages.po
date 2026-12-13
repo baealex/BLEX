@@ -799,7 +799,7 @@ msgstr "제목 없음"
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:601
 msgid "editor.confirm.move_to_trash"
-msgstr "이 포스트를 휴지통으로 옮길까요? 포스트 설정에서 다시 복원할 수 있습니다."
+msgstr "이 포스트를 휴지통으로 옮길까요? 설정의 포스트 목록에 있는 휴지통에서 복원할 수 있어요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:98
@@ -809,17 +809,17 @@ msgstr "충돌 정보 닫기"
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:130
 msgid "editor.conflict.copy"
-msgstr "이 화면 내용 복사"
+msgstr "이 화면 본문 복사"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:137
 msgid "editor.conflict.copy_failure"
-msgstr "이 화면 내용을 복사하지 못했습니다."
+msgstr "본문을 복사하지 못했어요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:135
 msgid "editor.conflict.copy_success"
-msgstr "이 화면 내용을 복사했습니다."
+msgstr "본문을 복사했어요. 제목과 설정은 복사되지 않아요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:116
@@ -1010,6 +1010,16 @@ msgstr "커버 이미지 교체"
 #: src/features/editor/components/SettingsDrawer.tsx:469
 msgid "editor.cover.style"
 msgstr "커버 스타일"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:202
+msgid "editor.cover.upload_description"
+msgstr "이미지를 끌어 놓거나 기기에서 파일을 선택하세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:199
+msgid "editor.cover.upload_title"
+msgstr "새 이미지를 한 장 올려 주세요"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:155
@@ -1800,6 +1810,11 @@ msgid "editor.publish.visibility.private_description"
 msgstr "작성자만 볼 수 있으며 공개 URL, RSS, 사이트맵, Markdown 노출에서 제외됩니다."
 
 #. js-lingui-explicit-id
+#: src/features/editor/utils/publishChecklist.ts:146
+msgid "editor.publish.visibility.private_scheduled_description"
+msgstr "{scheduledAt}에 비공개로 발행돼요. 발행된 뒤에도 나만 볼 수 있어요."
+
+#. js-lingui-explicit-id
 #: src/features/editor/utils/publishChecklist.ts:127
 msgid "editor.publish.visibility.private_scheduled_title"
 msgstr "비공개 예약 포스트입니다"
@@ -1928,7 +1943,7 @@ msgstr "‘{0}’ 수정 이력을 삭제할까요?"
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostRevisionDialog.tsx:625
 msgid "editor.revisions.confirm_restore_description"
-msgstr "현재 내용은 복원 직전 수정본으로 남습니다. URL과 발행·공개·댓글 설정은 바뀌지 않습니다."
+msgstr "제목, 부제목, 설명, 본문, 태그를 이 수정본으로 되돌려요. 현재 내용은 수정본으로 남고, 커버와 시리즈, URL, 발행·공개·댓글 설정은 바뀌지 않아요."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: selectedRevision.title || t({ id: 'editor.common.untitled', message: 'Untitled' })
@@ -2496,6 +2511,11 @@ msgid "public.404 - Page not found"
 msgstr "404 - 페이지를 찾을 수 없습니다"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/reauthenticate-page.tsx:54
+msgid "public.A recovery key works only once and turns off two-factor authentication when used."
+msgstr "복구 키는 한 번만 쓸 수 있고, 사용하면 2단계 인증이 해제돼요."
+
+#. js-lingui-explicit-id
 #: src/features/discovery/forbidden-page.tsx:24
 msgid "public.Access denied"
 msgstr "접근 권한이 없습니다"
@@ -2652,7 +2672,7 @@ msgstr "포스트 둘러보기"
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:197
 msgid "public.Browse the posts you have liked, most recently liked first."
-msgstr "추천으로 관심 표시한 포스트를 최신 관심순으로 모아볼 수 있어요."
+msgstr "좋아요를 누른 포스트를 최근에 누른 순서로 볼 수 있어요."
 
 #. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:713
@@ -2914,11 +2934,6 @@ msgid "public.Could not post your reply."
 msgstr "답글을 작성하는 중 문제가 발생했습니다."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:93
-msgid "public.Could not read the sign-in response. (HTTP {value0})"
-msgstr "로그인 응답을 확인할 수 없습니다. (HTTP {value0})"
-
-#. js-lingui-explicit-id
 #: src/features/authors/about-editor.tsx:40
 msgid "public.Could not save because of a network error."
 msgstr "네트워크 오류로 저장하지 못했습니다."
@@ -2927,6 +2942,12 @@ msgstr "네트워크 오류로 저장하지 못했습니다."
 #: src/features/authors/about-editor.tsx:35
 msgid "public.Could not save your introduction."
 msgstr "소개글을 저장하지 못했습니다."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:125
+#: src/features/auth/ui/login-form.tsx:140
+msgid "public.Could not sign in. Try again in a moment."
+msgstr "로그인하지 못했어요. 잠시 후 다시 시도해 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:819
@@ -3023,9 +3044,9 @@ msgid "public.Delete entry"
 msgstr "기록 삭제"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:981
-msgid "public.Delete this comment?"
-msgstr "이 댓글을 삭제할까요?"
+#: src/features/engagement/ui/comments.tsx:797
+msgid "public.Delete this comment? This cannot be undone."
+msgstr "이 댓글을 삭제할까요? 삭제하면 되돌릴 수 없어요."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/delete-page.tsx:12
@@ -3139,9 +3160,9 @@ msgid "public.Enter a search term."
 msgstr "검색어를 입력하세요."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:157
-msgid "public.Enter the authentication code or recovery code for @{value0}."
-msgstr "@{value0} 계정의 인증 코드 또는 복구 코드를 입력해 주세요."
+#: src/features/auth/ui/login-form.tsx:195
+msgid "public.Enter the authentication code or recovery key for @{value0}."
+msgstr "@{value0} 계정의 인증 코드 또는 복구 키를 입력해 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:352
@@ -3340,7 +3361,7 @@ msgstr "이 글에 좋아요 남기기"
 #: src/features/discovery/discovery-page.tsx:27
 #: src/features/discovery/discovery-page.tsx:195
 msgid "public.Liked posts"
-msgstr "관심 포스트"
+msgstr "좋아요한 포스트"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/shared-page.tsx:118
@@ -3533,7 +3554,7 @@ msgstr "아직 소개가 없습니다"
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:209
 msgid "public.No liked posts yet"
-msgstr "아직 관심 포스트가 없어요"
+msgstr "아직 좋아요한 포스트가 없어요"
 
 #. js-lingui-explicit-id
 #: src/features/posts/share-links-page.tsx:36
@@ -3764,7 +3785,7 @@ msgstr "이 시리즈의 포스트"
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:210
 msgid "public.Posts you like will appear here."
-msgstr "추천 버튼을 눌러둔 포스트가 여기에 모입니다."
+msgstr "포스트에 좋아요를 누르면 여기에 모여요."
 
 #. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:194
@@ -4279,19 +4300,14 @@ msgid "public.Sign up with {value0}."
 msgstr "{value0} 계정으로 가입해 주세요."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/social-buttons.tsx:53
+msgid "public.Sign up with a social account"
+msgstr "소셜 계정으로 가입"
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/signup-form.tsx:82
 msgid "public.Sign up with Google or GitHub."
 msgstr "Google 또는 GitHub로 가입해 주세요."
-
-#. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:359
-msgid "public.Sign-in failed. ({value0})"
-msgstr "로그인에 실패했습니다. ({value0})"
-
-#. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:360
-msgid "public.Sign-in failed. (HTTP {value0})"
-msgstr "로그인에 실패했습니다. (HTTP {value0})"
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:194
@@ -4463,11 +4479,6 @@ msgid "public.The response page does not belong to this site."
 msgstr "응답 페이지가 사이트 주소와 일치하지 않습니다."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:120
-msgid "public.The sign-in request failed: {value0}"
-msgstr "로그인 요청에 실패했습니다: {value0}"
-
-#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:121
 msgid "public.The sign-in request failed. Check your network connection."
 msgstr "로그인 요청에 실패했습니다. 네트워크 연결을 확인해 주세요."
@@ -4594,10 +4605,9 @@ msgid "public.Use 4–15 lowercase letters or numbers."
 msgstr "영어 소문자나 숫자로 4~15자를 입력해 주세요."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:225
-#: src/features/auth/ui/login-form.tsx:253
-msgid "public.Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used."
-msgstr "인증 앱의 코드 또는 복구 코드를 사용할 수 있습니다. 복구 코드는 한 번만 쓸 수 있고, 사용하면 2단계 인증이 해제됩니다."
+#: src/features/auth/ui/login-form.tsx:197
+msgid "public.Use a code from your authenticator app or a recovery key. A recovery key works only once and disables two-factor authentication when used."
+msgstr "인증 앱 코드 또는 복구 키를 사용할 수 있어요. 복구 키는 한 번만 쓸 수 있고, 사용하면 2단계 인증이 해제돼요."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/password-reset-page.tsx:80
@@ -5285,7 +5295,7 @@ msgstr "사용자 이름 변경"
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/UsernameSection.tsx:90
 msgid "settings.account.username.helper"
-msgstr "로그인과 주소(URL)에 사용됩니다. 포스트가 있으면 6개월에 한 번만 변경할 수 있습니다."
+msgstr "영어 소문자나 숫자 4~15자로 입력해 주세요. 로그인과 주소(URL)에 사용됩니다. 포스트가 있으면 6개월에 한 번만 변경할 수 있습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/UsernameSection.tsx:81
@@ -5318,14 +5328,9 @@ msgid "settings.account.username.updating"
 msgstr "업데이트 중..."
 
 #. js-lingui-explicit-id
-#: src/features/settings/account/components/UsernameSection.tsx:36
-msgid "settings.account.username.validation.max_length"
-msgstr "사용자 이름은 30자 이내여야 합니다."
-
-#. js-lingui-explicit-id
-#: src/features/settings/account/components/UsernameSection.tsx:29
-msgid "settings.account.username.validation.min_length"
-msgstr "사용자 이름은 3자 이상이어야 합니다."
+#: src/features/settings/account/components/UsernameSection.tsx:30
+msgid "settings.account.username.validation.format"
+msgstr "영어 소문자나 숫자 4~15자로 입력해 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/settings/activity/index.tsx:39
@@ -6192,7 +6197,7 @@ msgstr "포스트 읽기"
 #. js-lingui-explicit-id
 #: src/features/settings/developer-api/DeveloperApiSetting.tsx:51
 msgid "settings.developer_api.scope.posts_write.description"
-msgstr "내 포스트를 만들고 수정하고 발행합니다."
+msgstr "내 포스트를 만들고 수정하고 발행해요. 이미지를 올리고 포스트를 휴지통으로 옮길 수도 있어요."
 
 #. js-lingui-explicit-id
 #: src/features/settings/developer-api/DeveloperApiSetting.tsx:47
@@ -7370,7 +7375,7 @@ msgstr "URL을 입력해주세요."
 #. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:31
 msgid "settings.notifications.config.comment_likes"
-msgstr "다른 사용자가 내 댓글을 추천할 때"
+msgstr "다른 사용자가 내 댓글에 좋아요를 누를 때"
 
 #. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:151
@@ -7401,7 +7406,7 @@ msgstr "다른 사용자가 내 포스트에 댓글을 남길 때"
 #. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:21
 msgid "settings.notifications.config.post_likes"
-msgstr "다른 사용자가 내 포스트를 추천할 때"
+msgstr "다른 사용자가 내 포스트에 좋아요를 누를 때"
 
 #. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotifyConfigModal.tsx:98
@@ -8459,7 +8464,7 @@ msgstr "프로필 이미지가 저장되었습니다."
 #. js-lingui-explicit-id
 #: src/features/settings/profile/ProfileSetting.tsx:353
 msgid "settings.profile.avatar.select_hint"
-msgstr "카메라 버튼에서 이미지를 선택할 수 있습니다."
+msgstr "사진 오른쪽 아래 버튼을 눌러 이미지를 선택하세요."
 
 #. js-lingui-explicit-id
 #: src/features/settings/profile/ProfileSetting.tsx:358
@@ -8952,9 +8957,9 @@ msgstr "시리즈 삭제에 실패했습니다."
 #. js-lingui-explicit-id
 #: src/features/settings/series/SeriesSetting.tsx:66
 msgid "settings.series.delete.list_confirm"
-msgstr "\"{title}\" 시리즈를 정말 삭제할까요?\n"
+msgstr "\"{title}\" 시리즈를 삭제하면 연결된 포스트는 유지되고 시리즈 연결만 해제됩니다.\n"
 "\n"
-"이 작업은 되돌릴 수 없습니다."
+"이 작업은 되돌릴 수 없습니다. 계속할까요?"
 
 #. js-lingui-explicit-id
 #: src/features/settings/series/components/SeriesEditor.tsx:328
@@ -10068,7 +10073,7 @@ msgstr "구독한 작가가 새 글을 발행하면 알림을 보내드립니다
 #. js-lingui-explicit-id
 #: src/features/settings/subscriptions/SubscriptionsSetting.tsx:178
 msgid "settings.subscriptions.empty.description"
-msgstr "작가 페이지나 글 하단에서 구독하면 새 글 소식을 알려드립니다."
+msgstr "작가 페이지나 글에서 구독하면 새 글 소식을 알려 드려요."
 
 #. js-lingui-explicit-id
 #: src/features/settings/subscriptions/SubscriptionsSetting.tsx:174

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkPasswordRules } from '../src/features/auth/ui/password-rules.ts';
+import { checkPasswordRules, isUsernameValidForSettings } from '../src/features/auth/ui/password-rules.ts';
 
 const details = ['newreader', 'newreader@example.com'];
 
@@ -33,4 +33,14 @@ test('a password close to the username or an email part is flagged in any case',
         notOnlyNumbers: true,
         unlikePersonalDetails: true
     });
+});
+
+test('username changes use the sign-up rule and allow an unchanged legacy username', () => {
+    assert.equal(isUsernameValidForSettings('abcd', 'writer'), true);
+    assert.equal(isUsernameValidForSettings('a12345678901234', 'writer'), true);
+    assert.equal(isUsernameValidForSettings('abc', 'writer'), false);
+    assert.equal(isUsernameValidForSettings('a123456789012345', 'writer'), false);
+    assert.equal(isUsernameValidForSettings('Writer', 'writer'), false);
+    assert.equal(isUsernameValidForSettings('old-name-longer-than-15', 'old-name-longer-than-15'), true);
+    assert.equal(isUsernameValidForSettings('old-name-longer-than-15x', 'old-name-longer-than-15'), false);
 });

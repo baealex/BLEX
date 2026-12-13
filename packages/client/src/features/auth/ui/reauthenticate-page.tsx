@@ -38,18 +38,25 @@ export function ReauthenticatePage({ data, footer }: { data: ReauthenticatePageD
                                     </label>
                                 )}
                                 {data.hasSecondFactor && (
-                                    <label className="block space-y-1">
-                                        <span className="text-sm text-content">
+                                    <div className="space-y-1">
+                                        <label className="text-sm text-content" htmlFor="reauthenticate-code">
                                             {ui('Authenticator code or recovery key')}
-                                        </span>
+                                        </label>
                                         <input
                                             className={fieldClass}
+                                            id="reauthenticate-code"
                                             name="code"
                                             autoComplete="one-time-code"
                                             maxLength={64}
+                                            aria-describedby="reauthenticate-code-help"
                                             required
                                         />
-                                    </label>
+                                        <p className="text-xs text-content-secondary" id="reauthenticate-code-help">
+                                            {ui(
+                                                'A recovery key works only once and turns off two-factor authentication when used.'
+                                            )}
+                                        </p>
+                                    </div>
                                 )}
                                 <button
                                     className="min-h-11 w-full rounded-lg bg-action px-4 text-content-inverted hover:bg-action-hover active:scale-95"

@@ -793,7 +793,9 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
                 <h2 id="comment-delete-title" className="mb-2 text-lg font-semibold">
                     {ui('Delete comment')}
                 </h2>
-                <p className="mb-6 text-sm text-content-secondary">{ui('Delete this comment?')}</p>
+                <p className="mb-6 text-sm text-content-secondary">
+                    {ui('Delete this comment? This cannot be undone.')}
+                </p>
                 <div className="flex justify-end gap-2">
                     <button type="button" className={secondaryButton} onClick={() => setDeleteId(null)}>
                         {ui('Cancel')}

@@ -135,14 +135,16 @@ const PostConflictDialog = ({
                     </div>
                     <footer className="flex shrink-0 flex-col gap-2 border-t border-line bg-surface-elevated p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:px-5">
                         <Button variant="ghost" onClick={copyContent} disabled={isSaving} className="sm:mr-auto">
-                            <Trans id="editor.conflict.copy">Copy this screen</Trans>
+                            <Trans id="editor.conflict.copy">Copy this body text</Trans>
                         </Button>
                         {copyResult && (
                             <p role="status" className="text-xs text-content-secondary sm:mr-auto">
                                 {copyResult === 'success' ? (
-                                    <Trans id="editor.conflict.copy_success">This screen was copied.</Trans>
+                                    <Trans id="editor.conflict.copy_success">
+                                        The body text was copied. The title and settings were not.
+                                    </Trans>
                                 ) : (
-                                    <Trans id="editor.conflict.copy_failure">Could not copy this screen.</Trans>
+                                    <Trans id="editor.conflict.copy_failure">Could not copy the body text.</Trans>
                                 )}
                             </p>
                         )}

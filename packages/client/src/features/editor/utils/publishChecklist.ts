@@ -142,11 +142,18 @@ export const getPublishChecklist = (input: PublishChecklistInput, locale: AppLoc
                 message: 'This post will be public'
             });
     const visibilityDescription = input.scheduledAt
-        ? i18n._({
-              id: 'editor.publish.visibility.scheduled_description',
-              message: 'This post will be published on {scheduledAt}. Only you can view it before then.',
-              values: { scheduledAt: scheduledLabel }
-          })
+        ? input.isHidden
+            ? i18n._({
+                  id: 'editor.publish.visibility.private_scheduled_description',
+                  message:
+                      'This post will be published privately on {scheduledAt}. Only you can view it, even after that.',
+                  values: { scheduledAt: scheduledLabel }
+              })
+            : i18n._({
+                  id: 'editor.publish.visibility.scheduled_description',
+                  message: 'This post will be published on {scheduledAt}. Only you can view it before then.',
+                  values: { scheduledAt: scheduledLabel }
+              })
         : input.isHidden
           ? i18n._({
                 id: 'editor.publish.visibility.private_description',

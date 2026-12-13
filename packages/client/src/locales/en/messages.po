@@ -799,7 +799,7 @@ msgstr "Untitled"
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:601
 msgid "editor.confirm.move_to_trash"
-msgstr "Move this post to the trash? You can restore it from post settings."
+msgstr "Move this post to the trash? You can restore it from the Trash tab in your post settings."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:98
@@ -809,17 +809,17 @@ msgstr "Close conflict details"
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:130
 msgid "editor.conflict.copy"
-msgstr "Copy this screen"
+msgstr "Copy this body text"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:137
 msgid "editor.conflict.copy_failure"
-msgstr "Could not copy this screen."
+msgstr "Could not copy the body text."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:135
 msgid "editor.conflict.copy_success"
-msgstr "This screen was copied."
+msgstr "The body text was copied. The title and settings were not."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostConflictDialog.tsx:116
@@ -1010,6 +1010,16 @@ msgstr "Replace cover image"
 #: src/features/editor/components/SettingsDrawer.tsx:469
 msgid "editor.cover.style"
 msgstr "Cover style"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:202
+msgid "editor.cover.upload_description"
+msgstr "Drag an image here or choose a file from your device."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:199
+msgid "editor.cover.upload_title"
+msgstr "Upload one image"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:155
@@ -1800,6 +1810,11 @@ msgid "editor.publish.visibility.private_description"
 msgstr "Only you can view it. It will be excluded from public URLs, RSS, sitemaps, and Markdown endpoints."
 
 #. js-lingui-explicit-id
+#: src/features/editor/utils/publishChecklist.ts:146
+msgid "editor.publish.visibility.private_scheduled_description"
+msgstr "This post will be published privately on {scheduledAt}. Only you can view it, even after that."
+
+#. js-lingui-explicit-id
 #: src/features/editor/utils/publishChecklist.ts:127
 msgid "editor.publish.visibility.private_scheduled_title"
 msgstr "This is a private scheduled post"
@@ -1928,7 +1943,7 @@ msgstr "Delete the revision “{0}”?"
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostRevisionDialog.tsx:625
 msgid "editor.revisions.confirm_restore_description"
-msgstr "The current content will be saved as a revision first. The URL, publication, visibility, and comment settings will not change."
+msgstr "The title, subtitle, description, content, and tags will be restored from this revision. The current content will be saved as a revision, while the cover, series, URL, publication, visibility, and comment settings stay as they are."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: selectedRevision.title || t({ id: 'editor.common.untitled', message: 'Untitled' })
@@ -2496,6 +2511,11 @@ msgid "public.404 - Page not found"
 msgstr "404 - Page not found"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/reauthenticate-page.tsx:54
+msgid "public.A recovery key works only once and turns off two-factor authentication when used."
+msgstr "A recovery key works only once and turns off two-factor authentication when used."
+
+#. js-lingui-explicit-id
 #: src/features/discovery/forbidden-page.tsx:24
 msgid "public.Access denied"
 msgstr "Access denied"
@@ -2914,11 +2934,6 @@ msgid "public.Could not post your reply."
 msgstr "Could not post your reply."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:93
-msgid "public.Could not read the sign-in response. (HTTP {value0})"
-msgstr "Could not read the sign-in response. (HTTP {value0})"
-
-#. js-lingui-explicit-id
 #: src/features/authors/about-editor.tsx:40
 msgid "public.Could not save because of a network error."
 msgstr "Could not save because of a network error."
@@ -2927,6 +2942,12 @@ msgstr "Could not save because of a network error."
 #: src/features/authors/about-editor.tsx:35
 msgid "public.Could not save your introduction."
 msgstr "Could not save your introduction."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:125
+#: src/features/auth/ui/login-form.tsx:140
+msgid "public.Could not sign in. Try again in a moment."
+msgstr "Could not sign in. Try again in a moment."
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:819
@@ -3023,9 +3044,9 @@ msgid "public.Delete entry"
 msgstr "Delete entry"
 
 #. js-lingui-explicit-id
-#: src/features/engagement/ui/comments.tsx:981
-msgid "public.Delete this comment?"
-msgstr "Delete this comment?"
+#: src/features/engagement/ui/comments.tsx:797
+msgid "public.Delete this comment? This cannot be undone."
+msgstr "Delete this comment? This cannot be undone."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/delete-page.tsx:12
@@ -3139,9 +3160,9 @@ msgid "public.Enter a search term."
 msgstr "Enter a search term."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:157
-msgid "public.Enter the authentication code or recovery code for @{value0}."
-msgstr "Enter the authentication code or recovery code for @{value0}."
+#: src/features/auth/ui/login-form.tsx:195
+msgid "public.Enter the authentication code or recovery key for @{value0}."
+msgstr "Enter the authentication code or recovery key for @{value0}."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:352
@@ -4279,19 +4300,14 @@ msgid "public.Sign up with {value0}."
 msgstr "Sign up with {value0}."
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/social-buttons.tsx:53
+msgid "public.Sign up with a social account"
+msgstr "Sign up with a social account"
+
+#. js-lingui-explicit-id
 #: src/features/auth/ui/signup-form.tsx:82
 msgid "public.Sign up with Google or GitHub."
 msgstr "Sign up with Google or GitHub."
-
-#. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:359
-msgid "public.Sign-in failed. ({value0})"
-msgstr "Sign-in failed. ({value0})"
-
-#. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:360
-msgid "public.Sign-in failed. (HTTP {value0})"
-msgstr "Sign-in failed. (HTTP {value0})"
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:194
@@ -4463,11 +4479,6 @@ msgid "public.The response page does not belong to this site."
 msgstr "The response page does not belong to this site."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:120
-msgid "public.The sign-in request failed: {value0}"
-msgstr "The sign-in request failed: {value0}"
-
-#. js-lingui-explicit-id
 #: src/features/auth/ui/login-form.tsx:121
 msgid "public.The sign-in request failed. Check your network connection."
 msgstr "The sign-in request failed. Check your network connection."
@@ -4594,10 +4605,9 @@ msgid "public.Use 4–15 lowercase letters or numbers."
 msgstr "Use 4–15 lowercase letters or numbers."
 
 #. js-lingui-explicit-id
-#: src/features/auth/ui/login-form.tsx:225
-#: src/features/auth/ui/login-form.tsx:253
-msgid "public.Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used."
-msgstr "Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used."
+#: src/features/auth/ui/login-form.tsx:197
+msgid "public.Use a code from your authenticator app or a recovery key. A recovery key works only once and disables two-factor authentication when used."
+msgstr "Use a code from your authenticator app or a recovery key. A recovery key works only once and disables two-factor authentication when used."
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/password-reset-page.tsx:80
@@ -5285,7 +5295,7 @@ msgstr "Change username"
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/UsernameSection.tsx:90
 msgid "settings.account.username.helper"
-msgstr "Used for sign-in and your URL. If you have published posts, you can change it only once every six months."
+msgstr "Use 4–15 lowercase English letters or numbers. Used for sign-in and your URL. If you have published posts, you can change it only once every six months."
 
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/UsernameSection.tsx:81
@@ -5318,14 +5328,9 @@ msgid "settings.account.username.updating"
 msgstr "Updating..."
 
 #. js-lingui-explicit-id
-#: src/features/settings/account/components/UsernameSection.tsx:36
-msgid "settings.account.username.validation.max_length"
-msgstr "Username must be 30 characters or fewer."
-
-#. js-lingui-explicit-id
-#: src/features/settings/account/components/UsernameSection.tsx:29
-msgid "settings.account.username.validation.min_length"
-msgstr "Username must be at least 3 characters."
+#: src/features/settings/account/components/UsernameSection.tsx:30
+msgid "settings.account.username.validation.format"
+msgstr "Use 4–15 lowercase English letters or numbers."
 
 #. js-lingui-explicit-id
 #: src/features/settings/activity/index.tsx:39
@@ -6192,7 +6197,7 @@ msgstr "Read posts"
 #. js-lingui-explicit-id
 #: src/features/settings/developer-api/DeveloperApiSetting.tsx:51
 msgid "settings.developer_api.scope.posts_write.description"
-msgstr "Create, edit, and publish your posts."
+msgstr "Create, edit, and publish your posts. Also upload images and move posts to the trash."
 
 #. js-lingui-explicit-id
 #: src/features/settings/developer-api/DeveloperApiSetting.tsx:47
@@ -8459,7 +8464,7 @@ msgstr "Profile picture saved."
 #. js-lingui-explicit-id
 #: src/features/settings/profile/ProfileSetting.tsx:353
 msgid "settings.profile.avatar.select_hint"
-msgstr "Select an image using the camera button."
+msgstr "Use the button at the bottom right of the picture to select an image."
 
 #. js-lingui-explicit-id
 #: src/features/settings/profile/ProfileSetting.tsx:358
@@ -8952,9 +8957,9 @@ msgstr "Could not delete the series."
 #. js-lingui-explicit-id
 #: src/features/settings/series/SeriesSetting.tsx:66
 msgid "settings.series.delete.list_confirm"
-msgstr "Delete the series \"{title}\"?\n"
+msgstr "Deleting \"{title}\" keeps its posts but removes their series assignment.\n"
 "\n"
-"This action cannot be undone."
+"This action cannot be undone. Continue?"
 
 #. js-lingui-explicit-id
 #: src/features/settings/series/components/SeriesEditor.tsx:328
@@ -10068,7 +10073,7 @@ msgstr "Get notified when authors you subscribe to publish new posts."
 #. js-lingui-explicit-id
 #: src/features/settings/subscriptions/SubscriptionsSetting.tsx:178
 msgid "settings.subscriptions.empty.description"
-msgstr "Subscribe from an author page or below a post to hear about new posts."
+msgstr "Subscribe from an author page or a post to hear about new posts."
 
 #. js-lingui-explicit-id
 #: src/features/settings/subscriptions/SubscriptionsSetting.tsx:174

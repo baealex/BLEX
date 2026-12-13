@@ -623,8 +623,10 @@ const PostRevisionDialog = ({
                                             </strong>
                                             <p className="mt-1">
                                                 <Trans id="editor.revisions.confirm_restore_description">
-                                                    The current content will be saved as a revision first. The URL,
-                                                    publication, visibility, and comment settings will not change.
+                                                    The title, subtitle, description, content, and tags will be restored
+                                                    from this revision. The current content will be saved as a revision,
+                                                    while the cover, series, URL, publication, visibility, and comment
+                                                    settings stay as they are.
                                                 </Trans>
                                             </p>
                                         </div>

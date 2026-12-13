@@ -963,7 +963,7 @@ const localizeAuthDialogValidation = async () => {
             signup: 'Sign up',
             badCredentials: 'Check your username or email and password.',
             recoveryHint:
-                'Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used.',
+                'Use a code from your authenticator app or a recovery key. A recovery key works only once and disables two-factor authentication when used.',
             codeLabel: 'Authentication code',
             badCode: 'Could not verify the request. Check your authentication code.',
             badUsername: 'Use 4–15 lowercase letters or numbers.',
@@ -975,7 +975,7 @@ const localizeAuthDialogValidation = async () => {
             signup: '회원가입',
             badCredentials: '사용자 이름 또는 이메일과 비밀번호를 확인해 주세요.',
             recoveryHint:
-                '인증 앱의 코드 또는 복구 코드를 사용할 수 있습니다. 복구 코드는 한 번만 쓸 수 있고, 사용하면 2단계 인증이 해제됩니다.',
+                '인증 앱 코드 또는 복구 키를 사용할 수 있어요. 복구 키는 한 번만 쓸 수 있고, 사용하면 2단계 인증이 해제돼요.',
             codeLabel: '인증 코드',
             badCode: '요청을 확인할 수 없습니다. 인증 코드를 다시 확인해 주세요.',
             badUsername: '영어 소문자나 숫자로 4~15자를 입력해 주세요.',
@@ -997,7 +997,7 @@ const localizeAuthDialogValidation = async () => {
             await expect(password).toBeFocused();
             await password.fill('incorrect-password');
             await submit.click();
-            await expect(dialog.getByRole('alert')).toContainText(locale.badCredentials);
+            await expect(dialog.getByRole('alert')).toHaveText(locale.badCredentials);
 
             await visitor.route(login, (route) => {
                 const { code } = route.request().postDataJSON();
@@ -1354,7 +1354,7 @@ const keepNotificationTogglesOnSavedValues = async () => {
     await open('/settings/notify');
     await page.getByRole('button', { name: '설정', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '알림 설정' });
-    const toggle = dialog.getByRole('checkbox', { name: '다른 사용자가 내 포스트를 추천할 때', exact: true });
+    const toggle = dialog.getByRole('checkbox', { name: '다른 사용자가 내 포스트에 좋아요를 누를 때', exact: true });
     await expect(toggle).toBeChecked();
     const config = '**/v1/setting/notify-config';
     await page.route(config, (route) => (route.request().method() === 'PUT' ? route.abort() : route.continue()));
@@ -2145,7 +2145,7 @@ try {
         ],
         ['the sign-up page keeps where to go next and its invitation', keepSignupDestination],
         ['signing in by email from the header dialog keeps the visitor on their page', returnFromHeaderSignIn],
-        ['sign-in, recovery code, and sign-up validation follow the dialog language', localizeAuthDialogValidation],
+        ['sign-in, recovery key, and sign-up validation follow the dialog language', localizeAuthDialogValidation],
         [
             'signing up from the header dialog keeps the destination and applies regional preferences',
             signUpFromHeaderDialog
