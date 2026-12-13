@@ -4,14 +4,26 @@ import { publishPost } from '~/lib/api/posts';
 import { toast } from '~/utils/toast';
 import { hasPublishableContent } from '../utils/publishChecklist';
 import { submitPublish, type PublishFields } from '../utils/publishSubmission';
+import type { EditorConflictSnapshot, EditorSaveHistory } from '../utils/saveConflict';
 import { isFutureScheduleDate, parseScheduleDate } from '../utils/scheduleDate';
 import type { EditorFailure } from '../utils/requestError';
 import { useEditorError } from './useEditorError';
 
 interface UseFormSubmitOptions {
     settleDraft: () => Promise<string | undefined>;
-    onPublished: (postUrl: string) => void;
+    onPublished: (postUrl: string, updatedDate?: string, image?: string | null) => void;
     onRejected: () => void;
+    getExpectedUpdatedDate?: () => string | undefined;
+    canContinue?: (fields: PublishFields) => boolean;
+    onConflict?: (input: {
+        error: unknown;
+        fields: PublishFields;
+        draftUrl?: string;
+        payload: FormData;
+    }) => Promise<boolean>;
+    onConflictFailure?: (message: string) => void;
+    saveHistory?: EditorSaveHistory;
+    getConflictSnapshot?: (fields: PublishFields, draftUrl?: string) => EditorConflictSnapshot;
 }
 
 const normalizeUrlForSubmit = (value: string) => {
@@ -24,7 +36,17 @@ const normalizeUrlForSubmit = (value: string) => {
         .substring(0, 50);
 };
 
-export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormSubmitOptions) => {
+export const useFormSubmit = ({
+    settleDraft,
+    onPublished,
+    onRejected,
+    getExpectedUpdatedDate,
+    canContinue,
+    onConflict,
+    onConflictFailure,
+    saveHistory,
+    getConflictSnapshot
+}: UseFormSubmitOptions) => {
     const { t } = useLingui();
     const readError = useEditorError();
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -112,7 +134,17 @@ export const useFormSubmit = ({ settleDraft, onPublished, onRejected }: UseFormS
                 message: 'Could not save the post.'
             }),
             onPublished,
+            getExpectedUpdatedDate,
+            canContinue,
+            onConflict,
+            onConflictFailure,
+            saveHistory,
+            getConflictSnapshot,
             readError,
+            onAborted: () => {
+                isSubmitLockedRef.current = false;
+                setIsSubmitting(false);
+            },
             onRejected: (message) => {
                 isSubmitLockedRef.current = false;
                 setIsSubmitting(false);

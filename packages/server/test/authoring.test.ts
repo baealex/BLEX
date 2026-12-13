@@ -6,6 +6,7 @@ import test from 'node:test';
 import { processScheduledPublications } from '../src/features/notifications/model.js';
 import { PostValidationError, registerAuthoring, updateAuthorPost } from '../src/features/posts/authoring/index.js';
 import { markdownToHtml } from '../src/features/posts/authoring/markdown.js';
+import { descriptionFromHtml } from '../src/features/posts/services/post-content.js';
 import { accountTables, createMigratedTables, migratedTableSql, prismaDate } from './fixtures/migrated-database.js';
 import { openPrisma, temporaryDirectory } from './support/database.js';
 
@@ -226,7 +227,9 @@ test('creates a published Markdown post with config, content, tags and series', 
       coverImageRatio: '4:3',
     }).toString(),
   });
-  assert.deepEqual(response.json(), { status: 'DONE', body: { url: 'hello-world' } });
+  assert.equal(response.json().status, 'DONE');
+  assert.equal(response.json().body.url, 'hello-world');
+  assert.ok(Number.isFinite(Date.parse(response.json().body.updatedDate)));
 
   const post = await db.$queryRaw<
     Array<{ id: number; publishedDate: string; seriesId: number; title: string; readTime: number }>
@@ -389,7 +392,9 @@ test('serves legacy create/edit/view contracts and keeps an existing post config
       isAdvertise: false,
     },
   });
-  assert.deepEqual(edited.json(), { status: 'DONE', body: {} });
+  assert.equal(edited.json().status, 'DONE');
+  assert.equal(edited.json().body.url, apiUrl);
+  assert.ok(Number.isFinite(Date.parse(edited.json().body.updatedDate)));
   const updatedPost = await db.$queryRaw<Array<{ title: string; seriesId: number | null }>>`
     SELECT title, seriesId AS seriesId FROM "Post" WHERE slug = ${apiUrl}
   `;
@@ -671,6 +676,151 @@ test('acknowledges a renamed draft and its persisted save time', async () => {
   assert.equal(savedAgain.json().status, 'DONE');
 });
 
+test('rejects stale editor writes and records a deliberate draft overwrite', async () => {
+  const created = await app.inject({
+    method: 'POST',
+    url: '/v1/drafts',
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { title: 'Versioned draft', content: '<p>Initial draft</p>' },
+  });
+  const draftUrl = created.json().body.url as string;
+  const initialVersion = created.json().body.updatedDate as string;
+  const firstSave = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${draftUrl}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: {
+      expectedUpdatedDate: initialVersion,
+      title: 'Versioned draft',
+      content: '<p>First tab text</p>',
+    },
+  });
+  assert.equal(firstSave.json().status, 'DONE', firstSave.body);
+  const firstVersion = firstSave.json().body.updatedDate as string;
+  const staleDraftSave = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${draftUrl}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: {
+      expectedUpdatedDate: initialVersion,
+      title: 'Versioned draft',
+      content: '<p>Stale tab text</p>',
+    },
+  });
+  assert.equal(staleDraftSave.json().errorCode, 'error:CF');
+  assert.equal(
+    (await db.postContent.findFirstOrThrow({ where: { post: { slug: draftUrl } } })).html,
+    '<p>First tab text</p>',
+  );
+
+  const malformedVersion = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${draftUrl}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { expectedUpdatedDate: 'not-a-date', content: '<p>Malformed version</p>' },
+  });
+  assert.equal(malformedVersion.json().errorCode, 'error:VA');
+  const invalidCalendarVersion = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${draftUrl}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { expectedUpdatedDate: '2026-02-30T12:00:00.000Z', content: '<p>Invalid date</p>' },
+  });
+  assert.equal(invalidCalendarVersion.json().errorCode, 'error:VA');
+
+  const unversionedSave = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${draftUrl}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { content: '<p>Unversioned compatibility</p>' },
+  });
+  assert.equal(unversionedSave.json().status, 'DONE', unversionedSave.body);
+  const currentVersion = unversionedSave.json().body.updatedDate as string;
+  const overwrite = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${draftUrl}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: {
+      expectedUpdatedDate: currentVersion,
+      forceDraftRevision: true,
+      content: '<p>Deliberate overwrite</p>',
+    },
+  });
+  assert.equal(overwrite.json().status, 'DONE', overwrite.body);
+  const draftRevisions = await db.postRevision.findMany({
+    where: { post: { slug: draftUrl }, type: 'draft' },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  });
+  assert.equal(draftRevisions.length, 2);
+  assert.equal(draftRevisions[0]?.content, '<p>Unversioned compatibility</p>');
+  assert.ok(Date.parse(firstVersion) > Date.parse(initialVersion));
+
+  const publishedVersion = (
+    await app.inject({ url: '/v1/users/@writer/posts/existing?mode=edit', headers: writerHeaders })
+  ).json().body.updatedDate as string;
+  const publishedSave = await app.inject({
+    method: 'POST',
+    url: '/v1/users/@writer/posts/existing',
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: {
+      expectedUpdatedDate: publishedVersion,
+      title: 'Existing first tab',
+      contentHtml: '<p>Published first tab text</p>',
+    },
+  });
+  assert.equal(publishedSave.json().status, 'DONE', publishedSave.body);
+  assert.ok(Number.isFinite(Date.parse(publishedSave.json().body.updatedDate)));
+  const stalePublishedSave = await app.inject({
+    method: 'POST',
+    url: '/v1/users/@writer/posts/existing',
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: {
+      expectedUpdatedDate: publishedVersion,
+      title: 'Existing stale tab',
+      contentHtml: '<p>Published stale tab text</p>',
+    },
+  });
+  assert.equal(stalePublishedSave.json().errorCode, 'error:CF');
+  assert.equal(
+    (await db.postContent.findUniqueOrThrow({ where: { postId: 1 } })).html,
+    '<p>Published first tab text</p>',
+  );
+
+  const publishDraft = await app.inject({
+    method: 'POST',
+    url: '/v1/drafts',
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { title: 'Versioned publish', content: '<p>Publish base</p>' },
+  });
+  const publishUrl = publishDraft.json().body.url as string;
+  const publishInitialVersion = publishDraft.json().body.updatedDate as string;
+  const changedDraft = await app.inject({
+    method: 'PUT',
+    url: `/v1/drafts/${publishUrl}`,
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: { expectedUpdatedDate: publishInitialVersion, content: '<p>Latest draft before publish</p>' },
+  });
+  assert.equal(changedDraft.json().status, 'DONE', changedDraft.body);
+  const stalePublish = await app.inject({
+    method: 'POST',
+    url: '/v1/posts',
+    headers: { ...writerHeaders, 'content-type': 'application/json' },
+    payload: {
+      draftUrl: publishUrl,
+      expectedUpdatedDate: publishInitialVersion,
+      title: 'Versioned publish',
+      url: publishUrl,
+      contentHtml: '<p>Stale publish text</p>',
+    },
+  });
+  assert.equal(stalePublish.json().errorCode, 'error:CF');
+  assert.equal(
+    (await db.postContent.findFirstOrThrow({ where: { post: { slug: publishUrl } } })).html,
+    '<p>Latest draft before publish</p>',
+  );
+  assert.equal((await db.post.findFirstOrThrow({ where: { slug: publishUrl } })).publishedAt, null);
+});
+
 test('saves, previews, edits and publishes drafts while keeping only owner access', async () => {
   const created = await app.inject({
     method: 'POST',
@@ -727,12 +877,27 @@ test('saves, previews, edits and publishes drafts while keeping only owner acces
       coverImageRatio: 'auto',
     }).toString(),
   });
-  assert.deepEqual(publish.json(), { status: 'DONE', body: { url: slug } });
+  assert.equal(publish.json().status, 'DONE');
+  assert.equal(publish.json().body.url, slug);
+  assert.ok(Number.isFinite(Date.parse(publish.json().body.updatedDate)));
   const published = await db.$queryRaw<Array<{ published: string | null; title: string }>>`
     SELECT CAST(publishedAt AS TEXT) AS published, title FROM "Post" WHERE slug = ${slug}
   `;
   assert.ok(published[0]?.published);
   assert.equal(published[0]?.title, 'Draft published');
+});
+
+test('automatic descriptions add spaces at block boundaries without splitting inline text', () => {
+  const html =
+    '<h2>시작하기</h2><p>작은 <strong>서버</strong>에서 <a>실행</a><code>가능</code></p>' +
+    '<ul><li>목록</li></ul><blockquote>인용</blockquote>' +
+    '<table><tr><td>첫 셀</td><th>둘째 셀</th></tr></table>' +
+    '<pre>명령</pre><div>영역</div><figcaption>설명</figcaption>' +
+    '<span>전</span><hr><span>후</span><p>끝<br>다음</p>';
+  assert.equal(
+    descriptionFromHtml(html),
+    '시작하기 작은 서버에서 실행가능 목록 인용 첫 셀 둘째 셀 명령 영역 설명 전 후 끝 다음',
+  );
 });
 
 test('keeps generated and loaded descriptions within the limit so a reloaded draft saves again', async () => {

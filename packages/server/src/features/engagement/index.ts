@@ -1,7 +1,12 @@
 import formBody from '@fastify/formbody';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
-import { createNotification, type NotificationKey, type NotificationPreference } from '../notifications/model.js';
+import {
+  createNewSubscriberNotification,
+  createNotification,
+  type NotificationKey,
+  type NotificationPreference,
+} from '../notifications/model.js';
 import { decryptSecret } from '../auth/encrypted-secret.js';
 import { timeSince } from '../../platform/date-format.js';
 import { publicPostPath } from '../posts/public-post.js';
@@ -337,7 +342,16 @@ export function registerReaderActions(app: FastifyInstance, db: PrismaClient, op
           await db.$transaction(async (tx) => {
             const relation = { authorId: author.id, subscriberId: viewer.id };
             if (await createUnlessPresent(() => tx.authorSubscription.create({ data: relation }))) {
+              const hadSubscriptionHistory = Boolean(
+                await tx.authorSubscriptionLog.findFirst({ where: relation, select: { id: true } }),
+              );
               await tx.authorSubscriptionLog.create({ data: { ...relation, action: 'subscribe' } });
+              if (!hadSubscriptionHistory) {
+                const count = await tx.authorSubscription.count({
+                  where: { authorId: author.id, subscriber: { isActive: true } },
+                });
+                await createNewSubscriberNotification(tx, author.id, count);
+              }
             }
           });
           const setting = await db.integrationSetting.findUnique({

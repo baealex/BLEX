@@ -82,8 +82,15 @@ export function plainText(html: string): string {
 
 export function descriptionFromHtml(html: string): string {
   let text = '';
+  const blockTags = new Set(['blockquote', 'br', 'div', 'figcaption', 'hr', 'li', 'p', 'pre', 'td', 'th']);
   const parser = new Parser(
     {
+      onopentag: (name) => {
+        if (blockTags.has(name) || /^h[1-6]$/.test(name)) text += ' ';
+      },
+      onclosetag: (name) => {
+        if (blockTags.has(name) || /^h[1-6]$/.test(name)) text += ' ';
+      },
       ontext: (chunk) => {
         text += chunk;
       },

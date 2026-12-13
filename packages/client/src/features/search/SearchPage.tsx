@@ -6,7 +6,7 @@ import { searchPosts, type SearchMatchedField, type SearchResult } from '~/lib/a
 import { scrollBehavior } from '~/lib/motion';
 import { getMediaPath, userResource } from '~/modules/static.module';
 import { logger } from '~/utils/logger';
-import { InlineIcon, Search as SearchIcon, X, AlertCircle, Image } from '~/ui/icons';
+import { InlineIcon, Search as SearchIcon, X, AlertCircle } from '~/ui/icons';
 
 interface SearchPageProps {
     username?: string;
@@ -506,22 +506,18 @@ const SearchPage = ({ username }: SearchPageProps) => {
                                         className="block p-4 sm:p-5 transition-all duration-150 active:scale-[0.99]"
                                     >
                                         <div className="flex flex-col sm:flex-row gap-4">
-                                            <div className="w-full sm:w-44 sm:flex-shrink-0">
-                                                <div className="h-36 sm:h-28 rounded-xl bg-surface-subtle border border-line overflow-hidden">
-                                                    {hasThumbnail(result.image) ? (
+                                            {hasThumbnail(result.image) && (
+                                                <div className="w-full sm:w-44 sm:flex-shrink-0">
+                                                    <div className="h-36 sm:h-28 rounded-xl bg-surface-subtle border border-line overflow-hidden">
                                                         <img
                                                             src={getMediaPath(result.image)}
                                                             alt={result.title}
                                                             className="w-full h-full object-cover"
                                                             loading="lazy"
                                                         />
-                                                    ) : (
-                                                        <div className="w-full h-full flex items-center justify-center text-content-hint">
-                                                            <InlineIcon icon={Image} className="text-xl" />
-                                                        </div>
-                                                    )}
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            )}
 
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2 mb-2 text-xs text-content-secondary">

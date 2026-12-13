@@ -352,6 +352,22 @@ test('an author sees only their own views for a period, against the period befor
     passwordHash: 'pbkdf2_sha256$fixture$reader',
     isActive: 1,
   });
+  insertRow(fixture.db, 'User', {
+    id: 4,
+    username: 'inactive-reader',
+    passwordHash: 'pbkdf2_sha256$fixture$inactive-reader',
+    isActive: 0,
+  });
+  insertRow(fixture.db, 'User', {
+    id: 5,
+    username: 'second-reader',
+    passwordHash: 'pbkdf2_sha256$fixture$second-reader',
+    isActive: 1,
+  });
+  insertRow(fixture.db, 'AuthorSubscription', { id: 1, authorId: 1, subscriberId: 3 });
+  insertRow(fixture.db, 'AuthorSubscription', { id: 2, authorId: 1, subscriberId: 4 });
+  insertRow(fixture.db, 'AuthorSubscription', { id: 3, authorId: 1, subscriberId: 5 });
+  insertRow(fixture.db, 'AuthorSubscription', { id: 4, authorId: 2, subscriberId: 3 });
   seedPost(fixture.db, 1, 1, 'alpha');
   seedPost(fixture.db, 2, 1, 'beta');
   seedPost(fixture.db, 3, 1, 'gamma', { isHidden: 1 });
@@ -388,6 +404,7 @@ test('an author sees only their own views for a period, against the period befor
     const week = await stats('?period=7d');
     assert.equal(week.response.headers['cache-control'], 'private, no-store');
     assert.equal(week.payload.body.username, 'writer');
+    assert.equal(week.payload.body.subscriberCount, 2);
     const weekly = week.payload.body.visits;
     assert.deepEqual(
       [weekly.period, weekly.total, weekly.previousTotal, weekly.direct, weekly.internal, weekly.sources],
@@ -412,7 +429,9 @@ test('an author sees only their own views for a period, against the period befor
     );
     assert.equal(weekly.timeline.counts.at(-1).day, siteDayLabel());
 
-    const month = (await stats('')).payload.body.visits;
+    const monthResponse = await stats('');
+    const month = monthResponse.payload.body.visits;
+    assert.equal(monthResponse.payload.body.subscriberCount, 2);
     assert.deepEqual(
       [month.period, month.total, month.previousTotal, month.timeline.counts.length],
       ['30d', 17, 5, 30],
@@ -436,6 +455,7 @@ test('an author sees only their own views for a period, against the period befor
     assert.deepEqual(ranking((await stats('?period=7d', signIn(fixture.db, 2))).payload.body.visits), [
       'elsewhere:100',
     ]);
+    assert.equal((await stats('?period=7d', signIn(fixture.db, 2))).payload.body.subscriberCount, 1);
     assert.equal((await stats('', signIn(fixture.db, 3))).payload.errorCode, 'error:AT');
     assert.equal((await stats('', {})).payload.errorCode, 'error:NL');
   });

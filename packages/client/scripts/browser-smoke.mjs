@@ -553,6 +553,72 @@ const openEditor = async () => {
     await expect(search).toHaveCount(0);
 };
 
+const detectsStaleDraftAcrossTabs = async () => {
+    const firstText = '첫 번째 탭에서 저장된 문단입니다.';
+    const secondText = '두 번째 탭에서 덮어쓰려 한 문장입니다.';
+    await open('/write');
+    const title = `Two tab draft ${Date.now()}`;
+    const editor = page.locator('.ProseMirror');
+    const created = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === '/v1/drafts' && response.request().method() === 'POST',
+        { timeout: 15000 }
+    );
+    await page.getByPlaceholder('제목을 입력하세요').fill(title);
+    await editor.click();
+    await page.keyboard.insertText('두 탭에서 함께 열 초기 문단입니다.');
+    const createdBody = await (await created).json();
+    expect(createdBody.status).toBe('DONE');
+    const draftUrl = createdBody.body.url;
+    expect(draftUrl).toBeTruthy();
+
+    const otherTab = await browser.newPage({ locale: 'ko-KR', storageState: await page.context().storageState() });
+    const draftPath = `/v1/drafts/${encodeURIComponent(draftUrl)}`;
+    try {
+        await otherTab.goto(`${origin}/write?draft=${encodeURIComponent(draftUrl)}`, { waitUntil: 'networkidle' });
+        const otherEditor = otherTab.locator('.ProseMirror');
+        await expect(otherEditor).toContainText('두 탭에서 함께 열 초기 문단입니다.');
+
+        await editor.press('ControlOrMeta+End');
+        await page.keyboard.press('Enter');
+        await page.keyboard.insertText(firstText);
+        const firstSave = page.waitForResponse(
+            (response) =>
+                new URL(response.url()).pathname === draftPath &&
+                response.request().method() === 'PUT' &&
+                response.request().postData()?.includes(firstText),
+            { timeout: 15000 }
+        );
+        expect((await (await firstSave).json()).status).toBe('DONE');
+
+        await otherEditor.press('ControlOrMeta+End');
+        await otherTab.keyboard.press('Enter');
+        await otherTab.keyboard.insertText(secondText);
+        const secondSave = otherTab.waitForResponse(
+            (response) =>
+                new URL(response.url()).pathname === draftPath &&
+                response.request().method() === 'PUT' &&
+                response.request().postData()?.includes(secondText),
+            { timeout: 15000 }
+        );
+        const rejected = await (await secondSave).json();
+        expect(rejected.status).toBe('ERROR');
+        expect(rejected.errorCode).toBe('error:CF');
+
+        const dialog = otherTab.getByRole('dialog', { name: '이 글이 다른 곳에서 수정됐어요' });
+        await expect(dialog).toBeVisible();
+        await expect(dialog).toBeFocused();
+        await expect(dialog.getByRole('button', { name: '이 화면 내용으로 저장' })).not.toBeFocused();
+        await expect(dialog.locator('section').nth(0)).toContainText(firstText);
+        await expect(dialog.locator('section').nth(1)).toContainText(secondText);
+        const saved = await (await otherTab.request.get(`${origin}${draftPath}`)).json();
+        expect(saved.status).toBe('DONE');
+        expect(saved.body.contentHtml).toContain(firstText);
+        expect(saved.body.contentHtml).not.toContain(secondText);
+    } finally {
+        await otherTab.close();
+    }
+};
+
 const warnBeforeLeavingEditor = async () => {
     const drafts = '**/v1/drafts';
     const series = '**/v1/setting/series';
@@ -1519,7 +1585,9 @@ const translateCodeCopyButton = async () => {
             data: {
                 title: 'Code copy labels',
                 url: `code-copy-labels-${Date.now()}`,
-                contentHtml: '<pre><code class="language-javascript">const copied = true;</code></pre>'
+                contentHtml:
+                    '<pre><code class="language-javascript">const copied = true;</code></pre>' +
+                    '<pre><code>const plain = &lt;as written&gt;;</code></pre>'
             }
         })
     ).json();
@@ -1539,14 +1607,27 @@ const translateCodeCopyButton = async () => {
         await page.evaluate(
             () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
         );
-        const button = page.locator('.code-copy-button');
-        await expect(button).toHaveCount(0);
+        const buttons = page.locator('.code-copy-button');
+        const button = buttons.first();
+        await expect(buttons).toHaveCount(0);
         release();
+        await expect(buttons).toHaveCount(2);
         await expect(button).toHaveAttribute('aria-label', '코드 복사');
         await expect(button).toHaveAttribute('title', '코드 복사');
         await button.click();
         await expect(button).toHaveAttribute('title', '복사 완료!');
         await expect(button).toHaveAttribute('aria-label', '코드 복사');
+        const plain = page.locator('.code-block-wrapper').last();
+        await expect(plain.locator('.code-language')).toHaveText('Plain Text');
+        await expect(plain.locator('[class^="hljs-"]')).toHaveCount(0);
+        await plain.locator('.code-copy-button').click();
+        await expect(plain.getByRole('status')).toHaveText('복사 완료!');
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('const plain = <as written>;');
+        await page.evaluate(() => {
+            navigator.clipboard.writeText = () => Promise.reject(new Error('Copy refused'));
+        });
+        await plain.locator('.code-copy-button').click();
+        await expect(plain.getByRole('status')).toHaveText('복사에 실패했습니다.');
     } finally {
         release();
         await page.unroute(catalog);
@@ -2012,6 +2093,10 @@ try {
             keepNoticesInPlaceWhileHomeHydrates
         ],
         ['editor', openEditor],
+        [
+            'editor autosave survives countdown rerenders and rejects a stale second tab without losing the first save',
+            detectsStaleDraftAcrossTabs
+        ],
         [
             'the editor reuses covers and preserves them through draft, publish, and recovery',
             () => checkEditorCoverReuse({ page, open, username: account.username })

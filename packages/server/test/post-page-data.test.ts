@@ -25,6 +25,12 @@ function pageData(html: string): PostPageData {
   return JSON.parse(match[1]) as PostPageData;
 }
 
+function subscribeForms(html: string): string[] {
+  return [...html.matchAll(/<form\b[^>]*data-blex-engagement-action="subscribe"[^>]*>[\s\S]*?<\/form>/g)].map(
+    ([form]) => form,
+  );
+}
+
 test('a post hydrates from a public view that leaves its body in the server markup', async () => {
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');
@@ -58,15 +64,42 @@ test('a post hydrates from a public view that leaves its body in the server mark
     assert.doesNotMatch(serialized, /writer-private|comment-source-marker|authorId/);
     assert.equal(data.csrfToken, '');
     assert.equal(data.comments.csrfToken, '');
+    assert.equal((anonymous.body.match(/data-blex-login-prompt="subscribe"/g) ?? []).length, 2);
     assert.equal(data.comments.comments[0].permissions.canEdit, false);
     assert.match(anonymous.body, /<span[^>]*>commenter<\/span>/);
     assert.doesNotMatch(anonymous.body, /href="\/@commenter"/);
 
-    const commenter = await app.inject({ url: '/@writer/with-code', headers: signIn(fixture.db, 2) });
+    const commenterHeaders = signIn(fixture.db, 2);
+    const commenter = await app.inject({ url: '/@writer/with-code', headers: commenterHeaders });
     assert.equal(commenter.headers['cache-control'], 'private, no-store');
     const commenterData = pageData(commenter.body);
     assert.equal(commenterData.comments.comments[0].permissions.canEdit, true);
     assert.match(commenterData.csrfToken, /\S/);
+    assert.deepEqual(
+      subscribeForms(commenter.body).map((form) => /aria-pressed="false"/.test(form)),
+      [true, true],
+    );
+
+    const subscribe = await app.inject({
+      method: 'POST',
+      url: '/v1/users/@writer/subscription',
+      headers: { ...commenterHeaders, 'content-type': 'application/x-www-form-urlencoded' },
+      payload: new URLSearchParams([
+        ['csrfmiddlewaretoken', commenterData.csrfToken],
+        ['returnTo', '/@writer/with-code'],
+      ]).toString(),
+    });
+    assert.equal(subscribe.statusCode, 303);
+    assert.equal(subscribe.headers.location, '/@writer/with-code');
+    const subscriber = await app.inject({ url: '/@writer/with-code', headers: commenterHeaders });
+    assert.deepEqual(
+      subscribeForms(subscriber.body).map((form) => /aria-pressed="true"/.test(form)),
+      [true, true],
+    );
+    assert.equal((subscriber.body.match(/name="action" value="unsubscribe"/g) ?? []).length, 2);
+
+    const owner = await app.inject({ url: '/@writer/with-code', headers: signIn(fixture.db, 1) });
+    assert.doesNotMatch(owner.body, /data-blex-engagement-action="subscribe"|data-blex-login-prompt="subscribe"/);
   } finally {
     await app.close();
     await fixture.cleanup();

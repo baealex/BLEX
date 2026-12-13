@@ -1,4 +1,4 @@
-import type { AuthorVisitStats, VisitPeriod, VisitStats } from '@blex/contracts/visits';
+import type { AuthorViewsResponse, VisitPeriod, VisitStats } from '@blex/contracts/visits';
 import { http, type Response } from '../http.module';
 
 export interface Post {
@@ -105,7 +105,7 @@ export const getPostViews = (username: string, postUrl: string, signal?: AbortSi
     );
 
 export const getAuthorViews = (period: VisitPeriod, signal?: AbortSignal) =>
-    http.get<Response<{ username: string; visits: AuthorVisitStats }>>(`v1/setting/views?period=${period}`, { signal });
+    http.get<Response<AuthorViewsResponse>>(`v1/setting/views?period=${period}`, { signal });
 
 export const togglePostVisibility = async (username: string, postUrl: string) => {
     return http.put<Response<{ isHide: boolean }>>(`v1/users/@${username}/posts/${postUrl}?hide=hide`);
@@ -168,6 +168,7 @@ export interface DraftSummary {
 export interface SavedDraft {
     url: string;
     updatedDate: string;
+    image?: string | null;
 }
 
 export const createDraft = async (
@@ -214,6 +215,8 @@ export const updateDraft = async (
               isAdvertise?: boolean;
               blockComment?: boolean;
               reservedDate?: string;
+              expectedUpdatedDate?: string;
+              forceDraftRevision?: boolean;
           }
         | FormData
 ) => {
@@ -298,7 +301,7 @@ export interface PostForEdit {
     coverImageRatio: 'auto' | '16:9' | '4:3' | '1:1' | '3:4';
     description: string;
     publishedDate: string | null;
-    updatedDate?: string;
+    updatedDate: string;
     isScheduled: boolean;
     tags: string[];
     series: {
@@ -309,6 +312,7 @@ export interface PostForEdit {
     isHide: boolean;
     isAdvertise: boolean;
     blockComment: boolean;
+    reservedDate: string;
 }
 
 export const getPostForEdit = async (username: string, postUrl: string) => {
@@ -316,13 +320,17 @@ export const getPostForEdit = async (username: string, postUrl: string) => {
 };
 
 export const submitPostEdit = async (username: string, postUrl: string, data: FormData) => {
-    return http.post<Response<Record<string, never>>>(`v1/users/@${username}/posts/${postUrl}`, data, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-    });
+    return http.post<Response<{ url: string; updatedDate: string; image: string | null }>>(
+        `v1/users/@${username}/posts/${postUrl}`,
+        data,
+        {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        }
+    );
 };
 
 export const publishPost = async (data: FormData) => {
-    return http.post<Response<{ url: string }>>('v1/posts', data, {
+    return http.post<Response<{ url: string; updatedDate: string; image: string | null }>>('v1/posts', data, {
         headers: { 'Content-Type': 'multipart/form-data' }
     });
 };

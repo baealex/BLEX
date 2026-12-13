@@ -802,6 +802,83 @@ msgid "editor.confirm.move_to_trash"
 msgstr "Move this post to the trash? You can restore it from post settings."
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:98
+msgid "editor.conflict.close"
+msgstr "Close conflict details"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:130
+msgid "editor.conflict.copy"
+msgstr "Copy this screen"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:137
+msgid "editor.conflict.copy_failure"
+msgstr "Could not copy this screen."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:135
+msgid "editor.conflict.copy_success"
+msgstr "This screen was copied."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:116
+#: src/features/editor/components/PostConflictDialog.tsx:124
+msgid "editor.conflict.empty_body"
+msgstr "No body text."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:142
+msgid "editor.conflict.load_saved"
+msgstr "Load saved version"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:145
+msgid "editor.conflict.overwrite"
+msgstr "Save this screen"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:371
+msgid "editor.conflict.review"
+msgstr "Review conflict"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:51
+msgid "editor.conflict.saved_settings"
+msgstr "Other saved settings differ."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:109
+msgid "editor.conflict.saved_version"
+msgstr "Saved version"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:61
+msgid "editor.conflict.screen_settings"
+msgstr "Other settings on this screen differ."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:137
+msgid "editor.conflict.status"
+msgstr "Changed somewhere else"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:121
+msgid "editor.conflict.this_screen"
+msgstr "This screen"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:94
+msgid "editor.conflict.title"
+msgstr "This post was changed somewhere else"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:49
+#: src/features/editor/components/PostConflictDialog.tsx:55
+msgid "editor.conflict.title_value"
+msgstr "Title: {title}"
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverEditor.tsx:191
 #: src/features/editor/components/PostCoverEditor.tsx:307
 msgid "editor.cover.add_image"
@@ -3200,6 +3277,11 @@ msgid "public.Like ({value0})"
 msgstr "Like ({value0})"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:33
+msgid "public.Like this post"
+msgstr "Like this post"
+
+#. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:27
 #: src/features/discovery/discovery-page.tsx:195
 msgid "public.Liked posts"
@@ -3338,6 +3420,11 @@ msgstr "New post published"
 #: src/features/authors/author-posts-page.tsx:67
 msgid "public.New posts will appear here."
 msgstr "New posts will appear here."
+
+#. js-lingui-explicit-id
+#: src/features/engagement/ui/telegram-hint.tsx:155
+msgid "public.New posts will arrive on Telegram."
+msgstr "New posts will arrive on Telegram."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/index-page.tsx:21
@@ -3696,6 +3783,11 @@ msgid "public.Published posts will appear here."
 msgstr "Published posts will appear here."
 
 #. js-lingui-explicit-id
+#: src/features/engagement/ui/telegram-hint.tsx:178
+msgid "public.QR code that opens the Telegram bot"
+msgstr "QR code that opens the Telegram bot"
+
+#. js-lingui-explicit-id
 #: src/appearance/quick-search.tsx:79
 #: src/appearance/quick-search.tsx:81
 #: src/appearance/quick-search.tsx:101
@@ -3841,6 +3933,11 @@ msgstr "Save entry"
 #: src/features/engagement/ui/comments.tsx:330
 msgid "public.Saving..."
 msgstr "Saving..."
+
+#. js-lingui-explicit-id
+#: src/features/engagement/ui/telegram-hint.tsx:188
+msgid "public.Scan with your phone"
+msgstr "Scan with your phone"
 
 #. js-lingui-explicit-id
 #: src/appearance/quick-search.tsx:162
@@ -4094,6 +4191,11 @@ msgid "public.Sign in with a social account"
 msgstr "Sign in with a social account"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:206
+msgid "public.Sign in with username and password"
+msgstr "Sign in with username and password"
+
+#. js-lingui-explicit-id
 #: src/appearance/shell.tsx:125
 msgid "public.Sign out"
 msgstr "Sign out"
@@ -4202,6 +4304,11 @@ msgid "public.Subscribe"
 msgstr "Subscribe"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:32
+msgid "public.Subscribe to new posts"
+msgstr "Subscribe to new posts"
+
+#. js-lingui-explicit-id
 #: src/features/authors/profile-ui.tsx:51
 #: src/features/posts/post-page.tsx:375
 msgid "public.Subscribe to new posts by {value0}"
@@ -4214,6 +4321,11 @@ msgstr "Subscribe to new posts by {value0}"
 #: src/features/posts/post-page.tsx:404
 msgid "public.Subscribed"
 msgstr "Subscribed"
+
+#. js-lingui-explicit-id
+#: src/features/engagement/ui/subscription-confirmation.tsx:37
+msgid "public.Subscribed to @{value0}."
+msgstr "Subscribed to @{value0}."
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:86
@@ -4640,6 +4752,16 @@ msgstr "You can also sign in with this email."
 #: src/features/discovery/forbidden-page.tsx:26
 msgid "public.You do not have permission to access this page."
 msgstr "You do not have permission to access this page."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:37
+msgid "public.You will be subscribed as soon as you sign in."
+msgstr "You will be subscribed as soon as you sign in."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:38
+msgid "public.You will like this post as soon as you sign in."
+msgstr "You will like this post as soon as you sign in."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:166
@@ -9854,6 +9976,11 @@ msgid "settings.stats.sources.title"
 msgstr "Where readers came from"
 
 #. js-lingui-explicit-id
+#: src/features/settings/stats/StatsSetting.tsx:254
+msgid "settings.stats.subscribers"
+msgstr "Subscribers"
+
+#. js-lingui-explicit-id
 #: src/features/settings/stats/StatsSetting.tsx:241
 msgid "settings.stats.title"
 msgstr "Stats"
@@ -10050,6 +10177,11 @@ msgid "settings.telegram.delivery.kind.post"
 msgstr "New post notification"
 
 #. js-lingui-explicit-id
+#: src/features/settings/integration/delivery-feedback.ts:29
+msgid "settings.telegram.delivery.kind.subscriber"
+msgstr "New subscriber notification"
+
+#. js-lingui-explicit-id
 #: src/features/settings/integration/delivery-feedback.ts:27
 msgid "settings.telegram.delivery.kind.test"
 msgstr "Test notification"
@@ -10202,6 +10334,21 @@ msgstr "Disconnect Telegram"
 #: src/features/settings/integration/components/TelegramConnectCard.tsx:51
 msgid "settings.telegram.instructions.title"
 msgstr "How to connect"
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:116
+msgid "settings.telegram.invite.connect"
+msgstr "Connect"
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:132
+msgid "settings.telegram.invite.description"
+msgstr "New posts, replies and mentions arrive right away."
+
+#. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:125
+msgid "settings.telegram.invite.title"
+msgstr "Get notifications on Telegram"
 
 #. js-lingui-explicit-id
 #: src/features/settings/integration/IntegrationSetting.tsx:32

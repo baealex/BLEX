@@ -115,6 +115,7 @@ export interface AuthorSeriesData extends AuthorPageBase {
     name: string;
     hasDescription: boolean;
     author: { username: string; href: string; avatar: string };
+    subscription: AuthorSubscriptionView | null;
     count: number;
     updated: string;
     editHref: string | null;
@@ -417,6 +418,8 @@ export function createAuthorSeriesData({
     meta,
     series,
     author,
+    subscription,
+    csrfToken,
     count,
     viewer,
     posts,
@@ -426,6 +429,10 @@ export function createAuthorSeriesData({
     checkedPage,
     pages
 }: PageProps['@{$username}/series/$seriesSlug']): AuthorSeriesData {
+    const returnQuery = new URLSearchParams({
+        ...(sortOrder === 'asc' ? { sort: 'asc' } : {}),
+        ...(checkedPage > 1 ? { page: String(checkedPage) } : {})
+    }).toString();
     return {
         ...pageBase(meta),
         page: 'series-detail',
@@ -436,6 +443,14 @@ export function createAuthorSeriesData({
             href: authorPath(author.username),
             avatar: avatarUrl(series.authorAvatar, author.username)
         },
+        subscription: subscription.canSubscribe
+            ? {
+                  action: `/v1/users/@${encodeURIComponent(author.username)}/subscription`,
+                  returnTo: returnQuery ? `${seriesPath}?${returnQuery}` : seriesPath,
+                  subscribed: subscription.isSubscribed,
+                  csrfToken: viewer ? csrfToken : null
+              }
+            : null,
         count,
         updated: dateLabel(series.updatedDate),
         editHref: viewer?.id === author.id ? `/settings/series/edit/${series.id}` : null,

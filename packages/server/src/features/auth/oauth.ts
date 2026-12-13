@@ -10,6 +10,7 @@ import type { AuthConfig } from './http.js';
 import { createSession, createToken, loginBody, readSession, tokenHash } from './session.js';
 import { hasAdministrator, insertAccount } from './setup.js';
 import { readVerificationAccount, recordVerification } from './verification.js';
+import { createWelcomeNotification } from './welcome-notification.js';
 
 const providers = {
   google: {
@@ -186,6 +187,17 @@ async function createSocialAccount(
       language: flow.language,
       timeZone: flow.timeZone,
     });
+    const welcome = await tx.loginSetting.findUnique({
+      where: { id: 1 },
+      select: { welcomeNotificationMessage: true, welcomeNotificationUrl: true },
+    });
+    await createWelcomeNotification(
+      tx,
+      userId,
+      name || username,
+      welcome?.welcomeNotificationMessage,
+      welcome?.welcomeNotificationUrl,
+    );
     const link = await tx.socialAccount.create({
       data: { providerId, uid: identity.uid, userId, extraData: JSON.stringify(identity.profile) },
       select: { id: true },

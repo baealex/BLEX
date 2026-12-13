@@ -7,44 +7,63 @@ const copyPath =
 const checkPath = 'M5 13l4 4L19 7';
 
 export function CodeBlockHeader({ code, label }: { code: HTMLElement; label: string }) {
-    const [copied, setCopied] = useState(false);
+    const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null);
     const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
 
     useEffect(() => () => clearTimeout(reset.current), []);
+
+    const showStatus = (status: 'copied' | 'failed') => {
+        setCopyStatus(status);
+        clearTimeout(reset.current);
+        reset.current = setTimeout(() => setCopyStatus(null), COPIED_RESET_MS);
+    };
 
     const copy = async () => {
         try {
             await navigator.clipboard.writeText(code.textContent ?? '');
         } catch (error) {
             console.error('Could not copy the code.', error);
+            showStatus('failed');
             return;
         }
-        setCopied(true);
-        clearTimeout(reset.current);
-        reset.current = setTimeout(() => setCopied(false), COPIED_RESET_MS);
+        showStatus('copied');
     };
 
     const copyLabel = ui('Copy code');
+    const statusMessage =
+        copyStatus === 'copied' ? ui('Copied!') : copyStatus === 'failed' ? ui('Could not copy.') : '';
 
     return (
         <>
             <span className="code-language">{label}</span>
-            <button
-                type="button"
-                className="code-copy-button"
-                title={copied ? ui('Copied!') : copyLabel}
-                aria-label={copyLabel}
-                onClick={() => void copy()}
-            >
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d={copied ? checkPath : copyPath}
-                    />
-                </svg>
-            </button>
+            <div className="code-copy-controls">
+                <span className="code-copy-status" role="status" aria-live="polite" aria-atomic="true">
+                    {statusMessage}
+                </span>
+                <button
+                    type="button"
+                    className="code-copy-button"
+                    title={copyStatus === 'copied' ? ui('Copied!') : copyLabel}
+                    aria-label={copyLabel}
+                    onClick={() => void copy()}
+                >
+                    <svg
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d={copyStatus === 'copied' ? checkPath : copyPath}
+                        />
+                    </svg>
+                </button>
+            </div>
         </>
     );
 }

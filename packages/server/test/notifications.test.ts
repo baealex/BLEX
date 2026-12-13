@@ -18,10 +18,13 @@ import { deliverTelegramNotification, runNotificationTick } from '../src/feature
 import { registerNotifications } from '../src/features/notifications/index.js';
 import {
   createNotification,
+  createNewSubscriberNotification,
+  notificationText,
   type NotificationKey,
   processScheduledPublications,
   syncPostPublication,
 } from '../src/features/notifications/model.js';
+import { telegramNotificationText } from '../src/features/notifications/telegram-message.js';
 import { buildApp } from '../src/app.js';
 import { createMigratedDatabase, openPrisma, temporaryDirectory } from './support/database.js';
 import {
@@ -212,6 +215,62 @@ function seedWorkerQueues(fixture: Awaited<ReturnType<typeof createMigratedDatab
 }
 
 const deliverySite = new URL('https://site.example');
+
+test('lists subscriber notices and formats Telegram messages without an actor or post title', async () => {
+  const { db, close } = await deliveryFixture();
+  try {
+    assert.equal(await db.$transaction((tx) => createNewSubscriberNotification(tx, 7, 3)), true);
+    const notice = await db.notification.findFirstOrThrow();
+    assert.deepEqual(notice.messageParams, { count: 3 });
+
+    const pages = Fastify();
+    await pages.register(cookie);
+    registerNotifications(pages, db, {
+      currentUser: async () => ({ id: 7, username: 'writer', hasEditorRole: true, hasConnectedTelegram: false }),
+      validateCsrf: () => true,
+      siteUrl: deliverySite,
+    });
+    await pages.ready();
+    try {
+      const inbox = await pages.inject('/v1/setting/notify');
+      assert.deepEqual(
+        inbox.json().body.notify.map(({ url, content }: { url: string; content: string }) => [url, content]),
+        [['/settings/stats', '새 구독자가 생겼어요. 지금 구독자는 3명이에요.']],
+      );
+    } finally {
+      await pages.close();
+    }
+
+    const link = 'https://site.example/settings/stats';
+    const telegram = (count: number, locale: 'ko' | 'en') =>
+      telegramNotificationText({
+        key: 'subscriber.new',
+        params: { count },
+        fallback: '',
+        link,
+        preview: null,
+        locale,
+      });
+    assert.equal(
+      telegram(1, 'ko'),
+      '새 구독자가 생겼어요. 지금 구독자는 1명이에요.\n\n바로가기: https://site.example/settings/stats',
+    );
+    assert.equal(
+      telegram(1, 'en'),
+      'You have a new subscriber. You now have 1 subscriber.\n\nOpen: https://site.example/settings/stats',
+    );
+    assert.equal(
+      telegram(3, 'en'),
+      'You have a new subscriber. You now have 3 subscribers.\n\nOpen: https://site.example/settings/stats',
+    );
+    assert.equal(
+      notificationText('subscriber.new', { count: 1 }, '', 'en'),
+      'You have a new subscriber. You now have 1 subscriber.',
+    );
+  } finally {
+    await close();
+  }
+});
 
 test('one comment notifies each person once, starting with the person it answers', async () => {
   const fixture = await createMigratedDatabase();

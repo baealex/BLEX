@@ -15,6 +15,7 @@ import {
 interface AuthorData {
   page: string;
   profile?: { subscription: { csrfToken: string | null } | null };
+  subscription?: { action: string; returnTo: string; subscribed: boolean; csrfToken: string | null } | null;
   about?: { editable: boolean } | null;
   name?: string;
   posts?: Array<{ title: string }>;
@@ -66,6 +67,9 @@ async function authorApp() {
 test('author pages hydrate from a public view without a signed-out CSRF value', async () => {
   const { app, fixture, close } = await authorApp();
   try {
+    for (let id = 11; id <= 20; id++) {
+      seedPost(fixture.db, id, 1, `in-series-${id}`, { seriesId: 1 });
+    }
     const visitorToken = 'v'.repeat(43);
     for (const url of ['/@writer', '/@writer/posts', '/@writer/series', '/@writer/series/collected']) {
       const { body, statusCode } = await app.inject({ url, headers: { cookie: `csrftoken=${visitorToken}` } });
@@ -87,7 +91,35 @@ test('author pages hydrate from a public view without a signed-out CSRF value', 
     assert.equal(signedIn.profile?.subscription?.csrfToken, /csrftoken=([^;]+)/.exec(reader.cookie)?.[1]);
     assert.equal(signedIn.about?.editable, false);
 
+    const seriesUrl = '/@writer/series/collected?sort=asc&page=2';
+    const seriesVisitor = await app.inject({ url: seriesUrl, headers: { cookie: `csrftoken=${visitorToken}` } });
+    const visitorData = pageData(seriesVisitor.body);
+    assert.deepEqual(visitorData.subscription, {
+      action: '/v1/users/@writer/subscription',
+      returnTo: seriesUrl,
+      subscribed: false,
+      csrfToken: null,
+    });
+    assert.doesNotMatch(JSON.stringify(visitorData), new RegExp(visitorToken));
+    assert.match(seriesVisitor.body, /data-blex-login-prompt="subscribe"/);
+
+    const seriesNonSubscriber = await app.inject({ url: seriesUrl, headers: reader });
+    const nonSubscriberData = pageData(seriesNonSubscriber.body);
+    assert.equal(nonSubscriberData.subscription?.subscribed, false);
+    assert.equal(nonSubscriberData.subscription?.csrfToken, /csrftoken=([^;]+)/.exec(reader.cookie)?.[1]);
+    assert.match(seriesNonSubscriber.body, /name="returnTo" value="\/@writer\/series\/collected\?sort=asc&amp;page=2"/);
+    assert.match(seriesNonSubscriber.body, /aria-pressed="false"/);
+
+    insertRow(fixture.db, 'AuthorSubscription', { authorId: 1, subscriberId: 2 });
+    const seriesSubscriber = await app.inject({ url: seriesUrl, headers: reader });
+    assert.equal(pageData(seriesSubscriber.body).subscription?.subscribed, true);
+    assert.match(seriesSubscriber.body, /aria-pressed="true"/);
+    assert.match(seriesSubscriber.body, /name="action" value="unsubscribe"/);
+
     const owner = signIn(fixture.db, 1);
+    const ownerSeries = await app.inject({ url: seriesUrl, headers: owner });
+    assert.equal(pageData(ownerSeries.body).subscription, null);
+    assert.doesNotMatch(ownerSeries.body, /\/subscription"|data-blex-login-prompt="subscribe"/);
     for (const url of ['/@writer', '/@writer/about/edit']) {
       const { body } = await app.inject({ url, headers: owner });
       assert.match(body, /about_html_marker/);

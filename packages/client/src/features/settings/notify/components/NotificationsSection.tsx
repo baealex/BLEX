@@ -10,6 +10,7 @@ import { getSafeNotificationNavigationUrl } from '../notificationNavigation';
 import { navigateTo } from '~/application/navigation';
 import type { TelegramStatus } from '~/lib/api/telegram';
 import { useTelegramDeliveryFeedback } from '../../integration/delivery-feedback';
+import { shouldInviteTelegram } from '../telegram-invitation';
 
 interface NotificationsSectionProps {
     notifyList: NotifyItem[];
@@ -28,6 +29,7 @@ const NotificationsSection = ({
     const [locallyReadNotificationIds, setLocallyReadNotificationIds] = useState<Set<number>>(() => new Set());
     const [markingReadNotificationId, setMarkingReadNotificationId] = useState<number | null>(null);
     const deliveryFeedback = useTelegramDeliveryFeedback(telegramStatus?.delivery);
+    const inviteTelegram = shouldInviteTelegram(telegramStatus);
 
     const isNotificationRead = (notify: NotifyItem) => {
         return notify.isRead || locallyReadNotificationIds.has(notify.id);
@@ -103,44 +105,68 @@ const NotificationsSection = ({
                     actions={
                         <Button
                             density="compact"
-                            variant="secondary"
+                            variant={inviteTelegram ? 'primary' : 'secondary'}
                             size="sm"
-                            rightIcon={<ChevronRight aria-hidden="true" className="h-4 w-4" />}
+                            rightIcon={
+                                inviteTelegram ? undefined : <ChevronRight aria-hidden="true" className="h-4 w-4" />
+                            }
                             onClick={() => navigateTo('/settings/integration')}
                         >
-                            <Trans id="settings.telegram.delivery.check">Check status</Trans>
+                            {inviteTelegram ? (
+                                <Trans id="settings.telegram.invite.connect">Connect</Trans>
+                            ) : (
+                                <Trans id="settings.telegram.delivery.check">Check status</Trans>
+                            )}
                         </Button>
                     }
                 >
                     <h2 className="text-base font-semibold text-content">
-                        <Trans id="settings.telegram.delivery.summary">Telegram notifications</Trans>
-                    </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-content-secondary">
-                        <span className="block sm:inline">
-                            {telegramStatus
-                                ? telegramStatus.isConnected
-                                    ? t({ id: 'settings.telegram.delivery.connected', message: 'Account connected' })
-                                    : t({
-                                          id: 'settings.telegram.delivery.disconnected',
-                                          message: 'Account not connected'
-                                      })
-                                : t({ id: 'settings.telegram.delivery.check', message: 'Check status' })}
-                        </span>
-                        {telegramStatus?.isConnected && (
-                            <>
-                                <span aria-hidden="true" className="mx-1.5 hidden sm:inline">
-                                    ·
-                                </span>
-                                <span
-                                    className={`block sm:inline ${telegramStatus.delivery?.status === 'failed' || telegramStatus.delivery?.status === 'exhausted' ? 'text-danger' : ''}`}
-                                >
-                                    {!telegramStatus.isConfigured
-                                        ? t({ id: 'settings.telegram.delivery.unavailable', message: 'Unavailable' })
-                                        : deliveryFeedback.label}
-                                </span>
-                            </>
+                        {inviteTelegram ? (
+                            <Trans id="settings.telegram.invite.title">Get notifications on Telegram</Trans>
+                        ) : (
+                            <Trans id="settings.telegram.delivery.summary">Telegram notifications</Trans>
                         )}
-                    </p>
+                    </h2>
+                    {inviteTelegram ? (
+                        <p className="mt-1 text-sm leading-relaxed text-content-secondary">
+                            <Trans id="settings.telegram.invite.description">
+                                New posts, replies and mentions arrive right away.
+                            </Trans>
+                        </p>
+                    ) : (
+                        <p className="mt-1 text-sm leading-relaxed text-content-secondary">
+                            <span className="block sm:inline">
+                                {telegramStatus
+                                    ? telegramStatus.isConnected
+                                        ? t({
+                                              id: 'settings.telegram.delivery.connected',
+                                              message: 'Account connected'
+                                          })
+                                        : t({
+                                              id: 'settings.telegram.delivery.disconnected',
+                                              message: 'Account not connected'
+                                          })
+                                    : t({ id: 'settings.telegram.delivery.check', message: 'Check status' })}
+                            </span>
+                            {telegramStatus?.isConnected && (
+                                <>
+                                    <span aria-hidden="true" className="mx-1.5 hidden sm:inline">
+                                        ·
+                                    </span>
+                                    <span
+                                        className={`block sm:inline ${telegramStatus.delivery?.status === 'failed' || telegramStatus.delivery?.status === 'exhausted' ? 'text-danger' : ''}`}
+                                    >
+                                        {!telegramStatus.isConfigured
+                                            ? t({
+                                                  id: 'settings.telegram.delivery.unavailable',
+                                                  message: 'Unavailable'
+                                              })
+                                            : deliveryFeedback.label}
+                                    </span>
+                                </>
+                            )}
+                        </p>
+                    )}
                 </SettingsListItem>
             )}
 

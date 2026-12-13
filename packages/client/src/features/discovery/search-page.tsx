@@ -82,22 +82,18 @@ function SearchResultCard({ result, query }: { result: SearchResultView; query: 
         <article className="overflow-hidden rounded-2xl border border-line-light bg-surface transition-all duration-150 hover:border-line hover:shadow-subtle">
             <a href={result.href} className="block p-4 transition-all duration-150 active:scale-[0.99] sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row">
-                    <div className="w-full shrink-0 sm:w-44">
-                        <div className="h-36 overflow-hidden rounded-xl border border-line bg-surface-subtle sm:h-28">
-                            {result.image ? (
+                    {result.image ? (
+                        <div className="w-full shrink-0 sm:w-44">
+                            <div className="h-36 overflow-hidden rounded-xl border border-line bg-surface-subtle sm:h-28">
                                 <img
                                     src={result.image}
                                     alt={result.title}
                                     className="h-full w-full object-cover"
                                     loading="lazy"
                                 />
-                            ) : (
-                                <div className="flex h-full w-full items-center justify-center text-content-hint">
-                                    <SiteIcon name="photo" className="text-xl" />
-                                </div>
-                            )}
+                            </div>
                         </div>
-                    </div>
+                    ) : null}
                     <div className="min-w-0 flex-1">
                         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-content-secondary">
                             <img
