@@ -826,7 +826,8 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
     INSERT INTO "User" ("id", "username", "passwordHash", "email", "name", "joinedAt", "isActive", "isStaff", "isSuperuser") VALUES
     (45, 'social-reader', '!unusable', '', 'Reader', 946684800000, 1, 0, 0),
     (46, 'site-owner', '!unusable', 'new-social@example.invalid', 'Owner', 946684800000, 1, 1, 1);
-    INSERT INTO LoginSetting (id, passwordSignupEnabled, updatedAt) VALUES (1, 0, 946684800000);
+    INSERT INTO LoginSetting (id, passwordSignupEnabled, welcomeNotificationMessage, welcomeNotificationUrl, updatedAt)
+    VALUES (1, 0, 'Welcome {name}', '/welcome', 946684800000);
   `);
   fixture
     .prepare('INSERT INTO "SocialProvider" (id, key, clientId, clientSecret, isEnabled) VALUES (1, ?, ?, ?, 1)')
@@ -848,7 +849,10 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
   fixture.close();
 
   let providerRequests = 0;
-  let nextIdentity = { id: 'existing-social-uid', email: 'unrelated-address@example.invalid' };
+  let nextIdentity: { id: string; email: string; name?: string } = {
+    id: 'existing-social-uid',
+    email: 'unrelated-address@example.invalid',
+  };
   const fetchProvider: typeof fetch = async (url, options) => {
     providerRequests += 1;
     if (String(url) === 'https://github.com/login/oauth/access_token') {
@@ -981,7 +985,7 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
     });
     assert.equal(proofCompleted.headers.location, next);
 
-    nextIdentity = { id: 'brand-new-social-uid', email: 'new-social@example.invalid' };
+    nextIdentity = { id: 'brand-new-social-uid', email: 'new-social@example.invalid', name: 'Google Reader' };
     const newSignup = await app.inject('/login/start/google?timeZone=Asia%2FSeoul');
     const anonymous = { origin: siteUrl.origin, cookie: '', 'x-csrftoken': '' };
     const newAccount = await followAuthorization(anonymous, newSignup);
@@ -996,6 +1000,17 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
     const githubViewer = await app.inject({ url: '/v1/login', headers: headersFor(githubAccount, siteUrl) });
     assert.equal(githubViewer.json().body.username, 'new-github');
     assert.equal(githubViewer.json().body.hasEditorRole, false);
+    const emptyWelcomeSettings = new DatabaseSync(path);
+    emptyWelcomeSettings.prepare('UPDATE LoginSetting SET welcomeNotificationMessage = ? WHERE id = 1').run('');
+    emptyWelcomeSettings.close();
+    nextIdentity = { id: 'empty-welcome-social-uid', email: 'empty-welcome@example.invalid' };
+    const emptyWelcomeSignup = await app.inject('/login/start/google');
+    const emptyWelcomeAccount = await followAuthorization(anonymous, emptyWelcomeSignup);
+    const emptyWelcomeViewer = await app.inject({
+      url: '/v1/login',
+      headers: headersFor(emptyWelcomeAccount, siteUrl),
+    });
+    assert.equal(emptyWelcomeViewer.json().body.username, 'empty-welcome');
     const check = new DatabaseSync(path, { readOnly: true });
     assert.notEqual(
       check.prepare("SELECT userId FROM SocialAccount WHERE uid = 'brand-new-social-uid'").get()?.userId,
@@ -1009,6 +1024,30 @@ test('binds OAuth callbacks to the initiating browser and reuses an existing soc
         .get()?.timeZone,
       'Asia/Seoul',
     );
+    const googleWelcome = check
+      .prepare(
+        `SELECT key, url, content, messageParams FROM "Notification"
+         WHERE userId = (SELECT id FROM "User" WHERE username = 'new-social')`,
+      )
+      .get();
+    assert.equal(googleWelcome?.url, '/welcome');
+    assert.equal(googleWelcome?.content, 'Welcome Google Reader');
+    assert.match(String(googleWelcome?.key), /^[a-zA-Z0-9_-]{43}$/);
+    assert.deepEqual(JSON.parse(String(googleWelcome?.messageParams)), {});
+    const githubWelcome = check
+      .prepare(
+        `SELECT content FROM "Notification"
+         WHERE userId = (SELECT id FROM "User" WHERE username = 'new-github')`,
+      )
+      .get();
+    assert.equal(githubWelcome?.content, 'Welcome new-github');
+    const emptyWelcomeCount = check
+      .prepare(
+        `SELECT count(*) AS count FROM "Notification"
+         WHERE userId = (SELECT id FROM "User" WHERE username = 'empty-welcome')`,
+      )
+      .get()?.count;
+    assert.equal(emptyWelcomeCount, 0);
     check.close();
   } finally {
     await app.close();
