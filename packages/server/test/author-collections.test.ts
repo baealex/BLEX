@@ -129,6 +129,8 @@ test('series APIs preserve ownership, counts, markdown, post selection, and orde
 
   const setting = await app.inject({ url: '/v1/setting/series', headers: signedIn(1) });
   const settingSeries = setting.json().body.series as Array<{ id: number; totalPosts: number }>;
+  assert.ok(Number.isSafeInteger(setting.json().body.contentUploadLimitMb));
+  assert.ok(setting.json().body.contentUploadLimitMb > 0);
   assert.equal(settingSeries.find((series) => series.id === 10)?.totalPosts, 3);
 
   const detail = await app.inject({ url: '/v1/series/10', headers: signedIn(1) });

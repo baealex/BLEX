@@ -1034,22 +1034,27 @@ msgstr "Could not load drafts"
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:56
 msgid "editor.drafts.time.days_ago"
-msgstr "{count, plural, one {# day ago} other {# days ago}}"
+msgstr "Edited {count, plural, one {# day ago} other {# days ago}}"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/DraftsPanel.tsx:86
+msgid "editor.drafts.time.edited_date"
+msgstr "Edited {date}"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:49
 msgid "editor.drafts.time.hours_ago"
-msgstr "{count, plural, one {# hour ago} other {# hours ago}}"
+msgstr "Edited {count, plural, one {# hour ago} other {# hours ago}}"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:36
 msgid "editor.drafts.time.just_now"
-msgstr "Just now"
+msgstr "Edited just now"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:42
 msgid "editor.drafts.time.minutes_ago"
-msgstr "{count, plural, one {# minute ago} other {# minutes ago}}"
+msgstr "Edited {count, plural, one {# minute ago} other {# minutes ago}}"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:118
@@ -1306,6 +1311,11 @@ msgstr "URL"
 #: src/features/editor/components/SettingsDrawer.tsx:577
 msgid "editor.fields.url_collision_hint"
 msgstr "Addresses already in use are adjusted automatically to avoid conflicts"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/SettingsDrawer.tsx:602
+msgid "editor.fields.url_immutable"
+msgstr "The address of a published or scheduled post cannot be changed."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/SettingsDrawer.tsx:571
@@ -1574,6 +1584,17 @@ msgstr "Loading draft..."
 #: src/features/editor/EditPostEditor.tsx:844
 msgid "editor.loading_post"
 msgstr "Loading post..."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:110
+#: src/features/editor/components/PostForm.tsx:120
+msgid "editor.media.error.too_large"
+msgstr "This file is too large. Choose one up to {limit} MB."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostForm.tsx:112
+msgid "editor.media.error.too_large_named"
+msgstr "Too large to upload: {files}. Choose files up to {limit} MB."
 
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:458
@@ -2219,6 +2240,11 @@ msgstr "Keep existing comments but prevent new comments and replies"
 #: src/features/editor/components/SettingsDrawer.tsx:355
 msgid "editor.settings.comments_enabled_description"
 msgstr "Readers can add new comments and replies"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/SettingsDrawer.tsx:464
+msgid "editor.settings.create_series"
+msgstr "Create a series"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/SettingsDrawer.tsx:445
@@ -3718,6 +3744,11 @@ msgstr "Open it on its own page"
 #: src/features/auth/ui/social-buttons.tsx:64
 msgid "public.or"
 msgstr "or"
+
+#. js-lingui-explicit-id
+#: src/features/posts/post-page.tsx:704
+msgid "public.Others can open it after the scheduled time."
+msgstr "Others can open it after the scheduled time."
 
 #. js-lingui-explicit-id
 #: src/features/authors/profile-ui.tsx:274
@@ -7124,6 +7155,11 @@ msgstr "Notifications"
 #: src/features/settings/layout/SettingsNavigation.tsx:513
 msgid "settings.navigation.open_menu"
 msgstr "Open {settings} menu, current page: {current}"
+
+#. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:132
+msgid "settings.navigation.pinned_posts"
+msgstr "Pinned posts"
 
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:118

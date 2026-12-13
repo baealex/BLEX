@@ -52,35 +52,50 @@ const DraftsPanel = ({ isOpen, onClose, onSelectPost, currentDraftUrl }: DraftsP
         if (diffMinutes < 1) {
             return t({
                 id: 'editor.drafts.time.just_now',
-                message: 'Just now'
+                message: 'Edited just now'
             });
         }
         if (diffMinutes < 60) {
             return i18n._({
                 id: 'editor.drafts.time.minutes_ago',
-                message: '{count, plural, one {# minute ago} other {# minutes ago}}',
+                message: 'Edited {count, plural, one {# minute ago} other {# minutes ago}}',
                 values: { count: diffMinutes }
             });
         }
         if (diffHours < 24) {
             return i18n._({
                 id: 'editor.drafts.time.hours_ago',
-                message: '{count, plural, one {# hour ago} other {# hours ago}}',
+                message: 'Edited {count, plural, one {# hour ago} other {# hours ago}}',
                 values: { count: diffHours }
             });
         }
         if (diffDays < 7) {
             return i18n._({
                 id: 'editor.drafts.time.days_ago',
-                message: '{count, plural, one {# day ago} other {# days ago}}',
+                message: 'Edited {count, plural, one {# day ago} other {# days ago}}',
                 values: { count: diffDays }
             });
         }
 
-        return new Intl.DateTimeFormat(normalizeLocale(i18n.locale), {
+        const editedDate = new Intl.DateTimeFormat(normalizeLocale(i18n.locale), {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
+            timeZone: getDocumentTimeZone()
+        }).format(date);
+        return i18n._({
+            id: 'editor.drafts.time.edited_date',
+            message: 'Edited {date}',
+            values: { date: editedDate }
+        });
+    };
+
+    const formatFullDateTime = (dateString: string): string => {
+        const date = new Date(dateString);
+        if (Number.isNaN(date.getTime())) return dateString;
+        return new Intl.DateTimeFormat(normalizeLocale(i18n.locale), {
+            dateStyle: 'long',
+            timeStyle: 'short',
             timeZone: getDocumentTimeZone()
         }).format(date);
     };
@@ -172,8 +187,8 @@ const DraftsPanel = ({ isOpen, onClose, onSelectPost, currentDraftUrl }: DraftsP
                                                 </h3>
                                                 <p className="text-xs text-content-hint flex items-center gap-1">
                                                     <Clock className="w-3 h-3" />
-                                                    <span title={draft.createdDate}>
-                                                        {formatRelativeTime(draft.createdDate)}
+                                                    <span title={formatFullDateTime(draft.updatedAt)}>
+                                                        {formatRelativeTime(draft.updatedAt)}
                                                     </span>
                                                 </p>
                                             </div>

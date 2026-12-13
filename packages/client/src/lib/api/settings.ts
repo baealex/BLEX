@@ -131,7 +131,7 @@ export const getTags = async () => {
 };
 
 export const getSeries = async () => {
-    return http.get<Response<{ series: Series[] }>>('v1/setting/series');
+    return http.get<Response<{ series: Series[]; contentUploadLimitMb: number }>>('v1/setting/series');
 };
 
 export const getDraftPosts = async () => {

@@ -56,6 +56,7 @@
  "Legacy revisions cannot be restored safely.": "이전 형식의 수정 이력은 안전하게 복원할 수 없습니다.",
  "Log in to continue.": "로그인이 필요합니다.",
  "Login required.": "로그인이 필요합니다.",
+ "Media files must be {limit} MiB or smaller.": "미디어 파일은 {limit} MiB 이하여야 합니다.",
  "No image was provided.": "이미지가 없습니다.",
  "No series matches series_id.": "series_id에 해당하는 내 시리즈가 없습니다.",
  "Notice deleted.": "공지가 삭제되었습니다.",

@@ -242,6 +242,12 @@ export function editorPublishingChecks({ page, open, username, password }) {
         await page.setViewportSize({ width: 1280, height: 900 });
         await open(`${postPath}/edit`);
         await assertEditorContent(title);
+        await page.getByRole('button', { name: '게시 설정', exact: true }).click();
+        const settings = page.getByRole('dialog', { name: '게시 설정' });
+        await expect(
+            settings.getByText('발행했거나 예약한 포스트의 주소는 바꿀 수 없어요.', { exact: true })
+        ).toBeVisible();
+        await settings.getByRole('button', { name: '닫기', exact: true }).click();
         const editorCodeBlock = await codeBlockBox(editor);
         assert.ok(editorCodeBlock.scrollWidth > 0);
         await page.getByPlaceholder('제목을 입력하세요').fill(editedTitle);

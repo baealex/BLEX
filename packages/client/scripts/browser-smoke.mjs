@@ -552,6 +552,22 @@ const isolateToasterRenderError = async () => {
 const openEditor = async () => {
     await open('/write');
     await expect(page.getByPlaceholder('제목을 입력하세요')).toBeVisible();
+    const drawerSeriesRequest = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === '/v1/setting/series' && response.request().method() === 'GET'
+    );
+    await page.getByRole('button', { name: '게시 설정', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: '게시 설정' });
+    await drawerSeriesRequest;
+    await expect(settings.getByRole('link', { name: '새 시리즈 만들기', exact: true })).toHaveAttribute(
+        'target',
+        '_blank'
+    );
+    const focusSeriesRequest = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === '/v1/setting/series' && response.request().method() === 'GET'
+    );
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await focusSeriesRequest;
+    await settings.getByRole('button', { name: '닫기', exact: true }).click();
     await page.locator('.ProseMirror').click();
     await page.keyboard.type('/');
     const search = page.getByPlaceholder('명령어 검색...');
@@ -1324,6 +1340,18 @@ const selectPinnedPostWithKeyboard = async () => {
     );
     try {
         await open('/settings/pinned-posts');
+        await expect(page.locator('aside').getByRole('link', { name: '고정 포스트', exact: true })).toHaveAttribute(
+            'aria-current',
+            'page'
+        );
+        await page.setViewportSize({ width: 375, height: 812 });
+        await page.getByRole('button', { name: /현재 페이지: 고정 포스트/ }).click();
+        await expect(page.getByRole('dialog').getByRole('link', { name: '고정 포스트', exact: true })).toHaveAttribute(
+            'aria-current',
+            'page'
+        );
+        await page.getByRole('dialog').getByRole('button', { name: /닫기/ }).click();
+        await page.setViewportSize({ width: 1280, height: 900 });
         await page.getByRole('button', { name: '포스트 고정하기', exact: true }).click();
         const dialog = page.getByRole('dialog');
         const first = dialog.getByRole('radio', { name: '고정할 포스트 선택: First', exact: true });
@@ -2013,6 +2041,36 @@ const dropAndMoveEditorMedia = async () => {
         await expect(uploading).toHaveCount(0);
     } finally {
         await page.unroute(upload);
+    }
+
+    const series = await (await page.request.get(`${origin}/v1/setting/series`)).json();
+    const limitMb = series.body.contentUploadLimitMb;
+    const oversizedBuffer = Buffer.alloc(limitMb * 1024 * 1024 + 1);
+    let uploadRequests = 0;
+    const countImageUploads = (request) => {
+        if (request.method() === 'POST' && new URL(request.url()).pathname === '/v1/image') uploadRequests++;
+    };
+    page.on('request', countImageUploads);
+    try {
+        await paragraphs.last().drop({
+            files: { name: 'oversized.png', mimeType: 'image/png', buffer: oversizedBuffer }
+        });
+        await expect(
+            page.getByText(`파일이 너무 커요. ${limitMb}MB 이하로 올려 주세요.`, { exact: true })
+        ).toBeVisible();
+        expect(uploadRequests).toBe(0);
+
+        await paragraphs.last().drop({
+            files: [
+                { name: 'fits.png', mimeType: 'image/png', buffer: png },
+                { name: 'oversized.png', mimeType: 'image/png', buffer: oversizedBuffer }
+            ]
+        });
+        await expect(editor.locator('figure img[alt="fits.png"]')).toBeVisible();
+        await expect(page.getByText(new RegExp(`oversized\\.png.*${limitMb}MB`))).toBeVisible();
+        expect(uploadRequests).toBe(1);
+    } finally {
+        page.off('request', countImageUploads);
     }
 };
 

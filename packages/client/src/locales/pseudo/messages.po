@@ -1037,6 +1037,11 @@ msgid "editor.drafts.time.days_ago"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/DraftsPanel.tsx:86
+msgid "editor.drafts.time.edited_date"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/DraftsPanel.tsx:49
 msgid "editor.drafts.time.hours_ago"
 msgstr ""
@@ -1308,6 +1313,11 @@ msgid "editor.fields.url_collision_hint"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/SettingsDrawer.tsx:602
+msgid "editor.fields.url_immutable"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/SettingsDrawer.tsx:571
 msgid "editor.fields.url_placeholder"
 msgstr ""
@@ -1573,6 +1583,17 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:844
 msgid "editor.loading_post"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostCoverDialog.tsx:110
+#: src/features/editor/components/PostForm.tsx:120
+msgid "editor.media.error.too_large"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostForm.tsx:112
+msgid "editor.media.error.too_large_named"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2218,6 +2239,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/editor/components/SettingsDrawer.tsx:355
 msgid "editor.settings.comments_enabled_description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/SettingsDrawer.tsx:464
+msgid "editor.settings.create_series"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3717,6 +3743,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/auth/ui/social-buttons.tsx:64
 msgid "public.or"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/posts/post-page.tsx:704
+msgid "public.Others can open it after the scheduled time."
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -7119,6 +7150,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/layout/SettingsNavigation.tsx:513
 msgid "settings.navigation.open_menu"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/layout/SettingsNavigation.tsx:132
+msgid "settings.navigation.pinned_posts"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -2,6 +2,7 @@ import formBody from '@fastify/formbody';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { done as apiDone, messageFailure as apiError } from '../../platform/response.js';
+import { contentUploadLimit } from '../media/content-media.js';
 import {
   MAX_PINNED_POSTS,
   type PinnedServiceError,
@@ -77,6 +78,7 @@ export function registerAuthorCollections(
       const rows = await readSeriesRows(db, user.id, 'active');
       return apiDone({
         username: user.username,
+        contentUploadLimitMb: contentUploadLimit / 1_048_576,
         series: rows.map((row) => ({ id: row.id, url: row.url, title: row.name, totalPosts: row.totalPosts })),
       });
     });

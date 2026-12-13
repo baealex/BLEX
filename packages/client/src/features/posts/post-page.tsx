@@ -678,7 +678,7 @@ function PostDock({ data }: { data: PostPageData }) {
                             <SiteIcon name="list" className="size-4" />
                         </button>
                     )}
-                    {data.visibility !== 'draft' && (
+                    {(data.visibility === 'public' || data.visibility === 'scheduled') && (
                         <>
                             <details className="blex-user-menu relative" data-account-menu suppressHydrationWarning>
                                 <summary
@@ -696,20 +696,29 @@ function PostDock({ data }: { data: PostPageData }) {
                                         data-copy-link={canonical}
                                         className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-content-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-content active:scale-[0.98]"
                                     >
-                                        <ShareItem icon="link" label={ui('Standard link')} hint={ui('Browser URL')} />
+                                        <ShareItem
+                                            icon="link"
+                                            label={ui('Standard link')}
+                                            hint={
+                                                data.visibility === 'scheduled'
+                                                    ? ui('Others can open it after the scheduled time.')
+                                                    : ui('Browser URL')
+                                            }
+                                        />
                                     </button>
-                                    {share.map(([label, hint, icon, href]) => (
-                                        <a
-                                            key={label}
-                                            href={href}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-content-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-content active:scale-[0.98]"
-                                        >
-                                            <ShareItem icon={icon} label={label} hint={hint} />
-                                        </a>
-                                    ))}
-                                    {markdown && (
+                                    {data.visibility === 'public' &&
+                                        share.map(([label, hint, icon, href]) => (
+                                            <a
+                                                key={label}
+                                                href={href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-content-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-content active:scale-[0.98]"
+                                            >
+                                                <ShareItem icon={icon} label={label} hint={hint} />
+                                            </a>
+                                        ))}
+                                    {data.visibility === 'public' && markdown && (
                                         <>
                                             <div className="my-1 h-px bg-line-light" />
                                             <button

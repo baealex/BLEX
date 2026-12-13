@@ -163,6 +163,7 @@ export interface DraftSummary {
     title: string;
     createdDate: string;
     updatedDate: string;
+    updatedAt: string;
 }
 
 export interface SavedDraft {

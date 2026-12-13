@@ -22,6 +22,7 @@ import {
     Megaphone,
     MessageCircle,
     Palette,
+    Pin,
     Plug,
     Send,
     Settings2,
@@ -125,6 +126,15 @@ const userNavigationSections: NavigationSection[] = [
                 }),
                 path: '/settings/posts',
                 icon: FileText,
+                requiresEditor: true
+            },
+            {
+                name: msg({
+                    id: 'settings.navigation.pinned_posts',
+                    message: 'Pinned posts'
+                }),
+                path: '/settings/pinned-posts',
+                icon: Pin,
                 requiresEditor: true
             },
             {

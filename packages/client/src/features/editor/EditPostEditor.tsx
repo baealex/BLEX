@@ -13,6 +13,7 @@ import EditorLoadErrorPanel, { type EditorLoadFailureReason } from './components
 import PostRevisionDialog from './components/PostRevisionDialog';
 import PostConflictDialog from './components/PostConflictDialog';
 import { useLeaveWarning } from './hooks/useLeaveWarning';
+import { useSeriesRefresh } from './hooks/useSeriesRefresh';
 import { useEditorError } from './hooks/useEditorError';
 import { EditorRequestError, readEditorRequestError, type EditorFailure } from './utils/requestError';
 import { getSeries } from '~/lib/api/settings';
@@ -144,6 +145,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const { confirm } = useConfirm();
     const [loadState, setLoadState] = useState<EditorLoadState>({ status: 'loading' });
     const [seriesList, setSeriesList] = useState<Series[]>([]);
+    const [contentUploadLimitMb, setContentUploadLimitMb] = useState<number | null>(null);
     const [isSettingsDrawerOpen, setIsSettingsDrawerOpen] = useState(false);
 
     const [formData, setFormData] = useState({
@@ -256,6 +258,8 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     currentDirtySnapshotRef.current = createDirtySnapshot();
     currentRecoverySnapshotRef.current = createRecoverySnapshot();
 
+    useSeriesRefresh(isSettingsDrawerOpen, setSeriesList);
+
     const loadEditorData = useCallback(async () => {
         setLoadState({ status: 'loading' });
         try {
@@ -263,6 +267,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             if (seriesResponse.status !== 'DONE' || !Array.isArray(seriesResponse.body?.series)) {
                 throw new EditorRequestError(seriesResponse);
             }
+            setContentUploadLimitMb(seriesResponse.body.contentUploadLimitMb);
             const mappedSeries = seriesResponse.body.series.map((series) => ({
                 id: String(series.id),
                 name: series.title,
@@ -588,11 +593,13 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const handleEditorImageUpload = async (file: File) => {
         const { data } = await api.uploadImage(file).catch((error) => {
             logger.error('Image upload failed', error);
+            const message = readEditorRequestError(error).message;
             throw new Error(
-                t({
-                    id: 'editor.media.error.upload',
-                    message: 'File upload failed.'
-                })
+                message ||
+                    t({
+                        id: 'editor.media.error.upload',
+                        message: 'File upload failed.'
+                    })
             );
         });
 
@@ -1151,6 +1158,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 formData={formData}
                 tags={tags}
                 imagePreview={imagePreview}
+                contentUploadLimitMb={contentUploadLimitMb}
                 selectedSeries={selectedSeries}
                 onTitleChange={handleTitleChange}
                 onSubtitleChange={handleSubtitleChange}

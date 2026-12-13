@@ -15,15 +15,17 @@ import {
     ACCEPTED_IMAGE_INPUT_TYPES,
     ACCEPTED_IMAGE_TYPES
 } from '../tiptap/TiptapEditor/config/mediaUpload';
+import type { UploadLimit } from '../tiptap/TiptapEditor/hooks/useImageUpload';
 
 interface Props {
+    uploadLimit?: UploadLimit;
     onFiles: (files: File[]) => void;
     onImages: (images: PostImage[]) => void;
     onDismiss: () => void;
     onClose: () => void;
 }
 
-const PostBodyImageDialog = ({ onFiles, onImages, onDismiss, onClose }: Props) => {
+const PostBodyImageDialog = ({ uploadLimit, onFiles, onImages, onDismiss, onClose }: Props) => {
     const { t } = useLingui();
     const [tab, setTab] = useState('upload');
     const [files, setFiles] = useState<Array<{ id: string; file: File }>>([]);
@@ -113,8 +115,15 @@ const PostBodyImageDialog = ({ onFiles, onImages, onDismiss, onClose }: Props) =
             setError(t({ id: 'editor.body_images.invalid_files', message: 'Choose image files only.' }));
             return;
         }
-        setError('');
-        setFiles(next.map((file) => ({ id: crypto.randomUUID(), file })));
+        const accepted = uploadLimit ? next.filter((file) => file.size <= uploadLimit.maxBytes) : next;
+        const rejectedNames = next.filter((file) => !accepted.includes(file)).map((file) => file.name);
+        setError(
+            uploadLimit && rejectedNames.length > 0
+                ? uploadLimit.describe(next.length > 1 ? rejectedNames : undefined)
+                : ''
+        );
+        if (accepted.length === 0) return;
+        setFiles(accepted.map((file) => ({ id: crypto.randomUUID(), file })));
     };
     return (
         <Dialog.Root
@@ -193,6 +202,11 @@ const PostBodyImageDialog = ({ onFiles, onImages, onDismiss, onClose }: Props) =
                                         event.target.value = '';
                                     }}
                                 />
+                                {error && (
+                                    <p role="alert" className="mb-3 text-sm text-danger">
+                                        {error}
+                                    </p>
+                                )}
                                 <section
                                     aria-label={t({ id: 'editor.images.drop_area', message: 'Image upload area' })}
                                     className="flex min-h-44 flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line-strong bg-surface-subtle p-4 text-center"
@@ -249,11 +263,6 @@ const PostBodyImageDialog = ({ onFiles, onImages, onDismiss, onClose }: Props) =
                                             </li>
                                         ))}
                                     </ul>
-                                )}
-                                {error && (
-                                    <p role="alert" className="mt-3 text-sm text-danger">
-                                        {error}
-                                    </p>
                                 )}
                             </div>
                         </Tabs.Content>

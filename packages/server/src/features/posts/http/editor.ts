@@ -283,6 +283,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
             image: draft.image || null,
             createdDate: timeSince(draft.createdAt),
             updatedDate: localDate(draft.updatedAt),
+            updatedAt: draft.updatedAt.toISOString(),
           })),
         });
       }
