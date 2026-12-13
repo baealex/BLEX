@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { verifyLegacyDatabase } from '../src/compat/legacy-database.js';
+import { temporaryDirectory } from './support/database.js';
 
 test('validates the Django baseline and refuses to adopt an incomplete or inconsistent database', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-baseline-test-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('baseline-test');
   const databasePath = join(directory, 'legacy.sqlite3');
   const sql = await readFile(new URL('../../prisma/legacy/django-3.14.sql', import.meta.url), 'utf8');
   const db = new DatabaseSync(databasePath);
@@ -25,6 +25,6 @@ test('validates the Django baseline and refuses to adopt an incomplete or incons
     assert.throws(() => verifyLegacyDatabase(databasePath), /table board_post/);
   } finally {
     db.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });

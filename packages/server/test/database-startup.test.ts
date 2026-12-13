@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
-import { chmod, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { setTimeout as delay } from 'node:timers/promises';
-import { PrismaClient } from '@prisma/client';
 import { Secret, TOTP } from 'otpauth';
 import { buildApp } from '../src/app.js';
 import { DatabaseSetupError, portMappingProblem, prepareDatabase } from '../src/startup/prepare-database.js';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { insertRow, seedEditor, seedPost } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory, waitFor } from './support/database.js';
 
 const shippedMigrations = readdirSync(new URL('../../prisma/migrations/', import.meta.url)).filter((name) =>
   /^\d/.test(name),
@@ -24,7 +22,7 @@ const shippedMigrations = readdirSync(new URL('../../prisma/migrations/', import
 const legacySchema = new URL('../../prisma/legacy/django-3.14.sql', import.meta.url);
 
 async function workspace() {
-  const root = await mkdtemp(join(tmpdir(), 'blex-startup-'));
+  const { path: root, cleanup } = await temporaryDirectory('startup');
   const paths = {
     root,
     databasePath: join(root, 'data', 'db.sqlite3'),
@@ -34,7 +32,7 @@ async function workspace() {
   };
   await mkdir(paths.mediaRoot, { recursive: true });
   await mkdir(join(paths.legacyRoot, 'resources', 'media', 'images'), { recursive: true });
-  return { ...paths, options: { ...paths, log: () => {} }, cleanup: () => rm(root, { recursive: true, force: true }) };
+  return { ...paths, options: { ...paths, log: () => {} }, cleanup };
 }
 
 async function createLegacyDatabase(path: string, version = '0070_author_subscription') {
@@ -636,7 +634,7 @@ test('imports 3.14 notifications, webhook owners, and Telegram connection states
     );
     imported.close();
 
-    const client = new PrismaClient({ datasourceUrl: `file:${space.databasePath}` });
+    const client = openPrisma(space.databasePath, { pooled: true });
     try {
       const rows = await client.notification.findMany({ orderBy: { id: 'asc' }, select: { messageParams: true } });
       assert.deepEqual(
@@ -1302,7 +1300,7 @@ test('imports 3.14 developer tokens and request logs so they keep authenticating
     );
     imported.close();
 
-    const db = new PrismaClient({ datasourceUrl: `file:${space.databasePath}` });
+    const db = openPrisma(space.databasePath, { pooled: true });
     try {
       const scopes = await db.developerToken.findMany({ orderBy: { id: 'asc' }, select: { scopes: true } });
       assert.deepEqual(
@@ -1939,7 +1937,7 @@ test('imports retired 3.x roles as readers and oversized social links without br
     );
     imported.close();
 
-    const db = new PrismaClient({ datasourceUrl: `file:${space.databasePath}?connection_limit=1` });
+    const db = openPrisma(space.databasePath);
     try {
       const created = await db.socialLink.create({
         data: { userId: 7, platform: 'github', url: 'https://github.com/new' },
@@ -2051,25 +2049,28 @@ test('released databases upgrade through one release migration and automatically
       const beforeContent = old.prepare('SELECT * FROM PostContent').all();
       old.close();
       await prepareDatabase(space.options);
-      const upgraded = new DatabaseSync(space.databasePath);
-      assert.equal(count(upgraded, '_prisma_migrations'), names.length);
-      assert.equal(count(upgraded, 'DataMigration'), 0);
-      assert.equal(count(upgraded, 'PostImageReference'), 0);
+      const prepared = new DatabaseSync(space.databasePath);
+      assert.equal(count(prepared, '_prisma_migrations'), names.length);
+      assert.equal(count(prepared, 'DataMigration'), 0);
+      assert.equal(count(prepared, 'PostImageReference'), 0);
+      prepared.close();
       const app = await buildApp(space.databasePath, new URL('https://site.test'), {
         secretKey: 'upgrade-secret',
         cipherKey: '0123456789abcdef0123456789abcdef',
       });
+      const observer = openPrisma(space.databasePath);
       try {
         const address = await app.listen({ host: '127.0.0.1', port: 0 });
         assert.equal((await fetch(address)).status, 200);
-        const deadline = Date.now() + 10_000;
-        while (!upgraded.prepare('SELECT completedAt FROM DataMigration').get()?.completedAt) {
-          assert.ok(Date.now() < deadline, 'Background data migration did not complete');
-          await delay(20);
-        }
+        await waitFor(
+          () => observer.dataMigration.findFirst({ where: { completedAt: { not: null } } }),
+          'Background data migration did not complete',
+        );
       } finally {
+        await observer.$disconnect();
         await app.close();
       }
+      const upgraded = new DatabaseSync(space.databasePath);
       assert.equal(count(upgraded, 'PostImageReference'), 2);
       assert.equal(
         upgraded.prepare('SELECT processed FROM DataMigration WHERE id = ?').get('post-image-references-v1')?.processed,

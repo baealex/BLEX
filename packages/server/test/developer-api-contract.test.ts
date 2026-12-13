@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import { buildApp } from '../src/app.js';
 import { createDeveloperRateLimiter } from '../src/features/developer-api/services/rate-limit.js';
 import { camelToSnake, keysFromWire, keysToWire, snakeToCamel } from '../src/features/developer-api/wire-format.js';
@@ -12,8 +11,8 @@ import {
   type ContractTokenStore,
   recordDeveloperApiContract,
 } from './fixtures/developer-api-contract.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -325,7 +324,7 @@ test('a dry run under either name never deletes, and an unreadable flag is refus
     { secretKey: testSecretKey, cipherKey: testCipherKey },
     fixture.mediaRoot,
   );
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const prisma = openPrisma(fixture.path, { pooled: true });
   try {
     seedEditor(fixture.db, 1, 'writer');
     seedPost(fixture.db, 1, 1, 'kept-post');
@@ -415,7 +414,7 @@ test('limits each token per minute, reads and writes apart, with a documented 42
     },
     fixture.mediaRoot,
   );
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const prisma = openPrisma(fixture.path, { pooled: true });
   try {
     seedEditor(fixture.db, 1, 'writer');
     seedPost(fixture.db, 1, 1, 'kept-post');
@@ -489,7 +488,7 @@ test('never returns a token secret or hash from token management', async () => {
     { secretKey: testSecretKey, cipherKey: testCipherKey },
     fixture.mediaRoot,
   );
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const prisma = openPrisma(fixture.path, { pooled: true });
   try {
     seedEditor(fixture.db, 1, 'writer');
     const session = signIn(fixture.db, 1);
@@ -538,7 +537,7 @@ test('revoking a token keeps the first timestamp, even under concurrency', async
     { secretKey: testSecretKey, cipherKey: testCipherKey },
     fixture.mediaRoot,
   );
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const prisma = openPrisma(fixture.path, { pooled: true });
   try {
     seedEditor(fixture.db, 1, 'writer');
     seedEditor(fixture.db, 2, 'other');
@@ -598,7 +597,7 @@ test('revoking a token keeps the first timestamp, even under concurrency', async
 
 test('deleting an account removes its tokens and logs and detaches logs written by others', async () => {
   const fixture = await createMigratedDatabase();
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const prisma = openPrisma(fixture.path, { pooled: true });
   try {
     seedEditor(fixture.db, 1, 'leaving');
     seedEditor(fixture.db, 2, 'staying');

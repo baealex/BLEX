@@ -3,8 +3,8 @@ import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import { createCommentRateLimiter } from '../src/features/engagement/services/comment-rate-limit.js';
 import { countComments, mergeOlderComments } from './support/comment-model.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,

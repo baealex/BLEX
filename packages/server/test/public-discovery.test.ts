@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Fastify from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import test from 'node:test';
 import { registerPublicDiscovery } from '../src/features/discovery/feeds/index.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-discovery-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('discovery');
 const databasePath = join(directory, 'synthetic legacy.sqlite3');
 const fixture = new DatabaseSync(databasePath);
 createMigratedTables(fixture, 'StaticPage', 'SiteSetting');
@@ -62,7 +60,7 @@ ${migratedTableSql('Post', 'PostContent', 'Tag', '_PostToTag', 'PostRevision', '
 `);
 fixture.close();
 
-const db = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const db = openPrisma(databasePath);
 const app = Fastify();
 registerPublicDiscovery(app, db, new URL('https://blog.example'));
 await app.ready();
@@ -70,7 +68,7 @@ await app.ready();
 test.after(async () => {
   await app.close();
   await db.$disconnect();
-  await rm(directory, { recursive: true });
+  await removeDirectory();
 });
 
 test('serves the site discovery file and respects runtime robots settings', async () => {

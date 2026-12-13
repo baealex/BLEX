@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import { renderPage } from '../src/platform/views.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   signIn,

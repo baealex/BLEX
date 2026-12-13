@@ -6,8 +6,8 @@ import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import { seriesNavigation } from '../src/features/posts/public-post.js';
 import { htmlToMarkdown } from '../src/features/discovery/feeds/markdown.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,

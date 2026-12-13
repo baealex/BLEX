@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { connect } from 'node:net';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import { buildApp } from '../src/app.js';
 import { processScheduledPublications } from '../src/features/notifications/model.js';
@@ -9,8 +8,8 @@ import { createAuthorPost, publishAuthorDraft, updateAuthorPost } from '../src/f
 import { sanitizePostHtml } from '../src/features/posts/post-html.js';
 import { registerBodyGuard } from '../src/platform/request-body.js';
 import { storageSettingsFromEnv, trustedProxiesFromEnv } from '../src/platform/runtime-config.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -87,7 +86,7 @@ test('still removes unsafe values from the layout allowlist', () => {
 
 test('keeps a saved draft schedule when the API saves or publishes it again', async () => {
   const fixture = await migratedApp();
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const db = openPrisma(fixture.path, { pooled: true });
   try {
     const target = new Date(Date.now() + 30 * 86_400_000);
     target.setUTCMilliseconds(0);
@@ -184,7 +183,7 @@ test('limits concurrent uploads per account', async () => {
 
 test('announces first publication but not hiding, unhiding, or restoring an old post', async () => {
   const fixture = await migratedApp();
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const db = openPrisma(fixture.path, { pooled: true });
   try {
     insertRow(fixture.db, 'WebhookChannel', {
       id: 1,

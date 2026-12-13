@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { Secret, TOTP } from 'otpauth';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.js';
@@ -12,13 +12,8 @@ import { decryptSecret, encryptSecret } from '../src/features/auth/encrypted-sec
 import { reserveLoginAttempt } from '../src/features/auth/login-attempts.js';
 import { consumePendingOAuth } from '../src/features/auth/oauth.js';
 import { createToken, tokenHash } from '../src/features/auth/session.js';
-import {
-  createMigratedDatabase,
-  insertRow,
-  testCipherKey,
-  testSecretKey,
-  testSiteUrl,
-} from './fixtures/migrated-database.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
+import { insertRow, testCipherKey, testSecretKey, testSiteUrl } from './fixtures/migrated-database.js';
 
 const password = 'compatibility-비밀번호-2026';
 const passwordHash = 'pbkdf2_sha256$100000$TestOnlyBlexCompatibilitySalt$C7LHeNRVZX18ry19YwDvmo1l7q8hcL5jtbv2QGe2x8E=';
@@ -53,7 +48,7 @@ async function withApp(
     { secretKey: testSecretKey, cipherKey: testCipherKey, ...auth },
     fixture.mediaRoot,
   );
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   try {
     await run(app, db, fixture.path, fixture.mediaRoot);
   } finally {

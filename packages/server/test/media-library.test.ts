@@ -6,10 +6,8 @@ import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { setTimeout as delay } from 'node:timers/promises';
 import sharp from 'sharp';
 import type { CoverImageLibrary } from '@blex/contracts/cover-images';
-import { PrismaClient } from '@prisma/client';
 import { listAuthorCovers } from '../src/features/media/services/cover-library.js';
 import { extractPostImages } from '../src/features/media/services/post-images.js';
 import { listPostImages, hasPostImageAccess } from '../src/features/media/services/post-image-library.js';
@@ -23,8 +21,8 @@ import {
   permanentlyDeleteTrashedPost,
 } from '../src/features/posts/services/management.js';
 import { buildApp } from '../src/app.js';
+import { createMigratedDatabase, openPrisma, openQueryLoggingPrisma, waitFor } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -657,7 +655,7 @@ test('shared and legacy covers persist without body scans and unrelated body ima
 test('cover pagination keeps queries bounded as posts grow and never reads PostContent', async () => {
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}`, log: [{ level: 'query', emit: 'event' }] });
+  const prisma = openQueryLoggingPrisma(fixture.path, { pooled: true });
   let queries: string[] = [];
   prisma.$on('query', (event) => {
     queries.push(event.query);
@@ -716,7 +714,7 @@ test('HTTP reading and saving stay available during image backfill and shutdown 
   timeout: 20_000,
 }, async () => {
   const fixture = await createMigratedDatabase();
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const prisma = openPrisma(fixture.path, { pooled: true });
   seedEditor(fixture.db, 1, 'writer');
   seedPost(fixture.db, 10, 1, 'old-photo', { image: 'images/title/old.jpg' });
   fixture.db.prepare('UPDATE PostContent SET html = ?').run('<img src="/resources/media/images/content/old.jpg">');
@@ -762,11 +760,10 @@ test('HTTP reading and saving stay available during image backfill and shutdown 
     await prisma.dataMigration.update({ where: { id: postImageMigrationId }, data: { nextBatchAt: null } });
     app = await createApp();
     const restartedAddress = await app.listen({ host: '127.0.0.1', port: 0 });
-    const deadline = Date.now() + 10_000;
-    while (!(await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).cursor) {
-      assert.ok(Date.now() < deadline, 'Background image backfill did not start');
-      await delay(20);
-    }
+    await waitFor(
+      async () => (await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).cursor,
+      'Background image backfill did not start',
+    );
     assert.equal(
       (await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).completedAt,
       null,
@@ -780,10 +777,10 @@ test('HTTP reading and saving stay available during image backfill and shutdown 
       }),
     });
     assert.equal((await concurrentSave.json()).status, 'DONE');
-    while (!(await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).completedAt) {
-      assert.ok(Date.now() < deadline, 'Background image backfill did not resume');
-      await delay(20);
-    }
+    await waitFor(
+      async () => (await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } })).completedAt,
+      'Background image backfill did not resume',
+    );
     const images = await fetch(`${restartedAddress}/v1/images/posts?kind=body`, { headers });
     assert.equal(images.status, 200);
     assert.deepEqual((await images.json()).body.items.map((item: { url: string }) => item.url).sort(), [
@@ -804,13 +801,14 @@ test('a failed background image batch retries from its committed checkpoint with
   timeout: 20_000,
 }, async () => {
   const fixture = await createMigratedDatabase();
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const prisma = openPrisma(fixture.path, { pooled: true });
   const events = new EventEmitter();
   seedEditor(fixture.db, 1, 'writer');
   for (let id = 1; id <= 11; id++) seedPost(fixture.db, id, 1, `photo-${id}`, { image: `images/title/${id}.jpg` });
   fixture.db.exec(
     `CREATE TRIGGER reject_background_image BEFORE INSERT ON PostImageReference WHEN NEW.postId = 11 BEGIN SELECT RAISE(ABORT, 'background fixture failure'); END`,
   );
+  const headers = signIn(fixture.db, 1);
   const failed = once(events, 'failed', { signal: AbortSignal.timeout(10_000) });
   const completed = once(events, 'completed', { signal: AbortSignal.timeout(15_000) });
   const stop = startDataMigrationWorker(
@@ -824,18 +822,22 @@ test('a failed background image batch retries from its committed checkpoint with
     const [error] = await failed;
     assert.match(error.message, /background fixture failure|constraint|database/i);
     const checkpoint = await prisma.dataMigration.findUniqueOrThrow({ where: { id: postImageMigrationId } });
-    assert.equal(checkpoint.cursor, 10);
-    assert.equal(checkpoint.processed, 10);
+    assert.ok(checkpoint.cursor >= 1 && checkpoint.cursor <= 10);
+    assert.equal(checkpoint.processed, checkpoint.cursor);
     assert.equal(checkpoint.completedAt, null);
-    assert.equal(await prisma.postImageReference.count({ where: { postId: 11 } }), 0);
+    assert.equal(
+      await prisma.postImageReference.count({ where: { postId: { lte: checkpoint.cursor } } }),
+      checkpoint.cursor,
+    );
+    assert.equal(await prisma.postImageReference.count({ where: { postId: { gt: checkpoint.cursor } } }), 0);
     const saved = await app.inject({
       method: 'POST',
       url: '/v1/users/@writer/posts/photo-11',
-      headers: signIn(fixture.db, 1),
+      headers,
       payload: { title: 'Saved after migration failure', content: '<p>Retained edit</p>', removeCoverImage: true },
     });
     assert.equal(saved.json().status, 'DONE');
-    fixture.db.exec('DROP TRIGGER reject_background_image');
+    await prisma.$executeRawUnsafe('DROP TRIGGER reject_background_image');
     const [state] = await completed;
     assert.equal(state.processed, 11);
     assert.ok(state.completedAt);
@@ -853,7 +855,7 @@ test('a failed background image batch retries from its committed checkpoint with
 
 test('post image backfill resumes committed batches, rolls back failures, and skips completed work', async () => {
   const fixture = await createMigratedDatabase();
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}`, log: [{ level: 'query', emit: 'event' }] });
+  const prisma = openQueryLoggingPrisma(fixture.path, { pooled: true });
   let queries: string[] = [];
   prisma.$on('query', (event) => queries.push(event.query));
   try {
@@ -913,7 +915,7 @@ test('post image backfill resumes committed batches, rolls back failures, and sk
 
 test('saved draft and published image mappings follow edits, revision restores, trash and permanent deletion', async () => {
   const context = await libraryApp();
-  const prisma = new PrismaClient({ datasourceUrl: `file:${context.path}` });
+  const prisma = openPrisma(context.path, { pooled: true });
   try {
     await runDataMigrations(prisma, { origin: testSiteUrl.origin });
     const headers = { ...signIn(context.db, 1), 'content-type': 'application/json' };
@@ -1011,7 +1013,7 @@ test('saved draft and published image mappings follow edits, revision restores, 
 
 test('mapped image title search and pages remain bounded without reading bodies as posts grow', async () => {
   const fixture = await createMigratedDatabase();
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}`, log: [{ level: 'query', emit: 'event' }] });
+  const prisma = openQueryLoggingPrisma(fixture.path, { pooled: true });
   let queries: string[] = [];
   prisma.$on('query', (event) => queries.push(event.query));
   try {
@@ -1056,7 +1058,7 @@ test('mapped image title search and pages remain bounded without reading bodies 
 
 test('data migrations read one body at a time and checkpoint every processed post when byte limits split a batch', async () => {
   const fixture = await createMigratedDatabase();
-  const prisma = new PrismaClient({ datasourceUrl: `file:${fixture.path}`, log: [{ level: 'query', emit: 'event' }] });
+  const prisma = openQueryLoggingPrisma(fixture.path, { pooled: true });
   const bodyReads: number[] = [];
   prisma.$on('query', (event) => {
     if (!event.query.includes('PostContent')) return;

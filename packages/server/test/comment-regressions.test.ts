@@ -14,8 +14,8 @@ import {
   mergeCommentInTree,
 } from './support/comment-model.js';
 import type { CommentPayload } from '../src/features/engagement/index.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,

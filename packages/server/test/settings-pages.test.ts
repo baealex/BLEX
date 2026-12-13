@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import cookie from '@fastify/cookie';
 import Fastify from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import { after, beforeEach, test } from 'node:test';
 import { registerNotifications } from '../src/features/notifications/index.js';
 import { mySubscriptions } from '../src/features/engagement/services/subscriptions.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-settings-pages-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('settings-pages');
 const databasePath = join(directory, 'synthetic-settings.sqlite3');
 const csrfToken = 'n'.repeat(43);
 const siteUrl = new URL('https://blog.example');
@@ -55,7 +53,7 @@ function seed() {
 }
 
 createSchema();
-const db = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const db = openPrisma(databasePath);
 const app = Fastify();
 await app.register(cookie);
 registerNotifications(app, db, {
@@ -84,7 +82,7 @@ await app.ready();
 after(async () => {
   await app.close();
   await db.$disconnect();
-  await rm(directory, { recursive: true, force: true });
+  await removeDirectory();
 });
 
 beforeEach(() => seed());

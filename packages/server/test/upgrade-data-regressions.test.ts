@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import { buildApp } from '../src/app.js';
 import { PostValidationError, updateAuthorPost } from '../src/features/posts/authoring/index.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -299,7 +298,7 @@ test('deletes a series and detaches its posts', async () => {
 
 test('applies Django empty title and content rules to API updates', async () => {
   const fixture = await migratedApp();
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+  const db = openPrisma(fixture.path, { pooled: true });
   try {
     seedPost(fixture.db, 10, 1, 'published');
     seedPost(fixture.db, 11, 1, 'draft', { publishedAt: null });

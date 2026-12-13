@@ -3,8 +3,8 @@ import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { createPasswordResetToken } from '../src/features/auth/password-reset.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   signIn,

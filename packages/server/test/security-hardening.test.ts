@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { connect } from 'node:net';
 import test from 'node:test';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import Fastify from 'fastify';
 import sharp from 'sharp';
 import { buildApp } from '../src/app.js';
@@ -11,8 +11,8 @@ import { registerContentMedia } from '../src/features/media/content-media.js';
 import { markdownToHtml } from '../src/features/posts/authoring/markdown.js';
 import { postOutline } from '../src/features/posts/post-html.js';
 import { saveBannerOrder } from '../src/features/site-admin/services/banners.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -570,7 +570,7 @@ test('oversized GIF frames are rejected before transcoding', async () => {
 test('slow upload bodies do not take the image processing slots', { timeout: 20_000 }, async () => {
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');
-  const db = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const db = openPrisma(fixture.path);
   const app = Fastify();
   let arrived = 0;
   let bothArrived = () => {};
@@ -667,7 +667,7 @@ test('banner ordering writes only the changed banners the owner has', async () =
   banner(100, 1, 0);
   banner(101, 1, 3);
   banner(200, 2, 5);
-  const client = new PrismaClient({ datasourceUrl: `file:${fixture.path}?connection_limit=1` });
+  const client = openPrisma(fixture.path);
   let writes = 0;
   const db = client.$extends({
     query: {

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import Fastify from 'fastify';
 import { registerPublicMedia } from '../src/features/media/public-media.js';
+import { temporaryDirectory } from './support/database.js';
 
 test('serves legacy media URLs and video ranges while keeping work-log files private', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-media-test-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('media-test');
   const media = join(directory, 'media');
   await mkdir(join(media, '_work_logs'), { recursive: true });
   await mkdir(join(media, 'public'));
@@ -39,6 +39,6 @@ test('serves legacy media URLs and video ranges while keeping work-log files pri
     }
   } finally {
     await app.close();
-    await rm(directory, { recursive: true });
+    await removeDirectory();
   }
 });

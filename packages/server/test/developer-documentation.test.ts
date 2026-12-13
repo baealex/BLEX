@@ -11,8 +11,8 @@ import { Type } from 'typebox';
 import { buildApp } from '../src/app.js';
 import { apiExamples } from '../src/features/developer-api/examples.js';
 import { developerApiRoot as root } from '../src/features/developer-api/schemas.js';
+import { createMigratedDatabase } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   signIn,

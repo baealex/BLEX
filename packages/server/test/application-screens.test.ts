@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import { runDataMigrations } from '../src/startup/data-migrations.js';
 import { buildApp } from '../src/app.js';
 import { encryptSecret } from '../src/features/auth/encrypted-secret.js';
@@ -19,8 +18,8 @@ import {
   localDate,
   localDateTimeText,
 } from '../src/platform/date-format.js';
+import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -179,7 +178,7 @@ test('returns camelCase keys from every /v1 endpoint family', async () => {
       isActive: 1,
     });
     db.prepare('UPDATE Post SET image = ? WHERE id = 1').run('images/title/contract-cover.jpg');
-    const index = new PrismaClient({ datasourceUrl: `file:${fixture.path}` });
+    const index = openPrisma(fixture.path, { pooled: true });
     try {
       await runDataMigrations(index, { origin: testSiteUrl.origin });
     } finally {

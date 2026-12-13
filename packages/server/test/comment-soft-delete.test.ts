@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import { createInitialDatabase, deployMigrations } from '../src/startup/migrations.js';
+import { createMigratedDatabase, temporaryDirectory } from './support/database.js';
 import {
-  createMigratedDatabase,
   insertRow,
   seedEditor,
   seedPost,
@@ -158,7 +156,7 @@ test('a deleted comment keeps its author in storage and stays deleted everywhere
 });
 
 test('upgrading a database leaves its comments unchanged and reads an authorless one as deleted', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'blex-comment-upgrade-'));
+  const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('comment-upgrade');
   const path = join(directory, 'db.sqlite3');
   try {
     await createInitialDatabase(path);
@@ -200,6 +198,6 @@ test('upgrading a database leaves its comments unchanged and reads an authorless
       await app.close();
     }
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await removeDirectory();
   }
 });

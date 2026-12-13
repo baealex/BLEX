@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHmac } from 'node:crypto';
 import sharp from 'sharp';
 import Fastify from 'fastify';
-import { PrismaClient } from '@prisma/client';
 import { after, beforeEach, test } from 'node:test';
 import { decryptSecret, encryptSecret } from '../src/features/auth/encrypted-secret.js';
 import { registerAdminSettings } from '../src/features/site-admin/index.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
+import { openPrisma, temporaryDirectory } from './support/database.js';
 
-const directory = await mkdtemp(join(tmpdir(), 'blex-admin-settings-'));
+const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('admin-settings');
 const databasePath = join(directory, 'admin-settings.sqlite3');
 const mediaRoot = join(directory, 'media');
 const csrfToken = 'b'.repeat(43);
@@ -128,7 +127,7 @@ function seedDatabase() {
 
 createSchema();
 seedDatabase();
-const prisma = new PrismaClient({ datasourceUrl: `file:${databasePath}?connection_limit=1` });
+const prisma = openPrisma(databasePath);
 const app = Fastify();
 registerAdminSettings(app, prisma, {
   siteUrl,
@@ -168,7 +167,7 @@ beforeEach(async () => {
 after(async () => {
   await app.close();
   await prisma.$disconnect();
-  await rm(directory, { recursive: true, force: true });
+  await removeDirectory();
 });
 
 function headers(userId?: number, csrf = true) {
