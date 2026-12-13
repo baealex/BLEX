@@ -177,7 +177,7 @@ const SubscriptionsSetting = () => {
                     })}
                     description={t({
                         id: 'settings.subscriptions.empty.description',
-                        message: 'Subscribe from an author page or below a post to hear about new posts.'
+                        message: 'Subscribe from an author page or a post to hear about new posts.'
                     })}
                 />
             )}

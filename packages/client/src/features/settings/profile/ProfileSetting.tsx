@@ -413,7 +413,7 @@ const ProfileSetting = () => {
                         <div className="text-center sm:text-left">
                             <p className="text-sm text-content-secondary mb-2">
                                 <Trans id="settings.profile.avatar.select_hint">
-                                    Select an image using the camera button.
+                                    Use the button at the bottom right of the picture to select an image.
                                 </Trans>
                             </p>
                             <p className="text-xs text-content-hint">

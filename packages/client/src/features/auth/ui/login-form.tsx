@@ -120,14 +120,12 @@ export function LoginForm({
             if (controller.signal.aborted) return;
             const result: unknown = await response.json().catch(() => null);
             if (!isLoginApiResponse(result)) {
-                setError({
-                    message: ui('Could not read the sign-in response. (HTTP {value0})', { value0: response.status })
-                });
+                setError({ message: ui('Could not sign in. Try again in a moment.'), code: `HTTP ${response.status}` });
                 setStatusMessage('');
                 return;
             }
             if (result.status === 'ERROR' || !response.ok) {
-                setError(toLoginError(result, response.status));
+                setError(toLoginError(result));
                 setStatusMessage('');
                 return;
             }
@@ -143,14 +141,9 @@ export function LoginForm({
             }
 
             onSignedIn(result.body?.recoveryKeyUsed === true ? recoveredAccountPath : model.next);
-        } catch (cause) {
+        } catch {
             if (controller.signal.aborted) return;
-            setError({
-                message:
-                    cause instanceof Error
-                        ? ui('The sign-in request failed: {value0}', { value0: cause.message })
-                        : ui('The sign-in request failed. Check your network connection.')
-            });
+            setError({ message: ui('The sign-in request failed. Check your network connection.') });
             setStatusMessage('');
         } finally {
             if (!controller.signal.aborted && requestController.current === controller) {
@@ -185,10 +178,10 @@ export function LoginForm({
           ? ui('Verify authentication code')
           : (promptTitle ?? ui('Sign in'));
     const description = showCode
-        ? ui('Enter the authentication code or recovery code for @{value0}.', { value0: accountName })
+        ? ui('Enter the authentication code or recovery key for @{value0}.', { value0: accountName })
         : (promptDescription ?? ui('Welcome back'));
     const codeHelp = ui(
-        'Use a code from your authenticator app or a recovery code. A recovery code works only once and disables two-factor authentication when used.'
+        'Use a code from your authenticator app or a recovery key. A recovery key works only once and disables two-factor authentication when used.'
     );
     const passwordFormVisible = !collapsePasswordForm || passwordFormExpanded || showCode || error !== null;
 
@@ -358,20 +351,16 @@ function isLoginApiResponse(value: unknown): value is LoginApiResponse {
     );
 }
 
-function toLoginError(result: LoginApiResponse, statusCode: number): LoginError {
-    const code = result.errorCode;
+function toLoginError({ errorCode, errorMessage }: LoginApiResponse): LoginError {
     const knownMessages: Record<string, string> = {
         'error:AT': ui('Check your username or email and password.'),
         'error:RJ': ui('Could not verify the request. Check your authentication code.'),
         'error:VA': ui('Enter your authentication code.'),
         'error:NL': ui('Sign in to continue.')
     };
+    const knownMessage = errorCode ? knownMessages[errorCode] : undefined;
     return {
-        message:
-            result.errorMessage?.trim() ||
-            (code
-                ? (knownMessages[code] ?? ui('Sign-in failed. ({value0})', { value0: code }))
-                : ui('Sign-in failed. (HTTP {value0})', { value0: statusCode })),
-        ...(code ? { code } : {})
+        message: errorMessage?.trim() || knownMessage || ui('Could not sign in. Try again in a moment.'),
+        ...(errorCode && !knownMessage ? { code: errorCode } : {})
     };
 }

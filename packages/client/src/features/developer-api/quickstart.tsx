@@ -327,7 +327,10 @@ export function DeveloperQuickstart({ siteOrigin, commands }: { siteOrigin: stri
                             }),
                             {
                                 posts: (
-                                    <a className="text-content underline underline-offset-4" href="/settings/posts">
+                                    <a
+                                        className="text-content underline underline-offset-4"
+                                        href="/settings/posts?tab=drafts"
+                                    >
                                         {t({ id: 'developer.quickstart.draft.posts_link', message: 'Post management' })}
                                     </a>
                                 )

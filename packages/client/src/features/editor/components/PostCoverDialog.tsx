@@ -196,11 +196,11 @@ const PostCoverDialog = ({ onFile, onImage, onDismiss, onClose }: Props) => {
                                 >
                                     <Upload className="h-7 w-7 text-content-hint" aria-hidden="true" />
                                     <h2 className="text-sm font-semibold sm:text-base">
-                                        <Trans id="editor.images.upload_title">Upload new images</Trans>
+                                        <Trans id="editor.cover.upload_title">Upload one image</Trans>
                                     </h2>
                                     <p className="text-[0.8125rem] leading-relaxed text-content-secondary">
-                                        <Trans id="editor.images.upload_description">
-                                            Drag images here or choose files from your device.
+                                        <Trans id="editor.cover.upload_description">
+                                            Drag an image here or choose a file from your device.
                                         </Trans>
                                     </p>
                                     <Button

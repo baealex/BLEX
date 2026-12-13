@@ -50,7 +50,7 @@ const scopeOptions: Array<{
         }),
         description: msg({
             id: 'settings.developer_api.scope.posts_write.description',
-            message: 'Create, edit, and publish your posts.'
+            message: 'Create, edit, and publish your posts. Also upload images and move posts to the trash.'
         }),
         requiresEditor: true
     }

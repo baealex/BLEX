@@ -872,7 +872,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             }),
             message: t({
                 id: 'editor.confirm.move_to_trash',
-                message: 'Move this post to the trash? You can restore it from post settings.'
+                message: 'Move this post to the trash? You can restore it from the Trash tab in your post settings.'
             }),
             confirmText: t({
                 id: 'editor.trash.confirm',

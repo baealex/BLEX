@@ -47,7 +47,10 @@ export function SocialButtons({
 
     return (
         <div className="mb-6">
-            <nav className="grid gap-2" aria-label={ui('Sign in with a social account')}>
+            <nav
+                className="grid gap-2"
+                aria-label={signupOnly ? ui('Sign up with a social account') : ui('Sign in with a social account')}
+            >
                 {providers.map((provider) => (
                     <a
                         key={provider.key}

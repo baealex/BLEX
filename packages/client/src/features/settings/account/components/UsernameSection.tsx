@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Input } from '~/components/shared';
 import type { AccountFormSubmitResult } from '../types';
+import { isUsernameValidForSettings } from '~/features/auth/ui/password-rules';
 
 interface UsernameFormInputs {
     username: string;
@@ -22,24 +23,15 @@ const UsernameSection = ({ initialUsername, isLoading, onSubmit }: UsernameSecti
     const usernameSchema = useMemo(
         () =>
             z.object({
-                username: z
-                    .string()
-                    .min(
-                        3,
-                        t({
-                            id: 'settings.account.username.validation.min_length',
-                            message: 'Username must be at least 3 characters.'
-                        })
-                    )
-                    .max(
-                        30,
-                        t({
-                            id: 'settings.account.username.validation.max_length',
-                            message: 'Username must be 30 characters or fewer.'
-                        })
-                    )
+                username: z.string().refine(
+                    (value) => isUsernameValidForSettings(value, initialUsername),
+                    t({
+                        id: 'settings.account.username.validation.format',
+                        message: 'Use 4–15 lowercase English letters or numbers.'
+                    })
+                )
             }),
-        [t]
+        [initialUsername, t]
     );
     const {
         register,
@@ -86,11 +78,11 @@ const UsernameSection = ({ initialUsername, isLoading, onSubmit }: UsernameSecti
                     id: 'settings.account.username.placeholder',
                     message: 'Username'
                 })}
-                maxLength={30}
+                maxLength={15}
                 helperText={t({
                     id: 'settings.account.username.helper',
                     message:
-                        'Used for sign-in and your URL. If you have published posts, you can change it only once every six months.'
+                        'Use 4–15 lowercase English letters or numbers. Used for sign-in and your URL. If you have published posts, you can change it only once every six months.'
                 })}
                 error={errors.username?.message}
                 {...register('username')}

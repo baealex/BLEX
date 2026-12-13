@@ -65,7 +65,8 @@ const SortableSeriesItem = ({ series, username, onEdit, onDelete }: SortableSeri
             }),
             message: i18n._({
                 id: 'settings.series.delete.list_confirm',
-                message: 'Delete the series "{title}"?\n\nThis action cannot be undone.',
+                message:
+                    'Deleting "{title}" keeps its posts but removes their series assignment.\n\nThis action cannot be undone. Continue?',
                 values: { title: series.title }
             }),
             confirmText: t({
