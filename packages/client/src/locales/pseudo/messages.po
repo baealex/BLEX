@@ -802,6 +802,83 @@ msgid "editor.confirm.move_to_trash"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:98
+msgid "editor.conflict.close"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:130
+msgid "editor.conflict.copy"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:137
+msgid "editor.conflict.copy_failure"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:135
+msgid "editor.conflict.copy_success"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:116
+#: src/features/editor/components/PostConflictDialog.tsx:124
+msgid "editor.conflict.empty_body"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:142
+msgid "editor.conflict.load_saved"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:145
+msgid "editor.conflict.overwrite"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:371
+msgid "editor.conflict.review"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:51
+msgid "editor.conflict.saved_settings"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:109
+msgid "editor.conflict.saved_version"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:61
+msgid "editor.conflict.screen_settings"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:137
+msgid "editor.conflict.status"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:121
+msgid "editor.conflict.this_screen"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:94
+msgid "editor.conflict.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:49
+#: src/features/editor/components/PostConflictDialog.tsx:55
+msgid "editor.conflict.title_value"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverEditor.tsx:191
 #: src/features/editor/components/PostCoverEditor.tsx:307
 msgid "editor.cover.add_image"

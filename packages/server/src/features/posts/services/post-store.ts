@@ -182,6 +182,7 @@ export class PostValidationError extends Error {
 export interface AuthoringSaveResult {
   id: number;
   url: string;
+  image: string | null;
   publishedDate: string | null;
   updatedDate: string;
 }
@@ -202,6 +203,31 @@ export function assertExpectedUpdatedAt(actual: DbDate, expected: string | undef
   if (!actual || comparableDate(actual) !== comparableDate(expected)) {
     throw new PostValidationError('CF', 'The post changed after it was read. Reload it before saving.');
   }
+}
+
+export function parseExpectedUpdatedDate(body: Record<string, unknown>): Date | undefined {
+  if (!Object.hasOwn(body, 'expectedUpdatedDate')) return undefined;
+  const value = body.expectedUpdatedDate;
+  if (typeof value !== 'string') {
+    throw new PostValidationError('VA', 'Check the expected post update time.');
+  }
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/i);
+  if (!match) {
+    throw new PostValidationError('VA', 'Check the expected post update time.');
+  }
+  const [, year, month, day, hour, minute, second, , , offsetHour, offsetMinute] = match;
+  const date = new Date(`${year}-${month}-${day}T00:00:00.000Z`);
+  const validDate = Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === `${year}-${month}-${day}`;
+  const validTime = Number(hour) < 24 && Number(minute) < 60 && Number(second) < 60;
+  const validOffset = offsetHour === undefined || (Number(offsetHour) < 24 && Number(offsetMinute) < 60);
+  if (!validDate || !validTime || !validOffset) {
+    throw new PostValidationError('VA', 'Check the expected post update time.');
+  }
+  const parsed = new Date(value);
+  if (!Number.isFinite(parsed.valueOf())) {
+    throw new PostValidationError('VA', 'Check the expected post update time.');
+  }
+  return parsed;
 }
 
 export interface EditorialSnapshot {
@@ -353,7 +379,13 @@ export async function createPost(
     await syncPostImages(tx, { id: postId, image: coverImage, updatedAt: now }, html, input.mediaOrigin);
     await setPostTags(tx, postId, normalizedTags(input.tags));
     if (!asDraft) await syncPostPublication(tx, postId, { announce: true });
-    return { id: postId, url: slug, publishedDate: dateAsIso(publishAt), updatedDate: now.toISOString() };
+    return {
+      id: postId,
+      url: slug,
+      image: coverImage || null,
+      publishedDate: dateAsIso(publishAt),
+      updatedDate: now.toISOString(),
+    };
   });
 }
 
@@ -368,6 +400,7 @@ export async function updatePost(
     updateDraft?: boolean;
     preserveDraftSchedule?: boolean;
     expectedUpdatedDate?: Date;
+    forceDraftSnapshot?: boolean;
     preserveTags?: boolean;
     preserveExistingHtml?: boolean;
     clearContent?: boolean;
@@ -389,7 +422,7 @@ export async function updatePost(
   if (schedule.error) throw new PostValidationError('VA', schedule.error);
   const title = input.title || (options.allowEmptyBody ? 'Untitled' : post.title);
   const description = input.description;
-  const now = new Date();
+  const now = new Date(Math.max(Date.now(), post.updatedDate.valueOf() + 1));
   const coverImage = await resolveCoverImage(db, author.id, input.coverImage, post.image, input.removeCoverImage);
   const requestedUrl = input.url ? slugify(input.url) : post.url;
   if (!isStoredDraft && requestedUrl !== post.url) {
@@ -413,7 +446,9 @@ export async function updatePost(
     const previousSnapshot = await captureEditorialSnapshot(tx, post.id);
     const previousUpdatedDate = post.updatedDate;
     const shouldRecordDraftSnapshot =
-      isStoredDraft && Boolean(options.updateDraft || options.publishDraft) && (await draftSnapshotDue(tx, post.id));
+      isStoredDraft &&
+      Boolean(options.updateDraft || options.publishDraft) &&
+      (Boolean(options.forceDraftSnapshot) || (await draftSnapshotDue(tx, post.id)));
     const seriesId = await publicSeriesId(tx, author.id, input.series);
     const nextUrl =
       isStoredDraft && requestedUrl !== post.url ? await uniqueSlug(tx, title, requestedUrl, post.id) : post.url;
@@ -476,7 +511,13 @@ export async function updatePost(
         await insertRevision(tx, post.id, previousSnapshot, author.id, 'edit', previousUpdatedDate);
       }
     }
-    return { id: post.id, url: nextUrl, publishedDate: dateAsIso(nextPublishDate), updatedDate: now.toISOString() };
+    return {
+      id: post.id,
+      url: nextUrl,
+      image: coverImage || null,
+      publishedDate: dateAsIso(nextPublishDate),
+      updatedDate: now.toISOString(),
+    };
   });
 }
 

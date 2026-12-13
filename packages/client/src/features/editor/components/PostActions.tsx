@@ -31,6 +31,8 @@ interface PostActionsProps {
     hasPendingBackup?: boolean;
     hasRecovery?: boolean;
     failure?: EditorFailure | null;
+    isConflict?: boolean;
+    onOpenConflict?: () => void;
     onRetryFailure?: () => void;
     hasPendingChanges?: boolean;
     autoSaveCountdown?: number | null;
@@ -55,6 +57,8 @@ const PostActions = ({
     hasPendingBackup = false,
     hasRecovery = false,
     failure,
+    isConflict = false,
+    onOpenConflict,
     onRetryFailure,
     hasPendingChanges = false,
     autoSaveCountdown = null,
@@ -130,6 +134,7 @@ const PostActions = ({
     const savedLabel = () => {
         if (isSaving) return t({ id: 'editor.autosave.saving', message: 'Saving...' });
         if (isSubmitting) return t({ id: 'editor.feedback.submitting', message: 'Submitting...' });
+        if (isConflict) return t({ id: 'editor.conflict.status', message: 'Changed somewhere else' });
         if (hasRecovery) return t({ id: 'editor.feedback.recovery', message: 'Edit backup available' });
         if (isEdit && hasPendingChanges)
             return lastBackedUp && !hasPendingBackup
@@ -348,14 +353,25 @@ const PostActions = ({
                         )}
                     </button>
                 ) : (
-                    <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-content-secondary md:min-h-9">
-                        {isBusy ? (
-                            <Loader2 aria-hidden="true" className="size-3 animate-spin" />
-                        ) : (
-                            <span aria-hidden="true" className="size-1.5 rounded-full bg-line-strong" />
+                    <>
+                        <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-content-secondary md:min-h-9">
+                            {isBusy ? (
+                                <Loader2 aria-hidden="true" className="size-3 animate-spin" />
+                            ) : (
+                                <span aria-hidden="true" className="size-1.5 rounded-full bg-line-strong" />
+                            )}
+                            {savedLabel()}
+                        </span>
+                        {isConflict && onOpenConflict && (
+                            <button
+                                type="button"
+                                onClick={onOpenConflict}
+                                className="min-h-11 rounded-lg px-1 text-xs font-semibold text-action hover:underline md:min-h-9"
+                            >
+                                <Trans id="editor.conflict.review">Review conflict</Trans>
+                            </button>
                         )}
-                        {savedLabel()}
-                    </span>
+                    </>
                 )}
                 {lastSaved &&
                     renderTime(lastSaved, t({ id: 'editor.feedback.server_saved', message: 'Server saved' }), true)}

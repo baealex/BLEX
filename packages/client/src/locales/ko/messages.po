@@ -802,6 +802,83 @@ msgid "editor.confirm.move_to_trash"
 msgstr "이 포스트를 휴지통으로 옮길까요? 포스트 설정에서 다시 복원할 수 있습니다."
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:98
+msgid "editor.conflict.close"
+msgstr "충돌 정보 닫기"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:130
+msgid "editor.conflict.copy"
+msgstr "이 화면 내용 복사"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:137
+msgid "editor.conflict.copy_failure"
+msgstr "이 화면 내용을 복사하지 못했습니다."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:135
+msgid "editor.conflict.copy_success"
+msgstr "이 화면 내용을 복사했습니다."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:116
+#: src/features/editor/components/PostConflictDialog.tsx:124
+msgid "editor.conflict.empty_body"
+msgstr "본문 내용이 없습니다."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:142
+msgid "editor.conflict.load_saved"
+msgstr "저장된 글 불러오기"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:145
+msgid "editor.conflict.overwrite"
+msgstr "이 화면 내용으로 저장"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:371
+msgid "editor.conflict.review"
+msgstr "충돌 내용 보기"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:51
+msgid "editor.conflict.saved_settings"
+msgstr "저장된 글의 다른 설정이 달라요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:109
+msgid "editor.conflict.saved_version"
+msgstr "저장된 글"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:61
+msgid "editor.conflict.screen_settings"
+msgstr "이 화면의 다른 설정이 달라요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:137
+msgid "editor.conflict.status"
+msgstr "다른 곳에서 수정됐어요"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:121
+msgid "editor.conflict.this_screen"
+msgstr "이 화면의 글"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:94
+msgid "editor.conflict.title"
+msgstr "이 글이 다른 곳에서 수정됐어요"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:49
+#: src/features/editor/components/PostConflictDialog.tsx:55
+msgid "editor.conflict.title_value"
+msgstr "제목: {title}"
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverEditor.tsx:191
 #: src/features/editor/components/PostCoverEditor.tsx:307
 msgid "editor.cover.add_image"

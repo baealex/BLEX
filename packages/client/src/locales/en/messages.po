@@ -802,6 +802,83 @@ msgid "editor.confirm.move_to_trash"
 msgstr "Move this post to the trash? You can restore it from post settings."
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:98
+msgid "editor.conflict.close"
+msgstr "Close conflict details"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:130
+msgid "editor.conflict.copy"
+msgstr "Copy this screen"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:137
+msgid "editor.conflict.copy_failure"
+msgstr "Could not copy this screen."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:135
+msgid "editor.conflict.copy_success"
+msgstr "This screen was copied."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:116
+#: src/features/editor/components/PostConflictDialog.tsx:124
+msgid "editor.conflict.empty_body"
+msgstr "No body text."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:142
+msgid "editor.conflict.load_saved"
+msgstr "Load saved version"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:145
+msgid "editor.conflict.overwrite"
+msgstr "Save this screen"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:371
+msgid "editor.conflict.review"
+msgstr "Review conflict"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:51
+msgid "editor.conflict.saved_settings"
+msgstr "Other saved settings differ."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:109
+msgid "editor.conflict.saved_version"
+msgstr "Saved version"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:61
+msgid "editor.conflict.screen_settings"
+msgstr "Other settings on this screen differ."
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:137
+msgid "editor.conflict.status"
+msgstr "Changed somewhere else"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:121
+msgid "editor.conflict.this_screen"
+msgstr "This screen"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:94
+msgid "editor.conflict.title"
+msgstr "This post was changed somewhere else"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostConflictDialog.tsx:49
+#: src/features/editor/components/PostConflictDialog.tsx:55
+msgid "editor.conflict.title_value"
+msgstr "Title: {title}"
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostCoverEditor.tsx:191
 #: src/features/editor/components/PostCoverEditor.tsx:307
 msgid "editor.cover.add_image"

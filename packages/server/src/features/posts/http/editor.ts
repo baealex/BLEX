@@ -20,9 +20,11 @@ import { apiPostBase, preservePostOmissions } from '../services/author-api.js';
 import { mediaUrl, parseAuthoringPostInput } from '../services/post-content.js';
 import {
   PostValidationError,
+  assertExpectedUpdatedAt,
   createPost,
   draftReservation,
   loadPost,
+  parseExpectedUpdatedDate,
   postTags,
   trashPost,
   updatePost,
@@ -32,6 +34,7 @@ import {
   type AuthoringOptions,
   cookieValue,
   currentAccount,
+  dateAsIso,
   editorAccount,
   field,
   forbidden,
@@ -101,9 +104,14 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
     if (!options.validateCsrf(request)) return forbidden(reply);
     const body = form.body;
     try {
+      const expectedUpdatedDate = parseExpectedUpdatedDate(body);
       const draftUrl = field(body.draftUrl);
       const draft = draftUrl ? await loadPost(db, { userId: user.id, slug: draftUrl }) : null;
-      if (draftUrl && (!draft || draft.publishedDate !== null)) return notFound(reply);
+      if (draftUrl && !draft) return notFound(reply);
+      if (draft && draft.publishedDate !== null) {
+        assertExpectedUpdatedAt(draft.updatedDate, field(body.expectedUpdatedDate) || undefined);
+        return notFound(reply);
+      }
       if (form.isMultipart) {
         const uploadError = await prepareEditorFields(db, options, user, form);
         if (uploadError) return failed('RJ', uploadError);
@@ -116,10 +124,12 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         ? await updatePost(db, user, draft, input, {
             allowEmptyBody: false,
             publishDraft: true,
+            expectedUpdatedDate,
+            forceDraftSnapshot: body.forceDraftRevision === true || field(body.forceDraftRevision) === 'true',
             preserveTags: await editorKeepsOriginalTags(db, draft, body),
           })
         : await createPost(db, user, input, false);
-      return done({ url: post.url });
+      return done({ url: post.url, updatedDate: post.updatedDate, image: mediaUrl(post.image) });
     } catch (error) {
       if (error instanceof PostValidationError) return failed(error.code, error.message);
       request.log.error(error);
@@ -146,7 +156,17 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           if (viewer?.role !== 'EDITOR' || viewer.id !== post.authorId) return notFound(reply);
           const content = sanitizePostHtml(post.contentHtml);
           const tags = await postTags(db, post.id);
-          return done({ ...apiPostBase(post, content), description: editableDescription(post.description), tags });
+          return done({
+            ...apiPostBase(post, content),
+            description: editableDescription(post.description),
+            tags,
+            reservedDate:
+              post.publishedDate === null
+                ? await draftReservation(db, post.id)
+                : post.publishedDate.valueOf() > Date.now()
+                  ? (dateAsIso(post.publishedDate) ?? '')
+                  : '',
+          });
         }
         const tags = await postTags(db, post.id);
         const countComments = await db.comment.count({ where: { postId: post.id } });
@@ -207,6 +227,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
       }
 
       try {
+        const expectedUpdatedDate = parseExpectedUpdatedDate(body);
         if (form.isMultipart) {
           const uploadError = await prepareEditorFields(db, options, user, form);
           if (uploadError) return failed('RJ', uploadError);
@@ -224,12 +245,14 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           if (!Object.hasOwn(body, 'isAdvertise') && !Object.hasOwn(body, 'advertise'))
             input.advertise = post.advertise;
         }
-        await updatePost(db, user, post, input, {
+        const saved = await updatePost(db, user, post, input, {
           allowEmptyBody: post.publishedDate === null,
           updateDraft: post.publishedDate === null,
+          expectedUpdatedDate,
+          forceDraftSnapshot: body.forceDraftRevision === true || field(body.forceDraftRevision) === 'true',
           preserveTags: form.isMultipart && !Object.hasOwn(body, 'tag'),
         });
-        return done();
+        return done({ url: saved.url, updatedDate: saved.updatedDate, image: mediaUrl(saved.image) });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
         request.log.error(error);
@@ -269,7 +292,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         const uploadError = await prepareEditorFields(db, options, user, form);
         if (uploadError) return failed('RJ', uploadError);
         const post = await createPost(db, user, parseAuthoringPostInput(form.body, options.siteUrl.origin), true);
-        return done({ url: post.url, updatedDate: post.updatedDate });
+        return done({ url: post.url, updatedDate: post.updatedDate, image: mediaUrl(post.image) });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
         request.log.error(error);
@@ -288,8 +311,9 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
       const user = await editorAccount(request, reply, db, options, true);
       if (!user) return reply;
       const post = await loadPost(db, { userId: user.id, slug: request.params.url });
-      if (!post || post.publishedDate !== null) return notFound(reply);
+      if (!post) return notFound(reply);
       if (request.method === 'GET') {
+        if (post.publishedDate !== null) return notFound(reply);
         const tags = await postTags(db, post.id);
         return done({
           url: post.url,
@@ -320,6 +344,11 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         return done({ trashed: true, deletedDate });
       }
       try {
+        const expectedUpdatedDate = parseExpectedUpdatedDate(form.body);
+        if (post.publishedDate !== null) {
+          assertExpectedUpdatedAt(post.updatedDate, field(form.body.expectedUpdatedDate) || undefined);
+          return notFound(reply);
+        }
         const uploadError = await prepareEditorFields(db, options, user, form);
         if (uploadError) return failed('RJ', uploadError);
         const body = form.body;
@@ -331,10 +360,12 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
           {
             allowEmptyBody: true,
             updateDraft: true,
+            expectedUpdatedDate,
+            forceDraftSnapshot: form.body.forceDraftRevision === true || field(form.body.forceDraftRevision) === 'true',
             preserveTags: !Object.hasOwn(body, 'tags') && !Object.hasOwn(body, 'tag'),
           },
         );
-        return done({ url: saved.url, updatedDate: saved.updatedDate });
+        return done({ url: saved.url, updatedDate: saved.updatedDate, image: mediaUrl(saved.image) });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
         request.log.error(error);

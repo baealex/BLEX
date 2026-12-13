@@ -9,6 +9,7 @@ import PostForm from './components/PostForm';
 import DraftsPanel from './components/DraftsPanel';
 import SettingsDrawer from './components/SettingsDrawer';
 import PostPreviewDialog from './components/PostPreviewDialog';
+import PostConflictDialog from './components/PostConflictDialog';
 import PublishChecklist from './components/PublishChecklist';
 import ScheduleStatusNotice from './components/ScheduleStatusNotice';
 import { useAutoSave } from './hooks/useAutoSave';
@@ -20,10 +21,18 @@ import { startFirstPublishTour as startFirstPublishTourDriver } from './utils/fi
 import { getPublishChecklist } from './utils/publishChecklist';
 import { toReservedDateValue } from './utils/scheduleDate';
 import { getSeries } from '~/lib/api/settings';
-import { getDraft } from '~/lib/api/posts';
+import { getDraft, getPostForEdit, publishPost } from '~/lib/api/posts';
 import { normalizeLocale } from '~/i18n/locale';
 import { api } from '~/components/shared';
 import type { Series } from './types';
+import { EditorRequestError, type EditorFailure } from './utils/requestError';
+import {
+    editorConflictSnapshot,
+    resolveObservedEditorConflict,
+    type EditorConflictSnapshot,
+    type EditorSaveHistory
+} from './utils/saveConflict';
+import { cloneFormData, versionedPostCopy } from './utils/editorSaveData';
 
 interface NewPostEditorProps {
     username: string;
@@ -126,7 +135,11 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     const [currentDraftUrl, setCurrentDraftUrl] = useState(draftUrl);
     const [showPublishChecklist, setShowPublishChecklist] = useState(false);
     const [isEditorMediaUploading, setIsEditorMediaUploading] = useState(false);
+    const [conflictOperation, setConflictOperation] = useState<'draft' | 'publish'>('draft');
+    const [conflictLookupError, setConflictLookupError] = useState<EditorFailure | null>(null);
     const previewTriggerRef = useRef<HTMLButtonElement | null>(null);
+    const allowConflictPublishRef = useRef(false);
+    const saveHistoryRef = useRef<EditorSaveHistory>({ unknownAttempts: [] });
 
     const [formData, setFormData] = useState(EMPTY_FORM_DATA);
 
@@ -188,7 +201,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         );
     };
 
-    const handleAutoSaveSuccess = (url: string | undefined, fullySaved: boolean) => {
+    const handleAutoSaveSuccess = (url: string | undefined, fullySaved: boolean, saved?: { image?: string | null }) => {
         if (url) {
             if (url !== currentDraftUrl) {
                 setCurrentDraftUrl(url);
@@ -202,8 +215,10 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         }
 
         if (!fullySaved) return;
+        setImagePreviewUrl(saved?.image ?? null);
         initialDataRef.current = {
             ...buildDirtySnapshot(),
+            imagePreview: saved?.image ?? '',
             imageFilePending: false,
             imageDeleted: false
         };
@@ -234,9 +249,11 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
 
     const autoSaveOptions = {
         enabled: !isLoadingDraft && !isEditorMediaUploading,
+        username,
         draftUrl: currentDraftUrl,
         onSuccess: handleAutoSaveSuccess,
-        initialSavedAt
+        initialSavedAt,
+        saveHistory: saveHistoryRef.current
     };
 
     const {
@@ -247,12 +264,165 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         autoSaveCountdown,
         manualSave,
         pauseAutoSave,
-        resumeAutoSave
+        resumeAutoSave,
+        conflictCopy,
+        isConflictDialogOpen,
+        isConflict,
+        openConflictDialog,
+        closeConflictDialog,
+        overwriteConflict,
+        acceptConflictCopy,
+        getExpectedUpdatedDate,
+        getLastSyncedSnapshot,
+        isConflictPaused,
+        presentConflict,
+        observeVersion,
+        publishSaved
     } = useAutoSave(autoSaveData, autoSaveOptions);
+
+    const makePublishSnapshot = (
+        fields: {
+            title: string;
+            subtitle: string;
+            url: string;
+            content: string;
+            metaDescription: string;
+            hide: boolean;
+            advertise: boolean;
+            allowComments: boolean;
+            tags: string[];
+            coverLayout: string;
+            coverImagePosition: string;
+            coverImageRatio: string;
+            imageFile?: File | null;
+            imageDeleted?: boolean;
+            coverImageUrl?: string;
+            reservedDate?: string;
+        },
+        draftUrl?: string
+    ): EditorConflictSnapshot =>
+        editorConflictSnapshot({
+            title: fields.title || 'Untitled',
+            subtitle: fields.subtitle,
+            url: fields.url || draftUrl || '',
+            content: fields.content,
+            description: fields.metaDescription,
+            tags: fields.tags,
+            seriesUrl: selectedSeries.url,
+            coverImage: fields.coverImageUrl ?? null,
+            pendingCover: fields.imageFile
+                ? `${fields.imageFile.name}:${fields.imageFile.size}:${fields.imageFile.lastModified}`
+                : '',
+            imageDeleted: fields.imageDeleted,
+            hide: fields.hide,
+            advertise: fields.advertise,
+            allowComments: fields.allowComments,
+            coverLayout: fields.coverLayout,
+            coverImagePosition: fields.coverImagePosition,
+            coverImageRatio: fields.coverImageRatio,
+            reservedDate: fields.reservedDate ?? ''
+        });
+
+    const handlePublishConflict = async ({
+        fields,
+        draftUrl,
+        payload
+    }: {
+        error: unknown;
+        fields: {
+            title: string;
+            subtitle: string;
+            url: string;
+            content: string;
+            metaDescription: string;
+            hide: boolean;
+            advertise: boolean;
+            allowComments: boolean;
+            tags: string[];
+            coverLayout: string;
+            coverImagePosition: string;
+            coverImageRatio: string;
+            imageFile?: File | null;
+            imageDeleted?: boolean;
+            coverImageUrl?: string;
+            reservedDate?: string;
+            forceDraftRevision?: boolean;
+        };
+        draftUrl?: string;
+        payload: FormData;
+    }) => {
+        const attempted = makePublishSnapshot(fields, draftUrl);
+        await resolveObservedEditorConflict({
+            attempted,
+            lastSynced: getLastSyncedSnapshot(),
+            saveHistory: saveHistoryRef.current,
+            overwrite: fields.forceDraftRevision,
+            fetchLatest: async () => {
+                const { data: response } = await getPostForEdit(username, fields.url || draftUrl || '');
+                if (response.status !== 'DONE') throw new EditorRequestError(response);
+                return versionedPostCopy(response.body);
+            },
+            send: async (expectedUpdatedDate, forceDraftRevision) => {
+                const nextPayload = cloneFormData(payload);
+                if (expectedUpdatedDate) nextPayload.set('expectedUpdatedDate', expectedUpdatedDate);
+                else nextPayload.delete('expectedUpdatedDate');
+                if (forceDraftRevision) nextPayload.set('forceDraftRevision', 'true');
+                else nextPayload.delete('forceDraftRevision');
+                const { data: response } = await publishPost(nextPayload);
+                if (response.status !== 'DONE') throw new EditorRequestError(response);
+                return { ...response.body, image: response.body.image };
+            },
+            onVersion: observeVersion,
+            onSaved: (copy, snapshot) => {
+                publishSaved(copy.updatedDate, 'snapshot' in copy ? copy.snapshot : snapshot, copy.image);
+                isIntentionalSubmitRef.current = true;
+                const publishedUrl = 'url' in copy ? copy.url : fields.url;
+                window.location.assign(`/@${encodeURIComponent(username)}/${encodeURIComponent(publishedUrl)}`);
+            },
+            onConflict: (copy) => {
+                setConflictOperation('publish');
+                setConflictLookupError(null);
+                presentConflict(copy);
+            }
+        });
+        return true;
+    };
 
     const { formRef, isSubmitting, submitForm, submitError } = useFormSubmit({
         settleDraft: pauseAutoSave,
-        onPublished: (postUrl) => {
+        getExpectedUpdatedDate,
+        canContinue: () => !isConflictPaused() || allowConflictPublishRef.current,
+        onConflict: handlePublishConflict,
+        saveHistory: saveHistoryRef.current,
+        getConflictSnapshot: (fields, url) => makePublishSnapshot(fields, url),
+        onConflictFailure: (message) =>
+            setConflictLookupError({ operation: 'publish', occurredAt: Date.now(), message }),
+        onPublished: (postUrl, updatedDate, image) => {
+            if (updatedDate) {
+                publishSaved(
+                    updatedDate,
+                    editorConflictSnapshot({
+                        title: formData.title || 'Untitled',
+                        subtitle: formData.subtitle,
+                        url: sanitizedUrlForSubmit || currentDraftUrl || postUrl,
+                        content: formData.content,
+                        description: formData.metaDescription,
+                        tags,
+                        seriesUrl: selectedSeries.url,
+                        coverImage: image ?? (!imageDeleted ? autoSaveData.coverImageUrl : null),
+                        pendingCover: '',
+                        imageDeleted,
+                        hide: formData.hide,
+                        advertise: formData.advertise,
+                        allowComments: formData.allowComments,
+                        coverLayout: formData.coverLayout,
+                        coverImagePosition: formData.coverImagePosition,
+                        coverImageRatio: formData.coverImageRatio,
+                        reservedDate: formData.reservedDate
+                    }),
+                    image
+                );
+            }
             isIntentionalSubmitRef.current = true;
             window.location.assign(`/@${encodeURIComponent(username)}/${encodeURIComponent(postUrl)}`);
         },
@@ -260,7 +430,9 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     });
 
     const failure =
-        submitError && (!saveError || submitError.occurredAt >= saveError.occurredAt) ? submitError : saveError;
+        [submitError, saveError, conflictLookupError]
+            .filter((item): item is EditorFailure => Boolean(item))
+            .sort((left, right) => right.occurredAt - left.occurredAt)[0] ?? null;
 
     const publishChecklist = useMemo(
         () =>
@@ -380,7 +552,8 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         fetchData();
     }, [draftUrl, setImagePreviewUrl, t]);
 
-    const hasUnsavedChanges = () => JSON.stringify(buildDirtySnapshot()) !== JSON.stringify(initialDataRef.current);
+    const hasUnsavedChanges = () =>
+        Boolean(conflictCopy) || JSON.stringify(buildDirtySnapshot()) !== JSON.stringify(initialDataRef.current);
 
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -433,6 +606,14 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     };
 
     const handleManualSave = async () => {
+        if (conflictCopy) {
+            openConflictDialog();
+            return;
+        }
+        if (isConflictPaused()) {
+            setConflictLookupError(null);
+            resumeAutoSave();
+        }
         if (isEditorMediaUploading) {
             toast.warning(
                 t({
@@ -456,6 +637,11 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
 
     const handleOpenPreview = async (event: MouseEvent<HTMLButtonElement>) => {
         previewTriggerRef.current = event.currentTarget;
+
+        if (conflictCopy) {
+            openConflictDialog();
+            return;
+        }
 
         if (isEditorMediaUploading) {
             toast.warning(
@@ -531,7 +717,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         setSelectedSeries(series);
     };
 
-    const submitCurrentPost = async () => {
+    const submitCurrentPost = async (expectedUpdatedDate?: string, forceDraftRevision = false) => {
         await submitForm({
             title: formData.title,
             subtitle: formData.subtitle,
@@ -549,11 +735,21 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
             imageDeleted,
             imageFile,
             coverImageUrl: !imageDeleted && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined,
-            reservedDate: formData.reservedDate
+            reservedDate: formData.reservedDate,
+            expectedUpdatedDate,
+            forceDraftRevision
         });
     };
 
     const handleSubmit = () => {
+        if (conflictCopy) {
+            openConflictDialog();
+            return;
+        }
+        if (isConflictPaused()) {
+            setConflictLookupError(null);
+            resumeAutoSave();
+        }
         if (isEditorMediaUploading) {
             toast.warning(
                 formData.reservedDate
@@ -573,6 +769,11 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     };
 
     const handleConfirmPublish = async () => {
+        if (conflictCopy) {
+            setShowPublishChecklist(false);
+            openConflictDialog();
+            return;
+        }
         if (isEditorMediaUploading) {
             toast.warning(
                 formData.reservedDate
@@ -601,6 +802,65 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
 
         setShowPublishChecklist(false);
         await submitCurrentPost();
+    };
+
+    const handleOverwriteConflict = async () => {
+        const saved = conflictCopy;
+        if (!saved) return;
+        setConflictLookupError(null);
+        if (conflictOperation === 'draft') {
+            await overwriteConflict();
+            return;
+        }
+        allowConflictPublishRef.current = true;
+        try {
+            await submitCurrentPost(saved.updatedDate, true);
+        } finally {
+            allowConflictPublishRef.current = false;
+        }
+    };
+
+    const handleLoadConflictCopy = () => {
+        if (!conflictCopy) return;
+        const saved = conflictCopy;
+        const snapshot = saved.snapshot;
+        const nextFormData: PostFormData = {
+            title: snapshot.title,
+            subtitle: snapshot.subtitle,
+            url: snapshot.url,
+            content: snapshot.content,
+            metaDescription: snapshot.description,
+            hide: snapshot.hide,
+            advertise: snapshot.advertise,
+            allowComments: snapshot.allowComments,
+            coverLayout: snapshot.coverLayout,
+            coverImagePosition: snapshot.coverImagePosition,
+            coverImageRatio: snapshot.coverImageRatio,
+            reservedDate: toReservedDateValue(snapshot.reservedDate)
+        };
+        const nextSeries = seriesList.find((series) => series.url === snapshot.seriesUrl) ?? {
+            id: '',
+            name: '',
+            url: snapshot.seriesUrl
+        };
+        setFormData(nextFormData);
+        setTags(snapshot.tags);
+        setSelectedSeries(nextSeries);
+        setHasEditedSeries(false);
+        setIsUrlAutoSync(!snapshot.url || snapshot.url === generateUrlFromTitle(snapshot.title));
+        setImagePreviewUrl(saved.image ?? snapshot.coverImage);
+        initialDataRef.current = toDirtySnapshot({
+            formData: nextFormData,
+            tags: snapshot.tags,
+            seriesUrl: nextSeries.url,
+            imagePreview: saved.image ?? snapshot.coverImage
+        });
+        initialDataRef.current.imageFilePending = false;
+        initialDataRef.current.imageDeleted = false;
+        setInitialSavedAt(saved.updatedDate);
+        setConflictLookupError(null);
+        setConflictOperation('draft');
+        acceptConflictCopy(saved);
     };
 
     if (isLoadingDraft) {
@@ -676,6 +936,8 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 isMediaUploading={isEditorMediaUploading}
                 lastSaved={lastSaved}
                 failure={failure}
+                isConflict={isConflict}
+                onOpenConflict={openConflictDialog}
                 onRetryFailure={failure?.operation === 'publish' ? handleSubmit : handleManualSave}
                 hasPendingChanges={hasPendingChanges}
                 autoSaveCountdown={autoSaveCountdown}
@@ -708,6 +970,37 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 previewUrl={previewUrl}
                 returnFocusTo={previewTriggerRef.current}
                 onClose={() => setIsPreviewOpen(false)}
+            />
+
+            <PostConflictDialog
+                isOpen={isConflictDialogOpen}
+                current={makePublishSnapshot(
+                    {
+                        title: formData.title,
+                        subtitle: formData.subtitle,
+                        url: normalizeUrlForSubmit(formData.url),
+                        content: formData.content,
+                        metaDescription: formData.metaDescription,
+                        hide: formData.hide,
+                        advertise: formData.advertise,
+                        allowComments: formData.allowComments,
+                        tags,
+                        coverLayout: formData.coverLayout,
+                        coverImagePosition: formData.coverImagePosition,
+                        coverImageRatio: formData.coverImageRatio,
+                        imageFile,
+                        imageDeleted,
+                        coverImageUrl:
+                            !imageDeleted && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined,
+                        reservedDate: formData.reservedDate
+                    },
+                    currentDraftUrl
+                )}
+                saved={conflictCopy}
+                isSaving={isSaving || isSubmitting}
+                onClose={closeConflictDialog}
+                onOverwrite={handleOverwriteConflict}
+                onLoadSaved={handleLoadConflictCopy}
             />
 
             <SettingsDrawer
