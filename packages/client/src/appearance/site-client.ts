@@ -2,6 +2,7 @@ import { ui } from '../i18n/public-ui.js';
 import { activateDocumentLocale } from '../i18n';
 import { removeSignedInCaches } from '../lib/query-cache-key';
 import { removeSignedInDrafts } from '../lib/signed-in-drafts';
+import { clearPendingEngagement } from '../features/engagement/ui/pending-engagement.js';
 import { reloadAfterCatalogFailure } from './catalog-recovery';
 import { escapeAction } from './quick-search-escape.js';
 import './tailwind.css';
@@ -256,6 +257,7 @@ function removeSignedInData() {
 function signOut() {
     signingOut = true;
     removeSignedInData();
+    clearPendingEngagement();
     window.addEventListener('pagehide', removeSignedInData);
 }
 

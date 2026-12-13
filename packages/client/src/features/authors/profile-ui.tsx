@@ -50,6 +50,7 @@ export function SubscriptionControl({
             <LoginPromptLink
                 returnTo={state.returnTo}
                 action="subscribe"
+                intentTarget={{ kind: 'author', username }}
                 aria-label={subscribeLabel}
                 className={`${subscribe} ${quiet ? 'shrink-0' : 'active:scale-[0.98]'}`}
             >
@@ -59,7 +60,13 @@ export function SubscriptionControl({
         );
     }
     return (
-        <form className={quiet ? 'mb-0 shrink-0' : 'mb-0'} method="post" action={state.action}>
+        <form
+            className={quiet ? 'mb-0 shrink-0' : 'mb-0'}
+            method="post"
+            action={state.action}
+            data-blex-engagement-action="subscribe"
+            data-blex-engagement-username={username}
+        >
             <input type="hidden" name="csrfmiddlewaretoken" value={state.csrfToken} />
             <input type="hidden" name="returnTo" value={state.returnTo} />
             {state.subscribed ? <input type="hidden" name="action" value="unsubscribe" /> : null}

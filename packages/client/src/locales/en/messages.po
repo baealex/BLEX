@@ -3200,6 +3200,11 @@ msgid "public.Like ({value0})"
 msgstr "Like ({value0})"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:33
+msgid "public.Like this post"
+msgstr "Like this post"
+
+#. js-lingui-explicit-id
 #: src/features/discovery/discovery-page.tsx:27
 #: src/features/discovery/discovery-page.tsx:195
 msgid "public.Liked posts"
@@ -4094,6 +4099,11 @@ msgid "public.Sign in with a social account"
 msgstr "Sign in with a social account"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/login-form.tsx:206
+msgid "public.Sign in with username and password"
+msgstr "Sign in with username and password"
+
+#. js-lingui-explicit-id
 #: src/appearance/shell.tsx:125
 msgid "public.Sign out"
 msgstr "Sign out"
@@ -4202,6 +4212,11 @@ msgid "public.Subscribe"
 msgstr "Subscribe"
 
 #. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:32
+msgid "public.Subscribe to new posts"
+msgstr "Subscribe to new posts"
+
+#. js-lingui-explicit-id
 #: src/features/authors/profile-ui.tsx:51
 #: src/features/posts/post-page.tsx:375
 msgid "public.Subscribe to new posts by {value0}"
@@ -4214,6 +4229,11 @@ msgstr "Subscribe to new posts by {value0}"
 #: src/features/posts/post-page.tsx:404
 msgid "public.Subscribed"
 msgstr "Subscribed"
+
+#. js-lingui-explicit-id
+#: src/features/engagement/ui/subscription-confirmation.tsx:37
+msgid "public.Subscribed to @{value0}."
+msgstr "Subscribed to @{value0}."
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:86
@@ -4640,6 +4660,16 @@ msgstr "You can also sign in with this email."
 #: src/features/discovery/forbidden-page.tsx:26
 msgid "public.You do not have permission to access this page."
 msgstr "You do not have permission to access this page."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:37
+msgid "public.You will be subscribed as soon as you sign in."
+msgstr "You will be subscribed as soon as you sign in."
+
+#. js-lingui-explicit-id
+#: src/features/auth/ui/auth-dialog.tsx:38
+msgid "public.You will like this post as soon as you sign in."
+msgstr "You will like this post as soon as you sign in."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:166

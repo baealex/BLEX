@@ -3,6 +3,7 @@ import IconX from '@tabler/icons-react/icons/IconX';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { navigateTo } from '../../../application/navigation.js';
 import type { LoginPromptAction } from '../../engagement/ui/login-prompt.js';
+import type { EngagementTarget } from '../../engagement/ui/pending-engagement.js';
 import type { SocialProvider } from './form-page-data.js';
 import { LoginForm } from './login-form.js';
 import type { AuthFrameProps } from './panel.js';
@@ -26,6 +27,16 @@ const actionDescriptions: Partial<Record<LoginPromptAction, () => string>> = {
     reply: () => ui('Sign in to reply.'),
     subscribe: () => ui("Sign in to subscribe to this author's new posts.")
 };
+
+function promptTitle(action: LoginPromptAction): string | undefined {
+    if (action === 'subscribe') return ui('Subscribe to new posts');
+    if (action === 'like') return ui('Like this post');
+}
+
+function promptDescription(action: LoginPromptAction): string | undefined {
+    if (action === 'subscribe') return ui('You will be subscribed as soon as you sign in.');
+    if (action === 'like') return ui('You will like this post as soon as you sign in.');
+}
 
 const FrameContext = createContext<DialogFrameContext>({ close: () => undefined });
 
@@ -109,16 +120,21 @@ function DialogFrame({ title, description, children }: AuthFrameProps) {
 export interface AuthDialogProps {
     action: LoginPromptAction;
     next: string;
+    intentTarget: EngagementTarget | null;
     onClose: () => void;
 }
 
-export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
+export function AuthDialog({ action, next, intentTarget, onClose }: AuthDialogProps) {
     const dialog = useRef<HTMLDialogElement>(null);
     const content = useRef<HTMLDivElement>(null);
     const [mode, setMode] = useState<'login' | 'signup'>('login');
     const [options, setOptions] = useState<AuthOptions | null>(null);
     const [failed, setFailed] = useState(false);
     const close = () => dialog.current?.close();
+    const needsActionCopy =
+        (action === 'subscribe' && intentTarget?.kind === 'author') ||
+        (action === 'like' && intentTarget?.kind === 'post');
+    const title = needsActionCopy ? promptTitle(action) : undefined;
 
     useLayoutEffect(() => {
         dialog.current?.showModal();
@@ -145,8 +161,9 @@ export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
         if (!options) return;
         const field = content.current?.querySelector<HTMLInputElement>('form input:not([type="hidden"])');
         const socialLink = content.current?.querySelector<HTMLAnchorElement>('nav a');
-        (field ?? socialLink)?.focus();
-    }, [options, mode]);
+        if (mode === 'login' && needsActionCopy && options.providers.length > 0) socialLink?.focus();
+        else (field ?? socialLink)?.focus();
+    }, [options, mode, needsActionCopy]);
 
     const pagePath = `${mode === 'signup' ? '/sign' : '/login'}?${new URLSearchParams({ next })}`;
 
@@ -162,7 +179,9 @@ export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
             }}
         >
             <div ref={content} className="p-6 sm:p-8">
-                <FrameContext.Provider value={{ description: actionDescriptions[action]?.(), close }}>
+                <FrameContext.Provider
+                    value={{ description: needsActionCopy ? undefined : actionDescriptions[action]?.(), close }}
+                >
                     {options ? (
                         mode === 'login' ? (
                             <LoginForm
@@ -174,6 +193,9 @@ export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
                                     pendingOAuth: null
                                 }}
                                 Frame={DialogFrame}
+                                promptTitle={title}
+                                promptDescription={needsActionCopy ? promptDescription(action) : undefined}
+                                collapsePasswordForm={needsActionCopy && options.providers.length > 0}
                                 onSignup={() => setMode('signup')}
                                 onSignedIn={continueAt}
                             />
@@ -191,7 +213,10 @@ export function AuthDialog({ action, next, onClose }: AuthDialogProps) {
                             />
                         )
                     ) : (
-                        <DialogFrame title={mode === 'signup' ? ui('Sign up') : ui('Sign in')}>
+                        <DialogFrame
+                            title={mode === 'signup' ? ui('Sign up') : (title ?? ui('Sign in'))}
+                            description={mode === 'login' && needsActionCopy ? promptDescription(action) : undefined}
+                        >
                             {failed ? (
                                 <p className="text-sm text-content-secondary">
                                     {ui('The form could not be loaded here.')}{' '}
