@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { fork, type ChildProcess } from 'node:child_process';
 import { EventEmitter, once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readdir, readFile, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -13,6 +13,7 @@ import { extractPostImages } from '../src/features/media/services/post-images.js
 import { listPostImages, hasPostImageAccess } from '../src/features/media/services/post-image-library.js';
 import { runDataMigrations, postImageMigrationId, type DataMigrationProgress } from '../src/startup/data-migrations.js';
 import { startDataMigrationWorker } from '../src/startup/data-migration-worker.js';
+import { restoreInterruptedDeletions } from '../src/features/media/services/library.js';
 import { loadPost, trashPost } from '../src/features/posts/services/post-store.js';
 import { loadRevision, restoreRevision } from '../src/features/posts/services/revisions.js';
 import {
@@ -210,6 +211,41 @@ test('lists uploaded media with usage, uploaders, and filtered pages', async () 
       usedOnly.body.items.map((item) => item.path),
       ['images/content/2026/3/4/used.png'],
     );
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('puts back files that an interrupted deletion left behind', async () => {
+  const fixture = await libraryApp();
+  const directory = 'images/content/2026/9/1';
+  const claim = (name: string) => `${directory}/.media-delete-${'0'.repeat(24)}-${name}`;
+  try {
+    const leftover = await mediaFile(fixture.mediaRoot, claim('photo.png'), 'photo');
+    const replaced = await mediaFile(fixture.mediaRoot, claim('kept.png'), 'leftover');
+    const kept = await mediaFile(fixture.mediaRoot, `${directory}/kept.png`, 'current');
+
+    assert.equal(await restoreInterruptedDeletions(fixture.mediaRoot), 1);
+    assert.equal(await readFile(join(dirname(leftover), 'photo.png'), 'utf8'), 'photo');
+    assert.equal(await readFile(kept, 'utf8'), 'current');
+    assert.equal(existsSync(leftover) || existsSync(replaced), false);
+    itemOf((await fixture.list()).body, `${directory}/photo.png`);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test('keeps every file when the media folder cannot be changed', { skip: process.getuid?.() === 0 }, async () => {
+  const fixture = await libraryApp();
+  const paths = ['images/content/2026/8/1/writable.png', 'images/content/2026/8/2/locked.png'];
+  try {
+    const files = await Promise.all(paths.map((path) => mediaFile(fixture.mediaRoot, path)));
+    const locked = dirname(files[1] ?? '');
+    await chmod(locked, 0o555);
+    const response = await fixture.remove(paths);
+    await chmod(locked, 0o755);
+    assert.equal(response.statusCode, 500);
+    assert.deepEqual(files.map(existsSync), [true, true]);
   } finally {
     await fixture.close();
   }

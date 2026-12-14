@@ -18,7 +18,7 @@ export function registerActivityRoutes(routes: FastifyInstance, db: PrismaClient
   routes.get<{ Querystring: { page?: string } }>('/v1/admin/activity', async (request, reply) => {
     const permission = await apiAccess(request, db, options);
     if ('response' in permission) return reply.send(permission.response);
-    const requestedPage = positiveInteger(request.query.page ?? null, 1);
+    const requestedPage = Math.max(1, positiveInteger(request.query.page ?? null, 1));
     return db.$transaction(async (tx) => {
       const total = await tx.adminLog.count();
       const totalPages = Math.max(1, Math.ceil(total / pageSize));

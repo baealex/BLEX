@@ -69,7 +69,8 @@ export async function getManagedPosts(
     ...(search ? { title: { contains: search } } : {}),
     ...(visibility === 'public' ? { isHidden: false } : visibility === 'hidden' ? { isHidden: true } : {}),
   };
-  const sort = managedSorts[requestedOrder.startsWith('-') ? requestedOrder.slice(1) : requestedOrder];
+  const sortKey = requestedOrder.startsWith('-') ? requestedOrder.slice(1) : requestedOrder;
+  const sort = Object.hasOwn(managedSorts, sortKey) ? managedSorts[sortKey] : undefined;
   if (!sort) throw new ManagementQueryError('Unsupported post-management order.');
   const totalCount = await db.post.count({ where });
   const lastPage = totalCount === 0 ? 1 : Math.ceil(totalCount / 10);

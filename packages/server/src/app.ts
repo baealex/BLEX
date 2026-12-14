@@ -16,6 +16,7 @@ import { logError, logRequestError } from './platform/error-log.js';
 import { applySecurityHeaders } from './platform/security-headers.js';
 import { registerRoutes } from './routes/index.js';
 import { setLanguageHeaders } from './platform/request-locale.js';
+import { restoreInterruptedDeletions } from './features/media/services/library.js';
 import { startDataMigrationWorker } from './startup/data-migration-worker.js';
 
 const indexableContentType = /^(?:text\/(?:html|markdown|plain)|application\/(?:rss\+)?xml)/;
@@ -103,8 +104,9 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
   let stopDelivery: (() => Promise<void>) | undefined;
   let stopLogPruning: (() => Promise<void>) | undefined;
   let stopDataMigration: (() => Promise<void>) | undefined;
+  let mediaRestoration: Promise<void> | undefined;
   app.addHook('onClose', async () => {
-    await Promise.all([stopDelivery?.(), stopLogPruning?.(), stopDataMigration?.()]);
+    await Promise.all([stopDelivery?.(), stopLogPruning?.(), stopDataMigration?.(), mediaRestoration]);
     await db.$disconnect();
   });
   app.addHook('onListen', async () => {
@@ -121,6 +123,15 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
         logError('BLEX data migration failed; it will retry in the background.', error);
       },
     );
+    if (mediaRoot) {
+      mediaRestoration = restoreInterruptedDeletions(mediaRoot)
+        .then((restored) => {
+          if (restored) console.info(`Media library: put back ${restored} files from an interrupted deletion.`);
+        })
+        .catch((error) => {
+          logError('BLEX could not check for interrupted media deletions.', error);
+        });
+    }
   });
   app.addHook('onReady', async () => {
     if (auth) {

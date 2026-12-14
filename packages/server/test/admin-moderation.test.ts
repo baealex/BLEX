@@ -613,6 +613,9 @@ test('staff can read recent admin activity in their language', async () => {
       assert.equal(result.body.entries[0].objectName, 'Notice title');
       assert.equal(result.body.entries[0].message, message);
     }
+
+    const firstPage = await app.inject({ url: '/v1/admin/activity?page=0', headers: staff });
+    assert.equal(parsed<{ pagination: { page: number } }>(firstPage).body.pagination.page, 1);
   });
 });
 

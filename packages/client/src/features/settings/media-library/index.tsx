@@ -3,6 +3,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { ExternalLink, Image, RotateCw, Trash2, Video } from '~/ui/icons';
 import { toast } from '~/utils/toast';
 import { useConfirm } from '~/hooks/useConfirm';
@@ -175,7 +176,7 @@ const MediaLibrarySetting = () => {
             queryClient.setQueryData([queryKey, filter, page], body);
             void queryClient.invalidateQueries({ queryKey: [queryKey], refetchType: 'none' });
         },
-        onError: (error) => toast.error(error.message || failed)
+        onError: (error) => toast.error(isAxiosError(error) ? failed : error.message)
     });
 
     const deleteMutation = useMutation({
@@ -208,9 +209,11 @@ const MediaLibrarySetting = () => {
                 );
             }
             setSelection({ scope, paths: emptySelection });
-            void queryClient.invalidateQueries({ queryKey: [queryKey] });
         },
-        onError: (error) => toast.error(error.message || failed)
+        onError: (error) => toast.error(isAxiosError(error) ? failed : error.message),
+        onSettled: () => {
+            void queryClient.invalidateQueries({ queryKey: [queryKey] });
+        }
     });
 
     const items = data?.items ?? [];
