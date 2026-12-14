@@ -38,14 +38,18 @@ import { navigateTo } from '~/application/navigation';
 interface SortableSeriesItemProps {
     series: Series;
     username: string;
+    isSavingOrder: boolean;
     onEdit: (seriesId: number) => void;
     onDelete: (seriesId: number) => void;
 }
 
-const SortableSeriesItem = ({ series, username, onEdit, onDelete }: SortableSeriesItemProps) => {
+const SortableSeriesItem = ({ series, username, isSavingOrder, onEdit, onDelete }: SortableSeriesItemProps) => {
     const { i18n, t } = useLingui();
     const { confirm } = useConfirm();
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: series.id });
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id: series.id,
+        disabled: isSavingOrder
+    });
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -148,6 +152,7 @@ const SeriesSetting = () => {
     const { i18n, t } = useLingui();
     const [series, setSeries] = useState<Series[]>([]);
     const [username, setUsername] = useState<string>('');
+    const [isSavingOrder, setIsSavingOrder] = useState(false);
     const navigate = useNavigate();
 
     const { data: seriesData } = useSuspenseQuery({
@@ -187,12 +192,13 @@ const SeriesSetting = () => {
     const handleDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
 
-        if (over && active.id !== over.id) {
+        if (!isSavingOrder && over && active.id !== over.id) {
             const oldIndex = series.findIndex((item) => item.id === active.id);
             const newIndex = series.findIndex((item) => item.id === over.id);
 
             const newSeries = arrayMove(series, oldIndex, newIndex);
             setSeries(newSeries);
+            setIsSavingOrder(true);
 
             try {
                 const orderData: [number, number][] = newSeries.map((item, idx) => [item.id, idx]);
@@ -225,6 +231,8 @@ const SeriesSetting = () => {
                         message: 'Could not update the series order.'
                     })
                 );
+            } finally {
+                setIsSavingOrder(false);
             }
         }
     };
@@ -310,6 +318,7 @@ const SeriesSetting = () => {
                                     key={item.id}
                                     series={item}
                                     username={username}
+                                    isSavingOrder={isSavingOrder}
                                     onEdit={handleEditSeries}
                                     onDelete={handleDeleteSeries}
                                 />

@@ -14,14 +14,16 @@ import { navigateTo } from '~/application/navigation';
 interface PinnedPostItemProps {
     pinnedPost: PinnedPostData;
     username: string;
+    isSavingOrder: boolean;
     onRemove: (postUrl: string) => void;
 }
 
-export const PinnedPostItem = ({ pinnedPost, username, onRemove }: PinnedPostItemProps) => {
+export const PinnedPostItem = ({ pinnedPost, username, isSavingOrder, onRemove }: PinnedPostItemProps) => {
     const { i18n } = useLingui();
     const locale = normalizeLocale(i18n.locale);
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-        id: pinnedPost.post.url
+        id: pinnedPost.post.url,
+        disabled: isSavingOrder
     });
 
     const style = {

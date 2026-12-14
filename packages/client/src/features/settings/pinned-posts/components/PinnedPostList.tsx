@@ -26,12 +26,20 @@ interface PinnedPostListProps {
     pinnedPosts: PinnedPostData[];
     username: string;
     onReorder: (newPinnedPosts: PinnedPostData[]) => void;
+    isSavingOrder: boolean;
     onRemove: (postUrl: string) => void;
     maxCount: number;
     emptyAction?: ReactNode;
 }
 
-export const PinnedPostList = ({ pinnedPosts, username, onReorder, onRemove, emptyAction }: PinnedPostListProps) => {
+export const PinnedPostList = ({
+    pinnedPosts,
+    username,
+    onReorder,
+    isSavingOrder,
+    onRemove,
+    emptyAction
+}: PinnedPostListProps) => {
     const { t } = useLingui();
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -79,7 +87,13 @@ export const PinnedPostList = ({ pinnedPosts, username, onReorder, onRemove, emp
             <SortableContext items={pinnedPosts.map((item) => item.post.url)} strategy={verticalListSortingStrategy}>
                 <div>
                     {pinnedPosts.map((item) => (
-                        <PinnedPostItem key={item.post.url} pinnedPost={item} username={username} onRemove={onRemove} />
+                        <PinnedPostItem
+                            key={item.post.url}
+                            pinnedPost={item}
+                            username={username}
+                            isSavingOrder={isSavingOrder}
+                            onRemove={onRemove}
+                        />
                     ))}
                 </div>
             </SortableContext>

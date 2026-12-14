@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import { lstat, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { systemMessage } from '../../../platform/messages.js';
 import type { AdminSiteSettings } from '../types.js';
 import { type SiteRow, parseManifest, readSiteRow, serializeSiteSettings, writeSiteSetting } from './site-settings.js';
 import { type AdminSettingsOptions, type ApiResult, isRecord, recordAudit } from '../shared.js';
@@ -91,13 +92,12 @@ const SVG_ALLOWED_ATTRIBUTES = new Set([
   'preserveAspectRatio',
 ]);
 
-const REQUIRED_ICON_PNG_SIZES = [16, 32, 57, 72, 76, 96, 114, 120, 128, 144, 152, 192, 256, 512] as const;
-
 const SVG_DANGEROUS_VALUE = /(javascript:|https?:|\/\/|data:|@import)/i;
 
 const SVG_EXTERNAL_URL = /url\(\s*(?!#|'#|"#)/i;
 
 const BRAND_SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const BRAND_SVG_XLINK_NAMESPACE = 'http://www.w3.org/1999/xlink';
 
 class BrandAssetValidationError extends Error {}
 
@@ -198,7 +198,7 @@ function validateSvg(content: Buffer | undefined): Buffer {
     if (selfClosing) tagSource = tagSource.replace(/\/\s*$/, '');
     const tag = (opening[1] ?? '').split(':').at(-1) ?? '';
     if (!SVG_ALLOWED_TAGS.has(tag) || rootClosed)
-      throw new BrandAssetValidationError(`Unsupported SVG element: ${tag}`);
+      throw new BrandAssetValidationError(systemMessage('Unsupported SVG element: {tag}', { tag }));
     const root = !rootSeen;
     if (root && tag !== 'svg') throw new BrandAssetValidationError('Check the SVG root element.');
     if (root) rootSeen = true;
@@ -221,13 +221,14 @@ function validateSvg(content: Buffer | undefined): Buffer {
       if (
         !SVG_ALLOWED_ATTRIBUTES.has(name) &&
         !SVG_ALLOWED_ATTRIBUTES.has(localName) &&
+        name !== 'xmlns:xlink' &&
         !name.startsWith('data-') &&
         !name.startsWith('aria-')
       ) {
-        throw new BrandAssetValidationError(`Unsupported SVG attribute: ${name}`);
+        throw new BrandAssetValidationError(systemMessage('Unsupported SVG attribute: {name}', { name }));
       }
       if (name === 'xmlns' || name.startsWith('xmlns:')) {
-        if (value !== BRAND_SVG_NAMESPACE)
+        if (value !== (name === 'xmlns:xlink' ? BRAND_SVG_XLINK_NAMESPACE : BRAND_SVG_NAMESPACE))
           throw new BrandAssetValidationError('The SVG contains an external reference or unsafe value.');
       } else if (dangerous(value)) {
         throw new BrandAssetValidationError('The SVG contains an external reference or unsafe value.');
@@ -252,7 +253,7 @@ function parseBrandIconManifest(raw: string): Record<string, unknown> {
     throw new BrandAssetValidationError('Check the icon manifest format.');
   }
   if (!isRecord(parsed)) throw new BrandAssetValidationError('Check the icon manifest format.');
-  if (!Array.isArray(parsed.pngSizes) || JSON.stringify(parsed.pngSizes) !== JSON.stringify(REQUIRED_ICON_PNG_SIZES)) {
+  if (!Array.isArray(parsed.pngSizes) || JSON.stringify(parsed.pngSizes) !== JSON.stringify(ICON_PNG_SIZES)) {
     throw new BrandAssetValidationError('Check the PNG size list in the icon manifest.');
   }
   if (parsed.ico !== true) throw new BrandAssetValidationError('Check the ICO information in the icon manifest.');
@@ -260,15 +261,18 @@ function parseBrandIconManifest(raw: string): Record<string, unknown> {
 }
 
 async function validateBrandPng(content: Buffer | undefined, size: number): Promise<Buffer> {
-  if (!content?.length) throw new BrandAssetValidationError(`${size}x${size} PNG file is required.`);
+  if (!content?.length)
+    throw new BrandAssetValidationError(systemMessage('{size}x{size} PNG file is required.', { size }));
   if (content.length > BRAND_PNG_MAX_BYTES)
-    throw new BrandAssetValidationError(`${size}x${size} PNG file is too large.`);
+    throw new BrandAssetValidationError(systemMessage('{size}x{size} PNG file is too large.', { size }));
   try {
     const image = sharp(content, { limitInputPixels: size * size, failOn: 'error' });
     const metadata = await image.metadata();
     if (metadata.format !== 'png') throw new BrandAssetValidationError('Check the PNG file format.');
     if (metadata.width !== size || metadata.height !== size)
-      throw new BrandAssetValidationError(`Check the dimensions of the ${size}x${size} PNG file.`);
+      throw new BrandAssetValidationError(
+        systemMessage('Check the dimensions of the {size}x{size} PNG file.', { size }),
+      );
     await image.raw().toBuffer();
   } catch (error) {
     if (error instanceof BrandAssetValidationError) throw error;
@@ -488,7 +492,7 @@ export async function uploadBrandAsset(
     }
     if (input.assetType === 'icon' && input.theme === 'default') {
       manifestSource = parseBrandIconManifest(input.manifest);
-      for (const size of REQUIRED_ICON_PNG_SIZES)
+      for (const size of ICON_PNG_SIZES)
         pngContent.set(size, await validateBrandPng(input.files.get(`png${size}`), size));
       ico = await validateBrandIco(input.files.get('faviconIco'));
     }
@@ -504,9 +508,7 @@ export async function uploadBrandAsset(
   const digest = createHash('sha256');
   const hashParts = [
     svg,
-    ...REQUIRED_ICON_PNG_SIZES.map((size) => pngContent.get(size)).filter((content): content is Buffer =>
-      Boolean(content),
-    ),
+    ...ICON_PNG_SIZES.map((size) => pngContent.get(size)).filter((content): content is Buffer => Boolean(content)),
     ico ?? Buffer.alloc(0),
   ];
   for (const part of hashParts) {
@@ -528,7 +530,7 @@ export async function uploadBrandAsset(
       ? { version: 1, hash: assetHash, png: {}, ico: `${base}/favicon.ico`, source: manifestSource }
       : null;
   if (manifest) {
-    for (const size of REQUIRED_ICON_PNG_SIZES) {
+    for (const size of ICON_PNG_SIZES) {
       const path = `${base}/logo${size}.png`;
       manifest.png[String(size)] = path;
       files.push({ path, content: pngContent.get(size) as Buffer });

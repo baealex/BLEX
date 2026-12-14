@@ -149,6 +149,7 @@ const SearchPage = ({ username }: SearchPageProps) => {
     const { i18n, t } = useLingui();
     const locale = normalizeLocale(i18n.locale);
     const inputRef = useRef<HTMLInputElement>(null);
+    const requestIdRef = useRef(0);
     const [queryInput, setQueryInput] = useState('');
     const [activeQuery, setActiveQuery] = useState('');
     const [usernameFilter, setUsernameFilter] = useState((username ?? '').trim());
@@ -159,6 +160,11 @@ const SearchPage = ({ username }: SearchPageProps) => {
     const [page, setPage] = useState(1);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+    const cancelSearch = useCallback(() => {
+        requestIdRef.current += 1;
+        setIsLoading(false);
+    }, []);
+
     const runSearch = useCallback(
         async (searchQuery: string, pageNumber: number, authorUsername?: string, saveRecent: boolean = false) => {
             const trimmedQuery = searchQuery.trim();
@@ -166,6 +172,7 @@ const SearchPage = ({ username }: SearchPageProps) => {
                 return;
             }
 
+            const requestId = ++requestIdRef.current;
             setIsLoading(true);
             setHasSearched(true);
             setErrorMessage(null);
@@ -175,6 +182,9 @@ const SearchPage = ({ username }: SearchPageProps) => {
                     page: pageNumber,
                     username: authorUsername?.trim() || undefined
                 });
+                if (requestId !== requestIdRef.current) {
+                    return;
+                }
 
                 if (data.status === 'DONE') {
                     setSearchResults({
@@ -220,6 +230,9 @@ const SearchPage = ({ username }: SearchPageProps) => {
                     }
                 }
             } catch (error) {
+                if (requestId !== requestIdRef.current) {
+                    return;
+                }
                 logger.error('Search page error:', error);
                 setSearchResults(null);
                 setErrorMessage(
@@ -229,7 +242,9 @@ const SearchPage = ({ username }: SearchPageProps) => {
                     })
                 );
             } finally {
-                setIsLoading(false);
+                if (requestId === requestIdRef.current) {
+                    setIsLoading(false);
+                }
             }
         },
         [t]
@@ -245,6 +260,7 @@ const SearchPage = ({ username }: SearchPageProps) => {
             setRecentSearches(getRecentSearches());
 
             if (!params.query) {
+                cancelSearch();
                 setActiveQuery('');
                 setPage(1);
                 setSearchResults(null);
@@ -261,8 +277,9 @@ const SearchPage = ({ username }: SearchPageProps) => {
 
         return () => {
             window.removeEventListener('popstate', syncFromUrl);
+            cancelSearch();
         };
-    }, [runSearch, username]);
+    }, [cancelSearch, runSearch, username]);
 
     const pushSearchUrl = (searchQuery: string, pageNumber: number, authorUsername?: string) => {
         const nextUrl = buildSearchUrl(searchQuery, pageNumber, authorUsername);
@@ -274,6 +291,7 @@ const SearchPage = ({ username }: SearchPageProps) => {
 
         const searchQuery = queryInput.trim();
         if (!searchQuery) {
+            cancelSearch();
             setSearchResults(null);
             setHasSearched(true);
             setErrorMessage(
@@ -291,6 +309,7 @@ const SearchPage = ({ username }: SearchPageProps) => {
     };
 
     const handleClear = () => {
+        cancelSearch();
         setQueryInput('');
         setActiveQuery('');
         setPage(1);

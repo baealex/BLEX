@@ -6369,6 +6369,11 @@ msgid "settings.forms.load_detail_failed"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/settings/forms/FormsSetting.tsx:92
+msgid "settings.forms.load_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:370
 msgid "settings.forms.open_menu"
 msgstr ""
