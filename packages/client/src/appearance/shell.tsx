@@ -214,8 +214,17 @@ export function SiteHeader({ brand, viewer, searchPage, editorPage, hideAuthLink
                             </a>
                         )}
                         {viewer && (
-                            <a href="/settings/notify" className={iconButton} aria-label={ui('Notifications')}>
+                            <a
+                                href="/settings/notify"
+                                className={`relative ${iconButton}`}
+                                aria-label={ui('Notifications')}
+                            >
                                 <SiteIcon name="bell" className="size-4" />
+                                {Boolean(viewer.unreadCount) && (
+                                    <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[0.5625rem] font-bold text-content-inverted">
+                                        {Number(viewer.unreadCount) > 99 ? '99+' : viewer.unreadCount}
+                                    </span>
+                                )}
                             </a>
                         )}
                         <ThemeButton />

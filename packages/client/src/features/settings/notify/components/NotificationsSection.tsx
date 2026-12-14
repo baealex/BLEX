@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { useQueryClient } from '@tanstack/react-query';
 import { BellOff, ChevronRight, Clock, Send, Settings2 } from '~/ui/icons';
 import { Button } from '~/components/shared';
 import { toast } from '~/utils/toast';
 import { SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
 import { SettingsEmptyState, SettingsHeader, SettingsHeaderAction, SettingsListItem } from '../../layout';
-import { markNotificationAsRead, type NotifyItem } from '~/lib/api/settings';
+import { markAllNotificationsAsRead, markNotificationAsRead, type NotifyItem } from '~/lib/api/settings';
 import { getSafeNotificationNavigationUrl } from '../notificationNavigation';
 import { navigateTo } from '~/application/navigation';
 import type { TelegramStatus } from '~/lib/api/telegram';
@@ -26,49 +27,59 @@ const NotificationsSection = ({
     telegramStatus
 }: NotificationsSectionProps) => {
     const { t } = useLingui();
-    const [locallyReadNotificationIds, setLocallyReadNotificationIds] = useState<Set<number>>(() => new Set());
+    const queryClient = useQueryClient();
+    const listRef = useRef<HTMLElement>(null);
     const [markingReadNotificationId, setMarkingReadNotificationId] = useState<number | null>(null);
+    const [isMarkingAllRead, setIsMarkingAllRead] = useState(false);
     const deliveryFeedback = useTelegramDeliveryFeedback(telegramStatus?.delivery);
     const inviteTelegram = shouldInviteTelegram(telegramStatus);
 
-    const isNotificationRead = (notify: NotifyItem) => {
-        return notify.isRead || locallyReadNotificationIds.has(notify.id);
+    const requestRead = async (
+        request: ReturnType<typeof markNotificationAsRead>,
+        isRequested: (notify: NotifyItem) => boolean
+    ) => {
+        const failureMessage = t({
+            id: 'settings.notifications.mark_read_failed',
+            message: 'Could not mark the notification as read.'
+        });
+        try {
+            const { data } = await request;
+            if (data.status !== 'DONE') {
+                toast.error(data.errorMessage || failureMessage);
+                return false;
+            }
+            queryClient.setQueryData<{ notify: NotifyItem[] }>(
+                ['notify-list'],
+                (current) =>
+                    current && {
+                        ...current,
+                        notify: current.notify.map((item) => (isRequested(item) ? { ...item, isRead: true } : item))
+                    }
+            );
+            window.dispatchEvent(
+                new CustomEvent('blex:notification-read', { detail: { unreadCount: data.body.unreadCount } })
+            );
+            return true;
+        } catch {
+            toast.error(failureMessage);
+            return false;
+        }
     };
 
     const markAsRead = async (notify: NotifyItem) => {
-        if (isNotificationRead(notify)) return;
+        if (notify.isRead) return;
 
         setMarkingReadNotificationId(notify.id);
-        try {
-            const { data } = await markNotificationAsRead(notify.id);
-            if (data.status === 'DONE') {
-                setLocallyReadNotificationIds((notificationIds) => {
-                    const nextNotificationIds = new Set(notificationIds);
-                    nextNotificationIds.add(notify.id);
-                    return nextNotificationIds;
-                });
-                window.dispatchEvent(
-                    new CustomEvent('blex:notification-read', { detail: { notificationId: notify.id } })
-                );
-            } else {
-                toast.error(
-                    data.errorMessage ||
-                        t({
-                            id: 'settings.notifications.mark_read_failed',
-                            message: 'Could not mark the notification as read.'
-                        })
-                );
-            }
-        } catch {
-            toast.error(
-                t({
-                    id: 'settings.notifications.mark_read_failed',
-                    message: 'Could not mark the notification as read.'
-                })
-            );
-        } finally {
-            setMarkingReadNotificationId(null);
-        }
+        await requestRead(markNotificationAsRead(notify.id), (item) => item.id === notify.id);
+        setMarkingReadNotificationId(null);
+    };
+
+    const markAllAsRead = async () => {
+        const latestId = Math.max(...notifyList.map((notify) => notify.id));
+        setIsMarkingAllRead(true);
+        const isDone = await requestRead(markAllNotificationsAsRead(latestId), (item) => item.id <= latestId);
+        setIsMarkingAllRead(false);
+        if (isDone) listRef.current?.focus({ preventScroll: true });
     };
 
     const handleClickNotify = async (notify: NotifyItem, targetUrl: string) => {
@@ -170,11 +181,33 @@ const NotificationsSection = ({
                 </SettingsListItem>
             )}
 
-            <div className="space-y-3">
+            <section
+                ref={listRef}
+                tabIndex={-1}
+                aria-label={t({
+                    id: 'settings.notifications.title',
+                    message: 'Notifications'
+                })}
+                className="space-y-3 focus:outline-hidden"
+            >
+                {notifyList.some((item) => !item.isRead) && (
+                    <div className="flex justify-end">
+                        <Button
+                            density="compact"
+                            variant="ghost"
+                            size="sm"
+                            className="min-h-11! [@media(pointer:fine)]:min-h-9!"
+                            isLoading={isMarkingAllRead}
+                            onClick={() => void markAllAsRead()}
+                        >
+                            <Trans id="settings.notifications.mark_all_read">Mark all as read</Trans>
+                        </Button>
+                    </div>
+                )}
                 {notifyList.length > 0 ? (
                     notifyList.map((item) => {
                         const targetUrl = getSafeNotificationNavigationUrl(item.url, window.location.href);
-                        const isRead = isNotificationRead(item);
+                        const { isRead } = item;
 
                         return (
                             <SettingsListItem
@@ -232,7 +265,7 @@ const NotificationsSection = ({
                         })}
                     />
                 )}
-            </div>
+            </section>
         </div>
     );
 };

@@ -393,6 +393,19 @@ const keepPostMarkupWhenItsCodeFails = async () => {
         await page.getByRole('button', { name: '댓글 작성', exact: true }).click();
         await expect(page.locator('#post-comments')).toContainText(text);
 
+        await page.unroute(chunk);
+        await open(postPath);
+        const mainComment = page.locator('textarea[name=commentMd]');
+        const draft = Array.from({ length: 12 }, (_, index) => `A long comment draft line ${index + 1}`).join('\n');
+        await mainComment.fill(draft);
+        await page.locator(`a[href="/@${account.username}"]:visible`).first().click();
+        await expect(page).toHaveURL(`${origin}/@${account.username}`);
+        await open(postPath);
+        await expect(mainComment).toHaveValue(draft);
+        expect(await mainComment.evaluate((field) => Number.parseFloat(field.style.height))).toBeGreaterThan(100);
+        await page.getByRole('button', { name: '댓글 작성', exact: true }).click();
+        await expect(mainComment).toHaveValue('');
+
         await visitor.route(chunk, (route) => route.abort());
         await visitor.goto(`${origin}${postPath}`, { waitUntil: 'networkidle' });
         await visitor.locator('.post-action-dock [data-blex-login-prompt="like"]').click();
@@ -1261,7 +1274,9 @@ const signOutFromHeader = async () => {
 const signedInDrafts = () =>
     page.evaluate(() => [
         ...Object.keys(localStorage).filter((key) => key.startsWith('blex:post-edit-recovery:')),
-        ...Object.keys(sessionStorage).filter((key) => key === 'blex:settings-post-classification-drafts')
+        ...Object.keys(sessionStorage).filter(
+            (key) => key === 'blex:settings-post-classification-drafts' || key.startsWith('blex:comment-draft:')
+        )
     ]);
 
 const clearAccountDataOnSignOut = async () => {
@@ -1276,6 +1291,7 @@ const clearAccountDataOnSignOut = async () => {
         (keys) => {
             for (const key of keys) sessionStorage.setItem(key, '{"timestamp":0}');
             sessionStorage.setItem('blex:settings-post-classification-drafts', '{}');
+            sessionStorage.setItem('blex:comment-draft:reader:/@writer/post', 'Left behind');
             window.__smokeSameDocument = true;
         },
         [visitorCache, olderCache]
@@ -1379,6 +1395,43 @@ const selectPinnedPostWithKeyboard = async () => {
 };
 
 const keepNotificationTogglesOnSavedValues = async () => {
+    let notifications = [1, 2].map((id) => ({
+        id,
+        url: '',
+        isRead: false,
+        content: `Notification ${id}`,
+        createdDate: '방금 전'
+    }));
+    await page.route('**/v1/setting/notify', (route) =>
+        route.fulfill({ json: { status: 'DONE', body: { notify: notifications, isTelegramSync: false } } })
+    );
+    await page.route('**/v1/setting/notify/read-all', (route) => {
+        const latestId = Number(new URLSearchParams(route.request().postData()).get('id'));
+        notifications = notifications.map((item) => ({ ...item, isRead: item.id <= latestId }));
+        if (latestId === 2) notifications.push({ ...notifications[0], id: 3, isRead: false });
+        const unreadCount = notifications.filter((item) => !item.isRead).length;
+        return route.fulfill({ json: { status: 'DONE', body: { unreadCount } } });
+    });
+    try {
+        const unread = page.getByText('신규', { exact: true });
+        const unreadDot = page.locator('[data-account-menu] summary .bg-danger');
+        for (const [unreadBefore, dotsAfter] of [
+            [2, 1],
+            [1, 0]
+        ]) {
+            await open('/settings/notify');
+            await expect(unread).toHaveCount(unreadBefore);
+            await page.getByRole('button', { name: '모두 읽음으로 표시', exact: true }).click();
+            await expect(unread).toHaveCount(0);
+            await expect(page.getByRole('button', { name: '모두 읽음으로 표시', exact: true })).toHaveCount(0);
+            await expect(page.getByRole('region', { name: '알림', exact: true })).toBeFocused();
+            await expect(unreadDot).toHaveCount(dotsAfter);
+        }
+    } finally {
+        await page.unroute('**/v1/setting/notify');
+        await page.unroute('**/v1/setting/notify/read-all');
+    }
+
     await open('/settings/notify');
     await page.getByRole('button', { name: '설정', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '알림 설정' });

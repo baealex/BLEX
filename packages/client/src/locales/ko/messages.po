@@ -7481,6 +7481,11 @@ msgid "settings.notifications.load_failed"
 msgstr "알림을 불러오지 못했습니다."
 
 #. js-lingui-explicit-id
+#: src/features/settings/notify/components/NotificationsSection.tsx:237
+msgid "settings.notifications.mark_all_read"
+msgstr "모두 읽음으로 표시"
+
+#. js-lingui-explicit-id
 #: src/features/settings/notify/components/NotificationsSection.tsx:137
 msgid "settings.notifications.mark_read"
 msgstr "읽음으로 표시"

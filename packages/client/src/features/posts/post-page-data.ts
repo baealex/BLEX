@@ -220,6 +220,7 @@ export function createPostPageData({
             ? {
                   slug: reader.slug,
                   postPath,
+                  viewerUsername: viewer?.username,
                   isLoggedIn: reader.viewerAuthenticated,
                   canComment: reader.canComment,
                   csrfToken: pageCsrfToken,

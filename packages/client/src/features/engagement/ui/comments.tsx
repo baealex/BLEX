@@ -16,11 +16,13 @@ import {
     updateCommentInTree
 } from './comment-model.js';
 import { CommentEditForm, CommentForm, secondaryButton } from './comment-forms.js';
+import { commentDraftKey, readCommentDraft, writeCommentDraft } from './comment-draft.js';
 import { LoginPromptLink } from './login-prompt-link.js';
 
 export interface PostCommentsModel {
     slug: string;
     postPath: string;
+    viewerUsername?: string;
     isLoggedIn: boolean;
     canComment: boolean;
     csrfToken: string;
@@ -499,6 +501,8 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
     const listRef = useRef<HTMLDivElement>(null);
     const mainField = useRef<HTMLTextAreaElement>(null);
     const deleteDialog = useRef<HTMLDialogElement>(null);
+    const mainDraftKey =
+        model.isLoggedIn && model.viewerUsername ? commentDraftKey(model.viewerUsername, model.postPath) : null;
     const commentsUrl = `/v1/comments?url=${encodeURIComponent(model.slug)}`;
     const replyRootId = replyTargetId !== null && canComment ? findRootParentId(replyTargetId, comments) : null;
     const replyRoot = comments.find((comment) => comment.id === replyRootId);
@@ -509,12 +513,17 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
     useEffect(() => {
         setHydrated(true);
         const typedEarly = mainField.current?.value;
-        if (typedEarly) setCommentText(typedEarly);
+        if (typedEarly) {
+            setCommentText(typedEarly);
+            if (mainDraftKey) writeCommentDraft(mainDraftKey, typedEarly);
+        } else if (mainDraftKey) {
+            setCommentText(readCommentDraft(mainDraftKey));
+        }
         if (!model.isLoggedIn || window.location.hash !== '#post-comments') return;
         const replyTo = Number(new URLSearchParams(window.location.search).get('reply_to'));
         if (Number.isSafeInteger(replyTo) && replyTo > 0) setReplyTargetId(replyTo);
         else mainField.current?.focus();
-    }, [model.isLoggedIn]);
+    }, [mainDraftKey, model.isLoggedIn]);
     useEffect(() => {
         if (!notice) return;
         const timer = setTimeout(() => setNotice(null), 3000);
@@ -551,6 +560,7 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
             const created = await requestComments<CommentPayload>(model, commentsUrl, 'POST', {
                 commentMd: commentText
             });
+            if (mainDraftKey) writeCommentDraft(mainDraftKey, '');
             setCommentText('');
             setComments((current) => appendCommentToTree(current, created));
             scrollToLatest();
@@ -750,7 +760,10 @@ export function PostCommentsApp({ model }: { model: PostCommentsModel }) {
                         <CommentForm
                             fieldRef={mainField}
                             value={commentText}
-                            onChange={setCommentText}
+                            onChange={(text) => {
+                                setCommentText(text);
+                                if (mainDraftKey) writeCommentDraft(mainDraftKey, text);
+                            }}
                             onSubmit={() => void handleWrite()}
                             isSubmitting={isSubmitting}
                             hydrated={hydrated}

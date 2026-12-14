@@ -3,7 +3,7 @@ import { activateDocumentLocale, activateLocale, normalizeLocale } from '../i18n
 import { flushSync } from 'react-dom';
 import { hydrateRoot } from 'react-dom/client';
 import { createRootRoute, createRoute, createRouter, type HistoryLocation } from '@tanstack/react-router';
-import { type ReactNode, use, useLayoutEffect, useState } from 'react';
+import { type ReactNode, use, useEffect, useLayoutEffect, useState } from 'react';
 import { ApplicationFrame, type ApplicationView } from './frame.js';
 import { applicationHistory } from './history.js';
 import {
@@ -739,6 +739,22 @@ function ApplicationRoute({ initialPage }: { initialPage: ApplicationDocument })
         setView(initialPage.view);
         if (!hasCommittedInitialDocument) commitApplicationPage(initialPage, window.location.hash);
     }, [initialPage]);
+
+    useEffect(() => {
+        const updateUnreadCount = (event: Event) => {
+            const { unreadCount } = (event as CustomEvent<{ unreadCount: number }>).detail;
+            setView((current) =>
+                current.header?.viewer
+                    ? {
+                          ...current,
+                          header: { ...current.header, viewer: { ...current.header.viewer, unreadCount } }
+                      }
+                    : current
+            );
+        };
+        window.addEventListener('blex:notification-read', updateUnreadCount);
+        return () => window.removeEventListener('blex:notification-read', updateUnreadCount);
+    }, []);
 
     return (
         <>

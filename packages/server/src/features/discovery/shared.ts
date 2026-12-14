@@ -208,7 +208,7 @@ export function safeStructuredPageData(
 }
 
 export interface PublicPageOptions {
-  currentUser?: (request: FastifyRequest) => Promise<PublicPageViewer | null>;
+  currentUser?: (request: FastifyRequest) => Promise<(PublicPageViewer & { notifyCount?: number }) | null>;
   requiresSetup?: () => Promise<boolean>;
 }
 

@@ -77,7 +77,7 @@ export function registerPublicPostRoute(
           reader,
           csrf,
           canManage,
-          viewer,
+          viewer && { ...viewer, unreadCount: viewer.notifyCount },
           related,
           undefined,
           history !== null,

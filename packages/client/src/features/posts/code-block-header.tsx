@@ -1,10 +1,9 @@
+import IconCheck from '@tabler/icons-react/icons/IconCheck';
+import IconCopy from '@tabler/icons-react/icons/IconCopy';
 import { useEffect, useRef, useState } from 'react';
 import { ui } from '../../i18n/public-ui.js';
 
 const COPIED_RESET_MS = 2000;
-const copyPath =
-    'M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z';
-const checkPath = 'M5 13l4 4L19 7';
 
 export function CodeBlockHeader({ code, label }: { code: HTMLElement; label: string }) {
     const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null);
@@ -30,6 +29,7 @@ export function CodeBlockHeader({ code, label }: { code: HTMLElement; label: str
     };
 
     const copyLabel = ui('Copy code');
+    const CopyIcon = copyStatus === 'copied' ? IconCheck : IconCopy;
     const statusMessage =
         copyStatus === 'copied' ? ui('Copied!') : copyStatus === 'failed' ? ui('Could not copy.') : '';
 
@@ -47,21 +47,7 @@ export function CodeBlockHeader({ code, label }: { code: HTMLElement; label: str
                     aria-label={copyLabel}
                     onClick={() => void copy()}
                 >
-                    <svg
-                        width="16"
-                        height="16"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d={copyStatus === 'copied' ? checkPath : copyPath}
-                        />
-                    </svg>
+                    <CopyIcon size={16} aria-hidden="true" />
                 </button>
             </div>
         </>
