@@ -60,6 +60,7 @@ export const PinnedPostsPanel = ({ embedded = false, onPinnedPostsChange }: Pinn
     const [reservedCount, setReservedCount] = useState<number>(pinnedPostsData.reservedCount ?? 0);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isAddingPost, setIsAddingPost] = useState(false);
+    const [isSavingOrder, setIsSavingOrder] = useState(false);
     const [addingPostUrl, setAddingPostUrl] = useState<string | null>(null);
     const [pinnableSearchQuery, setPinnableSearchQuery] = useState('');
     const [pinnablePage, setPinnablePage] = useState(1);
@@ -158,8 +159,10 @@ export const PinnedPostsPanel = ({ embedded = false, onPinnedPostsChange }: Pinn
     };
 
     const handleReorder = async (newPinnedPosts: PinnedPostData[]) => {
+        if (isSavingOrder) return;
         const previousPinnedPosts = pinnedPosts;
         setPinnedPosts(newPinnedPosts);
+        setIsSavingOrder(true);
 
         try {
             const postUrls = newPinnedPosts.map((item) => item.post.url);
@@ -185,6 +188,8 @@ export const PinnedPostsPanel = ({ embedded = false, onPinnedPostsChange }: Pinn
                     message: 'Could not reorder pinned posts.'
                 })
             );
+        } finally {
+            setIsSavingOrder(false);
         }
     };
 
@@ -304,6 +309,7 @@ export const PinnedPostsPanel = ({ embedded = false, onPinnedPostsChange }: Pinn
                 pinnedPosts={pinnedPosts}
                 username={username}
                 onReorder={handleReorder}
+                isSavingOrder={isSavingOrder}
                 onRemove={handleRemovePinnedPost}
                 maxCount={maxCount}
                 emptyAction={!embedded ? action : undefined}

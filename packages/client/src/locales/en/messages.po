@@ -1132,6 +1132,11 @@ msgid "editor.feedback.browser_backed_up"
 msgstr "Backed up in this browser"
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:144
+msgid "editor.feedback.browser_backed_up_without_cover"
+msgstr "Backed up without the new cover"
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:212
 msgid "editor.feedback.close"
 msgstr "Close save error details"
@@ -1917,6 +1922,11 @@ msgstr "Recover or delete the edit backup first."
 #: src/features/editor/EditPostEditor.tsx:366
 msgid "editor.recovery.success"
 msgstr "Backup recovered. Select Update to save these changes."
+
+#. js-lingui-explicit-id
+#: src/features/editor/EditPostEditor.tsx:513
+msgid "editor.recovery.success_cover_pending"
+msgstr "Backup recovered. The new cover was not backed up, so choose it again before you select Update."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/EditRecoveryNotice.tsx:38
@@ -6361,6 +6371,11 @@ msgstr "Enter a template title"
 #: src/features/settings/forms/FormsSetting.tsx:152
 msgid "settings.forms.load_detail_failed"
 msgstr "Could not load the template."
+
+#. js-lingui-explicit-id
+#: src/features/settings/forms/FormsSetting.tsx:92
+msgid "settings.forms.load_failed"
+msgstr "Could not load templates."
 
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:370

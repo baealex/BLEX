@@ -88,7 +88,12 @@ const FormsManagement = () => {
             if (data.status === 'DONE') {
                 return data.body;
             }
-            return { forms: [] };
+            throw new Error(
+                t({
+                    id: 'settings.forms.load_failed',
+                    message: 'Could not load templates.'
+                })
+            );
         }
     });
 

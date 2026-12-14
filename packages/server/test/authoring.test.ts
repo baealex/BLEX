@@ -502,6 +502,35 @@ test('serves settings management lists, filters and restores expired scheduled t
 
 test('pages revision history, restores with version checks, deletes revisions and builds timelapse frames', async () => {
   const base = '/v1/users/@writer/posts/existing/revisions';
+  const oversizedId = '9'.repeat(40);
+  const oversizedForm = new URLSearchParams({
+    expectedUpdatedDate: '2026-01-01T00:00:00.000Z',
+    confirmDelete: 'yes',
+  }).toString();
+  const oversizedResponses = await Promise.all([
+    app.inject({ url: `${base}/${oversizedId}`, headers: { 'x-user-id': '1' } }),
+    app.inject({ method: 'DELETE', url: `${base}/${oversizedId}`, headers: writerHeaders }),
+    app.inject({
+      method: 'POST',
+      url: `${base}/${oversizedId}/restore`,
+      headers: { ...writerHeaders, 'content-type': 'application/json' },
+      payload: { expectedUpdatedDate: '2026-01-01T00:00:00.000Z' },
+    }),
+    app.inject({
+      method: 'POST',
+      url: `/@writer/existing/revisions/${oversizedId}/restore`,
+      headers: { ...writerHeaders, 'content-type': 'application/x-www-form-urlencoded' },
+      payload: oversizedForm,
+    }),
+    app.inject({
+      method: 'POST',
+      url: `/@writer/existing/revisions/${oversizedId}/delete`,
+      headers: { ...writerHeaders, 'content-type': 'application/x-www-form-urlencoded' },
+      payload: oversizedForm,
+    }),
+  ]);
+  for (const response of oversizedResponses) assert.equal(response.statusCode, 404, response.body);
+
   const list = await app.inject({ url: base, headers: { 'x-user-id': '1' } });
   assert.equal(list.json().status, 'DONE', list.body);
   assert.deepEqual(list.json().body.pagination, { page: 1, limit: 20, totalCount: 2, lastPage: 1 });

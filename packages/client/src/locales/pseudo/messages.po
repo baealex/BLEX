@@ -1132,6 +1132,11 @@ msgid "editor.feedback.browser_backed_up"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:144
+msgid "editor.feedback.browser_backed_up_without_cover"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:212
 msgid "editor.feedback.close"
 msgstr ""
@@ -1916,6 +1921,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:366
 msgid "editor.recovery.success"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/editor/EditPostEditor.tsx:513
+msgid "editor.recovery.success_cover_pending"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -6356,6 +6366,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:152
 msgid "settings.forms.load_detail_failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/settings/forms/FormsSetting.tsx:92
+msgid "settings.forms.load_failed"
 msgstr ""
 
 #. js-lingui-explicit-id

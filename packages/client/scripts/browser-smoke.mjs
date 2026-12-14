@@ -782,7 +782,7 @@ const keepsApplicationWorking = async () => {
 
 const expectScreenFailure = async (scope) => {
     const alert = scope.getByRole('alert');
-    await expect(alert).toContainText('이 페이지를 불러오지 못했습니다.');
+    await expect(alert).toContainText('이 화면을 불러오지 못했습니다.');
     await expect(alert.getByRole('button', { name: '새로고침', exact: true })).toBeVisible();
     await expect(scope).not.toContainText(/Error|Something went wrong/);
 };
@@ -889,7 +889,7 @@ const showScreenLoadFailures = async () => {
         await screen.locator('a[href="/settings/account"]:visible').first().click();
         await expect(page).toHaveURL(`${origin}/settings/account`);
         await expect(screen.getByRole('heading', { name: '계정', exact: true })).toBeVisible();
-        await expect(screen).not.toContainText('이 페이지를 불러오지 못했습니다.');
+        await expect(screen).not.toContainText('이 화면을 불러오지 못했습니다.');
     } finally {
         await unrouteWhenIdle(tab);
     }
@@ -1483,13 +1483,18 @@ const useSettingsListWithKeyboard = async () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await open('/settings/series');
     const handle = page.getByRole('button', { name: 'Keyboard series A 시리즈 순서 변경', exact: true });
-    await handle.focus();
-    await handle.press('Space');
-    await expect(handle).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[aria-live="assertive"]')).toContainText(`droppable area ${created[0].id}.`);
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    await handle.press('ArrowUp');
-    await expect(page.locator('[aria-live="assertive"]')).toContainText(`droppable area ${created[1].id}.`);
+    const waitForFrames = () =>
+        page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const liftAndMove = async (key) => {
+        await handle.focus();
+        await handle.press('Space');
+        await expect(handle).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('[aria-live="assertive"]')).toContainText(`droppable area ${created[0].id}.`);
+        await waitForFrames();
+        await handle.press(key);
+        await expect(page.locator('[aria-live="assertive"]')).toContainText(`droppable area ${created[1].id}.`);
+    };
+    await liftAndMove('ArrowUp');
     const reordered = page.waitForResponse(
         (response) => new URL(response.url()).pathname === '/v1/series/order' && response.request().method() === 'PUT'
     );
@@ -1498,6 +1503,43 @@ const useSettingsListWithKeyboard = async () => {
     const order = await (await page.request.get(`${origin}/v1/setting/series`)).json();
     expect(order.body.series.map((series) => series.id)).toEqual([created[0].id, created[1].id]);
     await expect(page).toHaveURL(`${origin}/settings/series`);
+
+    const orderEndpoint = '**/v1/series/order';
+    const { promise: failedSaveReleased, resolve: releaseFailedSave } = Promise.withResolvers();
+    let orderSaveCount = 0;
+    await page.route(orderEndpoint, async (route) => {
+        orderSaveCount += 1;
+        if (orderSaveCount === 1) {
+            await failedSaveReleased;
+            return route.fulfill({
+                json: { status: 'ERROR', errorCode: 'error:VA', errorMessage: 'Could not update the series order.' }
+            });
+        }
+        return route.continue();
+    });
+    try {
+        await liftAndMove('ArrowDown');
+        const failedSave = page.waitForRequest(
+            (request) => new URL(request.url()).pathname === '/v1/series/order' && request.method() === 'PUT'
+        );
+        await handle.press('Space');
+        await failedSave;
+        await waitForFrames();
+        await expect(handle).toBeFocused();
+        await handle.press('Space');
+        await waitForFrames();
+        await expect(handle).not.toHaveAttribute('aria-pressed', 'true');
+        expect(orderSaveCount).toBe(1);
+        releaseFailedSave();
+        await expect
+            .poll(() => page.getByRole('heading', { level: 3 }).allTextContents())
+            .toEqual(['Keyboard series A', 'Keyboard series B']);
+        const savedOrder = await (await page.request.get(`${origin}/v1/setting/series`)).json();
+        expect(savedOrder.body.series.map((series) => series.id)).toEqual([created[0].id, created[1].id]);
+    } finally {
+        releaseFailedSave();
+        await page.unrouteAll({ behavior: 'wait' });
+    }
 
     await page.getByRole('button', { name: 'Keyboard series A 시리즈 메뉴 열기', exact: true }).click();
     await page.getByRole('menuitem', { name: '시리즈 수정', exact: true }).click();
@@ -1553,6 +1595,96 @@ const keepSearchFocusWithUserAction = async () => {
     await page.goForward();
     await expect(input).toHaveValue('');
     await expect(input).not.toBeFocused();
+
+    const searchEndpoint = '**/v1/search*';
+    const pendingSearches = new Map();
+    const searchResponse = (query) => ({
+        status: 'DONE',
+        body: {
+            results: [
+                {
+                    url: `smoke-${query}`,
+                    title: `Result ${query}`,
+                    image: '',
+                    description: '',
+                    createdDate: '2026-12-14',
+                    publishedDate: '2026-12-14',
+                    author: account.username,
+                    authorImage: '',
+                    readTime: 1,
+                    matchedFields: ['title']
+                }
+            ],
+            lastPage: 1,
+            query,
+            totalSize: 1,
+            elapsedTime: 1
+        }
+    });
+    await page.route(searchEndpoint, async (route) => {
+        const query = new URL(route.request().url()).searchParams.get('q');
+        const { promise, resolve } = Promise.withResolvers();
+        pendingSearches.set(query, resolve);
+        await promise;
+        return route.fulfill({ json: searchResponse(query) });
+    });
+    try {
+        const clearQuery = 'stale-on-clear';
+        const clearRequest = page.waitForRequest(
+            (request) => new URL(request.url()).searchParams.get('q') === clearQuery
+        );
+        await input.fill(clearQuery);
+        await input.press('Enter');
+        await clearRequest;
+        await expect(screen.getByRole('status')).toBeVisible();
+        await screen.getByRole('button', { name: '검색어 초기화', exact: true }).click();
+        await expect(input).toHaveValue('');
+        await expect(screen.getByRole('status')).toHaveCount(0);
+        const clearResponse = page.waitForResponse(
+            (response) => new URL(response.url()).searchParams.get('q') === clearQuery
+        );
+        pendingSearches.get(clearQuery)();
+        await clearResponse;
+        await page.evaluate(
+            () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        );
+        await expect(screen.getByRole('heading', { name: `Result ${clearQuery}`, exact: true })).toHaveCount(0);
+
+        const staleQuery = 'late-A';
+        const latestQuery = 'latest-B';
+        const staleRequest = page.waitForRequest(
+            (request) => new URL(request.url()).searchParams.get('q') === staleQuery
+        );
+        await input.fill(staleQuery);
+        await input.press('Enter');
+        await staleRequest;
+        const latestRequest = page.waitForRequest(
+            (request) => new URL(request.url()).searchParams.get('q') === latestQuery
+        );
+        await input.fill(latestQuery);
+        await input.press('Enter');
+        await latestRequest;
+        const latestResponse = page.waitForResponse(
+            (response) => new URL(response.url()).searchParams.get('q') === latestQuery
+        );
+        pendingSearches.get(latestQuery)();
+        await latestResponse;
+        await expect(screen.getByRole('heading', { name: `Result ${latestQuery}`, exact: true })).toBeVisible();
+        const staleResponse = page.waitForResponse(
+            (response) => new URL(response.url()).searchParams.get('q') === staleQuery
+        );
+        pendingSearches.get(staleQuery)();
+        await staleResponse;
+        await page.evaluate(
+            () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        );
+        await expect(input).toHaveValue(latestQuery);
+        await expect(screen.getByRole('heading', { name: `Result ${latestQuery}`, exact: true })).toBeVisible();
+        await expect(screen.getByRole('heading', { name: `Result ${staleQuery}`, exact: true })).toHaveCount(0);
+    } finally {
+        for (const release of pendingSearches.values()) release();
+        await page.unrouteAll({ behavior: 'wait' });
+    }
     await page.setViewportSize({ width: 1280, height: 900 });
 };
 
@@ -1577,6 +1709,18 @@ const showSettingsTabTitleWhileItLoads = async () => {
         release();
         await held;
         await page.unroute(settings);
+    }
+
+    const forms = '**/v1/forms';
+    await page.route(forms, (route) =>
+        route.fulfill({ json: { status: 'ERROR', errorCode: 'error:ER', errorMessage: 'synthetic failure' } })
+    );
+    try {
+        await open('/settings/forms');
+        await expect(page.getByRole('alert')).toBeVisible({ timeout: 15000 });
+        await expect(page.getByText('등록된 서식이 없습니다', { exact: true })).toHaveCount(0);
+    } finally {
+        await page.unroute(forms);
     }
 };
 
@@ -2052,37 +2196,59 @@ const dropAndMoveEditorMedia = async () => {
 
     const png = Buffer.from(await gradientImage(96, 64), 'base64');
     const upload = '**/v1/image';
+    const droppedFiles = ['drop-1.png', 'drop-failed.png', 'drop-3.png', 'drop-4.png'];
+    let activeUploads = 0;
+    let maxConcurrentUploads = 0;
+    const uploadOrder = [];
     const { promise: released, resolve: release } = Promise.withResolvers();
-    let held;
-    await page.route(upload, (route) => {
-        held = released.then(() => route.continue());
-        return held;
+    await page.route(upload, async (route) => {
+        activeUploads += 1;
+        maxConcurrentUploads = Math.max(maxConcurrentUploads, activeUploads);
+        const filename = /filename="([^"]+)"/.exec(route.request().postData() ?? '')?.[1];
+        uploadOrder.push(filename);
+        await released;
+        const response = filename === 'drop-failed.png' ? null : await route.fetch();
+        activeUploads -= 1;
+        return route.fulfill(
+            response
+                ? { response }
+                : { status: 429, json: { status: 'ERROR', errorMessage: 'Upload failed intentionally' } }
+        );
     });
     const uploading = editor.locator('.media-upload-placeholder');
     try {
         await paragraphs.first().click();
-        await paragraphs.last().drop({ files: { name: 'drop.png', mimeType: 'image/png', buffer: png } });
-        await expect(uploading).toHaveAttribute('role', 'status');
-        await expect(uploading).toContainText('이미지 업로드 중');
+        for (const name of droppedFiles) {
+            await paragraphs.last().drop({ files: { name, mimeType: 'image/png', buffer: png } });
+        }
+        await expect(uploading).toHaveCount(droppedFiles.length);
+        await expect(uploading.first()).toHaveAttribute('role', 'status');
+        await expect(uploading.first()).toContainText('이미지 업로드 중');
+        release();
+        for (const name of ['drop-1.png', 'drop-3.png', 'drop-4.png']) {
+            await expect(editor.locator(`figure img[alt="${name}"]`)).toBeVisible();
+        }
+        await expect(uploading).toHaveCount(0);
+        expect(uploadOrder).toEqual(droppedFiles);
+        expect(maxConcurrentUploads).toBe(1);
     } finally {
         release();
-        await held;
-        await page.unroute(upload);
+        await page.unrouteAll({ behavior: 'wait' });
     }
 
-    const image = editor.locator('figure img[alt="drop.png"]');
-    await expect(image).toBeVisible();
-    await expect(uploading).toHaveCount(0);
     const blocks = () =>
         editor
             .locator(':scope > *')
             .evaluateAll((nodes) =>
-                nodes.map((node) => (node.querySelector('figure img') ? 'drop.png' : node.textContent)).filter(Boolean)
+                nodes.map((node) => node.querySelector('figure img')?.alt ?? node.textContent).filter(Boolean)
             );
-    await expect.poll(blocks).toEqual(['Alpha', 'Beta', 'drop.png']);
+    await expect.poll(blocks).toEqual(['Alpha', 'Beta', 'drop-1.png', 'drop-3.png', 'drop-4.png']);
 
-    await editor.locator('figure [data-drag-handle]').dragTo(paragraphs.first(), { targetPosition: { x: 2, y: 4 } });
-    await expect.poll(blocks).toEqual(['drop.png', 'Alpha', 'Beta']);
+    await editor
+        .locator('figure', { has: page.locator('img[alt="drop-1.png"]') })
+        .locator('[data-drag-handle]')
+        .dragTo(paragraphs.first(), { targetPosition: { x: 2, y: 4 } });
+    await expect.poll(blocks).toEqual(['drop-1.png', 'Alpha', 'Beta', 'drop-3.png', 'drop-4.png']);
     await expect(page.getByText('이미지나 비디오는 파일로 내려놓아 주세요.', { exact: true })).toHaveCount(0);
 
     const video = await makeDropVideo();

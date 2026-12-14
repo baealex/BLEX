@@ -267,7 +267,7 @@ test('gates site settings by staff and SiteSetting permission and hides global s
 
 test('uploads and deletes validated brand SVG assets under the legacy public media paths', async () => {
   const svg = Buffer.from(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#123456"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64"><rect width="64" height="64" fill="#123456"/></svg>',
   );
   const form = multipartPayload(
     { assetType: 'logo', theme: 'default' },
@@ -304,6 +304,24 @@ test('uploads and deletes validated brand SVG assets under the legacy public med
     '',
   );
   await assert.rejects(readFile(join(mediaRoot, setting[0]?.logoSvg ?? '')));
+
+  const xlinkHrefSvg = Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64"><path d="M0 0" xlink:href="#shape"/></svg>',
+  );
+  const xlinkHrefForm = multipartPayload(
+    { assetType: 'logo', theme: 'default' },
+    {
+      svg: { name: 'xlink.svg', type: 'image/svg+xml', data: xlinkHrefSvg },
+    },
+  );
+  const xlinkHrefUpload = await app.inject({
+    method: 'POST',
+    url: '/v1/site-settings/brand-assets',
+    headers: { ...headers(1), 'accept-language': 'ko', ...xlinkHrefForm.headers },
+    payload: xlinkHrefForm.payload,
+  });
+  assert.equal(body(xlinkHrefUpload).errorCode, 'error:VA');
+  assert.equal(body(xlinkHrefUpload).errorMessage, '쓸 수 없는 속성이 있어 업로드하지 못했습니다: xlink:href');
 });
 
 test('rejects an icon upload that omits its PNG and ICO derivatives', async () => {
@@ -325,7 +343,7 @@ test('rejects an icon upload that omits its PNG and ICO derivatives', async () =
     complete[`png${size}`] = { name: `logo${size}.png`, type: 'image/png', data: await pngFile(size) };
   }
   for (const [omitted, message] of [
-    ['png16', /16x16 PNG/],
+    ['png16', /^16x16 아이콘을 만들 수 없어 업로드하지 못했습니다\.$/],
     ['faviconIco', /favicon\.ico/],
   ] as const) {
     const files = { ...complete };
@@ -334,7 +352,7 @@ test('rejects an icon upload that omits its PNG and ICO derivatives', async () =
     const response = await app.inject({
       method: 'POST',
       url: '/v1/site-settings/brand-assets',
-      headers: { ...headers(1), ...form.headers },
+      headers: { ...headers(1), 'accept-language': 'ko', ...form.headers },
       payload: form.payload,
     });
     assert.equal(body(response).errorCode, 'error:VA');

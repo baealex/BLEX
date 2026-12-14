@@ -54,6 +54,7 @@ const PostRevisionDialog = ({
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const detailRequestIdRef = useRef(0);
+    const listRequestIdRef = useRef(0);
     const isDetailView = selectedRevisionId !== null;
     const changeTypeLabels = {
         edit: t({
@@ -125,7 +126,9 @@ const PostRevisionDialog = ({
     );
 
     const loadFirstPage = useCallback(async () => {
+        const requestId = ++listRequestIdRef.current;
         setIsLoading(true);
+        setIsLoadingMore(false);
         setErrorMessage('');
         setRevisions([]);
         setCurrentPage(1);
@@ -136,6 +139,7 @@ const PostRevisionDialog = ({
 
         try {
             const { data } = await getPostRevisions(username, postUrl);
+            if (requestId !== listRequestIdRef.current) return;
             if (data.status === 'ERROR') {
                 setErrorMessage(
                     data.errorMessage ||
@@ -153,20 +157,27 @@ const PostRevisionDialog = ({
             setTotalCount(data.body.pagination.totalCount);
             setServerUpdatedDate(data.body.currentUpdatedDate);
         } catch {
-            setErrorMessage(
-                t({
-                    id: 'editor.revisions.error.load_list',
-                    message: 'Could not load revision history.'
-                })
-            );
+            if (requestId === listRequestIdRef.current) {
+                setErrorMessage(
+                    t({
+                        id: 'editor.revisions.error.load_list',
+                        message: 'Could not load revision history.'
+                    })
+                );
+            }
         } finally {
-            setIsLoading(false);
+            if (requestId === listRequestIdRef.current) {
+                setIsLoading(false);
+            }
         }
     }, [username, postUrl, handleBackToList, t]);
 
     useEffect(() => {
         if (!isOpen) {
             detailRequestIdRef.current += 1;
+            listRequestIdRef.current += 1;
+            setIsLoading(false);
+            setIsLoadingMore(false);
             setIsConfirmingRestore(false);
             setIsConfirmingDelete(false);
             return;
@@ -176,9 +187,11 @@ const PostRevisionDialog = ({
 
     const handleLoadMore = async () => {
         if (isLoadingMore || currentPage >= lastPage) return;
+        const requestId = ++listRequestIdRef.current;
         setIsLoadingMore(true);
         try {
             const { data } = await getPostRevisions(username, postUrl, currentPage + 1);
+            if (requestId !== listRequestIdRef.current) return;
             if (data.status === 'ERROR') {
                 toast.error(
                     data.errorMessage ||
@@ -195,14 +208,18 @@ const PostRevisionDialog = ({
             setTotalCount(data.body.pagination.totalCount);
             setServerUpdatedDate(data.body.currentUpdatedDate);
         } catch {
-            toast.error(
-                t({
-                    id: 'editor.revisions.error.load_more',
-                    message: 'Could not load more revision history.'
-                })
-            );
+            if (requestId === listRequestIdRef.current) {
+                toast.error(
+                    t({
+                        id: 'editor.revisions.error.load_more',
+                        message: 'Could not load more revision history.'
+                    })
+                );
+            }
         } finally {
-            setIsLoadingMore(false);
+            if (requestId === listRequestIdRef.current) {
+                setIsLoadingMore(false);
+            }
         }
     };
 
