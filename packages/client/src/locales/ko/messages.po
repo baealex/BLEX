@@ -1966,10 +1966,9 @@ msgid "editor.revisions.confirm_delete_description"
 msgstr "삭제한 수정 이력은 복구할 수 없습니다. 현재 포스트 내용은 바뀌지 않습니다."
 
 #. js-lingui-explicit-id
-#. placeholder {0}: selectedRevision.title || t({ id: 'editor.common.untitled', message: 'Untitled' })
 #: src/features/editor/components/PostRevisionDialog.tsx:593
 msgid "editor.revisions.confirm_delete_title"
-msgstr "‘{0}’ 수정 이력을 삭제할까요?"
+msgstr "‘{title}’ 수정 이력을 삭제할까요?"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostRevisionDialog.tsx:625
@@ -1977,10 +1976,9 @@ msgid "editor.revisions.confirm_restore_description"
 msgstr "제목, 부제목, 설명, 본문, 태그를 이 수정본으로 되돌려요. 현재 내용은 수정본으로 남고, 커버와 시리즈, URL, 발행·공개·댓글 설정은 바뀌지 않아요."
 
 #. js-lingui-explicit-id
-#. placeholder {0}: selectedRevision.title || t({ id: 'editor.common.untitled', message: 'Untitled' })
 #: src/features/editor/components/PostRevisionDialog.tsx:614
 msgid "editor.revisions.confirm_restore_title"
-msgstr "‘{0}’ 수정본으로 복원할까요?"
+msgstr "‘{title}’ 수정본으로 복원할까요?"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostRevisionDialog.tsx:355
