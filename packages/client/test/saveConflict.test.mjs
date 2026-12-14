@@ -15,7 +15,7 @@ const snapshot = (overrides = {}) =>
         subtitle: '',
         url: 'post',
         content: '<p>Body</p>',
-        description: '',
+        metaDescription: '',
         tags: ['one'],
         seriesUrl: '',
         coverImage: null,

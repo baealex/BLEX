@@ -11,17 +11,17 @@ export const versionedPostCopy = (post: PostForEdit): VersionedEditorCopy => ({
         subtitle: post.subtitle,
         url: post.url,
         content: post.contentHtml,
-        description: post.description,
-        tags: post.tags,
-        seriesUrl: post.series?.url ?? '',
-        coverImage: post.image,
+        metaDescription: post.description,
         hide: post.isHide,
         advertise: post.isAdvertise,
         allowComments: !post.blockComment,
         coverLayout: post.coverLayout,
         coverImagePosition: post.coverImagePosition,
         coverImageRatio: post.coverImageRatio,
-        reservedDate: post.reservedDate
+        reservedDate: post.reservedDate,
+        coverImage: post.image,
+        tags: post.tags,
+        seriesUrl: post.series?.url ?? ''
     })
 });
 

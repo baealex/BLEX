@@ -4,17 +4,10 @@ import { IconButton } from '~/ui/icon-button';
 import { Image, X } from '~/ui/icons';
 import { cx } from '~/ui/lib/classnames';
 import { getCoverRatioClass } from '../utils/coverSettings';
-
-interface PostCoverEditorData {
-    title: string;
-    subtitle: string;
-    coverLayout: string;
-    coverImagePosition: string;
-    coverImageRatio: string;
-}
+import type { PostFields } from '../utils/postFields';
 
 interface PostCoverEditorProps {
-    formData: PostCoverEditorData;
+    formData: Pick<PostFields, 'title' | 'subtitle' | 'coverLayout' | 'coverImagePosition' | 'coverImageRatio'>;
     imagePreview: string | null;
     onTitleChange: (title: string) => void;
     onSubtitleChange: (subtitle: string) => void;

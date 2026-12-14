@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { buildPublishPayload, submitPublish } from '../src/features/editor/utils/publishSubmission.ts';
+import { buildDraftPayload } from '../src/features/editor/utils/draftSubmission.ts';
+import { DEFAULT_POST_FIELDS } from '../src/features/editor/utils/postFields.ts';
 import { resolveRecoveredSeries } from '../src/features/editor/utils/postEditRecovery.ts';
 import { EditorRequestError, readEditorRequestError } from '../src/features/editor/utils/requestError.ts';
 import { editorConflictSnapshot } from '../src/features/editor/utils/saveConflict.ts';
@@ -196,7 +198,7 @@ describe('publish submission', () => {
             subtitle: fields.subtitle,
             url: fields.url,
             content: fields.content,
-            description: fields.metaDescription,
+            metaDescription: fields.metaDescription,
             hide: fields.hide,
             advertise: fields.advertise,
             allowComments: fields.allowComments,
@@ -258,5 +260,98 @@ describe('publish submission', () => {
             [{ response: { status: 500 } }, 'server']
         ])
             assert.deepEqual(readEditorRequestError(error), { kind, message: '' });
+    });
+});
+
+describe('draft submission', () => {
+    test('keeps the JSON and form request bodies for filled and empty settings', () => {
+        const filled = {
+            title: 'Draft title',
+            subtitle: 'Subtitle',
+            url: 'custom-url',
+            content: '<p>Draft body</p>',
+            metaDescription: 'Description',
+            hide: true,
+            advertise: true,
+            allowComments: false,
+            tags: ['one', 'two'],
+            seriesUrl: 'series-url',
+            coverLayout: 'split',
+            coverImagePosition: 'left',
+            coverImageRatio: '4:3',
+            reservedDate: '2099-01-02T03:04:05.000Z',
+            coverImageUrl: '/resources/media/cover.png'
+        };
+        const empty = {
+            ...DEFAULT_POST_FIELDS,
+            tags: [],
+            coverLayout: '',
+            coverImagePosition: '',
+            coverImageRatio: ''
+        };
+
+        assert.deepEqual(JSON.parse(JSON.stringify(buildDraftPayload(filled, false, 'Untitled'))), {
+            title: 'Draft title',
+            content: '<p>Draft body</p>',
+            tags: 'one,two',
+            subtitle: 'Subtitle',
+            description: 'Description',
+            seriesUrl: 'series-url',
+            customUrl: 'custom-url',
+            coverLayout: 'split',
+            coverImagePosition: 'left',
+            coverImageRatio: '4:3',
+            isHide: true,
+            isAdvertise: true,
+            blockComment: true,
+            reservedDate: '2099-01-02T03:04:05.000Z',
+            coverImageUrl: '/resources/media/cover.png'
+        });
+        assert.deepEqual(
+            [...buildDraftPayload(filled, true, 'Untitled').entries()],
+            [
+                ['title', 'Draft title'],
+                ['content', '<p>Draft body</p>'],
+                ['tags', 'one,two'],
+                ['subtitle', 'Subtitle'],
+                ['description', 'Description'],
+                ['seriesUrl', 'series-url'],
+                ['customUrl', 'custom-url'],
+                ['coverLayout', 'split'],
+                ['coverImagePosition', 'left'],
+                ['coverImageRatio', '4:3'],
+                ['isHide', 'true'],
+                ['isAdvertise', 'true'],
+                ['blockComment', 'true'],
+                ['reservedDate', '2099-01-02T03:04:05.000Z'],
+                ['coverImageUrl', '/resources/media/cover.png']
+            ]
+        );
+        assert.deepEqual(JSON.parse(JSON.stringify(buildDraftPayload(empty, false, 'Untitled'))), {
+            title: 'Untitled',
+            content: '',
+            tags: '',
+            subtitle: '',
+            description: '',
+            coverLayout: '',
+            coverImagePosition: '',
+            coverImageRatio: '',
+            isHide: false,
+            isAdvertise: false,
+            blockComment: false,
+            reservedDate: ''
+        });
+        assert.deepEqual(
+            [...buildDraftPayload(empty, true, 'Untitled').entries()],
+            [
+                ['title', 'Untitled'],
+                ['content', ''],
+                ['tags', ''],
+                ['isHide', 'false'],
+                ['isAdvertise', 'false'],
+                ['blockComment', 'false'],
+                ['reservedDate', '']
+            ]
+        );
     });
 });

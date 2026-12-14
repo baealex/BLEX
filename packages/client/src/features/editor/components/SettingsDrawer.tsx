@@ -23,6 +23,7 @@ import {
 import { DIM_OVERLAY_DEFAULT, ENTRANCE_DURATION } from '~/ui/design-tokens';
 import { Input, Button } from '~/components/shared';
 import { cx } from '~/ui/lib/classnames';
+import type { PostFields } from '../utils/postFields';
 import type { Series } from '../types';
 import SchedulePicker from './SchedulePicker';
 import {
@@ -40,25 +41,15 @@ interface SettingsDrawerProps {
 
     isEdit: boolean;
     isScheduled?: boolean;
-    url: string;
-    metaDescription: string;
     selectedSeries: Series;
     seriesList: Series[];
-    formData: {
-        hide: boolean;
-        advertise: boolean;
-        allowComments: boolean;
-        coverLayout: string;
-        coverImagePosition: string;
-        coverImageRatio: string;
-        reservedDate?: string;
-    };
+    formData: PostFields;
     imagePreview: string | null;
 
     onUrlChange: (url: string) => void;
-    onMetaDescriptionChange: (description: string) => void;
+    onMetaDescriptionChange: (metaDescription: string) => void;
     onSeriesChange: (series: Series) => void;
-    onFormDataChange: (field: string, value: boolean | string) => void;
+    onFormDataChange: (field: keyof PostFields, value: boolean | string) => void;
     onDelete?: () => void;
     onCancelSchedule?: () => void;
     onPublishNow?: () => void;
@@ -182,8 +173,6 @@ const SettingsDrawer = ({
     onClose,
     isEdit,
     isScheduled = false,
-    url,
-    metaDescription,
     selectedSeries,
     seriesList,
     formData,
@@ -572,7 +561,7 @@ const SettingsDrawer = ({
                                                     id: 'editor.fields.url',
                                                     message: 'URL'
                                                 })}
-                                                value={url}
+                                                value={formData.url}
                                                 onChange={(e) => onUrlChange(e.target.value)}
                                                 placeholder={t({
                                                     id: 'editor.fields.url_placeholder',
@@ -595,10 +584,10 @@ const SettingsDrawer = ({
                                                 })}
                                             </p>
                                             <p
-                                                title={url}
+                                                title={formData.url}
                                                 className="mt-2 flex min-h-11 min-w-0 items-center overflow-hidden rounded-lg border border-line bg-surface-subtle px-3 text-sm text-content-secondary"
                                             >
-                                                <span className="truncate">{url}</span>
+                                                <span className="truncate">{formData.url}</span>
                                             </p>
                                             <p className="text-xs text-content-hint mt-2">
                                                 <Trans id="editor.fields.url_immutable">
@@ -617,7 +606,7 @@ const SettingsDrawer = ({
                                             })}
                                             multiline
                                             rows={4}
-                                            value={metaDescription}
+                                            value={formData.metaDescription}
                                             onChange={(e) => onMetaDescriptionChange(e.target.value)}
                                             placeholder={t({
                                                 id: 'editor.fields.meta_description_placeholder',
@@ -632,9 +621,9 @@ const SettingsDrawer = ({
                                                 </Trans>
                                             </p>
                                             <p
-                                                className={`text-xs font-medium ${metaDescription.length > 140 ? 'text-danger' : 'text-content-hint'}`}
+                                                className={`text-xs font-medium ${formData.metaDescription.length > 140 ? 'text-danger' : 'text-content-hint'}`}
                                             >
-                                                {metaDescription.length}/150
+                                                {formData.metaDescription.length}/150
                                             </p>
                                         </div>
                                     </div>

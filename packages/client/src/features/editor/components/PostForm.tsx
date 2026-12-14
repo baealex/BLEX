@@ -8,25 +8,12 @@ import PostCoverEditor from './PostCoverEditor';
 import { searchPostLinks } from '../utils/postLinkSearch';
 import PostCoverDialog from './PostCoverDialog';
 import PostBodyImageDialog from './PostBodyImageDialog';
-
-interface PostFormData {
-    title: string;
-    subtitle: string;
-    url: string;
-    content: string;
-    metaDescription: string;
-    hide: boolean;
-    advertise: boolean;
-    allowComments: boolean;
-    coverLayout: string;
-    coverImagePosition: string;
-    coverImageRatio: string;
-}
+import type { PostFields } from '../utils/postFields';
 
 interface PostFormProps {
     beforeContent?: React.ReactNode;
     formRef?: React.RefObject<HTMLFormElement | null>;
-    formData: PostFormData;
+    formData: PostFields;
     tags: string[];
     imagePreview: string | null;
     contentUploadLimitMb: number | null;

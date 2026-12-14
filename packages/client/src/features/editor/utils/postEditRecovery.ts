@@ -1,25 +1,15 @@
 import { postEditRecoveryPrefix } from '../../../lib/signed-in-drafts.ts';
+import type { PostFields } from './postFields';
 
 const POST_EDIT_RECOVERY_VERSION = 1;
 
-export interface PostEditRecoverySnapshot {
-    title: string;
-    subtitle: string;
-    content: string;
-    metaDescription: string;
-    hide: boolean;
-    advertise: boolean;
-    allowComments: boolean;
-    coverLayout: string;
-    coverImagePosition: string;
-    coverImageRatio: string;
-    reservedDate: string;
+export type PostEditRecoverySnapshot = Omit<PostFields, 'url'> & {
     tags: string[];
     seriesUrl: string;
     imageDeleted: boolean;
     coverFilePending?: boolean;
     coverImageUrl?: string;
-}
+};
 
 export const resolveRecoveredSeries = <T extends { url: string }>(
     seriesUrl: string,
