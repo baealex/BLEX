@@ -184,14 +184,12 @@ export function cookieValue(request: FastifyRequest, name: string): string {
   return '';
 }
 
-export function notFound(reply: FastifyReply): null {
-  reply.code(404).type('text/plain; charset=utf-8').send('Not found');
-  return null;
+export function notFound(reply: FastifyReply): FastifyReply {
+  return reply.code(404).type('text/plain; charset=utf-8').send('Not found');
 }
 
-export function forbidden(reply: FastifyReply): null {
-  reply.code(403).type('text/plain; charset=utf-8').send('Forbidden');
-  return null;
+export function forbidden(reply: FastifyReply): FastifyReply {
+  return reply.code(403).type('text/plain; charset=utf-8').send('Forbidden');
 }
 
 function editorRedirect(reply: FastifyReply, loggedIn: boolean): null {

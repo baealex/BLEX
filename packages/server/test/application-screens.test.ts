@@ -18,6 +18,7 @@ import {
   localDate,
   localDateTimeText,
 } from '../src/platform/date-format.js';
+import { captureErrors } from './support/captured-errors.js';
 import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
   insertRow,
@@ -591,6 +592,10 @@ test('lets only the site frame the editor draft preview', async () => {
       ['/', {}],
       ['/write/preview/draft', { accept: 'text/html' }],
     ];
+    const logged = await captureErrors(() =>
+      fixture.app.inject({ url: '/write/preview/draft', headers: { accept: 'text/html' } }),
+    );
+    assert.deepEqual(logged, []);
     for (const [url, headers] of refusals) {
       const response = await fixture.app.inject({ url, headers });
       const label = `${url} ${headers.cookie ? 'signed in' : 'anonymous'}`;
