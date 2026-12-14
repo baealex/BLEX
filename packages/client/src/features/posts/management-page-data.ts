@@ -1,9 +1,7 @@
 import type { PageProps } from '@blex/contracts/pages';
-import type { VisitStats } from '@blex/contracts/visits';
 
 type RevisionsProps = PageProps['@{$username}/{$slug}/revisions'];
 type TimelapseProps = PageProps['@{$username}/{$slug}/timelapse'];
-type ShareLinksProps = PageProps['@{$username}/{$slug}/share-links'];
 
 export interface RevisionsPageData {
     page: 'revisions';
@@ -34,26 +32,7 @@ export interface TimelapsePageData {
     frames: Array<{ savedAt: string; title: string; draft: boolean; savedLabel: string }>;
 }
 
-export interface ShareLinksPageData {
-    page: 'share-links';
-    title: string;
-    postPath: string;
-    error: string;
-    create: boolean;
-    action: string;
-    csrfToken: string;
-    links: Array<{
-        id: number;
-        label: string;
-        url: string;
-        isPaused: boolean;
-        recentClicks: number;
-        totalClicks: number;
-        visits: VisitStats;
-    }>;
-}
-
-export type PostManagementPageData = RevisionsPageData | TimelapsePageData | ShareLinksPageData;
+export type PostManagementPageData = RevisionsPageData | TimelapsePageData;
 
 export interface RevisionBody {
     excerpt: string;
@@ -107,27 +86,6 @@ export function createTimelapsePageData(model: TimelapseProps): TimelapsePageDat
             title,
             draft: stage === 'draft',
             savedLabel
-        }))
-    };
-}
-
-export function createShareLinksPageData(model: ShareLinksProps): ShareLinksPageData {
-    return {
-        page: 'share-links',
-        title: model.title,
-        postPath: model.postPath,
-        error: model.error,
-        create: model.create,
-        action: model.action,
-        csrfToken: model.csrf,
-        links: model.links.map(({ id, label, url, isPaused, recentClicks, totalClicks, visits }) => ({
-            id,
-            label,
-            url,
-            isPaused,
-            recentClicks,
-            totalClicks,
-            visits
         }))
     };
 }

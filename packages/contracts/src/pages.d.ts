@@ -1,7 +1,7 @@
 import type { DeveloperCommands } from './developer-api.js';
 import type { CommentPayload, ReaderAuthorHeader, ReaderPostLikeState, ReaderPostView } from './engagement.js';
 import type { HeaderViewer, LoginModel } from './views.js';
-import type { VisitStats, ViewTicket } from './visits.js';
+import type { ViewTicket } from './visits.js';
 import type { WorkLogDeleteProps, WorkLogDetailProps, WorkLogIndexProps, WorkLogSharedProps } from './work-logs.js';
 import type {
     AuthorRow,
@@ -338,23 +338,6 @@ export interface PageProps {
         title: string;
         totalCount: number;
         frames: Array<{ savedAt: string; title: string; stage: string; savedLabel: string; contentHtml: string }>;
-    };
-    '@{$username}/{$slug}/share-links': {
-        title: string;
-        postPath: string;
-        error: string;
-        create: boolean;
-        action: string;
-        csrf: string;
-        links: Array<{
-            id: number;
-            label: string;
-            url: string;
-            isPaused: boolean;
-            recentClicks: number;
-            totalClicks: number;
-            visits: VisitStats;
-        }>;
     };
     '@{$username}/{$slug}/index': {
         post: PublicPost;
