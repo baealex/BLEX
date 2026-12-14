@@ -16,7 +16,7 @@ import {
   testSiteUrl,
 } from './fixtures/migrated-database.js';
 
-const newPassword = 'Tr0ub4dor&3-horse-staple';
+const newPassword = 'quiet-river-2847';
 
 type Fixture = Awaited<ReturnType<typeof createMigratedDatabase>>;
 

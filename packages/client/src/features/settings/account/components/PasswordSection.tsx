@@ -5,6 +5,7 @@ import { KeyRound, Save } from '~/ui/icons';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Card, Input } from '~/components/shared';
+import { checkPasswordRules } from '~/features/auth/ui/password-rules';
 import type { AccountFormSubmitResult } from '../types';
 
 interface PasswordFormInputs {
@@ -24,43 +25,27 @@ const PasswordSection = ({ isLoading, onSubmit }: PasswordSectionProps) => {
         () =>
             z
                 .object({
-                    newPassword: z
-                        .string()
-                        .min(
-                            8,
-                            t({
-                                id: 'settings.account.password.validation.min_length',
-                                message: 'Password must be at least 8 characters.'
-                            })
-                        )
-                        .regex(
-                            /[a-z]/,
-                            t({
-                                id: 'settings.account.password.validation.lowercase',
-                                message: 'Password must include a lowercase letter.'
-                            })
-                        )
-                        .regex(
-                            /[A-Z]/,
-                            t({
-                                id: 'settings.account.password.validation.uppercase',
-                                message: 'Password must include an uppercase letter.'
-                            })
-                        )
-                        .regex(
-                            /[0-9]/,
-                            t({
-                                id: 'settings.account.password.validation.number',
-                                message: 'Password must include a number.'
-                            })
-                        )
-                        .regex(
-                            /[^a-zA-Z0-9]/,
-                            t({
-                                id: 'settings.account.password.validation.special',
-                                message: 'Password must include a special character.'
-                            })
-                        ),
+                    newPassword: z.string().superRefine((password, context) => {
+                        const rules = checkPasswordRules(password, []);
+                        if (!rules.longEnough) {
+                            context.addIssue({
+                                code: 'custom',
+                                message: t({
+                                    id: 'settings.account.password.validation.min_length',
+                                    message: 'Password must be at least 8 characters.'
+                                })
+                            });
+                        }
+                        if (!rules.notOnlyNumbers) {
+                            context.addIssue({
+                                code: 'custom',
+                                message: t({
+                                    id: 'settings.account.password.validation.only_numbers',
+                                    message: 'The password cannot contain only numbers.'
+                                })
+                            });
+                        }
+                    }),
                     confirmPassword: z.string(),
                     revokeTokens: z.boolean()
                 })
@@ -131,11 +116,10 @@ const PasswordSection = ({ isLoading, onSubmit }: PasswordSectionProps) => {
                             id: 'settings.account.password.new',
                             message: 'New password'
                         })}
-                        maxLength={200}
                         helperText={t({
                             id: 'settings.account.password.helper',
                             message:
-                                'Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character.'
+                                'Use at least 8 characters. Avoid only numbers, common passwords, and anything close to your username or email.'
                         })}
                         error={errors.newPassword?.message}
                         {...register('newPassword')}
@@ -154,7 +138,6 @@ const PasswordSection = ({ isLoading, onSubmit }: PasswordSectionProps) => {
                             id: 'settings.account.password.confirm',
                             message: 'Confirm password'
                         })}
-                        maxLength={200}
                         error={errors.confirmPassword?.message}
                         {...register('confirmPassword')}
                     />

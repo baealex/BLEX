@@ -76,20 +76,6 @@ export function csrfForPage(request: FastifyRequest, reply: FastifyReply, siteUr
   return token;
 }
 
-export function submittedPasswordError(password: string, account: { username: string; name: string; email: string }) {
-  if (
-    !/\p{N}/u.test(password) ||
-    !/\p{Ll}/u.test(password) ||
-    !/\p{Lu}/u.test(password) ||
-    !/[^\p{N}\p{Ll}\p{Lu}]/u.test(password)
-  ) {
-    return systemMessage(
-      'Include a number, a lowercase letter, an uppercase letter, and a special character in your password.',
-    );
-  }
-  return describeInvalidPassword(password, [account.username, account.name, account.email]);
-}
-
 type PasswordUpdate = typeof success | ReturnType<typeof securityError> | typeof verificationRequired;
 
 export function passwordUpdater(db: PrismaClient, siteUrl: URL, config: AuthConfig) {
@@ -115,11 +101,7 @@ export function passwordUpdater(db: PrismaClient, siteUrl: URL, config: AuthConf
     const newName = name || account.name;
     if ((newUsername !== account.username && !accountUsernamePattern.test(newUsername)) || newName.length > 150)
       return securityError('VA');
-    const passwordError = submittedPasswordError(password, {
-      username: newUsername,
-      name: newName,
-      email: account.email,
-    });
+    const passwordError = describeInvalidPassword(password, [newUsername, newName, account.email]);
     if (passwordError) return securityError('VA', passwordError);
     const newPasswordHash = await hashPassword(password);
     const sessionToken = createToken();

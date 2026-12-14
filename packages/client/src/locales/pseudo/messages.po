@@ -4652,7 +4652,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/password-reset-page.tsx:80
-msgid "public.Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character."
+msgid "public.Use at least 8 characters. Avoid only numbers, common passwords, and anything close to your username or email."
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5178,11 +5178,6 @@ msgid "settings.account.password.update_success"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/account/components/PasswordSection.tsx:38
-msgid "settings.account.password.validation.lowercase"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/settings/account/components/PasswordSection.tsx:31
 msgid "settings.account.password.validation.min_length"
 msgstr ""
@@ -5193,18 +5188,8 @@ msgid "settings.account.password.validation.mismatch"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/settings/account/components/PasswordSection.tsx:52
-msgid "settings.account.password.validation.number"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/account/components/PasswordSection.tsx:59
-msgid "settings.account.password.validation.special"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/settings/account/components/PasswordSection.tsx:45
-msgid "settings.account.password.validation.uppercase"
+#: src/features/settings/account/components/PasswordSection.tsx:49
+msgid "settings.account.password.validation.only_numbers"
 msgstr ""
 
 #. js-lingui-explicit-id

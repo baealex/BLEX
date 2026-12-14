@@ -7,7 +7,8 @@ import { formInput, validCsrf } from '../../platform/csrf.js';
 import { readPublicSiteBrand } from '../discovery/http/pages.js';
 import type { AuthConfig } from './http.js';
 import { hashPassword } from './password-hash.js';
-import { csrfForPage, submittedPasswordError } from './security.js';
+import { describeInvalidPassword } from './account-validation.js';
+import { csrfForPage } from './security.js';
 import { revokeAccountTokens } from '../developer-api/services/token-auth.js';
 
 const resetLifetimeMs = 24 * 60 * 60 * 1_000;
@@ -77,7 +78,7 @@ export function registerPasswordReset(app: FastifyInstance, db: PrismaClient, si
       const { password, passwordConfirm } = formInput(request);
       if (typeof password !== 'string' || !password) error = systemMessage('Enter your new password.');
       else if (password !== passwordConfirm) error = systemMessage('The password confirmation does not match.');
-      else error = submittedPasswordError(password, account) || undefined;
+      else error = describeInvalidPassword(password, [account.username, account.name, account.email]) || undefined;
       if (!error) {
         const passwordHash = await hashPassword(password as string);
         const saved = await db.$transaction(async (tx) => {
