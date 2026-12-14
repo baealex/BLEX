@@ -6,12 +6,12 @@ import { toast } from '~/utils/toast';
 import { useConfirm } from '~/hooks/useConfirm';
 import { Button, Input, Modal } from '~/components/shared';
 import { getDocumentTimeZone, normalizeLocale } from '~/i18n/locale';
+import type { ManagedUser } from '@blex/contracts/admin';
 import {
     createManagedUserPasswordLink,
     deleteManagedUser,
     resetManagedUserTwoFactor,
-    updateManagedUserStatus,
-    type ManagedUser
+    updateManagedUserStatus
 } from '~/lib/api/settings';
 
 interface ApiEnvelope {

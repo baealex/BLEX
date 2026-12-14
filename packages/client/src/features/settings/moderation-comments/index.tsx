@@ -6,7 +6,8 @@ import { toast } from '~/utils/toast';
 import { useConfirm } from '~/hooks/useConfirm';
 import { Button, Card, Input } from '~/components/shared';
 import { getDocumentTimeZone, normalizeLocale } from '~/i18n/locale';
-import { deleteModeratedComment, getModeratedComments, type ModeratedComment } from '~/lib/api/settings';
+import type { ModeratedComment } from '@blex/contracts/admin';
+import { deleteModeratedComment, getModeratedComments } from '~/lib/api/settings';
 import { SettingsHeader, SettingsPagination } from '../layout';
 import { useModerationPaging, useModerationSearch } from '../shared/useModerationList';
 

@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
-import type { AdminStaticPage } from '../types.js';
+import type { StaticPage } from '@blex/contracts/admin';
 import {
   type ApiResult,
   type Body,
@@ -55,7 +55,7 @@ export function safeNavigationUrl(value: unknown): string {
   }
 }
 
-function serializeStaticPage(row: StaticPageRow): AdminStaticPage {
+function serializeStaticPage(row: StaticPageRow): StaticPage {
   return {
     id: row.id,
     title: row.title,
@@ -70,7 +70,7 @@ function serializeStaticPage(row: StaticPageRow): AdminStaticPage {
   };
 }
 
-export async function readStaticPages(db: PrismaClient): Promise<AdminStaticPage[]> {
+export async function readStaticPages(db: PrismaClient): Promise<StaticPage[]> {
   const rows = await db.staticPage.findMany({
     orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
     select: staticPageSelect,
@@ -78,7 +78,7 @@ export async function readStaticPages(db: PrismaClient): Promise<AdminStaticPage
   return rows.map(serializeStaticPage);
 }
 
-export async function readStaticPage(db: PrismaClient, id: number): Promise<AdminStaticPage | null> {
+export async function readStaticPage(db: PrismaClient, id: number): Promise<StaticPage | null> {
   const row = await db.staticPage.findUnique({ where: { id }, select: staticPageSelect });
   return row ? serializeStaticPage(row) : null;
 }
@@ -100,7 +100,7 @@ export async function saveStaticPage(
   actorId: number,
   payload: Body,
   id?: number,
-): Promise<ApiResult<AdminStaticPage>> {
+): Promise<ApiResult<StaticPage>> {
   if (!id && (!stringValue(payload.title) || !stringValue(payload.slug))) {
     return { ok: false, code: 'VA', message: !stringValue(payload.title) ? 'Enter a title.' : 'Enter a URL slug.' };
   }

@@ -3,11 +3,11 @@ import { Dropdown } from '~/components/shared';
 import { Pencil, Trash2 } from '~/ui/icons';
 import { SETTINGS_LIST_META, SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
 import { SettingsListItem } from '../../layout';
-import type { StaticPageData } from '~/lib/api/settings';
+import type { StaticPage } from '@blex/contracts/admin';
 
 interface StaticPageListProps {
-    pages: StaticPageData[];
-    onView: (page: StaticPageData) => void;
+    pages: StaticPage[];
+    onView: (page: StaticPage) => void;
     onEdit: (id: number) => void;
     onDelete: (id: number) => void;
 }

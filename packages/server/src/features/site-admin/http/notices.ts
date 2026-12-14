@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
+import type { Notices } from '@blex/contracts/admin';
 import { done as success, failure } from '../../../platform/response.js';
 import { deleteGlobalNotice, noticePayload, readNotice, readNotices, saveNotice } from '../services/notices.js';
 import {
@@ -15,7 +16,7 @@ export function registerNoticesRoutes(routes: FastifyInstance, db: PrismaClient,
   routes.get('/v1/notices', async (request, reply) => {
     const permission = await editorApiAccess(request, db, options);
     if ('response' in permission) return reply.send(permission.response);
-    return reply.send(success({ notices: await readNotices(db, 'user', permission.user.id) }));
+    return reply.send(success({ notices: await readNotices(db, 'user', permission.user.id) } satisfies Notices));
   });
 
   routes.get<{ Params: { noticeId: string } }>('/v1/notices/:noticeId', async (request, reply) => {
@@ -67,7 +68,7 @@ export function registerNoticesRoutes(routes: FastifyInstance, db: PrismaClient,
   routes.get('/v1/global-notices', async (request, reply) => {
     const permission = await apiAccess(request, db, options);
     if ('response' in permission) return reply.send(permission.response);
-    return reply.send(success({ notices: await readNotices(db) }));
+    return reply.send(success({ notices: await readNotices(db) } satisfies Notices));
   });
 
   routes.get<{ Params: { noticeId: string } }>('/v1/global-notices/:noticeId', async (request, reply) => {

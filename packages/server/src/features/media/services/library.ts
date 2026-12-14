@@ -2,6 +2,14 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import { randomBytes } from 'node:crypto';
 import { lstat, rename, rmdir, unlink } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import type {
+  MediaDeletion,
+  MediaLibrary,
+  MediaLibraryItem,
+  MediaUsage,
+  MediaUsageState,
+  MediaUsageType,
+} from '@blex/contracts/media-library';
 import { isoWithOffset } from '../../../platform/date-format.js';
 import { systemMessage } from '../../../platform/messages.js';
 import { publicPostPath } from '../../posts/public-post.js';
@@ -14,55 +22,9 @@ import {
   resolveMediaGroup,
   scanMediaGroups,
 } from './library-files.js';
-import { collectMediaUses, findUsedMediaKeys, type MediaUse, type MediaUseType } from './library-references.js';
+import { collectMediaUses, findUsedMediaKeys, type MediaUse } from './library-references.js';
 
 export type MediaFilter = 'all' | 'used' | 'unused';
-
-export type MediaUsageState = 'draft' | 'scheduled' | 'hidden' | 'trash' | null;
-
-export interface AdminMediaUsage {
-  type: MediaUseType;
-  label: string;
-  url: string | null;
-  state: MediaUsageState;
-}
-
-export interface AdminMediaItem {
-  path: string;
-  name: string;
-  url: string;
-  kind: 'image' | 'video' | 'file';
-  size: number;
-  uploader: string | null;
-  uploadedDate: string | null;
-  isUsed: boolean;
-  isRecent: boolean;
-  usageCount: number;
-  usages: AdminMediaUsage[];
-}
-
-export interface AdminMediaList {
-  items: AdminMediaItem[];
-  pagination: {
-    page: number;
-    pageSize: number;
-    total: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrevious: boolean;
-  };
-  summary: { total: number; totalSize: number; used: number; unused: number; unusedSize: number };
-  checkedDate: string;
-  protectionHours: number;
-}
-
-export type KeptReason = 'inUse' | 'recent' | 'missing';
-
-export interface AdminMediaDeletion {
-  deleted: string[];
-  deletedSize: number;
-  kept: Array<{ path: string; reason: KeptReason }>;
-}
 
 interface MediaIndex {
   checkedAt: Date;
@@ -97,7 +59,7 @@ function isRecent(modifiedAt: number, now: number): boolean {
   return now - modifiedAt < recentProtectionMs;
 }
 
-function mediaKind(name: string): AdminMediaItem['kind'] {
+function mediaKind(name: string): MediaLibraryItem['kind'] {
   const extension = name.split('.').at(-1)?.toLowerCase() ?? '';
   if (imageExtensions.has(extension)) return 'image';
   if (videoExtensions.has(extension)) return 'video';
@@ -112,7 +74,7 @@ function byNewest(left: MediaGroup, right: MediaGroup): number {
   );
 }
 
-function pageOf(requested: number, total: number): AdminMediaList['pagination'] {
+function pageOf(requested: number, total: number): MediaLibrary['pagination'] {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(Math.max(requested, 1), totalPages);
   return { page, pageSize, total, totalPages, hasNext: page < totalPages, hasPrevious: page > 1 };
@@ -134,7 +96,7 @@ function postState(post: PostState, now: Date): MediaUsageState {
   return post.isHidden ? 'hidden' : null;
 }
 
-function postUsage(type: MediaUseType, post: PostState, now: Date): AdminMediaUsage {
+function postUsage(type: MediaUsageType, post: PostState, now: Date): MediaUsage {
   const state = postState(post, now);
   return {
     type,
@@ -153,8 +115,8 @@ const postStateSelect = {
   author: { select: { username: true } },
 } satisfies Prisma.PostSelect;
 
-async function describeUses(db: PrismaClient, uses: MediaUse[]): Promise<Map<string, AdminMediaUsage>> {
-  const ids = (...types: MediaUseType[]) => [
+async function describeUses(db: PrismaClient, uses: MediaUse[]): Promise<Map<string, MediaUsage>> {
+  const ids = (...types: MediaUsageType[]) => [
     ...new Set(uses.filter((use) => types.includes(use.type)).map((use) => use.id)),
   ];
   const now = new Date();
@@ -177,8 +139,8 @@ async function describeUses(db: PrismaClient, uses: MediaUse[]): Promise<Map<str
     db.siteNotice.findMany({ where: { id: { in: ids('notice') } }, select: { id: true, title: true } }),
     db.siteBanner.findMany({ where: { id: { in: ids('banner') } }, select: { id: true, title: true } }),
   ]);
-  const described = new Map<string, AdminMediaUsage>();
-  const set = (type: MediaUseType, id: number, usage: Omit<AdminMediaUsage, 'type'>) =>
+  const described = new Map<string, MediaUsage>();
+  const set = (type: MediaUsageType, id: number, usage: Omit<MediaUsage, 'type'>) =>
     described.set(`${type}:${id}`, { type, ...usage });
   for (const post of posts) {
     described.set(`post:${post.id}`, postUsage('post', post, now));
@@ -299,7 +261,7 @@ export function createMediaLibrary(db: PrismaClient, mediaRoot: string | undefin
     filter: MediaFilter;
     page: number;
     refresh: boolean;
-  }): Promise<ApiResult<AdminMediaList>> {
+  }): Promise<ApiResult<MediaLibrary>> {
     const root = await mediaRootPath(mediaRoot);
     if (!root) return storageUnavailable();
     const index = await readIndex(root, input.refresh);
@@ -358,7 +320,7 @@ export function createMediaLibrary(db: PrismaClient, mediaRoot: string | undefin
     root: string,
     actorId: number,
     targets: Array<{ requested: string; group: MediaGroup }>,
-    result: AdminMediaDeletion,
+    result: MediaDeletion,
     removed: Set<string>,
   ): Promise<void> {
     const claimed: ClaimedGroup[] = [];
@@ -425,10 +387,10 @@ export function createMediaLibrary(db: PrismaClient, mediaRoot: string | undefin
     await removeEmptyDirectories(root, deleted);
   }
 
-  async function remove(actorId: number, paths: string[]): Promise<ApiResult<AdminMediaDeletion>> {
+  async function remove(actorId: number, paths: string[]): Promise<ApiResult<MediaDeletion>> {
     const root = await mediaRootPath(mediaRoot);
     if (!root) return storageUnavailable();
-    const result: AdminMediaDeletion = { deleted: [], deletedSize: 0, kept: [] };
+    const result: MediaDeletion = { deleted: [], deletedSize: 0, kept: [] };
     const targets: Array<{ requested: string; group: MediaGroup }> = [];
     const seen = new Set<string>();
     const removed = new Set<string>();

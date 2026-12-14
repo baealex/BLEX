@@ -1,9 +1,9 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
+import type { ManagedUser, ManagedUserRole } from '@blex/contracts/admin';
 import { Select } from '~/components/shared';
 import { getDocumentTimeZone, normalizeLocale } from '~/i18n/locale';
-import type { ManagedUser, ManagedUserRole } from '~/lib/api/settings';
 import { ChevronDown } from '~/ui/icons';
 import { MemberActions } from './MemberActions';
 

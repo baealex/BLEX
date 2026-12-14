@@ -1,5 +1,6 @@
 import { type FormEvent, Suspense, useEffect, useRef, useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
+import type { IntegrationSettings } from '@blex/contracts/admin';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Check, Send } from '~/ui/icons';
 import { Toggle } from '~/ui/toggle';
@@ -9,7 +10,6 @@ import { toast } from '~/utils/toast';
 import {
     getIntegrationSettings,
     updateIntegrationSettings,
-    type IntegrationSettingData,
     type IntegrationSettingUpdateData
 } from '~/lib/api/settings';
 import TelegramConnectionNotice from './components/TelegramConnectionNotice';
@@ -49,7 +49,7 @@ const getErrorMessage = (error: unknown, fallbackMessage: string) => {
     return fallbackMessage;
 };
 
-const toIntegrationSettingsForm = (data: IntegrationSettingData): IntegrationSettingsForm => ({
+const toIntegrationSettingsForm = (data: IntegrationSettings): IntegrationSettingsForm => ({
     telegramEnabled: data.telegramEnabled,
     telegramBotToken: '',
     telegramHasBotToken: data.telegramHasBotToken,
@@ -122,7 +122,7 @@ const TelegramSettingsForm = () => {
                 })
             );
         },
-        onSuccess: (body: IntegrationSettingData) => {
+        onSuccess: (body: IntegrationSettings) => {
             const integrationSettingsForm = toIntegrationSettingsForm(body);
             setIntegrationSettings(integrationSettingsForm);
             savedIntegrationSettingsRef.current = toSavedIntegrationSettingsForm(integrationSettingsForm);

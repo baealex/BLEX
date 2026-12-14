@@ -8,14 +8,13 @@ import { toast } from '~/utils/toast';
 import { useConfirm } from '~/hooks/useConfirm';
 import { Button, Card, Input, Select } from '~/components/shared';
 import { getDocumentTimeZone, normalizeLocale } from '~/i18n/locale';
+import type { ModeratedPost, ModeratedPostStatus } from '@blex/contracts/admin';
 import {
     getModeratedPosts,
     moveModeratedPostToTrash,
     restoreModeratedPost,
     setModeratedPostHidden,
-    type ModeratedPost,
-    type ModeratedPostFilter,
-    type ModeratedPostStatus
+    type ModeratedPostFilter
 } from '~/lib/api/settings';
 import { SettingsHeader, SettingsPagination } from '../layout';
 import { useModerationPaging, useModerationSearch } from '../shared/useModerationList';

@@ -1,11 +1,12 @@
 import { toast } from '~/utils/toast';
+import type { StaticPage } from '@blex/contracts/admin';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { FileText } from '~/ui/icons';
 import { useConfirm } from '~/hooks/useConfirm';
 import { SettingsEmptyState, SettingsHeader } from '../layout';
-import { getStaticPages, deleteStaticPage, type StaticPageData } from '~/lib/api/settings';
+import { getStaticPages, deleteStaticPage } from '~/lib/api/settings';
 import { StaticPageList } from './components/StaticPageList';
 import { navigateTo } from '~/application/navigation';
 
@@ -87,7 +88,7 @@ const StaticPagesSetting = () => {
         });
     };
 
-    const handleView = (page: StaticPageData) => {
+    const handleView = (page: StaticPage) => {
         if (!page.isPublished) {
             toast.info(
                 t({

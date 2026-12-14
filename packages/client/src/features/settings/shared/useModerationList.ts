@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
-import type { ManagedUsersPagination } from '~/lib/api/settings';
+import type { Pagination } from '@blex/contracts/admin';
 
 type SearchChanges = Record<string, string | number | undefined>;
 
@@ -33,7 +33,7 @@ export const useModerationSearch = () => {
 export const useModerationPaging = (
     page: number,
     updateSearch: (changes: SearchChanges, replace?: boolean) => void,
-    pagination: ManagedUsersPagination | undefined,
+    pagination: Pagination | undefined,
     isSettled: boolean
 ) => {
     const listRef = useRef<HTMLDivElement>(null);

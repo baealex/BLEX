@@ -1,24 +1,12 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
+import type { MediaUsageType } from '@blex/contracts/media-library';
 
 export const mediaCategories = ['content', 'title', 'avatar'] as const;
 
 export type MediaCategory = (typeof mediaCategories)[number];
 
-export type MediaUseType =
-  | 'post'
-  | 'postHistory'
-  | 'comment'
-  | 'profile'
-  | 'series'
-  | 'staticPage'
-  | 'formTemplate'
-  | 'notice'
-  | 'banner'
-  | 'workLog'
-  | 'siteScript';
-
 export interface MediaUse {
-  type: MediaUseType;
+  type: MediaUsageType;
   id: number;
 }
 

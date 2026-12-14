@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
+import type { AuthorInvites } from '@blex/contracts/admin';
 import { done as success, failure } from '../../../platform/response.js';
 import {
   createInvite,
@@ -112,7 +113,7 @@ export function registerUsersRoutes(routes: FastifyInstance, db: PrismaClient, o
   routes.get('/v1/admin/author-invites', async (request, reply) => {
     const permission = await apiAccess(request, db, options);
     if ('response' in permission) return reply.send(permission.response);
-    return reply.send(success({ invites: await readInvites(db) }));
+    return reply.send(success({ invites: await readInvites(db) } satisfies AuthorInvites));
   });
 
   routes.post<{ Body: unknown }>('/v1/admin/author-invites', { bodyLimit: 64 * 1024 }, async (request, reply) => {

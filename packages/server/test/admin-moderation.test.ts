@@ -4,12 +4,7 @@ import test from 'node:test';
 import { buildApp } from '../src/app.js';
 import { createPasswordResetToken } from '../src/features/auth/password-reset.js';
 import { hashPassword } from '../src/features/auth/password-hash.js';
-import type {
-  AdminManagedUser,
-  AdminModeratedComment,
-  AdminModeratedPost,
-  AdminPostStatus,
-} from '../src/features/site-admin/types.js';
+import type { ManagedUser, ModeratedComment, ModeratedPost, ModeratedPostStatus } from '@blex/contracts/admin';
 import { createMigratedDatabase, openPrisma } from './support/database.js';
 import {
   insertRow,
@@ -92,12 +87,12 @@ test('staff hide, trash, and restore published posts without seeing drafts', asy
   await withApp(async ({ app, staff, reader, fixture }) => {
     assert.equal(parsed(await app.inject({ url: '/v1/admin/posts', headers: reader })).errorCode, 'error:RJ');
 
-    const list = parsed<{ posts: AdminModeratedPost[] }>(await app.inject({ url: '/v1/admin/posts', headers: staff }));
+    const list = parsed<{ posts: ModeratedPost[] }>(await app.inject({ url: '/v1/admin/posts', headers: staff }));
     assert.deepEqual(
       list.body.posts.map((post: { title: string }) => post.title),
       ['Public post'],
     );
-    const search = parsed<{ posts: AdminModeratedPost[] }>(
+    const search = parsed<{ posts: ModeratedPost[] }>(
       await app.inject({ url: '/v1/admin/posts?q=Private', headers: staff }),
     );
     assert.equal(search.body.posts.length, 0);
@@ -122,7 +117,7 @@ test('staff hide, trash, and restore published posts without seeing drafts', asy
       headers: json(staff),
       payload: JSON.stringify({ isHidden: true }),
     });
-    assert.equal(parsed<{ status: AdminPostStatus }>(hidden).body.status, 'hidden');
+    assert.equal(parsed<{ status: ModeratedPostStatus }>(hidden).body.status, 'hidden');
     assert.equal((await app.inject('/@writer/public-post')).statusCode, 404);
     assert.deepEqual({ ...fixture.db.prepare('SELECT updatedAt FROM "Post" WHERE id = 10').get() }, { ...before });
 
@@ -135,15 +130,15 @@ test('staff hide, trash, and restore published posts without seeing drafts', asy
     assert.equal((await app.inject('/@writer/public-post')).statusCode, 200);
 
     const trashed = await app.inject({ method: 'POST', url: '/v1/admin/posts/10/trash', headers: staff });
-    assert.equal(parsed<{ status: AdminPostStatus }>(trashed).body.status, 'trash');
+    assert.equal(parsed<{ status: ModeratedPostStatus }>(trashed).body.status, 'trash');
     assert.equal((await app.inject('/@writer/public-post')).statusCode, 404);
-    const trashList = parsed<{ posts: AdminModeratedPost[] }>(
+    const trashList = parsed<{ posts: ModeratedPost[] }>(
       await app.inject({ url: '/v1/admin/posts?status=trash', headers: staff }),
     );
     assert.equal(trashList.body.posts.length, 1);
 
     const restored = await app.inject({ method: 'POST', url: '/v1/admin/posts/10/restore', headers: staff });
-    assert.equal(parsed<{ status: AdminPostStatus }>(restored).body.status, 'public');
+    assert.equal(parsed<{ status: ModeratedPostStatus }>(restored).body.status, 'public');
     assert.equal((await app.inject('/@writer/public-post')).statusCode, 200);
     const logged = fixture.db
       .prepare(`SELECT COUNT(*) AS total FROM "AdminLog" WHERE target = 'post' AND userId = 2`)
@@ -247,7 +242,7 @@ test('staff delete a comment and the audit log keeps no comment text', async () 
       html: '<p>already removed</p>',
     });
 
-    const list = parsed<{ comments: AdminModeratedComment[] }>(
+    const list = parsed<{ comments: ModeratedComment[] }>(
       await app.inject({ url: '/v1/admin/comments', headers: staff }),
     );
     assert.deepEqual(
@@ -296,7 +291,7 @@ test('deactivation signs a member out and only applies to non-administrators', a
     assert.equal(parsed(await setStatus(2, false)).errorCode, 'error:RJ');
     assert.equal(parsed(await setStatus(5, false, owner)).errorCode, 'error:RJ');
 
-    const off = parsed<{ user: AdminManagedUser }>(await setStatus(3, false));
+    const off = parsed<{ user: ManagedUser }>(await setStatus(3, false));
     assert.equal(off.body.user.isActive, false);
     assert.equal(off.body.user.canChangeRole, false);
     assert.equal(off.body.user.canChangeStatus, true);
@@ -307,7 +302,7 @@ test('deactivation signs a member out and only applies to non-administrators', a
     assert.equal(parsed(await app.inject({ url: '/v1/login', headers: writer })).errorCode, 'error:NL');
     assert.equal((await app.inject('/@writer/public-post')).statusCode, 404);
 
-    assert.equal(parsed<{ user: AdminManagedUser }>(await setStatus(3, true)).body.user.isActive, true);
+    assert.equal(parsed<{ user: ManagedUser }>(await setStatus(3, true)).body.user.isActive, true);
     assert.equal((await app.inject('/@writer/public-post')).statusCode, 200);
   });
 });
@@ -353,12 +348,12 @@ test("only a superuser turns off another member's two-factor authentication", as
     ])
       insertRow(fixture.db, 'TwoFactorAuth', { id, userId, totpSecret: 'x', recoveryKey: 'y' });
 
-    const listed = parsed<{ users: AdminManagedUser[] }>(
+    const listed = parsed<{ users: ManagedUser[] }>(
       await app.inject({ url: '/v1/admin/users?q=writer', headers: owner }),
     );
     assert.equal(listed.body.users[0].hasTwoFactor, true);
     assert.equal(listed.body.users[0].canResetTwoFactor, true);
-    const asStaff = parsed<{ users: AdminManagedUser[] }>(
+    const asStaff = parsed<{ users: ManagedUser[] }>(
       await app.inject({ url: '/v1/admin/users?q=writer', headers: staff }),
     );
     assert.equal(asStaff.body.users[0].canResetTwoFactor, false);
@@ -371,7 +366,7 @@ test("only a superuser turns off another member's two-factor authentication", as
       parsed(await app.inject({ method: 'DELETE', url: '/v1/admin/users/5/two-factor', headers: owner })).errorCode,
       'error:RJ',
     );
-    const reset = parsed<{ user: AdminManagedUser }>(
+    const reset = parsed<{ user: ManagedUser }>(
       await app.inject({ method: 'DELETE', url: '/v1/admin/users/3/two-factor', headers: owner }),
     );
     assert.equal(reset.body.user.hasTwoFactor, false);

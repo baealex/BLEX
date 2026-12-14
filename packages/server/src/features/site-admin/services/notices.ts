@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
-import type { AdminNotice } from '../types.js';
+import type { Notice } from '@blex/contracts/admin';
 import { safeNavigationUrl } from './static-pages.js';
 import { type ApiResult, type Body, isoDate, recordModeration, stringValue } from '../shared.js';
 
@@ -14,7 +14,7 @@ const noticeSelect = {
 
 type NoticeRow = Prisma.SiteNoticeGetPayload<{ select: typeof noticeSelect }>;
 
-function serializeNotice(row: NoticeRow): AdminNotice {
+function serializeNotice(row: NoticeRow): Notice {
   return {
     id: row.id,
     title: row.title,
@@ -33,7 +33,7 @@ export async function readNotices(
   db: PrismaClient,
   scope: 'global' | 'user' = 'global',
   ownerId: number | null = null,
-): Promise<AdminNotice[]> {
+): Promise<Notice[]> {
   const rows = await db.siteNotice.findMany({
     where: noticesIn(scope, ownerId),
     orderBy: { createdAt: 'desc' },
@@ -47,7 +47,7 @@ export async function readNotice(
   id: number,
   scope: 'global' | 'user' = 'global',
   ownerId: number | null = null,
-): Promise<AdminNotice | null> {
+): Promise<Notice | null> {
   const row = await db.siteNotice.findFirst({ where: { ...noticesIn(scope, ownerId), id }, select: noticeSelect });
   return row ? serializeNotice(row) : null;
 }
@@ -65,7 +65,7 @@ export async function saveNotice(
   input: Body,
   id?: number,
   scope: 'global' | 'user' = 'global',
-): Promise<ApiResult<AdminNotice>> {
+): Promise<ApiResult<Notice>> {
   if (id === undefined && !stringValue(input.title)) return { ok: false, code: 'VA', message: 'Enter a notice title.' };
   if (id === undefined && !stringValue(input.url)) return { ok: false, code: 'VA', message: 'Enter a URL.' };
   const data: Prisma.SiteNoticeUpdateManyMutationInput = { updatedAt: new Date() };

@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import { lstat, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
-import type { AdminSiteSettings } from '../types.js';
+import type { SiteSettings } from '@blex/contracts/admin';
 import { type SiteRow, parseManifest, readSiteRow, serializeSiteSettings, writeSiteSetting } from './site-settings.js';
 import { type AdminSettingsOptions, type ApiResult, isRecord, recordAudit } from '../shared.js';
 
@@ -473,7 +473,7 @@ export async function uploadBrandAsset(
     manifest: string;
   },
   options: AdminSettingsOptions,
-): Promise<ApiResult<AdminSiteSettings>> {
+): Promise<ApiResult<SiteSettings>> {
   if (!options.mediaRoot) return { ok: false, code: 'RJ', message: 'Brand asset storage is unavailable.' };
   let svg: Buffer;
   let manifestSource: Record<string, unknown> | null = null;
@@ -563,7 +563,7 @@ export async function deleteBrandAsset(
   canManageScripts: boolean,
   target: { assetType: BrandAssetType; theme: BrandAssetTheme },
   options: AdminSettingsOptions,
-): Promise<ApiResult<AdminSiteSettings>> {
+): Promise<ApiResult<SiteSettings>> {
   if (!options.mediaRoot) return { ok: false, code: 'RJ', message: 'Brand asset storage is unavailable.' };
   const current = await readSiteRow(db);
   const oldPaths = brandAssetPaths(current, target.assetType, target.theme);

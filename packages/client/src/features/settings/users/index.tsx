@@ -11,16 +11,14 @@ import { MemberActions } from './MemberActions';
 import { MobileUserRow, UserStatusBadge, formatDate, hasMemberActions, roleItems } from './UserRows';
 import { Button, Card, Input, Select } from '~/components/shared';
 import { normalizeLocale } from '~/i18n/locale';
+import type { AuthorInvite, ManagedUser, ManagedUserRole } from '@blex/contracts/admin';
 import {
     createAuthorInvite,
     deleteAuthorInvite,
     getAuthorInvites,
     getManagedUsers,
     updateManagedUserRole,
-    type AuthorInvite,
-    type ManagedUser,
     type ManagedUserOrdering,
-    type ManagedUserRole,
     type ManagedUserRoleFilter
 } from '~/lib/api/settings';
 

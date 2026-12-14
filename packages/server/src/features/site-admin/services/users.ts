@@ -5,7 +5,7 @@ import { containsLiteral } from '../../posts/data/text-match.js';
 import { removeAccountAttachments, removeAccountData } from '../../auth/delete-account.js';
 import { createPasswordResetToken } from '../../auth/password-reset.js';
 import { revokeAccountTokens } from '../../developer-api/services/token-auth.js';
-import type { AdminManagedUser, AdminUserList, AdminInvite } from '../types.js';
+import type { AuthorInvite, ManagedUser, ManagedUsers } from '@blex/contracts/admin';
 import { type ApiResult, isoDate, positiveInteger, recordModeration } from '../shared.js';
 
 const countedPosts = { deletedAt: null } satisfies Prisma.PostWhereInput;
@@ -27,7 +27,7 @@ const managedUserSelect = {
 
 type ManagedUserRow = Prisma.UserGetPayload<{ select: typeof managedUserSelect }>;
 type UserOrdering = { field: 'username' | 'postCount' | 'joinedAt'; direction: 'asc' | 'desc' };
-type UserStats = AdminUserList['stats'];
+type UserStats = ManagedUsers['stats'];
 
 export interface MemberActor {
   id: number;
@@ -47,7 +47,7 @@ function memberPermissions(row: ManagedUserRow, actor: MemberActor) {
   };
 }
 
-function managedUser(row: ManagedUserRow, actor: MemberActor): AdminManagedUser {
+function managedUser(row: ManagedUserRow, actor: MemberActor): ManagedUser {
   return {
     id: row.id,
     username: row.username,
@@ -65,7 +65,7 @@ function managedUser(row: ManagedUserRow, actor: MemberActor): AdminManagedUser 
   };
 }
 
-export async function readInvites(db: PrismaClient): Promise<AdminInvite[]> {
+export async function readInvites(db: PrismaClient): Promise<AuthorInvite[]> {
   const rows = await db.authorInvite.findMany({
     orderBy: { createdAt: 'desc' },
     take: 20,
@@ -197,7 +197,7 @@ export async function readManagedUsers(
   db: PrismaClient,
   request: FastifyRequest,
   actor: MemberActor,
-): Promise<AdminUserList> {
+): Promise<ManagedUsers> {
   const params = userListQuery(request);
   const query = (params.get('q') ?? '').trim();
   const role = userRoleFilter(params.get('role'));
@@ -231,7 +231,7 @@ export async function updateManagedUserRole(
   actor: MemberActor,
   targetId: number,
   roleValue: unknown,
-): Promise<ApiResult<AdminManagedUser>> {
+): Promise<ApiResult<ManagedUser>> {
   if (roleValue !== 'READER' && roleValue !== 'EDITOR') {
     return { ok: false, code: 'RJ', message: 'This role is not supported.' };
   }
@@ -305,7 +305,7 @@ export async function setMemberActive(
   actor: MemberActor,
   targetId: number,
   isActive: unknown,
-): Promise<ApiResult<AdminManagedUser>> {
+): Promise<ApiResult<ManagedUser>> {
   if (typeof isActive !== 'boolean') return { ok: false, code: 'VA', message: 'Check the account status.' };
   return db.$transaction(async (transaction) => {
     const target = await permittedMember(transaction, actor, targetId, 'canChangeStatus');
@@ -359,7 +359,7 @@ export async function resetMemberTwoFactor(
   db: PrismaClient,
   actor: MemberActor,
   targetId: number,
-): Promise<ApiResult<AdminManagedUser>> {
+): Promise<ApiResult<ManagedUser>> {
   return db.$transaction(async (transaction) => {
     const target = await permittedMember(transaction, actor, targetId, 'canResetTwoFactor');
     if (!target.ok) return target;
@@ -411,7 +411,7 @@ export async function issueMemberPasswordLink(
   });
 }
 
-export async function createInvite(db: PrismaClient, userId: number, noteInput: unknown): Promise<AdminInvite> {
+export async function createInvite(db: PrismaClient, userId: number, noteInput: unknown): Promise<AuthorInvite> {
   const note = typeof noteInput === 'string' ? noteInput.trim().slice(0, 120) : '';
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const code = randomBytes(12).toString('base64url');

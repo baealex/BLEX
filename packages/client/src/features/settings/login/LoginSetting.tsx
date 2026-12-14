@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import type { LoginSettings, SocialAuthProvider } from '@blex/contracts/admin';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Check, ChevronDown, KeyRound, LogIn, ShieldCheck, UserCog } from '~/ui/icons';
 import { SettingsHeader } from '../layout';
@@ -9,13 +10,7 @@ import { PasswordSignupToggle } from './PasswordSignupToggle';
 import { Toggle } from '~/ui/toggle';
 import { Button, Card, Checkbox, Input } from '~/components/shared';
 import { toast } from '~/utils/toast';
-import {
-    getLoginSettings,
-    updateLoginSettings,
-    type LoginSettingData,
-    type LoginSettingUpdateData,
-    type SocialAuthProviderSetting
-} from '~/lib/api/settings';
+import { getLoginSettings, updateLoginSettings, type LoginSettingUpdateData } from '~/lib/api/settings';
 
 interface LoginSettingsForm {
     passwordSignupEnabled: boolean;
@@ -39,7 +34,7 @@ interface SavedLoginSettingsForm {
     hcaptchaHasSecretKey: boolean;
 }
 
-interface SocialAuthProviderForm extends SocialAuthProviderSetting {
+interface SocialAuthProviderForm extends SocialAuthProvider {
     clientSecret: string;
     clearClientSecret: boolean;
 }
@@ -77,7 +72,7 @@ const getErrorMessage = (error: unknown, fallbackMessage: string) => {
     return fallbackMessage;
 };
 
-const toLoginSettingsForm = (data: LoginSettingData): LoginSettingsForm => ({
+const toLoginSettingsForm = (data: LoginSettings): LoginSettingsForm => ({
     passwordSignupEnabled: data.passwordSignupEnabled,
     welcomeMessage: data.welcomeNotificationMessage,
     welcomeUrl: data.welcomeNotificationUrl,
@@ -115,7 +110,7 @@ const hasLoginSettingsChanged = (current: LoginSettingsForm, saved: SavedLoginSe
     );
 };
 
-const toSocialAuthProviderForms = (providers: SocialAuthProviderSetting[] | undefined): SocialAuthProviderForm[] =>
+const toSocialAuthProviderForms = (providers: SocialAuthProvider[] | undefined): SocialAuthProviderForm[] =>
     (providers ?? []).map((provider) => ({
         ...provider,
         clientSecret: '',
@@ -501,7 +496,7 @@ const LoginSetting = () => {
                 })
             );
         },
-        onSuccess: (body: LoginSettingData) => {
+        onSuccess: (body: LoginSettings) => {
             const loginSettingsForm = toLoginSettingsForm(body);
             const providerForms = toSocialAuthProviderForms(body.socialAuthProviders);
             setLoginSettings(loginSettingsForm);

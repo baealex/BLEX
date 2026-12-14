@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { realpath, stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
-import type { AdminSiteSettings } from '../types.js';
+import type { SiteSettings } from '@blex/contracts/admin';
 import { ICON_PNG_SIZES } from './brand-assets.js';
 import {
   type AdminSettingsOptions,
@@ -79,7 +79,7 @@ export async function serializeSiteSettings(
   row: SiteRow | null,
   canManageScripts: boolean,
   options: AdminSettingsOptions,
-): Promise<AdminSiteSettings> {
+): Promise<SiteSettings> {
   const siteName = row?.siteName?.trim() || SITE_DEFAULT_NAME;
   const logo = await storedMediaUrl(options.mediaRoot, row?.logoSvg ?? null);
   const logoDark = await storedMediaUrl(options.mediaRoot, row?.logoSvgDark ?? null);
@@ -147,7 +147,7 @@ export async function updateSiteSettings(
   isSuperuser: boolean,
   input: Body,
   options: AdminSettingsOptions,
-): Promise<ApiResult<AdminSiteSettings>> {
+): Promise<ApiResult<SiteSettings>> {
   if (['headerScript', 'footerScript'].some((field) => field in input) && !isSuperuser) {
     return { ok: false, code: 'RJ', message: 'Superuser access is required.' };
   }

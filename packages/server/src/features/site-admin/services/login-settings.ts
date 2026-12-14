@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { domainToASCII } from 'node:url';
 import { encryptSecret, decryptSecret } from '../../auth/encrypted-secret.js';
-import type { AdminLoginSettings } from '../types.js';
+import type { LoginSettings } from '@blex/contracts/admin';
 import { type ApiResult, type Body, isRecord, isoDate, recordAudit, stringValue } from '../shared.js';
 
 const SOCIAL_PROVIDERS = [
@@ -32,7 +32,7 @@ function readProviders(db: PrismaClient) {
   });
 }
 
-export async function serializeLoginSettings(db: PrismaClient, cipherKey: string): Promise<AdminLoginSettings> {
+export async function serializeLoginSettings(db: PrismaClient, cipherKey: string): Promise<LoginSettings> {
   const [row, providerRows] = await Promise.all([readLoginRow(db), readProviders(db)]);
   const providers = new Map(providerRows.map((provider) => [provider.key, provider]));
   const encryptedCaptchaSecret = row?.hcaptchaSecretKey ?? '';
@@ -101,7 +101,7 @@ export async function updateLoginSettings(
   userId: number,
   cipherKey: string,
   input: Body,
-): Promise<ApiResult<AdminLoginSettings>> {
+): Promise<ApiResult<LoginSettings>> {
   const current = await readLoginRow(db);
   const welcomeUrl =
     'welcomeNotificationUrl' in input
