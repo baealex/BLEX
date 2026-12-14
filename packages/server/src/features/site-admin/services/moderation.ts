@@ -5,13 +5,20 @@ import { syncPostPublication } from '../../notifications/model.js';
 import { containsLiteral } from '../../posts/data/text-match.js';
 import { publicPostPath } from '../../posts/public-post.js';
 import { type ApiResult, isoDate, positiveInteger, recordModeration } from '../shared.js';
-import type { AdminModeratedComment, AdminModeratedPost, AdminPagination, AdminPostStatus } from '../types.js';
+import type {
+  ModeratedComment,
+  ModeratedComments,
+  ModeratedPost,
+  ModeratedPostStatus,
+  ModeratedPosts,
+  Pagination,
+} from '@blex/contracts/admin';
 
 const pageSize = 20;
 const excerptLength = 300;
 const likeWildcard = /[%_]/;
 
-type PostFilter = 'all' | AdminPostStatus;
+type PostFilter = 'all' | ModeratedPostStatus;
 
 const moderatedPostSelect = {
   id: true,
@@ -43,18 +50,18 @@ function listParams(request: FastifyRequest) {
   return { params, query: (params.get('q') ?? '').trim(), requestedPage: positiveInteger(params.get('page'), 1) };
 }
 
-function pageOf(requested: number, total: number): AdminPagination {
+function pageOf(requested: number, total: number): Pagination {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(Math.max(requested, 1), totalPages);
   return { page, pageSize, total, totalPages, hasNext: page < totalPages, hasPrevious: page > 1 };
 }
 
-function postStatus(row: { deletedAt: Date | null; isHidden: boolean }): AdminPostStatus {
+function postStatus(row: { deletedAt: Date | null; isHidden: boolean }): ModeratedPostStatus {
   if (row.deletedAt) return 'trash';
   return row.isHidden ? 'hidden' : 'public';
 }
 
-function moderatedPost(row: ModeratedPostRow): AdminModeratedPost {
+function moderatedPost(row: ModeratedPostRow): ModeratedPost {
   return {
     id: row.id,
     title: row.title,
@@ -77,7 +84,7 @@ function postFilter(filter: PostFilter, now: Date): Prisma.PostWhereInput {
   return { ...published, deletedAt: null };
 }
 
-export async function readModeratedPosts(db: PrismaClient, request: FastifyRequest) {
+export async function readModeratedPosts(db: PrismaClient, request: FastifyRequest): Promise<ModeratedPosts> {
   const { params, query, requestedPage } = listParams(request);
   const requested = params.get('status');
   const filter: PostFilter =
@@ -115,7 +122,7 @@ export async function setModeratedPostHidden(
   actorId: number,
   postId: number,
   isHidden: unknown,
-): Promise<ApiResult<AdminModeratedPost>> {
+): Promise<ApiResult<ModeratedPost>> {
   if (typeof isHidden !== 'boolean') return { ok: false, code: 'VA', message: 'Check the post visibility.' };
   return db.$transaction(async (tx) => {
     const post = await tx.post.findFirst({
@@ -136,7 +143,7 @@ export async function moveModeratedPostToTrash(
   db: PrismaClient,
   actorId: number,
   postId: number,
-): Promise<ApiResult<AdminModeratedPost>> {
+): Promise<ApiResult<ModeratedPost>> {
   const deletedAt = new Date();
   return db.$transaction(async (tx) => {
     const post = await tx.post.findFirst({
@@ -155,7 +162,7 @@ export async function restoreModeratedPost(
   db: PrismaClient,
   actorId: number,
   postId: number,
-): Promise<ApiResult<AdminModeratedPost>> {
+): Promise<ApiResult<ModeratedPost>> {
   return db.$transaction(async (tx) => {
     const post = await tx.post.findFirst({
       where: { id: postId, ...postFilter('trash', new Date()) },
@@ -169,7 +176,7 @@ export async function restoreModeratedPost(
   });
 }
 
-function moderatedComment(row: ModeratedCommentRow): AdminModeratedComment {
+function moderatedComment(row: ModeratedCommentRow): ModeratedComment {
   return {
     id: row.id,
     excerpt: row.markdown.trim().slice(0, excerptLength),
@@ -182,7 +189,7 @@ function moderatedComment(row: ModeratedCommentRow): AdminModeratedComment {
   };
 }
 
-export async function readModeratedComments(db: PrismaClient, request: FastifyRequest) {
+export async function readModeratedComments(db: PrismaClient, request: FastifyRequest): Promise<ModeratedComments> {
   const { query, requestedPage } = listParams(request);
   const search: Prisma.CommentWhereInput = query
     ? { OR: [{ markdown: { contains: query } }, { author: { username: { contains: query } } }] }

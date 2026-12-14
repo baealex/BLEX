@@ -1,5 +1,6 @@
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
+import type { SiteSettings } from '@blex/contracts/admin';
 import { toast } from '~/utils/toast';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { AlertTriangle, Check, ChevronDown, Code2, Image, Palette, Upload } from '~/ui/icons';
@@ -14,7 +15,6 @@ import {
     uploadBrandAsset,
     type BrandAssetTheme,
     type BrandAssetType,
-    type SiteSettingData,
     type SiteSettingUpdateData
 } from '~/lib/api/settings';
 import {
@@ -99,7 +99,7 @@ const syncSettingsDocumentTitle = (siteName: string, fallbackTitle: string) => {
     document.title = `${titlePrefix?.trim() || fallbackTitle} | ${siteName}`;
 };
 
-const getEditableSiteSettings = (data: SiteSettingData): EditableSiteSettings => ({
+const getEditableSiteSettings = (data: SiteSettings): EditableSiteSettings => ({
     siteName: data.siteName,
     headerScript: data.headerScript,
     footerScript: data.footerScript
@@ -340,7 +340,7 @@ const SiteSettingSetting = () => {
                 })
             );
         },
-        onSuccess: (body: SiteSettingData) => {
+        onSuccess: (body: SiteSettings) => {
             const editableSettings = getEditableSiteSettings(body);
             setSiteName(editableSettings.siteName);
             setHeaderScript(editableSettings.headerScript);

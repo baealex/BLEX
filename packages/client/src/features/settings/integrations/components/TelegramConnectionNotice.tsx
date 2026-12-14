@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { Alert, Button } from '~/components/shared';
-import type { IntegrationSettingData } from '~/lib/api/settings';
+import type { IntegrationSettings } from '@blex/contracts/admin';
 
 interface TelegramConnectionNoticeProps {
-    connection: IntegrationSettingData['telegramConnection'];
+    connection: IntegrationSettings['telegramConnection'];
     botUsername: string;
     isReconnecting: boolean;
     canReconnect: boolean;

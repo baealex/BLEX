@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { createHmac } from 'node:crypto';
 import { encryptSecret, decryptSecret } from '../../auth/encrypted-secret.js';
-import type { AdminIntegrationSettings } from '../types.js';
+import type { IntegrationSettings, TelegramConnectionState } from '@blex/contracts/admin';
 import { type AdminSettingsOptions, type ApiResult, type Body, isRecord, isoDate, recordAudit } from '../shared.js';
 
 function readIntegrationRow(db: PrismaClient) {
@@ -13,7 +13,7 @@ function readIntegrationRow(db: PrismaClient) {
 
 type IntegrationRow = NonNullable<Awaited<ReturnType<typeof readIntegrationRow>>>;
 
-function connection(state: string, detail = ''): AdminIntegrationSettings['telegramConnection'] {
+function connection(state: TelegramConnectionState, detail = ''): IntegrationSettings['telegramConnection'] {
   return { state, detail };
 }
 
@@ -46,7 +46,7 @@ async function callTelegramApi(
   }
 }
 
-function telegramFailure(data: Record<string, unknown> | null): AdminIntegrationSettings['telegramConnection'] | null {
+function telegramFailure(data: Record<string, unknown> | null): IntegrationSettings['telegramConnection'] | null {
   if (!data) return connection('unreachable');
   if (data.ok === true) return null;
   const code = Number(data.error_code);
@@ -57,7 +57,7 @@ function telegramFailure(data: Record<string, unknown> | null): AdminIntegration
 async function confirmTelegramBot(
   options: AdminSettingsOptions,
   botToken: string,
-): Promise<{ failure: AdminIntegrationSettings['telegramConnection'] | null; username?: string }> {
+): Promise<{ failure: IntegrationSettings['telegramConnection'] | null; username?: string }> {
   const result = await callTelegramApi(options, botToken, 'getMe');
   const failure = telegramFailure(result);
   if (failure) return { failure };
@@ -70,7 +70,7 @@ async function inspectTelegramConnection(
   options: AdminSettingsOptions,
   setting: Omit<IntegrationRow, 'updatedAt'>,
   webhookUrl: string,
-): Promise<AdminIntegrationSettings['telegramConnection']> {
+): Promise<IntegrationSettings['telegramConnection']> {
   const token = setting.telegramEnabled ? (decryptSecret(setting.telegramBotToken, options.cipherKey) ?? '') : '';
   if (!token) return connection('disabled');
   if (!setting.telegramBotUsername.trim()) return connection('not_connected');
@@ -88,7 +88,7 @@ async function inspectTelegramConnection(
 export async function serializeIntegrationSettings(
   db: PrismaClient,
   options: AdminSettingsOptions,
-): Promise<AdminIntegrationSettings> {
+): Promise<IntegrationSettings> {
   const row = await readIntegrationRow(db);
   const setting = row ?? { telegramEnabled: false, telegramBotUsername: '', telegramBotToken: '', updatedAt: null };
   const webhookUrl = new URL('/v1/telegram/webHook', options.siteUrl).href;
@@ -106,7 +106,7 @@ export async function updateIntegrationSettings(
   userId: number,
   input: Body,
   options: AdminSettingsOptions,
-): Promise<ApiResult<AdminIntegrationSettings>> {
+): Promise<ApiResult<IntegrationSettings>> {
   const current = await readIntegrationRow(db);
   let enabled = current?.telegramEnabled ?? false;
   let username = current?.telegramBotUsername ?? '';
@@ -129,7 +129,7 @@ export async function updateIntegrationSettings(
   const botToken = decryptSecret(tokenCiphertext, options.cipherKey) ?? '';
   if (enabled && !botToken) return { ok: false, code: 'VA', message: 'Enter a Telegram bot token.' };
 
-  let botFailure: AdminIntegrationSettings['telegramConnection'] | null = null;
+  let botFailure: IntegrationSettings['telegramConnection'] | null = null;
   if (enabled) {
     const confirmed = await confirmTelegramBot(options, botToken);
     botFailure = confirmed.failure;
@@ -162,7 +162,7 @@ export async function updateIntegrationSettings(
     return row;
   });
 
-  let connectionResult: AdminIntegrationSettings['telegramConnection'];
+  let connectionResult: IntegrationSettings['telegramConnection'];
   if (!enabled) connectionResult = connection('disabled');
   else if (botFailure) connectionResult = botFailure;
   else {

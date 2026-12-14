@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
+import type { StaticPages } from '@blex/contracts/admin';
 import { done as success, failure } from '../../../platform/response.js';
 import { staticPageHtml } from '../../discovery/shared.js';
 import {
@@ -15,7 +16,7 @@ export function registerStaticPagesRoutes(routes: FastifyInstance, db: PrismaCli
   routes.get('/v1/static-pages', async (request, reply) => {
     const permission = await apiAccess(request, db, options);
     if ('response' in permission) return reply.send(permission.response);
-    return reply.send(success({ pages: await readStaticPages(db) }));
+    return reply.send(success({ pages: await readStaticPages(db) } satisfies StaticPages));
   });
 
   routes.get<{ Params: { pageId: string } }>('/v1/static-pages/:pageId', async (request, reply) => {

@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { toast } from '~/utils/toast';
+import type { Notice } from '@blex/contracts/admin';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Megaphone, Pencil, Trash2 } from '~/ui/icons';
 import { useForm } from 'react-hook-form';
@@ -20,16 +21,14 @@ import {
     createGlobalNotice,
     updateGlobalNotice,
     deleteGlobalNotice,
-    type NoticeData,
     type NoticeCreateData,
     type NoticeUpdateData,
-    type GlobalNoticeData,
     type GlobalNoticeCreateData,
     type GlobalNoticeUpdateData
 } from '~/lib/api/settings';
 
 type NoticeScope = 'user' | 'global';
-type NoticeItem = NoticeData | GlobalNoticeData;
+type NoticeItem = Notice;
 type NoticeCreatePayload = NoticeCreateData | GlobalNoticeCreateData;
 type NoticeUpdatePayload = NoticeUpdateData | GlobalNoticeUpdateData;
 

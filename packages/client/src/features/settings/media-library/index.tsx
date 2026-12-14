@@ -8,14 +8,8 @@ import { toast } from '~/utils/toast';
 import { useConfirm } from '~/hooks/useConfirm';
 import { Button, Card, LoadingState, Select } from '~/components/shared';
 import { getDocumentTimeZone, normalizeLocale } from '~/i18n/locale';
-import {
-    deleteMediaFiles,
-    getMediaLibrary,
-    type MediaLibraryFilter,
-    type MediaLibraryItem,
-    type MediaUsage,
-    type MediaUsageType
-} from '~/lib/api/media';
+import type { MediaLibraryItem, MediaUsage, MediaUsageType } from '@blex/contracts/media-library';
+import { deleteMediaFiles, getMediaLibrary, type MediaLibraryFilter } from '~/lib/api/media';
 import { SettingsHeader, SettingsPagination } from '../layout';
 import { useModerationPaging, useModerationSearch } from '../shared/useModerationList';
 import { formatFileSize, isDeletableMedia, selectedDeletion } from './media-selection';

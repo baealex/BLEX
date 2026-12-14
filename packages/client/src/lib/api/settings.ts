@@ -1,4 +1,23 @@
 import { http, type Response } from '../http.module';
+import type {
+    AuthorInvite,
+    AuthorInvites,
+    IntegrationSettings,
+    LoginSettings,
+    ManagedUser,
+    ManagedUserRole,
+    ManagedUsers,
+    ModeratedComments,
+    ModeratedPost,
+    ModeratedPostStatus,
+    ModeratedPosts,
+    Notice,
+    Notices,
+    Pagination,
+    SiteSettings,
+    StaticPage,
+    StaticPages
+} from '@blex/contracts/admin';
 
 export interface AccountData {
     username: string;
@@ -512,19 +531,6 @@ export const revokeDeveloperToken = async (tokenId: number) => {
     return http.delete<Response<DeveloperTokenData>>(`v1/developer-tokens/${tokenId}`);
 };
 
-export interface StaticPageData {
-    id: number;
-    title: string;
-    slug: string;
-    content: string;
-    metaDescription: string;
-    isPublished: boolean;
-    showInFooter: boolean;
-    order: number;
-    createdDate: string;
-    updatedDate: string;
-}
-
 export interface StaticPageCreateData {
     title: string;
     slug: string;
@@ -546,21 +552,21 @@ export interface StaticPageUpdateData {
 }
 
 export const getStaticPages = async () => {
-    return http.get<Response<{ pages: StaticPageData[] }>>('v1/static-pages');
+    return http.get<Response<StaticPages>>('v1/static-pages');
 };
 
 export const getStaticPage = async (id: number) => {
-    return http.get<Response<StaticPageData>>(`v1/static-pages/${id}`);
+    return http.get<Response<StaticPage>>(`v1/static-pages/${id}`);
 };
 
 export const createStaticPage = async (data: StaticPageCreateData) => {
-    return http.post<Response<StaticPageData>>('v1/static-pages', data, {
+    return http.post<Response<StaticPage>>('v1/static-pages', data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };
 
 export const updateStaticPage = async (id: number, data: StaticPageUpdateData) => {
-    return http.put<Response<StaticPageData>>(`v1/static-pages/${id}`, data, {
+    return http.put<Response<StaticPage>>(`v1/static-pages/${id}`, data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };
@@ -568,15 +574,6 @@ export const updateStaticPage = async (id: number, data: StaticPageUpdateData) =
 export const deleteStaticPage = async (id: number) => {
     return http.delete<Response<{ message: string }>>(`v1/static-pages/${id}`);
 };
-
-export interface NoticeData {
-    id: number;
-    title: string;
-    url: string;
-    isActive: boolean;
-    createdDate: string;
-    updatedDate: string;
-}
 
 export interface NoticeCreateData {
     title: string;
@@ -591,15 +588,15 @@ export interface NoticeUpdateData {
 }
 
 export const getNotices = async () => {
-    return http.get<Response<{ notices: NoticeData[] }>>('v1/notices');
+    return http.get<Response<Notices>>('v1/notices');
 };
 
 export const createNotice = async (data: NoticeCreateData) => {
-    return http.post<Response<NoticeData>>('v1/notices', data, { headers: { 'Content-Type': 'application/json' } });
+    return http.post<Response<Notice>>('v1/notices', data, { headers: { 'Content-Type': 'application/json' } });
 };
 
 export const updateNotice = async (id: number, data: NoticeUpdateData) => {
-    return http.put<Response<NoticeData>>(`v1/notices/${id}`, data, {
+    return http.put<Response<Notice>>(`v1/notices/${id}`, data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };
@@ -607,15 +604,6 @@ export const updateNotice = async (id: number, data: NoticeUpdateData) => {
 export const deleteNotice = async (id: number) => {
     return http.delete<Response<{ message: string }>>(`v1/notices/${id}`);
 };
-
-export interface GlobalNoticeData {
-    id: number;
-    title: string;
-    url: string;
-    isActive: boolean;
-    createdDate: string;
-    updatedDate: string;
-}
 
 export interface GlobalNoticeCreateData {
     title: string;
@@ -630,17 +618,17 @@ export interface GlobalNoticeUpdateData {
 }
 
 export const getGlobalNotices = async () => {
-    return http.get<Response<{ notices: GlobalNoticeData[] }>>('v1/global-notices');
+    return http.get<Response<Notices>>('v1/global-notices');
 };
 
 export const createGlobalNotice = async (data: GlobalNoticeCreateData) => {
-    return http.post<Response<GlobalNoticeData>>('v1/global-notices', data, {
+    return http.post<Response<Notice>>('v1/global-notices', data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };
 
 export const updateGlobalNotice = async (id: number, data: GlobalNoticeUpdateData) => {
-    return http.put<Response<GlobalNoticeData>>(`v1/global-notices/${id}`, data, {
+    return http.put<Response<Notice>>(`v1/global-notices/${id}`, data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };
@@ -728,37 +716,6 @@ export const previewStaticPageHtml = async (content: string) => {
     );
 };
 
-export interface SocialAuthProviderSetting {
-    key: string;
-    name: string;
-    isEnabled: boolean;
-    clientId: string;
-    hasClientSecret: boolean;
-}
-
-export interface SiteSettingData {
-    siteName: string;
-    siteDescription: string;
-    logoSvgUrl: string;
-    logoSvgDarkUrl: string;
-    iconSvgUrl: string;
-    iconSvgDarkUrl: string;
-    faviconUrl: string;
-    iconPngUrls: Record<string, string>;
-    hasCustomLogo: boolean;
-    hasCustomLogoDark: boolean;
-    hasCustomIcon: boolean;
-    hasCustomIconDark: boolean;
-    headerScript: string;
-    footerScript: string;
-    canManageScripts: boolean;
-    seoEnabled: boolean;
-    robotsTxtExtraRules: string;
-    robotsTxtDefault: string;
-    aeoEnabled: boolean;
-    updatedDate: string;
-}
-
 export interface SocialAuthProviderUpdateData {
     key: string;
     isEnabled?: boolean;
@@ -776,18 +733,6 @@ export interface SiteSettingUpdateData {
     aeoEnabled?: boolean;
 }
 
-export interface LoginSettingData {
-    passwordSignupEnabled: boolean;
-    welcomeNotificationMessage: string;
-    welcomeNotificationUrl: string;
-    accountDeletionRedirectUrl: string;
-    hcaptchaEnabled: boolean;
-    hcaptchaSiteKey: string;
-    hcaptchaHasSecretKey: boolean;
-    updatedDate: string;
-    socialAuthProviders: SocialAuthProviderSetting[];
-}
-
 export interface LoginSettingUpdateData {
     passwordSignupEnabled?: boolean;
     welcomeNotificationMessage?: string;
@@ -800,26 +745,6 @@ export interface LoginSettingUpdateData {
     socialAuthProviders?: SocialAuthProviderUpdateData[];
 }
 
-export type TelegramConnectionState =
-    | 'disabled'
-    | 'connected'
-    | 'not_connected'
-    | 'invalid_token'
-    | 'rejected'
-    | 'delivery_failed'
-    | 'unreachable';
-
-export interface IntegrationSettingData {
-    telegramEnabled: boolean;
-    telegramBotUsername: string;
-    telegramHasBotToken: boolean;
-    telegramConnection: {
-        state: TelegramConnectionState;
-        detail: string;
-    };
-    updatedDate: string;
-}
-
 export interface IntegrationSettingUpdateData {
     telegramEnabled?: boolean;
     telegramBotUsername?: string;
@@ -828,31 +753,31 @@ export interface IntegrationSettingUpdateData {
 }
 
 export const getSiteSettings = async () => {
-    return http.get<Response<SiteSettingData>>('v1/site-settings');
+    return http.get<Response<SiteSettings>>('v1/site-settings');
 };
 
 export const updateSiteSettings = async (data: SiteSettingUpdateData) => {
-    return http.put<Response<SiteSettingData>>('v1/site-settings', data, {
+    return http.put<Response<SiteSettings>>('v1/site-settings', data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };
 
 export const getLoginSettings = async () => {
-    return http.get<Response<LoginSettingData>>('v1/login-settings');
+    return http.get<Response<LoginSettings>>('v1/login-settings');
 };
 
 export const updateLoginSettings = async (data: LoginSettingUpdateData) => {
-    return http.put<Response<LoginSettingData>>('v1/login-settings', data, {
+    return http.put<Response<LoginSettings>>('v1/login-settings', data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };
 
 export const getIntegrationSettings = async () => {
-    return http.get<Response<IntegrationSettingData>>('v1/integration-settings');
+    return http.get<Response<IntegrationSettings>>('v1/integration-settings');
 };
 
 export const updateIntegrationSettings = async (data: IntegrationSettingUpdateData) => {
-    return http.put<Response<IntegrationSettingData>>('v1/integration-settings', data, {
+    return http.put<Response<IntegrationSettings>>('v1/integration-settings', data, {
         headers: { 'Content-Type': 'application/json' }
     });
 };
@@ -861,13 +786,13 @@ export type BrandAssetType = 'logo' | 'icon';
 export type BrandAssetTheme = 'default' | 'dark';
 
 export const uploadBrandAsset = async (data: FormData) => {
-    return http.post<Response<SiteSettingData>>('v1/site-settings/brand-assets', data, {
+    return http.post<Response<SiteSettings>>('v1/site-settings/brand-assets', data, {
         headers: { 'Content-Type': 'multipart/form-data' }
     });
 };
 
 export const deleteBrandAsset = async (assetType: BrandAssetType, theme: BrandAssetTheme) => {
-    return http.delete<Response<SiteSettingData>>('v1/site-settings/brand-assets', {
+    return http.delete<Response<SiteSettings>>('v1/site-settings/brand-assets', {
         data: {
             assetType,
             theme
@@ -876,38 +801,8 @@ export const deleteBrandAsset = async (assetType: BrandAssetType, theme: BrandAs
     });
 };
 
-export type ManagedUserRole = 'READER' | 'EDITOR';
 export type ManagedUserRoleFilter = 'all' | 'reader' | 'editor' | 'admin';
 export type ManagedUserOrdering = 'username' | '-username' | 'postCount' | '-postCount' | 'dateJoined' | '-dateJoined';
-
-export interface ManagedUser {
-    id: number;
-    username: string;
-    name: string;
-    email: string;
-    role: ManagedUserRole;
-    isActive: boolean;
-    isStaff: boolean;
-    isSuperuser: boolean;
-    hasTwoFactor: boolean;
-    canChangeRole: boolean;
-    canChangeStatus: boolean;
-    canDelete: boolean;
-    canResetPassword: boolean;
-    canResetTwoFactor: boolean;
-    postCount: number;
-    dateJoined: string | null;
-    lastLogin: string | null;
-}
-
-export interface ManagedUsersPagination {
-    page: number;
-    pageSize: number;
-    total: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrevious: boolean;
-}
 
 export interface AdminActivityEntry {
     id: number;
@@ -919,22 +814,9 @@ export interface AdminActivityEntry {
 }
 
 export const getAdminActivity = (page: number) =>
-    http.get<Response<{ entries: AdminActivityEntry[]; pagination: ManagedUsersPagination }>>('v1/admin/activity', {
+    http.get<Response<{ entries: AdminActivityEntry[]; pagination: Pagination }>>('v1/admin/activity', {
         params: { page }
     });
-
-export interface ManagedUsersStats {
-    total: number;
-    editors: number;
-    readers: number;
-    admins: number;
-}
-
-export interface ManagedUsersResult {
-    users: ManagedUser[];
-    pagination: ManagedUsersPagination;
-    stats: ManagedUsersStats;
-}
 
 export const getManagedUsers = async (
     query = '',
@@ -951,7 +833,7 @@ export const getManagedUsers = async (
     params.set('page', String(page));
     params.set('pageSize', String(pageSize));
 
-    return http.get<Response<ManagedUsersResult>>(`v1/admin/users?${params.toString()}`);
+    return http.get<Response<ManagedUsers>>(`v1/admin/users?${params.toString()}`);
 };
 
 export const updateManagedUserRole = async (userId: number, role: ManagedUserRole) => {
@@ -985,40 +867,13 @@ export const createManagedUserPasswordLink = async (userId: number) => {
     return http.post<Response<{ url: string; expiresDate: string }>>(`v1/admin/users/${userId}/password-link`);
 };
 
-export type ModeratedPostStatus = 'public' | 'hidden' | 'trash';
 export type ModeratedPostFilter = 'all' | ModeratedPostStatus;
-
-export interface ModeratedPost {
-    id: number;
-    title: string;
-    path: string;
-    author: string;
-    authorActive: boolean;
-    status: ModeratedPostStatus;
-    commentCount: number;
-    likeCount: number;
-    publishedDate: string | null;
-    deletedDate: string | null;
-}
-
-export interface ModeratedComment {
-    id: number;
-    excerpt: string;
-    author: string;
-    isReply: boolean;
-    isEdited: boolean;
-    postTitle: string;
-    postPath: string;
-    createdDate: string | null;
-}
 
 export const getModeratedPosts = async (query: string, status: ModeratedPostFilter, page: number) => {
     const params = new URLSearchParams({ page: String(page) });
     if (query.trim()) params.set('q', query.trim());
     if (status !== 'all') params.set('status', status);
-    return http.get<Response<{ posts: ModeratedPost[]; pagination: ManagedUsersPagination }>>(
-        `v1/admin/posts?${params.toString()}`
-    );
+    return http.get<Response<ModeratedPosts>>(`v1/admin/posts?${params.toString()}`);
 };
 
 export const setModeratedPostHidden = async (postId: number, isHidden: boolean) => {
@@ -1040,30 +895,15 @@ export const restoreModeratedPost = async (postId: number) => {
 export const getModeratedComments = async (query: string, page: number) => {
     const params = new URLSearchParams({ page: String(page) });
     if (query.trim()) params.set('q', query.trim());
-    return http.get<Response<{ comments: ModeratedComment[]; pagination: ManagedUsersPagination }>>(
-        `v1/admin/comments?${params.toString()}`
-    );
+    return http.get<Response<ModeratedComments>>(`v1/admin/comments?${params.toString()}`);
 };
 
 export const deleteModeratedComment = async (commentId: number) => {
     return http.delete<Response<{ id: number }>>(`v1/admin/comments/${commentId}`);
 };
 
-export interface AuthorInvite {
-    id: number;
-    code: string;
-    note: string;
-    signupUrl: string;
-    isActive: boolean;
-    isClaimed: boolean;
-    createdBy: string;
-    claimedBy: string;
-    createdDate: string | null;
-    claimedDate: string | null;
-}
-
 export const getAuthorInvites = async () => {
-    return http.get<Response<{ invites: AuthorInvite[] }>>('v1/admin/author-invites');
+    return http.get<Response<AuthorInvites>>('v1/admin/author-invites');
 };
 
 export const createAuthorInvite = async (note = '') => {
