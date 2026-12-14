@@ -9,11 +9,3 @@ export const Popover = {
     Close: RadixPopover.Close,
     Anchor: RadixPopover.Anchor
 };
-
-export const PopoverRoot = RadixPopover.Root;
-export const PopoverTrigger = RadixPopover.Trigger;
-export const PopoverPortal = RadixPopover.Portal;
-export const PopoverContent = RadixPopover.Content;
-export const PopoverArrow = RadixPopover.Arrow;
-export const PopoverClose = RadixPopover.Close;
-export const PopoverAnchor = RadixPopover.Anchor;

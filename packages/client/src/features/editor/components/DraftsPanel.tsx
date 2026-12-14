@@ -6,7 +6,7 @@ import { IconButton } from '~/ui/icon-button';
 import { AlertTriangle, Clock, FileText, X } from '~/ui/icons';
 import { DIM_OVERLAY_DEFAULT, ENTRANCE_DURATION } from '~/ui/design-tokens';
 import { getDrafts, type DraftSummary } from '~/lib/api/posts';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import { getDocumentTimeZone, normalizeLocale } from '~/i18n/locale';
 import { createDraftListLoader } from '../utils/draftListLoader';
 

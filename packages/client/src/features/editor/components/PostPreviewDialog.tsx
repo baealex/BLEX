@@ -4,7 +4,7 @@ import { Dialog } from '~/ui/dialog';
 import { IconButton } from '~/ui/icon-button';
 import { Eye, Loader2, RotateCw, X } from '~/ui/icons';
 import { DIM_OVERLAY_DEFAULT, ENTRANCE_DURATION } from '~/ui/design-tokens';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 
 type PreviewViewport = 'desktop' | 'mobile';
 

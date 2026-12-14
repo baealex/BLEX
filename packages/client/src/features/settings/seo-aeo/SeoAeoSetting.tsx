@@ -136,6 +136,36 @@ const aeoExposureItems: ExposureItem[] = [
     }
 ];
 
+const ExposureList = ({ items }: { items: ExposureItem[] }) => {
+    const { i18n } = useLingui();
+
+    return (
+        <div className="divide-y divide-line rounded-xl border border-line">
+            {items.map((item) => {
+                const ItemIcon = item.icon;
+                return (
+                    <div key={item.path} className="flex gap-4 p-4">
+                        <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-content-secondary">
+                            <ItemIcon aria-hidden="true" className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                                <h4 className="text-sm font-semibold text-content">{i18n._(item.name)}</h4>
+                                <code className="break-all rounded-md bg-surface-subtle px-2 py-1 text-xs text-content-secondary">
+                                    {item.path}
+                                </code>
+                            </div>
+                            <p className="mt-2 text-sm leading-relaxed text-content-secondary">
+                                {i18n._(item.description)}
+                            </p>
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
+
 const robotsRuleTemplates = [
     {
         title: msg({
@@ -677,60 +707,12 @@ const SeoAeoSetting = () => {
                 <div className="space-y-6 border-t border-line px-6 py-6 md:px-8 md:py-8">
                     <section className="space-y-3">
                         <h3 className="text-sm font-semibold text-content">SEO</h3>
-                        <div className="divide-y divide-line rounded-xl border border-line">
-                            {seoExposureItems.map((item) => {
-                                const ItemIcon = item.icon;
-                                return (
-                                    <div key={item.path} className="flex gap-4 p-4">
-                                        <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-content-secondary">
-                                            <ItemIcon aria-hidden="true" className="h-4 w-4" />
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                                                <h4 className="text-sm font-semibold text-content">
-                                                    {i18n._(item.name)}
-                                                </h4>
-                                                <code className="break-all rounded-md bg-surface-subtle px-2 py-1 text-xs text-content-secondary">
-                                                    {item.path}
-                                                </code>
-                                            </div>
-                                            <p className="mt-2 text-sm leading-relaxed text-content-secondary">
-                                                {i18n._(item.description)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
+                        <ExposureList items={seoExposureItems} />
                     </section>
 
                     <section className="space-y-3">
                         <h3 className="text-sm font-semibold text-content">AEO</h3>
-                        <div className="divide-y divide-line rounded-xl border border-line">
-                            {aeoExposureItems.map((item) => {
-                                const ItemIcon = item.icon;
-                                return (
-                                    <div key={item.path} className="flex gap-4 p-4">
-                                        <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-content-secondary">
-                                            <ItemIcon aria-hidden="true" className="h-4 w-4" />
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                                                <h4 className="text-sm font-semibold text-content">
-                                                    {i18n._(item.name)}
-                                                </h4>
-                                                <code className="break-all rounded-md bg-surface-subtle px-2 py-1 text-xs text-content-secondary">
-                                                    {item.path}
-                                                </code>
-                                            </div>
-                                            <p className="mt-2 text-sm leading-relaxed text-content-secondary">
-                                                {i18n._(item.description)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
+                        <ExposureList items={aeoExposureItems} />
                     </section>
                 </div>
             </details>

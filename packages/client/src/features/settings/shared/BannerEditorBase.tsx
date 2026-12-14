@@ -11,7 +11,7 @@ import { CodeEditor } from '~/components/CodeEditor';
 import { Button, Input } from '~/components/shared';
 import { useConfirm } from '~/hooks/useConfirm';
 import { toast } from '~/utils/toast';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import {
     getBanner,
     getGlobalBanner,

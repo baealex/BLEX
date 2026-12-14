@@ -165,14 +165,6 @@ export interface NotifyItem {
     createdDate: string;
 }
 
-export interface Activity {
-    type: 'post' | 'comment' | 'like' | 'series';
-    title?: string;
-    postTitle?: string;
-    url: string;
-    date: string;
-}
-
 export const getNotifications = async () => {
     return http.get<Response<{ notify: NotifyItem[]; isTelegramSync: boolean }>>('v1/setting/notify');
 };
@@ -197,14 +189,6 @@ export const markAllNotificationsAsRead = async (latestNotifyId: number) => {
 
 export const getNotifyConfig = async () => {
     return http.get<Response<{ config: { name: string; value: boolean | null }[] }>>('v1/setting/notify-config');
-};
-
-export const getHeatmap = async () => {
-    return http.get<Response<{ [key: string]: number }>>('v1/setting/heatmap');
-};
-
-export const getRecentActivities = async () => {
-    return http.get<Response<{ recentActivities: Activity[] }>>('v1/dashboard/activities');
 };
 
 export interface SeriesWithId extends Series {

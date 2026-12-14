@@ -1,4 +1,4 @@
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import type { BannerType } from './bannerI18n';
 import { readImageBanner } from './imageBanner';
 

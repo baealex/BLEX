@@ -4,7 +4,7 @@ import { Popover } from '~/ui/popover';
 import { Calendar, Clock, X } from '~/ui/icons';
 import { DayPicker, TZDate } from 'react-day-picker';
 import { enUS, ko } from 'react-day-picker/locale';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import { getBrowserTimeZone, getDocumentTimeZone, normalizeLocale } from '~/i18n/locale';
 import { formatScheduleDateTime, parseScheduleDate } from '../utils/scheduleDate';
 

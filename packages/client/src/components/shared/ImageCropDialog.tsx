@@ -4,7 +4,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import Cropper from 'react-easy-crop';
 import type { Area, Point } from 'react-easy-crop';
 import { Modal } from '~/ui/modal';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 
 interface ImageCropDialogProps {
     isOpen: boolean;

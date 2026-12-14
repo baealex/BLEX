@@ -8,6 +8,7 @@ import { escapeAction } from './quick-search-escape.js';
 import './tailwind.css';
 import './site.scss';
 import { THEME_COOKIE_KEY, writeThemePreferenceCookie } from './theme-cookie';
+import { THEME_CHANGE_EVENT } from './theme';
 
 const root = document.documentElement;
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
@@ -45,7 +46,7 @@ function setTheme(preference = readCookie(THEME_COOKIE_KEY), updateControls = hy
             button.title = label;
         }
     }
-    if (changed) window.dispatchEvent(new CustomEvent('blex:theme-change', { detail: { theme } }));
+    if (changed) window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: { theme } }));
 }
 
 function disposeRouteBindings() {

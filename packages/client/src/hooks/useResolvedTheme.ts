@@ -1,23 +1,16 @@
 import { useEffect, useState } from 'react';
-import {
-    THEME_CHANGE_EVENT,
-    getStoredThemePreference,
-    resolveTheme,
-    type ResolvedTheme,
-    type ThemePreference
-} from '~/scripts/theme';
+import { THEME_CHANGE_EVENT, type ResolvedTheme } from '~/appearance/theme';
 
 interface ThemeChangeDetail {
     theme: ResolvedTheme;
-    preference: ThemePreference;
 }
 
 const readResolvedTheme = (): ResolvedTheme => {
-    if (typeof window === 'undefined') {
+    if (typeof document === 'undefined') {
         return 'light';
     }
 
-    return resolveTheme(getStoredThemePreference());
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 };
 
 export const useResolvedTheme = (): ResolvedTheme => {
@@ -27,8 +20,7 @@ export const useResolvedTheme = (): ResolvedTheme => {
         setResolvedTheme(readResolvedTheme());
 
         const handleThemeChange = (event: Event) => {
-            const customEvent = event as CustomEvent<ThemeChangeDetail>;
-            setResolvedTheme(customEvent.detail.theme);
+            setResolvedTheme((event as CustomEvent<ThemeChangeDetail>).detail.theme);
         };
 
         window.addEventListener(THEME_CHANGE_EVENT, handleThemeChange);

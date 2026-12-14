@@ -3,7 +3,7 @@ import { Dialog } from '~/ui/dialog';
 import { IconButton } from '~/ui/icon-button';
 import { Eye, Info, Layers3, Loader2, X } from '~/ui/icons';
 import { DIM_OVERLAY_DEFAULT, ENTRANCE_DURATION } from '~/ui/design-tokens';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import { normalizeLocale } from '~/i18n/locale';
 import { SIDEBAR_BANNER_MIN_VIEWPORT, bannerTypeOf, type BannerPosition } from './bannerI18n';
 

@@ -11,7 +11,7 @@ import { FloatingBarDivider, FloatingBottomBar } from '~/ui/floating-bottom-bar'
 import { IconButton } from '~/ui/icon-button';
 import { Toggle } from '~/ui/toggle';
 import { ArrowLeft, ChevronDown, ExternalLink, Search, Send, Settings2, SlidersHorizontal, X } from '~/ui/icons';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import {
     getStaticPage,
     createStaticPage,

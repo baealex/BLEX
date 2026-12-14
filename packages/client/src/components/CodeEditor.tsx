@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { AlertCircle } from '~/ui/icons';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 
 interface CodeEditorProps {
     language?: 'html' | 'javascript' | 'css' | 'plaintext';
