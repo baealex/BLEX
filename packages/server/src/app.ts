@@ -12,6 +12,7 @@ import { readPublicPost } from './features/posts/public-post.js';
 import { startLogPruningWorker } from './features/site-admin/services/log-retention.js';
 import { csrfCookie, requestCookies, sessionCookie } from './platform/cookies.js';
 import { makeConnectionReadOnly } from './platform/data/read-only-connection.js';
+import { logError, logRequestError } from './platform/error-log.js';
 import { applySecurityHeaders } from './platform/security-headers.js';
 import { registerRoutes } from './routes/index.js';
 import { setLanguageHeaders } from './platform/request-locale.js';
@@ -74,7 +75,7 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
           .removeHeader('Content-Length');
         return page;
       } catch (error) {
-        request.log.warn(error);
+        logRequestError(request, error, 'BLEX could not render the error page');
       }
     }
     if (
@@ -96,7 +97,7 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
   });
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     if ((error.statusCode ?? 500) < 500) return reply.send(error);
-    request.log.error(error);
+    logRequestError(request, error);
     return reply.code(500).send({ error: 'Could not complete the request' });
   });
   let stopDelivery: (() => Promise<void>) | undefined;
@@ -117,7 +118,7 @@ export async function buildApp(dbPath: string, siteUrl: URL, auth?: AuthConfig, 
         );
       },
       (error) => {
-        console.error('BLEX data migration failed; it will retry in the background.', error);
+        logError('BLEX data migration failed; it will retry in the background.', error);
       },
     );
   });

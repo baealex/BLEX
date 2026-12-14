@@ -4,6 +4,7 @@ import multipart from '@fastify/multipart';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { renderPage } from '../../platform/views.js';
+import { logRequestError } from '../../platform/error-log.js';
 import { displayPage, pageChrome, pageLinks, renderDetailPage } from './detail-page.js';
 import { readShareAuthor } from './services/share-author.js';
 import {
@@ -170,15 +171,25 @@ export function registerWorkLogs(app: FastifyInstance, db: PrismaClient, options
               entryTitle: title,
               entryText: text,
             });
+          let kind: Awaited<ReturnType<typeof validateAttachment>>;
           try {
-            const kind = await validateAttachment(input.attachment);
-            mediaType = kind.mediaType;
-            attachment = await saveAttachment(input.attachment, kind.extension, options.mediaRoot);
+            kind = await validateAttachment(input.attachment);
           } catch (error) {
             const message =
               error instanceof Error ? error.message : systemMessage('Choose a PNG, JPEG, WebP, MP4, or WebM file.');
             return renderDetailPage(request, reply, db, user, log, {
               error: message,
+              entryTitle: title,
+              entryText: text,
+            });
+          }
+          mediaType = kind.mediaType;
+          try {
+            attachment = await saveAttachment(input.attachment, kind.extension, options.mediaRoot);
+          } catch (error) {
+            logRequestError(request, error, 'BLEX could not store a work log attachment');
+            return renderDetailPage(request, reply, db, user, log, {
+              error: systemMessage('This attachment is unavailable.'),
               entryTitle: title,
               entryText: text,
             });

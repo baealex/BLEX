@@ -1,6 +1,7 @@
 import { Ajv } from 'ajv';
 import type { FastifyError, FastifyReply, FastifyRequest, FastifySchema } from 'fastify';
 import { Type, type Static, type TSchema } from 'typebox';
+import { logRequestError } from '../../platform/error-log.js';
 import { keysToWire } from './wire-format.js';
 
 export const developerApiRoot = '/api/developer/v1';
@@ -431,7 +432,7 @@ export function developerRouteOptions(schema: FastifySchema) {
     },
     errorHandler: (error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
       const status = error.statusCode ?? 500;
-      if (status >= 500) request.log.error(error);
+      if (status >= 500) logRequestError(request, error);
       return reply.code(status).send({
         error: {
           code:

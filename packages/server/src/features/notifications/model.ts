@@ -4,6 +4,7 @@ import { publicPostWhere } from '../posts/data/visibility.js';
 import { publicPostPath } from '../posts/public-post.js';
 import { queuePostWebhooks } from '../integrations/webhooks/delivery.js';
 import { systemMessage } from '../../platform/messages.js';
+import { logError } from '../../platform/error-log.js';
 
 export const notificationPreferences = [
   'NOTIFY_POSTS_LIKE',
@@ -385,7 +386,7 @@ export async function processScheduledPublications(db: PrismaClient) {
         progress.set(postId, page.next);
       }
     } catch (error) {
-      console.error(`BLEX could not publish scheduled post ${postId}.`, error);
+      logError(`BLEX could not publish scheduled post ${postId}.`, error);
     }
   }
 }
