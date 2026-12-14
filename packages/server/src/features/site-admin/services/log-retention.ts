@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
+import { logError } from '../../../platform/error-log.js';
 
 type LogDatabase = Pick<PrismaClient, 'adminLog' | 'developerRequestLog'>;
 
@@ -32,7 +33,7 @@ export function startLogPruningWorker(db: LogDatabase): () => Promise<void> {
   const tick = () => {
     if (running) return;
     running = pruneLogs(db, new Date(), controller.signal)
-      .catch((error: unknown) => console.error('BLEX log pruning failed.', error))
+      .catch((error: unknown) => logError('BLEX log pruning failed.', error))
       .finally(() => {
         running = undefined;
       });

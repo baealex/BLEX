@@ -5,6 +5,7 @@ import { storedDay } from '../../platform/site-day.js';
 import type { ReadView, ViewTickets } from '../../platform/view-tickets.js';
 import { countedSource, visitStatsFor, visitWindowStart } from '../../platform/visits.js';
 import { done, failure } from '../../platform/response.js';
+import { logRequestError } from '../../platform/error-log.js';
 import type { VisitStats } from '@blex/contracts/visits';
 import { publicPostWhere } from '../posts/data/visibility.js';
 import { authorVisitStats, visitPeriod } from './author-visits.js';
@@ -85,8 +86,8 @@ export function registerViewCounts(app: FastifyInstance, db: PrismaClient, optio
     if (!view) return reply.code(400).send();
     try {
       await countView(db, view, (await options.currentUser(request))?.id);
-    } catch {
-      request.log.warn('Could not count a view');
+    } catch (error) {
+      logRequestError(request, error, 'BLEX could not count a view');
       return reply.code(503).send();
     }
     return reply.code(204).send();

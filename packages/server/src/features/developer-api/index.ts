@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { logRequestError } from '../../platform/error-log.js';
 import { isIP } from 'node:net';
 import {
   ContentUploadError,
@@ -88,7 +89,7 @@ function registerDeveloperRoutes(app: FastifyInstance, db: PrismaClient, options
           });
         });
       } catch (error) {
-        request.log.error({ error }, 'Could not record Developer API request');
+        logRequestError(request, error, 'BLEX could not record a Developer API request');
       }
       return payload;
     });

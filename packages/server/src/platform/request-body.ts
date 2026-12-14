@@ -61,7 +61,7 @@ export function registerBodyGuard(app: FastifyInstance, { currentUser, tokenAcco
     let account: number;
     if (config?.bodyAccess === 'token') {
       const tokenUser = await tokenAccount(request, reply);
-      if (tokenUser === null) return reply.sent ? reply : undefined;
+      if (tokenUser === null) return multipart ? undefined : reply;
       account = tokenUser;
     } else {
       const user = await currentUser(request);

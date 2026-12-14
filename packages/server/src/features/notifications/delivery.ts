@@ -4,6 +4,7 @@ import { deliverPostWebhook } from '../integrations/webhooks/delivery.js';
 import { notificationCommentId, notificationLink, notificationParams, processScheduledPublications } from './model.js';
 import { liveComment, telegramNotificationText } from './telegram-message.js';
 import { resolveUiLocale } from '../../platform/locale.js';
+import { logError } from '../../platform/error-log.js';
 import {
   beginTelegramDelivery,
   finishTelegramDelivery,
@@ -115,8 +116,8 @@ export async function runNotificationTick(
   const deadline = performance.now() + tickBudgetMs;
   try {
     await processScheduledPublications(db);
-  } catch {
-    console.error('BLEX scheduled publishing failed.');
+  } catch (error) {
+    logError('BLEX scheduled publishing failed.', error);
   }
   try {
     const telegram = {
@@ -131,8 +132,8 @@ export async function runNotificationTick(
         if (queue.remaining) queue.remaining = (await queue.deliver()) ? queue.remaining - 1 : 0;
       }
     }
-  } catch {
-    console.error('BLEX notification delivery polling failed.');
+  } catch (error) {
+    logError('BLEX notification delivery polling failed.', error);
   }
 }
 

@@ -1,4 +1,5 @@
 import { systemMessage } from '../../platform/messages.js';
+import { logRequestError } from '../../platform/error-log.js';
 import { renderPage } from '../../platform/views.js';
 import formBody from '@fastify/formbody';
 import { Prisma, type PrismaClient } from '@prisma/client';
@@ -150,8 +151,8 @@ export function registerPostShare(app: FastifyInstance, db: PrismaClient, option
     if (options.writable && request.method === 'GET' && !isPreviewRequest(request)) {
       try {
         await countClick(db, result.id, result.post.authorId, request, options);
-      } catch {
-        request.log.warn('Could not count a share link visit');
+      } catch (error) {
+        logRequestError(request, error, 'BLEX could not count a share link visit');
       }
     }
     return reply.redirect(publicPostPath(result.post.author.username, result.post.slug), 302);

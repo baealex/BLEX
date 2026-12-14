@@ -324,6 +324,32 @@ test('uploads and deletes validated brand SVG assets under the legacy public med
   assert.equal(body(xlinkHrefUpload).errorMessage, '쓸 수 없는 속성이 있어 업로드하지 못했습니다: xlink:href');
 });
 
+test('tells a broken brand file apart from a database failure', async () => {
+  const upload = (data: Buffer) => {
+    const form = multipartPayload(
+      { assetType: 'logo', theme: 'default' },
+      { svg: { name: 'logo.svg', type: 'image/svg+xml', data } },
+    );
+    return app.inject({
+      method: 'POST',
+      url: '/v1/site-settings/brand-assets',
+      headers: { ...headers(1), ...form.headers },
+      payload: form.payload,
+    });
+  };
+  assert.equal(body(await upload(Buffer.from([0xff, 0xfe]))).errorCode, 'error:VA');
+
+  const database = new DatabaseSync(databasePath);
+  database.exec('ALTER TABLE SiteSetting RENAME TO SiteSettingAway');
+  try {
+    const response = await upload(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"/>'));
+    assert.equal(response.statusCode, 500);
+  } finally {
+    database.exec('ALTER TABLE SiteSettingAway RENAME TO SiteSetting');
+    database.close();
+  }
+});
+
 test('rejects an icon upload that omits its PNG and ICO derivatives', async () => {
   const svg = Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32"><rect width="64" height="32" fill="#123456"/></svg>',

@@ -25,6 +25,8 @@ docker compose up --build -d
 docker compose logs blex
 ```
 
+Failed requests and background jobs are written to this log with their cause. Add `--timestamps` to show when each entry occurred.
+
 To use a published image instead of building from source, replace `build:` in the `blex` service of `docker-compose.yml` with `image: baealex/blex:4`, then start it with `docker compose pull blex` and `docker compose up -d`. Each release is published as `baealex/blex:<version>`, `baealex/blex:<major>`, and `baealex/blex:latest`.
 
 Follow the `/setup` URL in the logs to create the first administrator account. Use the admin settings to configure the site name and other site settings. See [Social Sign-in Setup](SOCIAL_LOGIN.md) to connect Google or GitHub.

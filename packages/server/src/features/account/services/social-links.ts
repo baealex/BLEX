@@ -6,6 +6,8 @@ import { type Body, type UpdateResult, positiveId, stringValue } from '../shared
 const MAX_LINK_ORDER = 2_147_483_647;
 const MAX_REUSED_LINK_ID = 1_073_741_823;
 
+class SocialLinkConflict extends Error {}
+
 type SocialLink = { id: number; name: string; value: string; order: number };
 
 interface SocialMutation {
@@ -103,7 +105,7 @@ export async function applySocialMutation(
         const { count } = await transaction.socialLink.updateMany({ where: { id: link.id, userId }, data: fields });
         if (count === 0) {
           const collision = await transaction.socialLink.findUnique({ where: { id: link.id }, select: { id: true } });
-          if (collision) throw new Error('social-link-conflict');
+          if (collision) throw new SocialLinkConflict();
           await transaction.socialLink.create({
             data: { ...(link.id <= MAX_REUSED_LINK_ID ? { id: link.id } : {}), userId, ...fields },
             select: { id: true },
@@ -120,8 +122,9 @@ export async function applySocialMutation(
         await transaction.socialLink.deleteMany({ where: { id, userId } });
       }
     });
-  } catch {
-    return socialValueError();
+  } catch (error) {
+    if (error instanceof SocialLinkConflict) return socialValueError();
+    throw error;
   }
   return { ok: true };
 }

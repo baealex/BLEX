@@ -7,9 +7,10 @@ import Fastify from 'fastify';
 import sharp from 'sharp';
 import { registerContentMedia } from '../src/features/media/content-media.js';
 import { accountTables, createMigratedTables, insertRow } from './fixtures/migrated-database.js';
+import { captureErrors } from './support/captured-errors.js';
 import { openPrisma, temporaryDirectory } from './support/database.js';
 
-test('validates photo uploads, creates a preview, and deduplicates the same bytes', async () => {
+test('validates and deduplicates photo uploads while logging unexpected upload failures', async () => {
   const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('content-media');
   const dbPath = join(directory, 'test.sqlite3');
   const fixture = new DatabaseSync(dbPath);
@@ -47,7 +48,10 @@ test('validates photo uploads, creates a preview, and deduplicates the same byte
   };
   try {
     assert.equal((await upload(png, 'example.png', false)).statusCode, 403);
-    assert.equal((await upload(Buffer.from('invalid image'), 'invalid.png')).json().status, 'ERROR');
+    const rejected = await captureErrors(async () => {
+      assert.equal((await upload(Buffer.from('invalid image'), 'invalid.png')).json().status, 'ERROR');
+    });
+    assert.deepEqual(rejected, []);
     const original = await upload(png, 'example.png');
     assert.equal(original.json().status, 'DONE', original.body);
     const { url } = original.json().body;
@@ -56,6 +60,12 @@ test('validates photo uploads, creates a preview, and deduplicates the same byte
     assert.equal((await sharp(`${output}.preview.jpg`).metadata()).format, 'jpeg');
     assert.equal((await upload(png, 'same-file.png')).json().body.url, url);
     assert.equal(await db.uploadedImage.count(), 1);
+
+    await db.$executeRaw`ALTER TABLE "UploadedImage" RENAME TO "UploadedImageAway"`;
+    const [failure] = await captureErrors(async () => {
+      assert.equal((await upload(png, 'example.png')).json().errorCode, 'error:RJ');
+    });
+    assert.match(failure ?? '', /^BLEX could not store an upload\.\n.*P2021/);
   } finally {
     await app.close();
     await db.$disconnect();

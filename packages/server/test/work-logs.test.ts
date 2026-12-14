@@ -9,6 +9,7 @@ import { after, beforeEach, test } from 'node:test';
 import { registerPublicMedia } from '../src/features/media/public-media.js';
 import { registerWorkLogs } from '../src/features/work-logs/index.js';
 import { insertRow } from './fixtures/migrated-database.js';
+import { captureErrors } from './support/captured-errors.js';
 import { openPrisma, temporaryDirectory } from './support/database.js';
 
 const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('work-logs');
@@ -519,6 +520,34 @@ test('validates images before storing uploads and rolls back files when database
   const cleanup = new DatabaseSync(databasePath);
   cleanup.exec('DROP TRIGGER reject_orphan_proof');
   cleanup.close();
+});
+
+test('keeps entry fields and logs storage failures for work-log attachments', async () => {
+  await rm(join(mediaRoot, '_work_logs'), { recursive: true, force: true });
+  await writeFile(join(mediaRoot, '_work_logs'), 'not a directory');
+  const upload = multipart(
+    [
+      ['csrfmiddlewaretoken', csrfToken],
+      ['title', 'Typed title'],
+      ['text', 'Typed note text'],
+    ],
+    mediaBytes,
+    'clip.mp4',
+  );
+  const [failure = ''] = await captureErrors(async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/work-logs/1/entry/',
+      headers: { ...headers(1), 'content-type': upload.contentType },
+      payload: upload.payload,
+    });
+    assert.equal(response.statusCode, 200);
+    assert.match(response.body, /Typed title/);
+    assert.match(response.body, /Typed note text/);
+    assert.match(response.body, /첨부 파일을 사용할 수 없습니다/);
+    assert.equal(response.body.includes(mediaRoot), false);
+  });
+  assert.match(failure, /POST \/work-logs\/:pk\/entry\/\n.*ENOTDIR/);
 });
 
 test('saves text entries when the form sends an unused file input as an empty part', async () => {

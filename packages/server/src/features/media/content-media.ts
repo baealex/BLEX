@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, realpath, rename, rm, stat, unlink, utimes, writeFile }
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import sharp from 'sharp';
 import { failure } from '../../platform/response.js';
+import { logError } from '../../platform/error-log.js';
 
 export class ContentUploadError extends Error {
   constructor(
@@ -34,6 +35,10 @@ function limitError() {
 
 function failed() {
   return new ContentUploadError('image.upload_failed', 'Image upload failed.', 422);
+}
+
+function rejectFile(): never {
+  throw failed();
 }
 
 async function parseContentUpload(request: FastifyRequest): Promise<{ buffer: Buffer; filename: string }> {
@@ -140,7 +145,7 @@ async function prepFiles(input: Buffer, extension: string, working: string, asCo
   const gifCover = animated && asCover;
   const parser = sharp(input, { animated: gifCover, failOn: 'error', limitInputPixels: 30_000_000 });
   if (!video) {
-    const { format } = await parser.metadata();
+    const { format } = await parser.metadata().catch(rejectFile);
     if (format !== (extension === 'jpg' ? 'jpeg' : extension === 'jpeg' ? 'jpeg' : extension)) throw failed();
   }
   if (!video && (!animated || gifCover)) {
@@ -152,7 +157,7 @@ async function prepFiles(input: Buffer, extension: string, working: string, asCo
       : outputFormat === 'png'
         ? base.png()
         : base.flatten({ background: '#ffffff' }).jpeg({ quality: 82 });
-    const bound = await encoded.toBuffer();
+    const bound = await encoded.toBuffer().catch(rejectFile);
     await writeFile(output, bound);
     await sharp(bound, { limitInputPixels: 4_000_000 })
       .resize({ width: 480, withoutEnlargement: true })
@@ -291,6 +296,7 @@ async function storeContent(
     }
   } catch (error) {
     if (error instanceof ContentUploadError) throw error;
+    logError('BLEX could not store an upload.', error);
     throw failed();
   } finally {
     uploading -= 1;

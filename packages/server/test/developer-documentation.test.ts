@@ -395,6 +395,13 @@ test('validates requests with the documented schemas while preserving token chec
       });
       assert.equal(response.statusCode, expected, response.body);
     }
+    const refusedForm = await fixture.app.inject({
+      method: 'POST',
+      url: `${root}/posts`,
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      payload: `title=${'a'.repeat(10_000)}`,
+    });
+    assert.equal(refusedForm.statusCode, 401, refusedForm.body);
     const malformed = await fixture.app.inject({
       method: 'POST',
       url: `${root}/posts`,

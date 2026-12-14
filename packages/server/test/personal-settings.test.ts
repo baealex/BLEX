@@ -333,6 +333,23 @@ test('applies legacy social-link create, update, order and delete without crossi
   ]);
 });
 
+test('reports a failed social link save as a server error', async () => {
+  const database = new DatabaseSync(databasePath);
+  database.exec('ALTER TABLE "SocialLink" RENAME TO "SocialLinkAway"');
+  try {
+    const response = await app.inject({
+      method: 'PUT',
+      url: '/v1/setting/social',
+      headers: { ...headers(1), 'content-type': 'application/x-www-form-urlencoded' },
+      payload: form([['create', 'threads,https://threads.example/writer,1']]),
+    });
+    assert.equal(response.statusCode, 500);
+  } finally {
+    database.exec('ALTER TABLE "SocialLinkAway" RENAME TO "SocialLink"');
+    database.close();
+  }
+});
+
 test('stores bounded profile images atomically under the owner media directory', async () => {
   const image = await sharp({ create: { width: 80, height: 40, channels: 3, background: { r: 18, g: 90, b: 170 } } })
     .png()

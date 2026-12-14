@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
+import type { Prisma } from '@prisma/client';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { buildApp } from '../src/app.js';
+import { logError } from '../src/platform/error-log.js';
 import { readSiteStylesheets } from '../src/platform/ui-assets.js';
 import { accountTables, createMigratedTables, migratedTableSql } from './fixtures/migrated-database.js';
-import { temporaryDirectory } from './support/database.js';
+import { captureErrors } from './support/captured-errors.js';
+import { createMigratedDatabase, openPrisma, temporaryDirectory } from './support/database.js';
 
 const { path: directory, cleanup: removeDirectory } = await temporaryDirectory('test');
 const databasePath = join(directory, 'synthetic posts.sqlite3');
@@ -273,5 +276,31 @@ test('requires the BLEX schema before starting in writable mode', async () => {
     }, /Apply the Prisma migrations.*BLEX 3\.x upgrade guide/);
   } finally {
     await unprepared.close();
+  }
+});
+
+test('logs why a request failed without secrets from the address or the query', async () => {
+  const fixture = await createMigratedDatabase();
+  const app = await buildApp(fixture.path, new URL('https://blog.example'));
+  const client = openPrisma(fixture.path);
+  try {
+    await app.ready();
+    fixture.db.exec('ALTER TABLE "Post" RENAME TO "PostAway"');
+    const [request = ''] = await captureErrors(async () => {
+      const response = await app.inject({ url: '/@writer/secret-path?token=secret-query' });
+      assert.equal(response.statusCode, 500);
+    });
+    assert.match(request, /^BLEX request failed: GET \/@:username\/:slug\n.*P2021[\s\S]*does not exist/);
+
+    const invalid = { data: { username: 'writer', passwordHash: 'secret-hash' } } as Prisma.UserCreateArgs;
+    const [query = ''] = await captureErrors(() =>
+      client.user.create(invalid).catch((error: unknown) => logError('BLEX test failed.', error)),
+    );
+    assert.match(query, /PrismaClientValidationError: Invalid `prisma\.user\.create\(\)` invocation/);
+    assert.doesNotMatch(request + query, /secret-/);
+  } finally {
+    await client.$disconnect();
+    await app.close();
+    await fixture.cleanup();
   }
 });

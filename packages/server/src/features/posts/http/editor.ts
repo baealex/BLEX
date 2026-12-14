@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { logRequestError } from '../../../platform/error-log.js';
 import { touchPostImages } from '../../media/services/post-images.js';
 import { syncPostPublication } from '../../notifications/model.js';
 import { localDate, timeSince } from '../../../platform/date-format.js';
@@ -132,7 +133,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
       return done({ url: post.url, updatedDate: post.updatedDate, image: mediaUrl(post.image) });
     } catch (error) {
       if (error instanceof PostValidationError) return failed(error.code, error.message);
-      request.log.error(error);
+      logRequestError(request, error);
       return failed('RJ', 'Could not create the post.');
     }
   });
@@ -255,7 +256,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         return done({ url: saved.url, updatedDate: saved.updatedDate, image: mediaUrl(saved.image) });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
-        request.log.error(error);
+        logRequestError(request, error);
         return failed('RJ', 'Could not update the post.');
       }
     },
@@ -296,7 +297,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         return done({ url: post.url, updatedDate: post.updatedDate, image: mediaUrl(post.image) });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
-        request.log.error(error);
+        logRequestError(request, error);
         return failed('RJ', 'Could not save the draft.');
       }
     },
@@ -369,7 +370,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
         return done({ url: saved.url, updatedDate: saved.updatedDate, image: mediaUrl(saved.image) });
       } catch (error) {
         if (error instanceof PostValidationError) return failed(error.code, error.message);
-        request.log.error(error);
+        logRequestError(request, error);
         return failed('RJ', 'Could not update the draft.');
       }
     },

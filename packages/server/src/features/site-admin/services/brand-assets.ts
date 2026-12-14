@@ -135,10 +135,15 @@ function decodeXmlEntities(value: string): string {
 function validateSvg(content: Buffer | undefined): Buffer {
   if (!content?.length) throw new BrandAssetValidationError('SVG file is required.');
   if (content.length > BRAND_SVG_MAX_BYTES) throw new BrandAssetValidationError('SVG file is too large.');
-  const source = new TextDecoder('utf-8', { fatal: true })
-    .decode(content)
-    .replace(/^\uFEFF/, '')
-    .trim();
+  let source: string;
+  try {
+    source = new TextDecoder('utf-8', { fatal: true })
+      .decode(content)
+      .replace(/^\uFEFF/, '')
+      .trim();
+  } catch {
+    throw new BrandAssetValidationError('This is not a valid SVG file.');
+  }
   if (/<!DOCTYPE/i.test(source) || /<\?(?!xml\s)[\s\S]*?\?>/i.test(source)) {
     throw new BrandAssetValidationError('SVG processing instructions and DOCTYPE declarations are not allowed.');
   }
@@ -483,10 +488,10 @@ export async function uploadBrandAsset(
   let manifestSource: Record<string, unknown> | null = null;
   const pngContent = new Map<number, Buffer>();
   let ico: Buffer | null = null;
+  const current = await readSiteRow(db);
   try {
     svg = validateSvg(input.svg);
     if (input.theme === 'dark') {
-      const current = await readSiteRow(db);
       if (!siteRowBrandAsset(current, input.assetType, 'default'))
         throw new BrandAssetValidationError('Upload the default asset first.');
     }
@@ -497,14 +502,14 @@ export async function uploadBrandAsset(
       ico = await validateBrandIco(input.files.get('faviconIco'));
     }
   } catch (error) {
+    if (!(error instanceof BrandAssetValidationError)) throw error;
     return {
       ok: false,
       code: 'VA',
-      message: error instanceof Error ? error.message : 'Check the uploaded brand asset.',
+      message: error.message,
     };
   }
 
-  const current = await readSiteRow(db);
   const digest = createHash('sha256');
   const hashParts = [
     svg,
