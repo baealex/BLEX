@@ -3,7 +3,7 @@ import type { ChangeEvent } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ImageCropDialog } from '~/components/shared';
 import { uploadImage } from '~/lib/api/posts';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import { toast } from '~/utils/toast';
 import { AlertTriangle, ImagePlus } from '~/ui/icons';
 import { bannerImageSizes, bannerTypeOf, type BannerPosition } from './bannerI18n';

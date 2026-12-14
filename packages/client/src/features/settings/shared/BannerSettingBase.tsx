@@ -19,8 +19,7 @@ import {
     type GlobalBannerData,
     type GlobalBannerUpdateData
 } from '~/lib/api/settings';
-import { BannerList } from '../banners/components/BannerList';
-import { GlobalBannerList } from '../global-banners/components/GlobalBannerList';
+import BannerList from './BannerList';
 
 type BannerScope = 'user' | 'global';
 type BannerItem = BannerData | GlobalBannerData;
@@ -219,23 +218,14 @@ const BannerSettingBase = ({ scope }: BannerSettingBaseProps) => {
 
             {bannersData && bannersData.length > 0 ? (
                 <div>
-                    {isGlobal ? (
-                        <GlobalBannerList
-                            banners={bannersData as GlobalBannerData[]}
-                            onEdit={handleEdit}
-                            onDelete={handleDelete}
-                            onToggleActive={(banner) => handleToggleActive(banner)}
-                            onReorder={(banners) => handleReorder(banners)}
-                        />
-                    ) : (
-                        <BannerList
-                            banners={bannersData as BannerData[]}
-                            onEdit={handleEdit}
-                            onDelete={handleDelete}
-                            onToggleActive={(banner) => handleToggleActive(banner)}
-                            onReorder={(banners) => handleReorder(banners)}
-                        />
-                    )}
+                    <BannerList
+                        scope={scope}
+                        banners={bannersData}
+                        onEdit={handleEdit}
+                        onDelete={handleDelete}
+                        onToggleActive={handleToggleActive}
+                        onReorder={handleReorder}
+                    />
                 </div>
             ) : (
                 <SettingsEmptyState

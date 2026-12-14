@@ -4,10 +4,8 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import NotificationsSection from './components/NotificationsSection';
 import NotifyConfigModal from './components/NotifyConfigModal';
-import { getNotifications, getNotifyConfig, type Activity } from '~/lib/api/settings';
+import { getNotifications, getNotifyConfig } from '~/lib/api/settings';
 import { getTelegramStatus } from '~/lib/api/telegram';
-
-export type { Activity };
 
 interface SettingsRouterContext {
     canUseTelegramIntegration: boolean;

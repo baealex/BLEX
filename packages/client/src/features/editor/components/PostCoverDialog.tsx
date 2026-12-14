@@ -8,7 +8,7 @@ import { IconButton } from '~/ui/icon-button';
 import { Input } from '~/ui/input';
 import { Tabs } from '~/ui/components/Tabs';
 import { Check, Image, ImagePlus, Search, Upload, X } from '~/ui/icons';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import {
     ACCEPTED_IMAGE_EXTENSIONS,
     ACCEPTED_IMAGE_INPUT_TYPES,

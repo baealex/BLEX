@@ -2,7 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { Button } from '~/ui/button';
 import { IconButton } from '~/ui/icon-button';
 import { Image, X } from '~/ui/icons';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import { getCoverRatioClass } from '../utils/coverSettings';
 
 interface PostCoverEditorData {

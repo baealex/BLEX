@@ -19,10 +19,6 @@ export function mediaUrl(path: string | null | undefined): string | null {
     return `/resources/media/${path.replace(/^\/+/, '')}`;
 }
 
-export function resourceUrl(path: string): string {
-    return `/resources/${path.replace(/^\/+/, '')}`;
-}
-
 export function avatarUrl(path: string | null | undefined, username: string): string {
     return mediaUrl(path) ?? defaultAvatarUrl(username);
 }

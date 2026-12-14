@@ -22,7 +22,7 @@ import {
 } from '~/ui/icons';
 import { DIM_OVERLAY_DEFAULT, ENTRANCE_DURATION } from '~/ui/design-tokens';
 import { Input, Button } from '~/components/shared';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import type { Series } from '../types';
 import SchedulePicker from './SchedulePicker';
 import {

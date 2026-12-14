@@ -22,27 +22,32 @@ import { Pencil, Power, Trash2 } from '~/ui/icons';
 
 import { Dropdown } from '~/components/shared';
 import { SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
-import { SettingsListItem } from '../../layout';
-import type { BannerData } from '~/lib/api/settings';
-import { bannerPositionMessages, bannerTypeMessages } from '../../shared/bannerI18n';
-import BannerSummary from '../../shared/BannerSummary';
+import { SettingsListItem } from '../layout';
+import type { BannerData, GlobalBannerData } from '~/lib/api/settings';
+import { bannerPositionMessages, bannerTypeMessages } from './bannerI18n';
+import BannerSummary from './BannerSummary';
+
+type BannerItem = BannerData | GlobalBannerData;
+type BannerScope = 'user' | 'global';
 
 interface BannerListProps {
-    banners: BannerData[];
+    scope: BannerScope;
+    banners: BannerItem[];
     onEdit: (bannerId: number) => void;
     onDelete: (id: number) => void;
-    onToggleActive: (banner: BannerData) => void;
-    onReorder: (banners: BannerData[]) => void;
+    onToggleActive: (banner: BannerItem) => void;
+    onReorder: (banners: BannerItem[]) => void;
 }
 
 interface SortableBannerItemProps {
-    banner: BannerData;
+    scope: BannerScope;
+    banner: BannerItem;
     onEdit: (bannerId: number) => void;
     onDelete: (id: number) => void;
-    onToggleActive: (banner: BannerData) => void;
+    onToggleActive: (banner: BannerItem) => void;
 }
 
-const SortableBannerItem = ({ banner, onEdit, onDelete, onToggleActive }: SortableBannerItemProps) => {
+const SortableBannerItem = ({ scope, banner, onEdit, onDelete, onToggleActive }: SortableBannerItemProps) => {
     const { i18n, t } = useLingui();
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: banner.id });
 
@@ -61,20 +66,35 @@ const SortableBannerItem = ({ banner, onEdit, onDelete, onToggleActive }: Sortab
                 dragHandleProps={{
                     attributes,
                     listeners,
-                    ariaLabel: i18n._({
-                        id: 'settings.banners.list.user_reorder_label',
-                        message: 'Reorder banner “{title}”',
-                        values: { title: banner.title }
-                    })
+                    ariaLabel:
+                        scope === 'global'
+                            ? i18n._({
+                                  id: 'settings.banners.list.global_reorder_label',
+                                  message: 'Reorder global banner “{title}”',
+                                  values: { title: banner.title }
+                              })
+                            : i18n._({
+                                  id: 'settings.banners.list.user_reorder_label',
+                                  message: 'Reorder banner “{title}”',
+                                  values: { title: banner.title }
+                              })
                 }}
                 actions={
                     <Dropdown
                         density="compact"
-                        triggerAriaLabel={i18n._({
-                            id: 'settings.banners.list.user_menu_label',
-                            message: 'Open menu for banner “{title}”',
-                            values: { title: banner.title }
-                        })}
+                        triggerAriaLabel={
+                            scope === 'global'
+                                ? i18n._({
+                                      id: 'settings.banners.list.global_menu_label',
+                                      message: 'Open menu for global banner “{title}”',
+                                      values: { title: banner.title }
+                                  })
+                                : i18n._({
+                                      id: 'settings.banners.list.user_menu_label',
+                                      message: 'Open menu for banner “{title}”',
+                                      values: { title: banner.title }
+                                  })
+                        }
                         triggerClassName="min-h-11 min-w-11 [@media(pointer:fine)]:min-h-9 [@media(pointer:fine)]:min-w-9"
                         items={[
                             {
@@ -129,6 +149,11 @@ const SortableBannerItem = ({ banner, onEdit, onDelete, onToggleActive }: Sortab
                                 <Trans id="settings.banners.status.inactive">Inactive</Trans>
                             )}
                         </span>
+                        {'createdBy' in banner && banner.createdBy && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-subtle text-content border border-line">
+                                {banner.createdBy}
+                            </span>
+                        )}
                     </div>
 
                     <BannerSummary contentHtml={banner.contentHtml} bannerType={banner.bannerType} />
@@ -138,7 +163,7 @@ const SortableBannerItem = ({ banner, onEdit, onDelete, onToggleActive }: Sortab
     );
 };
 
-export const BannerList = ({ banners, onEdit, onDelete, onToggleActive, onReorder }: BannerListProps) => {
+const BannerList = ({ scope, banners, onEdit, onDelete, onToggleActive, onReorder }: BannerListProps) => {
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
         useSensor(TouchSensor, {
@@ -174,6 +199,7 @@ export const BannerList = ({ banners, onEdit, onDelete, onToggleActive, onReorde
                     {banners.map((banner) => (
                         <SortableBannerItem
                             key={banner.id}
+                            scope={scope}
                             banner={banner}
                             onEdit={onEdit}
                             onDelete={onDelete}
@@ -185,3 +211,5 @@ export const BannerList = ({ banners, onEdit, onDelete, onToggleActive, onReorde
         </DndContext>
     );
 };
+
+export default BannerList;

@@ -5,7 +5,7 @@ import { Dialog } from '~/ui/dialog';
 import { IconButton } from '~/ui/icon-button';
 import { AlertTriangle, ArrowLeft, ChevronRight, Clock, History, Loader2, RotateCcw, Trash2, X } from '~/ui/icons';
 import { DIM_OVERLAY_DEFAULT, ENTRANCE_DURATION } from '~/ui/design-tokens';
-import { cx } from '~/lib/classnames';
+import { cx } from '~/ui/lib/classnames';
 import { normalizeLocale } from '~/i18n/locale';
 import { formatDateTime } from '~/i18n/formatters';
 import {
