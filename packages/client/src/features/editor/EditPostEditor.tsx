@@ -13,6 +13,7 @@ import EditorLoadErrorPanel, { type EditorLoadFailureReason } from './components
 import PostRevisionDialog from './components/PostRevisionDialog';
 import PostConflictDialog from './components/PostConflictDialog';
 import { useLeaveWarning } from './hooks/useLeaveWarning';
+import { useImageUpload } from './hooks/useImageUpload';
 import { useSeriesRefresh } from './hooks/useSeriesRefresh';
 import { useEditorError } from './hooks/useEditorError';
 import { EditorRequestError, readEditorRequestError, type EditorFailure } from './utils/requestError';
@@ -164,9 +165,8 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     });
 
     const [tags, setTags] = useState<string[]>([]);
-    const [imagePreview, setImagePreview] = useState<string | null>(null);
-    const [imageFile, setImageFile] = useState<File | null>(null);
-    const [imageDeleted, setImageDeleted] = useState(false);
+    const { imagePreview, imageFile, imageDeleted, handleImageUpload, handleRemoveImage, setImagePreviewUrl } =
+        useImageUpload();
     const [selectedSeries, setSelectedSeries] = useState<Series>({
         id: '',
         name: '',
@@ -192,7 +192,6 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
         updateError && (!backupError || updateError.occurredAt >= backupError.occurredAt) ? updateError : backupError;
 
     const formRef = useRef<HTMLFormElement>(null);
-    const imageReadRef = useRef(0);
     const initialDataRef = useRef<DirtySnapshot | null>(null);
     const initialRecoverySnapshotRef = useRef<PostEditRecoverySnapshot | null>(null);
     const baseRevisionRef = useRef('');
@@ -249,9 +248,11 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             tags,
             seriesUrl: selectedSeries.url,
             imageDeleted,
-            coverImageUrl: !imageDeleted && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined
+            coverFilePending: imageFile ? true : undefined,
+            coverImageUrl:
+                !imageDeleted && !imageFile && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined
         }),
-        [formData, tags, selectedSeries.url, imageDeleted, imagePreview]
+        [formData, tags, selectedSeries.url, imageDeleted, imagePreview, imageFile]
     );
     const currentDirtySnapshotRef = useRef(createDirtySnapshot());
     const currentRecoverySnapshotRef = useRef(createRecoverySnapshot());
@@ -343,7 +344,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             baseRevisionRef.current = baseRevision;
             initialImagePreviewRef.current = initialImagePreview;
             initialSeriesRef.current = initialSeries;
-            setImagePreview(initialImagePreview);
+            setImagePreviewUrl(initialImagePreview);
             setSelectedSeries(initialSeries);
             setAvailableRecovery(
                 readPostEditRecovery({
@@ -353,14 +354,13 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                     baseline: initialRecoverySnapshot
                 })
             );
-            setImageDeleted(false);
             setLoadState({ status: 'ready' });
         } catch (error) {
             const kind = readEditorRequestError(error).kind;
             const reason: EditorLoadFailureReason = kind === 'session' || kind === 'not-found' ? kind : 'temporary';
             setLoadState({ status: 'failed', reason });
         }
-    }, [username, postUrl]);
+    }, [username, postUrl, setImagePreviewUrl]);
 
     useEffect(() => {
         void loadEditorData();
@@ -504,17 +504,20 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             })
         );
 
-        setImageFile(null);
-        imageReadRef.current += 1;
-        setImagePreview(recovery.imageDeleted ? null : (recovery.coverImageUrl ?? initialImagePreviewRef.current));
-        setImageDeleted(recovery.imageDeleted);
+        if (recovery.imageDeleted) handleRemoveImage();
+        else setImagePreviewUrl(recovery.coverImageUrl ?? initialImagePreviewRef.current);
         setAvailableRecovery(null);
         setRecoveryEditorRevision((revision) => revision + 1);
         toast.success(
-            t({
-                id: 'editor.recovery.success',
-                message: 'Backup recovered. Select Update to save these changes.'
-            })
+            recovery.coverFilePending
+                ? t({
+                      id: 'editor.recovery.success_cover_pending',
+                      message: 'Backup recovered. Choose the new cover again.'
+                  })
+                : t({
+                      id: 'editor.recovery.success',
+                      message: 'Backup recovered. Select Update to save these changes.'
+                  })
         );
     };
 
@@ -567,27 +570,6 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
             ...prev,
             subtitle
         }));
-    };
-
-    const handleImageUpload = (file: File) => {
-        if (file) {
-            const version = ++imageReadRef.current;
-            setImageFile(file);
-            setImageDeleted(false);
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                if (version !== imageReadRef.current) return;
-                setImagePreview(e.target?.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
-    const handleRemoveImage = () => {
-        imageReadRef.current += 1;
-        setImagePreview(null);
-        setImageFile(null);
-        setImageDeleted(true);
     };
 
     const handleEditorImageUpload = async (file: File) => {
@@ -847,10 +829,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
         setFormData(nextFormData);
         setTags(snapshot.tags);
         setSelectedSeries(nextSeries);
-        setImageFile(null);
-        imageReadRef.current += 1;
-        setImagePreview(saved.image ?? snapshot.coverImage);
-        setImageDeleted(false);
+        setImagePreviewUrl(saved.image ?? snapshot.coverImage);
         initialImagePreviewRef.current = saved.image ?? snapshot.coverImage;
         initialSeriesRef.current = nextSeries;
         isDraftPostRef.current = saved.publishedDate === null;
@@ -1170,12 +1149,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 }
                 onTagsChange={setTags}
                 onImageUpload={handleImageUpload}
-                onImageReuse={(url) => {
-                    imageReadRef.current += 1;
-                    setImageFile(null);
-                    setImagePreview(url);
-                    setImageDeleted(false);
-                }}
+                onImageReuse={setImagePreviewUrl}
                 onEditorImageUpload={handleEditorImageUpload}
                 onEditorImageUploadError={(errorMessage) => toast.error(errorMessage)}
                 onEditorTemplateError={(errorMessage) => toast.error(errorMessage)}
@@ -1191,6 +1165,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 isSubmitDisabled={Boolean(availableRecovery) || !hasUnsavedChanges()}
                 lastSaved={lastSaved}
                 lastBackedUp={browserBackup?.savedAt}
+                hasPendingCover={Boolean(imageFile)}
                 hasPendingChanges={hasUnsavedChanges()}
                 hasPendingBackup={
                     Boolean(

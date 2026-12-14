@@ -70,7 +70,6 @@ const TiptapEditorContent = ({
         handleImagePaste: () => {},
         handleMediaDrop: () => false
     });
-    const [isMenuUploading, setIsMenuUploading] = useState(false);
     const postLinkSearchRef = useRef(onSearchPostLinks);
     const [postLinkSearch] = useState(() => {
         if (!onSearchPostLinks) return undefined;
@@ -193,6 +192,9 @@ const TiptapEditorContent = ({
     });
 
     const {
+        handleImageUpload,
+        handleVideoUpload,
+        uploadFiles,
         handleDrop: handleMediaDrop,
         handlePaste: handleImagePaste,
         isUploading
@@ -202,12 +204,11 @@ const TiptapEditorContent = ({
         onImageUploadError,
         uploadLimit
     });
-    const isEditorUploading = isUploading || isMenuUploading;
 
     useEffect(() => {
-        onUploadStateChange?.(isEditorUploading);
+        onUploadStateChange?.(isUploading);
         return () => onUploadStateChange?.(false);
-    }, [isEditorUploading, onUploadStateChange]);
+    }, [isUploading, onUploadStateChange]);
 
     useEffect(() => {
         handlersRef.current = {
@@ -271,12 +272,11 @@ const TiptapEditorContent = ({
             {editable && (
                 <MenuBar
                     editor={editor}
-                    onImageUpload={onImageUpload}
-                    onImageUploadError={onImageUploadError}
-                    uploadLimit={uploadLimit}
+                    handleImageUpload={handleImageUpload}
+                    handleVideoUpload={handleVideoUpload}
+                    uploadFiles={uploadFiles}
                     onTemplateError={onTemplateError}
                     showTemplates={showTemplates}
-                    onUploadStateChange={setIsMenuUploading}
                     showPostLinkHelp={Boolean(postLinkSearch)}
                     renderImagePicker={renderImagePicker}
                 />

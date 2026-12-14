@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { useEditorState, type Editor } from '@tiptap/react';
 import type { SelectionBookmark, Transaction } from '@tiptap/pm/state';
 import { closeHistory } from '@tiptap/pm/history';
@@ -9,7 +9,6 @@ import MediaFloatingMenu from './MediaFloatingMenu';
 import ColumnsFloatingMenu from './ColumnsFloatingMenu';
 import SlashCommandMenu from './SlashCommandMenu';
 import EditorHelpText from '../ui/EditorHelpText';
-import { useImageUpload, type UploadLimit } from '../../hooks/useImageUpload';
 import { useSlashCommand } from '../../hooks/useSlashCommand';
 import { ACCEPTED_IMAGE_INPUT_TYPES, ACCEPTED_VIDEO_INPUT_TYPES } from '../../config/mediaUpload';
 import { normalizeMediaUrlForStorage } from '../../utils/mediaUrls';
@@ -23,24 +22,22 @@ export interface EditorImagePickerProps {
 
 interface MenuBarProps {
     editor: Editor | null;
-    onImageUpload?: (file: File) => Promise<string | undefined>;
-    onImageUploadError?: (errorMessage: string) => void;
+    handleImageUpload: (event: ChangeEvent<HTMLInputElement>) => void | Promise<void>;
+    handleVideoUpload: (event: ChangeEvent<HTMLInputElement>) => void | Promise<void>;
+    uploadFiles: (files: FileList | File[]) => Promise<void>;
     onTemplateError?: (errorMessage: string) => void;
     showTemplates?: boolean;
-    onUploadStateChange?: (isUploading: boolean) => void;
-    uploadLimit?: UploadLimit;
     showPostLinkHelp?: boolean;
     renderImagePicker?: (props: EditorImagePickerProps) => ReactNode;
 }
 
 const MenuBar = ({
     editor,
-    onImageUpload,
-    onImageUploadError,
+    handleImageUpload,
+    handleVideoUpload,
+    uploadFiles,
     onTemplateError,
     showTemplates = true,
-    onUploadStateChange,
-    uploadLimit,
     showPostLinkHelp = false,
     renderImagePicker
 }: MenuBarProps) => {
@@ -52,18 +49,7 @@ const MenuBar = ({
     const videoInput = useRef<HTMLInputElement>(null);
     const [isImagePickerOpen, setIsImagePickerOpen] = useState(false);
     const imageSelection = useRef<SelectionBookmark | null>(null);
-    const { handleImageUpload, handleVideoUpload, uploadFiles, isUploading } = useImageUpload({
-        editor,
-        onImageUpload,
-        onImageUploadError,
-        uploadLimit
-    });
     const { isVisible: isSlashMenuVisible, slashPos, closeMenu } = useSlashCommand(editor);
-
-    useEffect(() => {
-        onUploadStateChange?.(isUploading);
-        return () => onUploadStateChange?.(false);
-    }, [isUploading, onUploadStateChange]);
 
     useEffect(() => {
         if (!editor || !isImagePickerOpen) return;
