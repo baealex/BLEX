@@ -4652,8 +4652,8 @@ msgstr "Use a code from your authenticator app or a recovery key. A recovery key
 
 #. js-lingui-explicit-id
 #: src/features/auth/ui/password-reset-page.tsx:80
-msgid "public.Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character."
-msgstr "Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character."
+msgid "public.Use at least 8 characters. Avoid only numbers, common passwords, and anything close to your username or email."
+msgstr "Use at least 8 characters. Avoid only numbers, common passwords, and anything close to your username or email."
 
 #. js-lingui-explicit-id
 #: src/appearance/shell.tsx:182
@@ -5154,7 +5154,7 @@ msgstr "Confirm password"
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/PasswordSection.tsx:135
 msgid "settings.account.password.helper"
-msgstr "Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character."
+msgstr "Use at least 8 characters. Avoid only numbers, common passwords, and anything close to your username or email."
 
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/PasswordSection.tsx:124
@@ -5178,11 +5178,6 @@ msgid "settings.account.password.update_success"
 msgstr "Password changed."
 
 #. js-lingui-explicit-id
-#: src/features/settings/account/components/PasswordSection.tsx:38
-msgid "settings.account.password.validation.lowercase"
-msgstr "Password must include a lowercase letter."
-
-#. js-lingui-explicit-id
 #: src/features/settings/account/components/PasswordSection.tsx:31
 msgid "settings.account.password.validation.min_length"
 msgstr "Password must be at least 8 characters."
@@ -5193,19 +5188,9 @@ msgid "settings.account.password.validation.mismatch"
 msgstr "Passwords do not match."
 
 #. js-lingui-explicit-id
-#: src/features/settings/account/components/PasswordSection.tsx:52
-msgid "settings.account.password.validation.number"
-msgstr "Password must include a number."
-
-#. js-lingui-explicit-id
-#: src/features/settings/account/components/PasswordSection.tsx:59
-msgid "settings.account.password.validation.special"
-msgstr "Password must include a special character."
-
-#. js-lingui-explicit-id
-#: src/features/settings/account/components/PasswordSection.tsx:45
-msgid "settings.account.password.validation.uppercase"
-msgstr "Password must include an uppercase letter."
+#: src/features/settings/account/components/PasswordSection.tsx:49
+msgid "settings.account.password.validation.only_numbers"
+msgstr "The password cannot contain only numbers."
 
 #. js-lingui-explicit-id
 #: src/features/settings/account/components/SecuritySection.tsx:18

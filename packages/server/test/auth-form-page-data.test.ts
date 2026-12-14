@@ -248,7 +248,7 @@ test('the password reset page posts to its link without copying the token into i
     );
     assert.match(
       form.body,
-      /id="blex-password-reset-password-help"[^>]*>Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character\./,
+      /id="blex-password-reset-password-help"[^>]*>Use at least 8 characters\. Avoid only numbers, common passwords, and anything close to your username or email\./,
     );
 
     const invalid = await app.inject({ url: '/password-reset/1.1.invalid', headers: visitor });

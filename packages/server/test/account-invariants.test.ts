@@ -17,7 +17,7 @@ import { insertRow, testCipherKey, testSecretKey, testSiteUrl } from './fixtures
 
 const password = 'compatibility-비밀번호-2026';
 const passwordHash = 'pbkdf2_sha256$100000$TestOnlyBlexCompatibilitySalt$C7LHeNRVZX18ry19YwDvmo1l7q8hcL5jtbv2QGe2x8E=';
-const newPassword = 'Migrate!2026-개발자';
+const newPassword = 'quiet-river-2847';
 const totpBase32 = 'JBSWY3DPEHPK3PXP';
 
 function cookiesFrom(headers: string | string[] | undefined) {
@@ -170,6 +170,20 @@ test('a password change keeps only the rotated session and clears its verificati
     async (app, db) => {
       const other = await signIn(app, 'writer');
       const current = await reauthenticate(app, await signIn(app, 'writer'));
+      const beforeRejectedPassword = await db.user.findUniqueOrThrow({
+        where: { id: 1 },
+        select: { passwordHash: true },
+      });
+      const rejected = await app.inject({
+        method: 'PUT',
+        url: '/v1/setting/account',
+        headers: current,
+        payload: { password: 'password123' },
+      });
+      assert.equal(rejected.json().errorCode, 'error:VA');
+      assert.equal(await isSignedIn(app, current), true);
+      const unchanged = await db.user.findUniqueOrThrow({ where: { id: 1 }, select: { passwordHash: true } });
+      assert.equal(unchanged.passwordHash, beforeRejectedPassword.passwordHash);
       const changed = await app.inject({
         method: 'PUT',
         url: '/v1/setting/account',

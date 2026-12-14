@@ -77,7 +77,7 @@ export function PasswordResetPage({
                                             id="blex-password-reset-password-help"
                                         >
                                             {ui(
-                                                'Use at least 8 characters, including lowercase and uppercase letters, a number, and a special character.'
+                                                'Use at least 8 characters. Avoid only numbers, common passwords, and anything close to your username or email.'
                                             )}
                                         </p>
                                     </div>
