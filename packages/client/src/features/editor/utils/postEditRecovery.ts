@@ -17,6 +17,7 @@ export interface PostEditRecoverySnapshot {
     tags: string[];
     seriesUrl: string;
     imageDeleted: boolean;
+    coverFilePending?: boolean;
     coverImageUrl?: string;
 }
 
@@ -85,6 +86,7 @@ const isRecoverySnapshot = (value: unknown): value is PostEditRecoverySnapshot =
     return (
         stringFields.every((field) => typeof value[field] === 'string') &&
         booleanFields.every((field) => typeof value[field] === 'boolean') &&
+        (value.coverFilePending === undefined || typeof value.coverFilePending === 'boolean') &&
         (value.coverImageUrl === undefined || typeof value.coverImageUrl === 'string') &&
         Array.isArray(value.tags) &&
         value.tags.every((tag) => typeof tag === 'string')
@@ -101,8 +103,13 @@ const isStoredRecovery = (value: unknown): value is StoredPostEditRecovery =>
     !Number.isNaN(Date.parse(value.savedAt)) &&
     isRecoverySnapshot(value.snapshot);
 
-const snapshotsMatch = (left: PostEditRecoverySnapshot, right: PostEditRecoverySnapshot) =>
-    JSON.stringify(left) === JSON.stringify(right);
+const snapshotsMatch = (left: PostEditRecoverySnapshot, right: PostEditRecoverySnapshot) => {
+    const cover =
+        left.coverFilePending || right.coverFilePending
+            ? { coverFilePending: undefined, coverImageUrl: undefined }
+            : {};
+    return JSON.stringify({ ...left, ...cover }) === JSON.stringify({ ...right, ...cover });
+};
 
 export const buildPostEditRecoveryKey = ({ username, postUrl }: RecoveryIdentity) =>
     `${postEditRecoveryPrefix}:v${POST_EDIT_RECOVERY_VERSION}:${encodeURIComponent(username)}:${encodeURIComponent(postUrl)}`;

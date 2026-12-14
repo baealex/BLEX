@@ -276,6 +276,52 @@ export function editorPublishingChecks({ page, open, username, password }) {
         await open(`${postPath}/edit`);
         await assertEditorContent(editedTitle, true);
         await expect(recovery).toHaveCount(0);
+
+        const pendingCoverText = 'The text is backed up while the selected cover stays on this device.';
+        const pendingCoverFile = {
+            name: 'pending-cover.png',
+            mimeType: 'image/png',
+            buffer: Buffer.concat([image.buffer, Buffer.from('pending cover')])
+        };
+        await page.locator('[data-post-cover-picker]').first().click();
+        const coverDialog = page.getByRole('dialog', { name: '커버 이미지 선택', exact: true });
+        await coverDialog.locator('input[type=file]').setInputFiles(pendingCoverFile);
+        await coverDialog.getByRole('button', { name: '커버로 사용', exact: true }).click();
+        const autosave = page.locator('[data-tour=post-autosave]');
+        await expect(autosave).toContainText('바뀐 내용 있음');
+        const recoveryPrefix = `blex:post-edit-recovery:v1:${encodeURIComponent(username)}:`;
+        const readRecoverySnapshot = () =>
+            page.evaluate((prefix) => {
+                const entry = Object.entries(localStorage).find(([key]) => key.startsWith(prefix));
+                return entry ? JSON.parse(entry[1]).snapshot : null;
+            }, recoveryPrefix);
+        assert.equal(await readRecoverySnapshot(), null);
+        await editor.press('ControlOrMeta+End');
+        await page.keyboard.press('Enter');
+        await page.keyboard.insertText(pendingCoverText);
+        await expect(autosave).toContainText('새 커버만 보관 안 됨');
+        const recoverySnapshot = await readRecoverySnapshot();
+        assert.equal(recoverySnapshot?.coverFilePending, true);
+        assert.equal(recoverySnapshot?.coverImageUrl, undefined);
+
+        await page.reload({ waitUntil: 'networkidle' });
+        await expect(recovery).toBeVisible();
+        await recovery.getByRole('button', { name: '복구', exact: true }).click();
+        await expect(editor).toContainText(pendingCoverText);
+        await expect(
+            page.getByText('수정 내용은 복구했습니다. 새 커버는 다시 골라 주세요.', { exact: true })
+        ).toBeVisible();
+        await expect(page.locator('form article > section').first().locator('img')).toHaveAttribute('src', coverSrc);
+
+        await page.locator('[data-post-cover-picker]').first().click();
+        const reselectedCoverDialog = page.getByRole('dialog', { name: '커버 이미지 선택', exact: true });
+        await reselectedCoverDialog.locator('input[type=file]').setInputFiles(pendingCoverFile);
+        await reselectedCoverDialog.getByRole('button', { name: '커버로 사용', exact: true }).click();
+        await page.locator('[data-tour=post-publish]').click();
+        await page.waitForURL((url) => url.pathname === postPath);
+        await expect(page.locator('.blog-post-content')).toContainText(pendingCoverText);
+        coverSrc = await page.locator('img[itemprop=image]').getAttribute('src');
+        await assertPublishedContent(editedTitle, true);
     };
 
     const trashAndRestorePost = async () => {
@@ -386,16 +432,16 @@ export function editorPublishingChecks({ page, open, username, password }) {
         const details = page.getByRole('region', { name: '저장 오류 안내', exact: true });
         try {
             await page.getByPlaceholder('제목을 입력하세요').fill(`${publishedTitle} edited`);
-            await expect(details).toContainText('이 브라우저에 수정 내용을 백업하지 못했습니다.');
+            await expect(details).toContainText('페이지를 닫으면 수정 내용이 사라질 수 있습니다.');
             const original = await page.request.get(`${endpoint}?mode=view`);
             assert.equal((await original.json()).body.title, publishedTitle);
         } finally {
             await restoreStorage.evaluate((restore) => restore());
             await restoreStorage.dispose();
         }
-        await details.getByRole('button', { name: '백업 다시 시도', exact: true }).click();
+        await details.getByRole('button', { name: '다시 보관', exact: true }).click();
         await expect(details).toHaveCount(0);
-        await expect(page.locator('[data-tour=post-autosave]')).toContainText('이 브라우저에 백업됨');
+        await expect(page.locator('[data-tour=post-autosave]')).toContainText('이 브라우저에만 보관됨');
         const rejection = '수정 요청을 처리하지 못했습니다. 다시 시도해 주세요.';
         await page.route(endpoint, (route) =>
             route.request().method() === 'POST'

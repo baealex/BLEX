@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
 import { Fragment, Slice } from '@tiptap/pm/model';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
@@ -70,6 +70,7 @@ const createPositionTracker = (
 export const useImageUpload = ({ editor, onImageUpload, onImageUploadError, uploadLimit }: UseImageUploadProps) => {
     const { t } = useEditorI18n();
     const [uploadingCount, setUploadingCount] = useState(0);
+    const uploadQueueRef = useRef<Promise<unknown>>(Promise.resolve());
 
     const getFileExtension = (file: File) => {
         return file.name.split('.').pop()?.toLowerCase() ?? '';
@@ -378,8 +379,11 @@ export const useImageUpload = ({ editor, onImageUpload, onImageUploadError, uplo
         setUploadingCount((prev) => prev + uploadSlots.length);
 
         for (const slot of uploadSlots) {
-            await uploadPreparedMedia(slot);
+            uploadQueueRef.current = uploadQueueRef.current
+                .then(() => uploadPreparedMedia(slot))
+                .catch(() => undefined);
         }
+        await uploadQueueRef.current;
     };
 
     const getMediaFiles = (fileList: FileList | File[]) => {

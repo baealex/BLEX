@@ -1114,22 +1114,27 @@ msgstr "포스트 수정에 실패했습니다."
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:113
 msgid "editor.feedback.backup_failed"
-msgstr "백업 실패"
+msgstr "보관 실패"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:121
 msgid "editor.feedback.backup_title"
-msgstr "수정 내용을 백업하지 못했습니다"
+msgstr "수정 내용을 보관하지 못했습니다"
 
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:304
 msgid "editor.feedback.backup_unavailable"
-msgstr "이 브라우저에 수정 내용을 백업하지 못했습니다. 페이지를 닫기 전에 다시 시도해 주세요."
+msgstr "페이지를 닫으면 수정 내용이 사라질 수 있습니다. 닫기 전에 다시 시도해 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:136
 msgid "editor.feedback.browser_backed_up"
-msgstr "이 브라우저에 백업됨"
+msgstr "이 브라우저에만 보관됨"
+
+#. js-lingui-explicit-id
+#: src/features/editor/components/PostActions.tsx:144
+msgid "editor.feedback.browser_backed_up_without_cover"
+msgstr "새 커버만 보관 안 됨"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:212
@@ -1144,7 +1149,7 @@ msgstr "저장 오류 안내"
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:237
 msgid "editor.feedback.last_browser_backup"
-msgstr "마지막 브라우저 백업"
+msgstr "마지막 브라우저 보관"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:226
@@ -1189,12 +1194,12 @@ msgstr "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:133
 msgid "editor.feedback.recovery"
-msgstr "복구할 수정본 있음"
+msgstr "보관된 수정 내용 있음"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:127
 msgid "editor.feedback.retry_backup"
-msgstr "백업 다시 시도"
+msgstr "다시 보관"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:125
@@ -1239,7 +1244,7 @@ msgstr "{reason} 자세한 실패 이유를 확인하지 못했습니다. 입력
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:137
 msgid "editor.feedback.unpublished"
-msgstr "미게시 변경사항"
+msgstr "바뀐 내용 있음"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostActions.tsx:111
@@ -1868,38 +1873,38 @@ msgstr "예약 발행됩니다"
 #. js-lingui-explicit-id
 #: src/features/editor/components/EditRecoveryNotice.tsx:30
 msgid "editor.recovery.aria_label"
-msgstr "포스트 수정 백업"
+msgstr "보관된 수정 내용"
 
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:381
 msgid "editor.recovery.confirm_delete_description"
-msgstr "복구하지 않은 수정 내용이 이 브라우저에서 삭제됩니다."
+msgstr "삭제하면 이 수정 내용은 복구할 수 없습니다."
 
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:377
 msgid "editor.recovery.confirm_delete_title"
-msgstr "수정 백업 삭제"
+msgstr "보관된 수정 내용 삭제"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/EditRecoveryNotice.tsx:69
 #: src/features/editor/EditPostEditor.tsx:385
 msgid "editor.recovery.delete_backup"
-msgstr "백업 삭제"
+msgstr "삭제"
 
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:403
 msgid "editor.recovery.deleted"
-msgstr "수정 백업을 삭제했습니다."
+msgstr "보관된 수정 내용을 삭제했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/EditRecoveryNotice.tsx:44
 msgid "editor.recovery.description"
-msgstr "이 브라우저에 남아 있는 편집 내용을 복구할 수 있습니다. 공개된 글은 아직 바뀌지 않았습니다."
+msgstr "수정 버튼을 누르기 전에는 공개된 글이 바뀌지 않습니다."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/EditRecoveryNotice.tsx:49
 msgid "editor.recovery.last_backup"
-msgstr "마지막 백업"
+msgstr "마지막 보관"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/EditRecoveryNotice.tsx:60
@@ -1911,17 +1916,22 @@ msgstr "복구"
 #: src/features/editor/EditPostEditor.tsx:649
 #: src/features/editor/EditPostEditor.tsx:692
 msgid "editor.recovery.resolve_first"
-msgstr "수정 백업을 먼저 복구하거나 삭제해 주세요."
+msgstr "보관된 수정 내용을 먼저 복구하거나 삭제해 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/EditPostEditor.tsx:366
 msgid "editor.recovery.success"
-msgstr "백업 내용을 복구했습니다. 수정 버튼을 눌러 저장해 주세요."
+msgstr "보관된 수정 내용을 복구했습니다. 공개된 글에 반영하려면 수정 버튼을 눌러 주세요."
+
+#. js-lingui-explicit-id
+#: src/features/editor/EditPostEditor.tsx:513
+msgid "editor.recovery.success_cover_pending"
+msgstr "수정 내용은 복구했습니다. 새 커버는 다시 골라 주세요."
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/EditRecoveryNotice.tsx:38
 msgid "editor.recovery.title"
-msgstr "저장되지 않은 수정 내용이 있습니다"
+msgstr "이 브라우저에 보관된 수정 내용이 있습니다"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostRevisionDialog.tsx:323

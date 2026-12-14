@@ -2052,37 +2052,59 @@ const dropAndMoveEditorMedia = async () => {
 
     const png = Buffer.from(await gradientImage(96, 64), 'base64');
     const upload = '**/v1/image';
+    const droppedFiles = ['drop-1.png', 'drop-failed.png', 'drop-3.png', 'drop-4.png'];
+    let activeUploads = 0;
+    let maxConcurrentUploads = 0;
+    const uploadOrder = [];
     const { promise: released, resolve: release } = Promise.withResolvers();
-    let held;
-    await page.route(upload, (route) => {
-        held = released.then(() => route.continue());
-        return held;
+    await page.route(upload, async (route) => {
+        activeUploads += 1;
+        maxConcurrentUploads = Math.max(maxConcurrentUploads, activeUploads);
+        const filename = /filename="([^"]+)"/.exec(route.request().postData() ?? '')?.[1];
+        uploadOrder.push(filename);
+        await released;
+        const response = filename === 'drop-failed.png' ? null : await route.fetch();
+        activeUploads -= 1;
+        return route.fulfill(
+            response
+                ? { response }
+                : { status: 429, json: { status: 'ERROR', errorMessage: 'Upload failed intentionally' } }
+        );
     });
     const uploading = editor.locator('.media-upload-placeholder');
     try {
         await paragraphs.first().click();
-        await paragraphs.last().drop({ files: { name: 'drop.png', mimeType: 'image/png', buffer: png } });
-        await expect(uploading).toHaveAttribute('role', 'status');
-        await expect(uploading).toContainText('이미지 업로드 중');
+        for (const name of droppedFiles) {
+            await paragraphs.last().drop({ files: { name, mimeType: 'image/png', buffer: png } });
+        }
+        await expect(uploading).toHaveCount(droppedFiles.length);
+        await expect(uploading.first()).toHaveAttribute('role', 'status');
+        await expect(uploading.first()).toContainText('이미지 업로드 중');
+        release();
+        for (const name of ['drop-1.png', 'drop-3.png', 'drop-4.png']) {
+            await expect(editor.locator(`figure img[alt="${name}"]`)).toBeVisible();
+        }
+        await expect(uploading).toHaveCount(0);
+        expect(uploadOrder).toEqual(droppedFiles);
+        expect(maxConcurrentUploads).toBe(1);
     } finally {
         release();
-        await held;
-        await page.unroute(upload);
+        await page.unrouteAll({ behavior: 'wait' });
     }
 
-    const image = editor.locator('figure img[alt="drop.png"]');
-    await expect(image).toBeVisible();
-    await expect(uploading).toHaveCount(0);
     const blocks = () =>
         editor
             .locator(':scope > *')
             .evaluateAll((nodes) =>
-                nodes.map((node) => (node.querySelector('figure img') ? 'drop.png' : node.textContent)).filter(Boolean)
+                nodes.map((node) => node.querySelector('figure img')?.alt ?? node.textContent).filter(Boolean)
             );
-    await expect.poll(blocks).toEqual(['Alpha', 'Beta', 'drop.png']);
+    await expect.poll(blocks).toEqual(['Alpha', 'Beta', 'drop-1.png', 'drop-3.png', 'drop-4.png']);
 
-    await editor.locator('figure [data-drag-handle]').dragTo(paragraphs.first(), { targetPosition: { x: 2, y: 4 } });
-    await expect.poll(blocks).toEqual(['drop.png', 'Alpha', 'Beta']);
+    await editor
+        .locator('figure', { has: page.locator('img[alt="drop-1.png"]') })
+        .locator('[data-drag-handle]')
+        .dragTo(paragraphs.first(), { targetPosition: { x: 2, y: 4 } });
+    await expect.poll(blocks).toEqual(['drop-1.png', 'Alpha', 'Beta', 'drop-3.png', 'drop-4.png']);
     await expect(page.getByText('이미지나 비디오는 파일로 내려놓아 주세요.', { exact: true })).toHaveCount(0);
 
     const video = await makeDropVideo();

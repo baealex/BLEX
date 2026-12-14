@@ -28,6 +28,7 @@ interface PostActionsProps {
     isSubmitDisabled?: boolean;
     lastSaved: Date | null;
     lastBackedUp?: Date | null;
+    hasPendingCover?: boolean;
     hasPendingBackup?: boolean;
     hasRecovery?: boolean;
     failure?: EditorFailure | null;
@@ -54,6 +55,7 @@ const PostActions = ({
     isSubmitDisabled = false,
     lastSaved,
     lastBackedUp,
+    hasPendingCover = false,
     hasPendingBackup = false,
     hasRecovery = false,
     failure,
@@ -138,7 +140,12 @@ const PostActions = ({
         if (hasRecovery) return t({ id: 'editor.feedback.recovery', message: 'Edit backup available' });
         if (isEdit && hasPendingChanges)
             return lastBackedUp && !hasPendingBackup
-                ? t({ id: 'editor.feedback.browser_backed_up', message: 'Backed up in this browser' })
+                ? hasPendingCover
+                    ? t({
+                          id: 'editor.feedback.browser_backed_up_without_cover',
+                          message: 'New cover not backed up'
+                      })
+                    : t({ id: 'editor.feedback.browser_backed_up', message: 'Backed up in this browser' })
                 : t({ id: 'editor.feedback.unpublished', message: 'Unpublished changes' });
         if (!isEdit && autoSaveCountdown !== null)
             return i18n._({
