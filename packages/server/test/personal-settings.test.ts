@@ -27,6 +27,7 @@ function createSchema() {
 function seed() {
   const fixture = new DatabaseSync(databasePath);
   fixture.exec(`
+    DROP TRIGGER IF EXISTS reject_profile_avatar_clear;
     DELETE FROM "SocialLink";
     DELETE FROM "TwoFactorAuth";
     DELETE FROM "UserPreference";
@@ -493,6 +494,26 @@ test('resets only the signed-in author avatar and requires CSRF', async () => {
     assert.equal(scoped.json().status, 'DONE');
     assert.equal(await readFile(retainedFile, 'utf8'), 'must remain');
   }
+});
+
+test('keeps the profile image and column when clearing the database value fails', async () => {
+  const avatarPath = legacyImagePath('writer', 'avatar', 'Trigger.png');
+  const avatarFile = join(mediaRoot, ...avatarPath.split('/'));
+  await mkdir(join(avatarFile, '..'), { recursive: true });
+  await writeFile(avatarFile, 'synthetic avatar');
+  await db.profile.update({ where: { userId: 1 }, data: { avatar: avatarPath } });
+  const fixture = new DatabaseSync(databasePath);
+  fixture.exec(`
+    CREATE TRIGGER reject_profile_avatar_clear BEFORE UPDATE OF avatar ON "Profile"
+    WHEN OLD.userId = 1 AND NEW.avatar = ''
+    BEGIN SELECT RAISE(ABORT, 'blocked avatar reset'); END;
+  `);
+  fixture.close();
+
+  const response = await app.inject({ method: 'DELETE', url: '/v1/setting/avatar', headers: headers(1) });
+  assert.equal(response.statusCode, 500);
+  assert.equal((await db.profile.findUniqueOrThrow({ where: { userId: 1 } })).avatar, avatarPath);
+  assert.equal(await readFile(avatarFile, 'utf8'), 'synthetic avatar');
 });
 
 for (const kind of ['avatar', 'cover'] as const) {

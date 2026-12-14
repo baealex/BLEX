@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { chmod, mkdir, open, realpath, rename, rm, unlink } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
 import type { PersonalSettingsUser } from '../types.js';
+import { logError } from '../../../platform/error-log.js';
 import { mediaUrl } from './profile.js';
 
 export const MAX_PROFILE_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -174,15 +175,31 @@ async function removeScopedProfileImage(
   }
 }
 
+async function deleteProfileImage(
+  db: PrismaClient,
+  user: PersonalSettingsUser,
+  mediaRoot: string,
+  kind: ProfileImageKind,
+): Promise<void> {
+  const profile = await db.profile.findUnique({ where: { userId: user.id }, select: { avatar: true, cover: true } });
+  if (!profile) throw new Error('profile-row-not-found');
+  const path = profile[kind];
+  const { count } = await db.profile.updateMany({
+    where: { userId: user.id, [kind]: path },
+    data: { [kind]: '' },
+  });
+  if (count !== 1) return;
+  await removeScopedProfileImage(mediaRoot, path, user.username, kind).catch((error) => {
+    logError('BLEX could not delete a profile image file.', error);
+  });
+}
+
 export async function deleteProfileAvatar(
   db: PrismaClient,
   user: PersonalSettingsUser,
   mediaRoot: string,
 ): Promise<void> {
-  const profile = await db.profile.findUnique({ where: { userId: user.id }, select: { avatar: true } });
-  if (!profile) throw new Error('profile-row-not-found');
-  await removeScopedProfileImage(mediaRoot, profile.avatar, user.username, 'avatar');
-  await db.profile.updateMany({ where: { userId: user.id }, data: { avatar: '' } });
+  await deleteProfileImage(db, user, mediaRoot, 'avatar');
 }
 
 export async function deleteProfileCover(
@@ -190,8 +207,5 @@ export async function deleteProfileCover(
   user: PersonalSettingsUser,
   mediaRoot: string,
 ): Promise<void> {
-  const profile = await db.profile.findUnique({ where: { userId: user.id }, select: { cover: true } });
-  if (!profile) throw new Error('profile-row-not-found');
-  await removeScopedProfileImage(mediaRoot, profile.cover, user.username, 'cover');
-  await db.profile.updateMany({ where: { userId: user.id }, data: { cover: '' } });
+  await deleteProfileImage(db, user, mediaRoot, 'cover');
 }

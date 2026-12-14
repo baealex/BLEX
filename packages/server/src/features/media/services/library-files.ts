@@ -71,11 +71,11 @@ function uploadedOn(parts: string[], modifiedAt: number): string | null {
   return localDate(new Date(modifiedAt)) || null;
 }
 
-function isMissing(error: unknown): boolean {
+export function isMissing(error: unknown): boolean {
   return error instanceof Error && 'code' in error && ['ENOENT', 'ENOTDIR', 'ELOOP'].includes(String(error.code));
 }
 
-async function isRealDirectory(path: string): Promise<boolean> {
+export async function isRealDirectory(path: string): Promise<boolean> {
   try {
     const info = await lstat(path);
     return info.isDirectory() && !info.isSymbolicLink();

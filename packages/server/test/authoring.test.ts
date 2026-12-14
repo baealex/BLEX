@@ -458,6 +458,11 @@ test('serves settings management lists, filters and restores expired scheduled t
   );
   const invalidOrder = await app.inject({ url: '/v1/setting/posts?order=unknown', headers: { 'x-user-id': '1' } });
   assert.equal(invalidOrder.statusCode, 404);
+  const inheritedOrder = await app.inject({
+    url: '/v1/setting/reserved-posts?order=__proto__',
+    headers: { 'x-user-id': '1' },
+  });
+  assert.equal(inheritedOrder.statusCode, 404);
 
   const tagManagement = await app.inject({ url: '/v1/setting/tag', headers: { 'x-user-id': '1' } });
   assert.deepEqual(tagManagement.json().body.tags[0], { name: 'popular', count: 2 });

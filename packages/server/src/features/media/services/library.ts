@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { randomBytes } from 'node:crypto';
-import { lstat, rename, rmdir, unlink } from 'node:fs/promises';
+import { lstat, readdir, rename, rmdir, unlink } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import type {
   MediaDeletion,
@@ -11,10 +11,13 @@ import type {
   MediaUsageType,
 } from '@blex/contracts/media-library';
 import { isoWithOffset } from '../../../platform/date-format.js';
+import { logError } from '../../../platform/error-log.js';
 import { systemMessage } from '../../../platform/messages.js';
 import { publicPostPath } from '../../posts/public-post.js';
 import type { ApiResult } from '../../site-admin/shared.js';
 import {
+  isMissing,
+  isRealDirectory,
   type MediaGroup,
   mediaRootPath,
   mediaUrl,
@@ -22,7 +25,7 @@ import {
   resolveMediaGroup,
   scanMediaGroups,
 } from './library-files.js';
-import { collectMediaUses, findUsedMediaKeys, type MediaUse } from './library-references.js';
+import { collectMediaUses, findUsedMediaKeys, mediaCategories, type MediaUse } from './library-references.js';
 
 export type MediaFilter = 'all' | 'used' | 'unused';
 
@@ -46,6 +49,7 @@ const indexLifetimeMs = 5 * 60 * 1000;
 const usagePreviewLimit = 3;
 const deleteBatchSize = 25;
 const categoryDirectoryDepth = 2;
+const claimName = /^\.media-delete-[a-f0-9]{24}-([^.].*)$/;
 const imageExtensions = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'ico']);
 const videoExtensions = new Set(['mp4', 'webm', 'mov', 'm4v']);
 
@@ -199,17 +203,46 @@ async function describeUploaders(db: PrismaClient, groups: MediaGroup[]): Promis
 
 async function claimGroup(root: string, group: MediaGroup): Promise<string | null> {
   const primary = resolve(root, ...group.path.split('/'));
-  const claim = resolve(dirname(primary), `.media-delete-${randomBytes(12).toString('hex')}`);
+  const claim = resolve(dirname(primary), `.media-delete-${randomBytes(12).toString('hex')}-${group.name}`);
   try {
     await rename(primary, claim);
     return claim;
-  } catch {
-    return null;
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
   }
 }
 
 async function restoreGroup(root: string, claimed: ClaimedGroup): Promise<void> {
-  await rename(claimed.claim, resolve(root, ...claimed.group.path.split('/'))).catch(() => undefined);
+  await rename(claimed.claim, resolve(root, ...claimed.group.path.split('/'))).catch((error) =>
+    logError('BLEX could not put back a media file.', error),
+  );
+}
+
+export async function restoreInterruptedDeletions(mediaRoot: string): Promise<number> {
+  const root = await mediaRootPath(mediaRoot);
+  if (!root) return 0;
+  let restored = 0;
+  for (const category of mediaCategories) {
+    const directory = resolve(root, 'images', category);
+    if (!(await isRealDirectory(directory))) continue;
+    for (const entry of await readdir(directory, { recursive: true, withFileTypes: true })) {
+      const name = claimName.exec(entry.name)?.[1];
+      if (!name || !entry.isFile()) continue;
+      const claim = resolve(entry.parentPath, entry.name);
+      const original = resolve(entry.parentPath, name);
+      try {
+        if (await lstat(original).catch(() => null)) await unlink(claim);
+        else {
+          await rename(claim, original);
+          restored += 1;
+        }
+      } catch (error) {
+        if (!isMissing(error)) logError('BLEX could not put back a media file.', error);
+      }
+    }
+  }
+  return restored;
 }
 
 async function removeEmptyDirectories(root: string, paths: string[]): Promise<void> {
@@ -325,7 +358,10 @@ export function createMediaLibrary(db: PrismaClient, mediaRoot: string | undefin
   ): Promise<void> {
     const claimed: ClaimedGroup[] = [];
     for (const target of targets) {
-      const claim = await claimGroup(root, target.group);
+      const claim = await claimGroup(root, target.group).catch(async (error) => {
+        for (const entry of claimed) await restoreGroup(root, entry);
+        throw error;
+      });
       if (!claim) {
         result.kept.push({ path: target.requested, reason: 'missing' });
         continue;
