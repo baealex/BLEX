@@ -2947,7 +2947,7 @@ msgstr "서버 응답 페이지를 불러오지 못했습니다. 저장 상태�
 #. js-lingui-explicit-id
 #: src/application/screen-page.tsx:44
 msgid "public.Could not load this page."
-msgstr "이 페이지를 불러오지 못했습니다."
+msgstr "이 화면을 불러오지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:746
@@ -6363,6 +6363,11 @@ msgid "settings.forms.load_detail_failed"
 msgstr "서식을 불러오지 못했습니다."
 
 #. js-lingui-explicit-id
+#: src/features/settings/forms/FormsSetting.tsx:92
+msgid "settings.forms.load_failed"
+msgstr "서식을 불러오지 못했습니다."
+
+#. js-lingui-explicit-id
 #: src/features/settings/forms/FormsSetting.tsx:370
 msgid "settings.forms.open_menu"
 msgstr "{title} 서식 메뉴 열기"
@@ -9373,37 +9378,37 @@ msgstr "PNG 이미지를 생성할 수 없습니다."
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:10
 msgid "settings.site.brand.error.svg_doctype"
-msgstr "SVG DOCTYPE은 허용되지 않습니다."
+msgstr "파일 앞부분에 DOCTYPE이 있어 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:34
 msgid "settings.site.brand.error.svg_event_attribute"
-msgstr "허용되지 않는 SVG 속성이 포함되어 있습니다."
+msgstr "클릭 같은 동작을 실행하는 스크립트가 속성에 있어 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:14
 msgid "settings.site.brand.error.svg_invalid"
-msgstr "올바른 SVG 파일이 아닙니다."
+msgstr "SVG가 아니거나 읽을 수 없어 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:30
 msgid "settings.site.brand.error.svg_invalid_namespace"
-msgstr "SVG 네임스페이스 값을 확인해주세요."
+msgstr "네임스페이스 값이 표준과 달라 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:50
 msgid "settings.site.brand.error.svg_invalid_viewbox"
-msgstr "SVG에는 유효한 viewBox가 필요합니다."
+msgstr "크기 정보(viewBox)가 없거나 잘못돼 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:54
 msgid "settings.site.brand.error.svg_invalid_viewbox_size"
-msgstr "SVG viewBox 크기를 확인해주세요."
+msgstr "크기 정보(viewBox)의 가로나 세로가 잘못돼 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:18
 msgid "settings.site.brand.error.svg_only"
-msgstr "SVG 파일만 업로드할 수 있습니다."
+msgstr "SVG 파일이 아니라서 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:58
@@ -9413,32 +9418,32 @@ msgstr "SVG 미리보기 이미지를 생성할 수 없습니다."
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:6
 msgid "settings.site.brand.error.svg_processing_instruction"
-msgstr "SVG 처리 지시자는 허용되지 않습니다."
+msgstr "파일에 처리 지시자가 있어 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:22
 msgid "settings.site.brand.error.svg_too_complex"
-msgstr "SVG 구조가 너무 복잡합니다."
+msgstr "요소가 너무 많거나 깊어 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:46
 msgid "settings.site.brand.error.svg_unsafe_text"
-msgstr "SVG 텍스트에 위험한 값이 포함되어 있습니다."
+msgstr "보안상 글자 부분에 외부 주소나 스크립트가 있어 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:42
 msgid "settings.site.brand.error.svg_unsafe_value"
-msgstr "SVG에 외부 참조 또는 위험한 값이 포함되어 있습니다."
+msgstr "보안상 쓸 수 없는 외부 주소나 스크립트가 있어 업로드하지 못했습니다."
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:38
 msgid "settings.site.brand.error.svg_unsupported_attribute"
-msgstr "허용되지 않는 SVG 속성입니다: {detail}"
+msgstr "쓸 수 없는 속성이 있어 업로드하지 못했습니다: {detail}"
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/brandAssetI18n.ts:26
 msgid "settings.site.brand.error.svg_unsupported_element"
-msgstr "허용되지 않는 SVG 요소입니다: {detail}"
+msgstr "쓸 수 없는 요소가 있어 업로드하지 못했습니다: {detail}"
 
 #. js-lingui-explicit-id
 #: src/features/settings/site-settings/SiteSettingSetting.tsx:631

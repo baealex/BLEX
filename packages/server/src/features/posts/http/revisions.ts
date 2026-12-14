@@ -28,12 +28,23 @@ import {
   readableDescription,
 } from '../shared.js';
 
+type LoadedPost = Awaited<ReturnType<typeof loadPost>>;
+
+function isOwnPublishedPost(post: LoadedPost, accountId: number): post is NonNullable<LoadedPost> {
+  return Boolean(post && post.authorId === accountId && post.publishedDate !== null);
+}
+
+function parseRevisionId(value: string): number | null {
+  const revisionId = /^\d+$/.test(value) ? Number(value) : 0;
+  return Number.isSafeInteger(revisionId) && revisionId >= 1 ? revisionId : null;
+}
+
 export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClient, options: AuthoringOptions) {
   routes.get<{ Params: { username: string; slug: string } }>('/@:username/:slug/revisions', async (request, reply) => {
     const account = await editorAccount(request, reply, db, options, false);
     if (!account) return reply;
     const post = await loadPost(db, { username: request.params.username, slug: request.params.slug });
-    if (!post || post.authorId !== account.id || post.publishedDate === null) return notFound(reply);
+    if (!isOwnPublishedPost(post, account.id)) return notFound(reply);
     const query = queryObject(request);
     const pageRaw = field(query.page) || '1';
     if (!/^\d+$/.test(pageRaw) || !Number.isSafeInteger(Number(pageRaw)) || Number(pageRaw) < 1) return notFound(reply);
@@ -76,14 +87,8 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
       if (!account) return reply;
       if (!options.validateCsrf(request)) return forbidden(reply);
       const post = await loadPost(db, { username: request.params.username, slug: request.params.slug });
-      const revisionId = /^\d+$/.test(request.params.revisionId) ? Number(request.params.revisionId) : 0;
-      if (
-        !post ||
-        post.authorId !== account.id ||
-        post.publishedDate === null ||
-        !Number.isSafeInteger(revisionId) ||
-        revisionId < 1
-      ) {
+      const revisionId = parseRevisionId(request.params.revisionId);
+      if (!isOwnPublishedPost(post, account.id) || revisionId === null) {
         return notFound(reply);
       }
       const revision = await loadRevision(db, post.id, revisionId);
@@ -116,14 +121,8 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
       if (!account) return reply;
       if (!options.validateCsrf(request)) return forbidden(reply);
       const post = await loadPost(db, { username: request.params.username, slug: request.params.slug });
-      const revisionId = /^\d+$/.test(request.params.revisionId) ? Number(request.params.revisionId) : 0;
-      if (
-        !post ||
-        post.authorId !== account.id ||
-        post.publishedDate === null ||
-        !Number.isSafeInteger(revisionId) ||
-        revisionId < 1
-      ) {
+      const revisionId = parseRevisionId(request.params.revisionId);
+      if (!isOwnPublishedPost(post, account.id) || revisionId === null) {
         return notFound(reply);
       }
       const body = bodyObject(request.body);
@@ -150,7 +149,7 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
     const account = await editorAccount(request, reply, db, options, false);
     if (!account) return reply;
     const post = await loadPost(db, { username: request.params.username, slug: request.params.slug });
-    if (!post || post.authorId !== account.id || post.publishedDate === null) return notFound(reply);
+    if (!isOwnPublishedPost(post, account.id)) return notFound(reply);
     return sendPrivateHistoryPage(reply, renderTimelapsePage(account.username, post, await buildTimelapse(db, post)));
   });
 
@@ -160,7 +159,7 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
       const account = await editorAccount(request, reply, db, options, true);
       if (!account) return reply;
       const post = await loadPost(db, { username: request.params.username, slug: request.params.url });
-      if (!post || post.authorId !== account.id || post.publishedDate === null) return notFound(reply);
+      if (!isOwnPublishedPost(post, account.id)) return notFound(reply);
       const query = queryObject(request);
       const pageRaw = field(query.page) || '1';
       const limitRaw = field(query.limit) || '20';
@@ -189,15 +188,8 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
       const account = await editorAccount(request, reply, db, options, true);
       if (!account) return reply;
       const post = await loadPost(db, { username: request.params.username, slug: request.params.url });
-      const revisionId = /^\d+$/.test(request.params.revisionId) ? Number(request.params.revisionId) : 0;
-      if (
-        !post ||
-        post.authorId !== account.id ||
-        post.publishedDate === null ||
-        !Number.isSafeInteger(revisionId) ||
-        revisionId < 1
-      )
-        return notFound(reply);
+      const revisionId = parseRevisionId(request.params.revisionId);
+      if (!isOwnPublishedPost(post, account.id) || revisionId === null) return notFound(reply);
       if (request.method === 'DELETE') {
         if (!options.validateCsrf(request)) return forbidden(reply);
         if (!(await deleteRevision(db, post.id, revisionId))) return notFound(reply);
@@ -223,9 +215,8 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
       if (!account) return reply;
       if (!options.validateCsrf(request)) return forbidden(reply);
       const post = await loadPost(db, { username: request.params.username, slug: request.params.url });
-      const revisionId = /^\d+$/.test(request.params.revisionId) ? Number(request.params.revisionId) : 0;
-      if (!post || post.authorId !== account.id || post.publishedDate === null || revisionId < 1)
-        return notFound(reply);
+      const revisionId = parseRevisionId(request.params.revisionId);
+      if (!isOwnPublishedPost(post, account.id) || revisionId === null) return notFound(reply);
       const revision = await loadRevision(db, post.id, revisionId);
       if (!revision) return notFound(reply);
       const body = bodyObject(request.body);
@@ -247,7 +238,7 @@ export function registerRevisionsRoutes(routes: FastifyInstance, db: PrismaClien
       const account = await editorAccount(request, reply, db, options, true);
       if (!account) return reply;
       const post = await loadPost(db, { username: request.params.username, slug: request.params.url });
-      if (!post || post.authorId !== account.id || post.publishedDate === null) return notFound(reply);
+      if (!isOwnPublishedPost(post, account.id)) return notFound(reply);
       return done(await buildTimelapse(db, post));
     },
   );
