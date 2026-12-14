@@ -35,6 +35,8 @@ import {
     type EditorSaveHistory
 } from './utils/saveConflict';
 import { cloneFormData, versionedPostCopy } from './utils/editorSaveData';
+import { DEFAULT_POST_FIELDS, pickPostFields, type PostFields } from './utils/postFields';
+import type { PublishFields } from './utils/publishSubmission';
 
 interface NewPostEditorProps {
     username: string;
@@ -59,38 +61,21 @@ const generateUrlFromTitle = (title: string) => {
     return normalizeUrlForSubmit(title);
 };
 
-const EMPTY_FORM_DATA = {
-    title: '',
-    subtitle: '',
-    url: '',
-    content: '',
-    metaDescription: '',
-    hide: false,
-    advertise: false,
-    allowComments: true,
-    coverLayout: 'default',
-    coverImagePosition: 'right',
-    coverImageRatio: 'auto',
-    reservedDate: ''
-};
-
-type PostFormData = typeof EMPTY_FORM_DATA;
-
 type EditorLoadState =
     | { status: 'loading' }
     | { status: 'ready' }
     | { status: 'failed'; reason: EditorLoadFailureReason };
 
-type DirtySnapshot = PostFormData & {
+interface DirtySnapshot extends PostFields {
     tags: string[];
     seriesUrl: string;
     imagePreview: string;
     imageFilePending: boolean;
     imageDeleted: boolean;
-};
+}
 
 interface DirtySnapshotSource {
-    formData: PostFormData;
+    formData: PostFields;
     tags: string[];
     seriesUrl: string;
     imagePreview: string | null;
@@ -106,18 +91,7 @@ const toDirtySnapshot = ({
     imageFilePending = false,
     imageDeleted = false
 }: DirtySnapshotSource): DirtySnapshot => ({
-    title: formData.title,
-    subtitle: formData.subtitle,
-    url: formData.url,
-    content: formData.content,
-    metaDescription: formData.metaDescription,
-    hide: formData.hide,
-    advertise: formData.advertise,
-    allowComments: formData.allowComments,
-    coverLayout: formData.coverLayout,
-    coverImagePosition: formData.coverImagePosition,
-    coverImageRatio: formData.coverImageRatio,
-    reservedDate: formData.reservedDate,
+    ...formData,
     tags,
     seriesUrl,
     imagePreview: imagePreview || '',
@@ -125,7 +99,12 @@ const toDirtySnapshot = ({
     imageDeleted
 });
 
-const EMPTY_POST_SNAPSHOT = toDirtySnapshot({ formData: EMPTY_FORM_DATA, tags: [], seriesUrl: '', imagePreview: null });
+const EMPTY_POST_SNAPSHOT = toDirtySnapshot({
+    formData: DEFAULT_POST_FIELDS,
+    tags: [],
+    seriesUrl: '',
+    imagePreview: null
+});
 
 const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: NewPostEditorProps) => {
     const { i18n, t } = useLingui();
@@ -149,7 +128,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     const allowConflictPublishRef = useRef(false);
     const saveHistoryRef = useRef<EditorSaveHistory>({ unknownAttempts: [] });
 
-    const [formData, setFormData] = useState(EMPTY_FORM_DATA);
+    const [formData, setFormData] = useState(DEFAULT_POST_FIELDS);
 
     const [tags, setTags] = useState<string[]>([]);
     const [hasEditedSeries, setHasEditedSeries] = useState(false);
@@ -238,20 +217,10 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
     const sanitizedUrlForSubmit = normalizeUrlForSubmit(formData.url);
 
     const autoSaveData = {
-        title: formData.title,
-        content: formData.content,
-        tags: tags.join(','),
-        subtitle: formData.subtitle,
-        description: formData.metaDescription,
+        ...formData,
+        url: sanitizedUrlForSubmit,
+        tags,
         seriesUrl: selectedSeries.url || (hasEditedSeries ? '' : undefined),
-        customUrl: sanitizedUrlForSubmit || undefined,
-        coverLayout: formData.coverLayout,
-        coverImagePosition: formData.coverImagePosition,
-        coverImageRatio: formData.coverImageRatio,
-        hide: formData.hide,
-        advertise: formData.advertise,
-        blockComment: !formData.allowComments,
-        reservedDate: formData.reservedDate,
         imageFile,
         imageDeleted,
         coverImageUrl: !imageDeleted && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined
@@ -290,47 +259,16 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         publishSaved
     } = useAutoSave(autoSaveData, autoSaveOptions);
 
-    const makePublishSnapshot = (
-        fields: {
-            title: string;
-            subtitle: string;
-            url: string;
-            content: string;
-            metaDescription: string;
-            hide: boolean;
-            advertise: boolean;
-            allowComments: boolean;
-            tags: string[];
-            coverLayout: string;
-            coverImagePosition: string;
-            coverImageRatio: string;
-            imageFile?: File | null;
-            imageDeleted?: boolean;
-            coverImageUrl?: string;
-            reservedDate?: string;
-        },
-        draftUrl?: string
-    ): EditorConflictSnapshot =>
+    const makePublishSnapshot = (fields: PublishFields, draftUrl?: string): EditorConflictSnapshot =>
         editorConflictSnapshot({
+            ...fields,
             title: fields.title || 'Untitled',
-            subtitle: fields.subtitle,
             url: fields.url || draftUrl || '',
-            content: fields.content,
-            description: fields.metaDescription,
-            tags: fields.tags,
             seriesUrl: selectedSeries.url,
-            coverImage: fields.coverImageUrl ?? null,
+            coverImage: fields.coverImageUrl,
             pendingCover: fields.imageFile
                 ? `${fields.imageFile.name}:${fields.imageFile.size}:${fields.imageFile.lastModified}`
-                : '',
-            imageDeleted: fields.imageDeleted,
-            hide: fields.hide,
-            advertise: fields.advertise,
-            allowComments: fields.allowComments,
-            coverLayout: fields.coverLayout,
-            coverImagePosition: fields.coverImagePosition,
-            coverImageRatio: fields.coverImageRatio,
-            reservedDate: fields.reservedDate ?? ''
+                : ''
         });
 
     const handlePublishConflict = async ({
@@ -339,25 +277,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         payload
     }: {
         error: unknown;
-        fields: {
-            title: string;
-            subtitle: string;
-            url: string;
-            content: string;
-            metaDescription: string;
-            hide: boolean;
-            advertise: boolean;
-            allowComments: boolean;
-            tags: string[];
-            coverLayout: string;
-            coverImagePosition: string;
-            coverImageRatio: string;
-            imageFile?: File | null;
-            imageDeleted?: boolean;
-            coverImageUrl?: string;
-            reservedDate?: string;
-            forceDraftRevision?: boolean;
-        };
+        fields: PublishFields;
         draftUrl?: string;
         payload: FormData;
     }) => {
@@ -412,23 +332,14 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 publishSaved(
                     updatedDate,
                     editorConflictSnapshot({
+                        ...formData,
                         title: formData.title || 'Untitled',
-                        subtitle: formData.subtitle,
                         url: sanitizedUrlForSubmit || currentDraftUrl || postUrl,
-                        content: formData.content,
-                        description: formData.metaDescription,
                         tags,
                         seriesUrl: selectedSeries.url,
                         coverImage: image ?? (!imageDeleted ? autoSaveData.coverImageUrl : null),
                         pendingCover: '',
-                        imageDeleted,
-                        hide: formData.hide,
-                        advertise: formData.advertise,
-                        allowComments: formData.allowComments,
-                        coverLayout: formData.coverLayout,
-                        coverImagePosition: formData.coverImagePosition,
-                        coverImageRatio: formData.coverImageRatio,
-                        reservedDate: formData.reservedDate
+                        imageDeleted
                     }),
                     image
                 );
@@ -450,7 +361,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 {
                     title: formData.title,
                     content: formData.content,
-                    description: formData.metaDescription,
+                    metaDescription: formData.metaDescription,
                     tags,
                     hasCoverImage: Boolean(imagePreview),
                     isHidden: formData.hide,
@@ -512,7 +423,7 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 const newSubtitle = draftData.subtitle || '';
                 const newDescription = draftData.description || '';
                 const newReservedDate = toReservedDateValue(draftData.reservedDate);
-                const draftFormData: PostFormData = {
+                const draftFormData: PostFields = {
                     title: newTitle,
                     subtitle: newSubtitle,
                     url: draftData.url || '',
@@ -734,23 +645,13 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
 
     const submitCurrentPost = async (expectedUpdatedDate?: string, forceDraftRevision = false) => {
         await submitForm({
-            title: formData.title,
-            subtitle: formData.subtitle,
+            ...formData,
             url: normalizeUrlForSubmit(formData.url),
-            content: formData.content,
-            metaDescription: formData.metaDescription,
-            hide: formData.hide,
-            advertise: formData.advertise,
-            allowComments: formData.allowComments,
             tags,
             seriesId: selectedSeries.id || (hasEditedSeries ? '' : undefined),
-            coverLayout: formData.coverLayout,
-            coverImagePosition: formData.coverImagePosition,
-            coverImageRatio: formData.coverImageRatio,
             imageDeleted,
             imageFile,
             coverImageUrl: !imageDeleted && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined,
-            reservedDate: formData.reservedDate,
             expectedUpdatedDate,
             forceDraftRevision
         });
@@ -839,18 +740,8 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
         if (!conflictCopy) return;
         const saved = conflictCopy;
         const snapshot = saved.snapshot;
-        const nextFormData: PostFormData = {
-            title: snapshot.title,
-            subtitle: snapshot.subtitle,
-            url: snapshot.url,
-            content: snapshot.content,
-            metaDescription: snapshot.description,
-            hide: snapshot.hide,
-            advertise: snapshot.advertise,
-            allowComments: snapshot.allowComments,
-            coverLayout: snapshot.coverLayout,
-            coverImagePosition: snapshot.coverImagePosition,
-            coverImageRatio: snapshot.coverImageRatio,
+        const nextFormData: PostFields = {
+            ...pickPostFields(snapshot),
             reservedDate: toReservedDateValue(snapshot.reservedDate)
         };
         const nextSeries = seriesList.find((series) => series.url === snapshot.seriesUrl) ?? {
@@ -1000,18 +891,9 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 isOpen={isConflictDialogOpen}
                 current={makePublishSnapshot(
                     {
-                        title: formData.title,
-                        subtitle: formData.subtitle,
+                        ...formData,
                         url: normalizeUrlForSubmit(formData.url),
-                        content: formData.content,
-                        metaDescription: formData.metaDescription,
-                        hide: formData.hide,
-                        advertise: formData.advertise,
-                        allowComments: formData.allowComments,
                         tags,
-                        coverLayout: formData.coverLayout,
-                        coverImagePosition: formData.coverImagePosition,
-                        coverImageRatio: formData.coverImageRatio,
                         imageFile,
                         imageDeleted,
                         coverImageUrl:
@@ -1031,8 +913,6 @@ const NewPostEditor = ({ username, draftUrl, showFirstPublishGuide = false }: Ne
                 isOpen={isSettingsDrawerOpen}
                 onClose={() => setIsSettingsDrawerOpen(false)}
                 isEdit={false}
-                url={formData.url}
-                metaDescription={formData.metaDescription}
                 selectedSeries={selectedSeries}
                 seriesList={seriesList}
                 formData={formData}

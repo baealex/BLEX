@@ -38,6 +38,8 @@ import {
     type VersionedEditorCopy
 } from './utils/saveConflict';
 import { cloneFormData, versionedPostCopy } from './utils/editorSaveData';
+import { DEFAULT_POST_FIELDS, pickPostFields, type PostFields } from './utils/postFields';
+import { buildPublishPayload } from './utils/publishSubmission';
 import {
     clearPostEditRecovery,
     postEditRecoverySnapshotsMatch,
@@ -58,19 +60,7 @@ type EditorLoadState =
     | { status: 'ready' }
     | { status: 'failed'; reason: EditorLoadFailureReason };
 
-interface DirtySnapshot {
-    title: string;
-    subtitle: string;
-    url: string;
-    content: string;
-    metaDescription: string;
-    hide: boolean;
-    advertise: boolean;
-    allowComments: boolean;
-    coverLayout: string;
-    coverImagePosition: string;
-    coverImageRatio: string;
-    reservedDate: string;
+interface DirtySnapshot extends PostFields {
     tags: string[];
     seriesUrl: string;
     imagePreview: string | null;
@@ -80,38 +70,13 @@ interface DirtySnapshot {
 
 const conflictSnapshotFromDirty = (value: DirtySnapshot): EditorConflictSnapshot =>
     editorConflictSnapshot({
-        title: value.title,
-        subtitle: value.subtitle,
-        url: value.url,
-        content: value.content,
-        description: value.metaDescription,
-        tags: value.tags,
-        seriesUrl: value.seriesUrl,
+        ...value,
         coverImage: value.imagePreview,
-        pendingCover: value.imageFilePending ? 'pending' : '',
-        imageDeleted: value.imageDeleted,
-        hide: value.hide,
-        advertise: value.advertise,
-        allowComments: value.allowComments,
-        coverLayout: value.coverLayout,
-        coverImagePosition: value.coverImagePosition,
-        coverImageRatio: value.coverImageRatio,
-        reservedDate: value.reservedDate
+        pendingCover: value.imageFilePending ? 'pending' : ''
     });
 
 const dirtyFromConflictSnapshot = (snapshot: EditorConflictSnapshot, image: string | null): DirtySnapshot => ({
-    title: snapshot.title,
-    subtitle: snapshot.subtitle,
-    url: snapshot.url,
-    content: snapshot.content,
-    metaDescription: snapshot.description,
-    hide: snapshot.hide,
-    advertise: snapshot.advertise,
-    allowComments: snapshot.allowComments,
-    coverLayout: snapshot.coverLayout,
-    coverImagePosition: snapshot.coverImagePosition,
-    coverImageRatio: snapshot.coverImageRatio,
-    reservedDate: snapshot.reservedDate,
+    ...pickPostFields(snapshot),
     tags: snapshot.tags,
     seriesUrl: snapshot.seriesUrl,
     imagePreview: image,
@@ -119,26 +84,21 @@ const dirtyFromConflictSnapshot = (snapshot: EditorConflictSnapshot, image: stri
     imageFilePending: false
 });
 
-const recoveryFromDirtySnapshot = (snapshot: DirtySnapshot): PostEditRecoverySnapshot => ({
-    title: snapshot.title,
-    subtitle: snapshot.subtitle,
-    content: snapshot.content,
-    metaDescription: snapshot.metaDescription,
-    hide: snapshot.hide,
-    advertise: snapshot.advertise,
-    allowComments: snapshot.allowComments,
-    coverLayout: snapshot.coverLayout,
-    coverImagePosition: snapshot.coverImagePosition,
-    coverImageRatio: snapshot.coverImageRatio,
-    reservedDate: snapshot.reservedDate,
-    tags: snapshot.tags,
-    seriesUrl: snapshot.seriesUrl,
-    imageDeleted: snapshot.imageDeleted,
-    coverImageUrl:
-        !snapshot.imageDeleted && snapshot.imagePreview?.startsWith('/resources/media/')
-            ? snapshot.imagePreview
-            : undefined
-});
+const recoveryFromDirtySnapshot = (snapshot: DirtySnapshot): PostEditRecoverySnapshot => {
+    const { url, ...fields } = pickPostFields(snapshot);
+    const { tags, seriesUrl, imagePreview, imageDeleted, imageFilePending } = snapshot;
+    return {
+        ...fields,
+        tags,
+        seriesUrl,
+        imageDeleted,
+        coverFilePending: imageFilePending ? true : undefined,
+        coverImageUrl:
+            !imageDeleted && !imageFilePending && imagePreview?.startsWith('/resources/media/')
+                ? imagePreview
+                : undefined
+    };
+};
 
 const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const { t } = useLingui();
@@ -149,20 +109,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     const [contentUploadLimitMb, setContentUploadLimitMb] = useState<number | null>(null);
     const [isSettingsDrawerOpen, setIsSettingsDrawerOpen] = useState(false);
 
-    const [formData, setFormData] = useState({
-        title: '',
-        subtitle: '',
-        url: '',
-        content: '',
-        metaDescription: '',
-        hide: false,
-        advertise: false,
-        allowComments: true,
-        coverLayout: 'default',
-        coverImagePosition: 'right',
-        coverImageRatio: 'auto',
-        reservedDate: ''
-    });
+    const [formData, setFormData] = useState(DEFAULT_POST_FIELDS);
 
     const [tags, setTags] = useState<string[]>([]);
     const { imagePreview, imageFile, imageDeleted, handleImageUpload, handleRemoveImage, setImagePreviewUrl } =
@@ -211,18 +158,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
 
     const createDirtySnapshot = useCallback(
         (): DirtySnapshot => ({
-            title: formData.title,
-            subtitle: formData.subtitle,
-            url: formData.url,
-            content: formData.content,
-            metaDescription: formData.metaDescription,
-            hide: formData.hide,
-            advertise: formData.advertise,
-            allowComments: formData.allowComments,
-            coverLayout: formData.coverLayout,
-            coverImagePosition: formData.coverImagePosition,
-            coverImageRatio: formData.coverImageRatio,
-            reservedDate: formData.reservedDate,
+            ...formData,
             tags,
             seriesUrl: selectedSeries.url,
             imagePreview,
@@ -233,26 +169,8 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
     );
 
     const createRecoverySnapshot = useCallback(
-        (): PostEditRecoverySnapshot => ({
-            title: formData.title,
-            subtitle: formData.subtitle,
-            content: formData.content,
-            metaDescription: formData.metaDescription,
-            hide: formData.hide,
-            advertise: formData.advertise,
-            allowComments: formData.allowComments,
-            coverLayout: formData.coverLayout,
-            coverImagePosition: formData.coverImagePosition,
-            coverImageRatio: formData.coverImageRatio,
-            reservedDate: formData.reservedDate,
-            tags,
-            seriesUrl: selectedSeries.url,
-            imageDeleted,
-            coverFilePending: imageFile ? true : undefined,
-            coverImageUrl:
-                !imageDeleted && !imageFile && imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined
-        }),
-        [formData, tags, selectedSeries.url, imageDeleted, imagePreview, imageFile]
+        () => recoveryFromDirtySnapshot(createDirtySnapshot()),
+        [createDirtySnapshot]
     );
     const currentDirtySnapshotRef = useRef(createDirtySnapshot());
     const currentRecoverySnapshotRef = useRef(createRecoverySnapshot());
@@ -285,7 +203,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 : postData.publishedDate === null
                   ? toReservedDateValue(postData.reservedDate)
                   : '';
-            const initialFormData = {
+            const initialFormData: PostFields = {
                 title: postData.title || '',
                 subtitle: postData.subtitle || '',
                 url: postData.url || '',
@@ -306,31 +224,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 url: postData.series?.url || ''
             };
             const initialImagePreview = postData.image || null;
-            const initialRecoverySnapshot: PostEditRecoverySnapshot = {
-                title: initialFormData.title,
-                subtitle: initialFormData.subtitle,
-                content: initialFormData.content,
-                metaDescription: initialFormData.metaDescription,
-                hide: initialFormData.hide,
-                advertise: initialFormData.advertise,
-                allowComments: initialFormData.allowComments,
-                coverLayout: initialFormData.coverLayout,
-                coverImagePosition: initialFormData.coverImagePosition,
-                coverImageRatio: initialFormData.coverImageRatio,
-                reservedDate,
-                tags: initialTags,
-                seriesUrl: initialSeries.url,
-                imageDeleted: false,
-                coverImageUrl: initialImagePreview?.startsWith('/resources/media/') ? initialImagePreview : undefined
-            };
-            const baseRevision = postData.updatedDate || JSON.stringify(initialRecoverySnapshot);
-            const serverSaved = postData.updatedDate ? new Date(postData.updatedDate) : null;
-            setLastSaved(serverSaved && Number.isFinite(serverSaved.getTime()) ? serverSaved : null);
-
-            setFormData(initialFormData);
-            setIsScheduledPost(Boolean(postData.isScheduled));
-            setTags(initialTags);
-            initialDataRef.current = {
+            const initialDirtySnapshot: DirtySnapshot = {
                 ...initialFormData,
                 tags: initialTags,
                 seriesUrl: initialSeries.url,
@@ -338,7 +232,16 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 imageDeleted: false,
                 imageFilePending: false
             };
-            lastSyncedSnapshotRef.current = conflictSnapshotFromDirty(initialDataRef.current);
+            const initialRecoverySnapshot = recoveryFromDirtySnapshot(initialDirtySnapshot);
+            const baseRevision = postData.updatedDate || JSON.stringify(initialRecoverySnapshot);
+            const serverSaved = postData.updatedDate ? new Date(postData.updatedDate) : null;
+            setLastSaved(serverSaved && Number.isFinite(serverSaved.getTime()) ? serverSaved : null);
+
+            setFormData(initialFormData);
+            setIsScheduledPost(Boolean(postData.isScheduled));
+            setTags(initialTags);
+            initialDataRef.current = initialDirtySnapshot;
+            lastSyncedSnapshotRef.current = conflictSnapshotFromDirty(initialDirtySnapshot);
             isDraftPostRef.current = postData.publishedDate === null;
             initialRecoverySnapshotRef.current = initialRecoverySnapshot;
             baseRevisionRef.current = baseRevision;
@@ -481,17 +384,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
 
         const recovery = availableRecovery.snapshot;
         setFormData((prev) => ({
-            ...prev,
-            title: recovery.title,
-            subtitle: recovery.subtitle,
-            content: recovery.content,
-            metaDescription: recovery.metaDescription,
-            hide: recovery.hide,
-            advertise: recovery.advertise,
-            allowComments: recovery.allowComments,
-            coverLayout: recovery.coverLayout,
-            coverImagePosition: recovery.coverImagePosition,
-            coverImageRatio: recovery.coverImageRatio,
+            ...pickPostFields({ ...recovery, url: prev.url }),
             reservedDate: toReservedDateValue(recovery.reservedDate)
         }));
         setTags([...recovery.tags]);
@@ -671,31 +564,18 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
 
         const attemptedDirty = createDirtySnapshot();
         const attemptedSnapshot = conflictSnapshotFromDirty(attemptedDirty);
-        const sourcePayload = new FormData(form);
-        sourcePayload.set('title', formData.title);
-        sourcePayload.set('subtitle', formData.subtitle);
-        sourcePayload.set('url', formData.url);
-        sourcePayload.set('contentHtml', formData.content);
-        sourcePayload.set('metaDescription', formData.metaDescription);
-        sourcePayload.set('hide', formData.hide ? 'true' : 'false');
-        sourcePayload.set('advertise', formData.advertise ? 'true' : 'false');
-        sourcePayload.set('blockComment', formData.allowComments ? 'false' : 'true');
-        sourcePayload.set('tag', tags.join(','));
-        sourcePayload.set('coverLayout', formData.coverLayout);
-        sourcePayload.set('coverImagePosition', formData.coverImagePosition);
-        sourcePayload.set('coverImageRatio', formData.coverImageRatio);
-        sourcePayload.set('series', selectedSeries.id);
+        const sourcePayload = buildPublishPayload(new FormData(form), {
+            ...formData,
+            tags,
+            seriesId: selectedSeries.id,
+            imageDeleted,
+            imageFile,
+            coverImageUrl: imagePreview?.startsWith('/resources/media/') ? imagePreview : undefined
+        });
         if (isScheduledPost && hasReservedDateChanged()) {
             sourcePayload.set('reservedDate', toReservedDateValue(formData.reservedDate));
         } else {
             sourcePayload.delete('reservedDate');
-        }
-        if (imageDeleted) {
-            sourcePayload.set('imageDelete', 'true');
-        } else {
-            sourcePayload.delete('imageDelete');
-            if (imageFile) sourcePayload.set('image', imageFile);
-            else if (imagePreview?.startsWith('/resources/media/')) sourcePayload.set('coverImageUrl', imagePreview);
         }
 
         isSubmitLockedRef.current = true;
@@ -806,17 +686,7 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
         clearUnknownSaveAttempts(saveHistoryRef.current);
         const snapshot = saved.snapshot;
         const nextFormData = {
-            title: snapshot.title,
-            subtitle: snapshot.subtitle,
-            url: snapshot.url,
-            content: snapshot.content,
-            metaDescription: snapshot.description,
-            hide: snapshot.hide,
-            advertise: snapshot.advertise,
-            allowComments: snapshot.allowComments,
-            coverLayout: snapshot.coverLayout,
-            coverImagePosition: snapshot.coverImagePosition,
-            coverImageRatio: snapshot.coverImageRatio,
+            ...pickPostFields(snapshot),
             reservedDate: toReservedDateValue(snapshot.reservedDate)
         };
         const nextSeries = seriesList.find((series) => series.url === snapshot.seriesUrl) ?? {
@@ -1189,8 +1059,6 @@ const EditPostEditor = ({ username, postUrl }: EditPostEditorProps) => {
                 onClose={() => setIsSettingsDrawerOpen(false)}
                 isEdit={true}
                 isScheduled={isScheduledPost}
-                url={formData.url}
-                metaDescription={formData.metaDescription}
                 selectedSeries={selectedSeries}
                 seriesList={seriesList}
                 formData={formData}

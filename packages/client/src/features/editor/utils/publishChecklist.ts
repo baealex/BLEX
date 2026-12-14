@@ -16,7 +16,7 @@ export interface PublishChecklistItem {
 export interface PublishChecklistInput {
     title: string;
     content: string;
-    description: string;
+    metaDescription: string;
     tags: string[];
     hasCoverImage: boolean;
     isHidden: boolean;
@@ -88,7 +88,7 @@ export const getPublishChecklist = (input: PublishChecklistInput, locale: AppLoc
                 message: 'Describe the post in search results and shared links. You can still publish without it.'
             }),
             severity: 'recommended',
-            status: hasText(input.description) ? 'pass' : 'missing'
+            status: hasText(input.metaDescription) ? 'pass' : 'missing'
         },
         {
             id: 'tags',

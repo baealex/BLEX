@@ -1,20 +1,10 @@
-export interface EditorConflictSnapshot {
-    title: string;
-    subtitle: string;
-    url: string;
-    content: string;
-    description: string;
+import { pickPostFields, type PostFields } from './postFields.ts';
+
+export interface EditorConflictSnapshot extends PostFields {
     tags: string[];
     seriesUrl: string;
     coverImage: string | null;
     pendingCover: string;
-    hide: boolean;
-    advertise: boolean;
-    allowComments: boolean;
-    coverLayout: string;
-    coverImagePosition: string;
-    coverImageRatio: string;
-    reservedDate: string;
 }
 
 export interface VersionedEditorCopy {
@@ -69,34 +59,24 @@ export async function sendEditorSave<T>(
     }
 }
 
-interface SnapshotFields extends Omit<EditorConflictSnapshot, 'tags' | 'reservedDate' | 'coverImage' | 'pendingCover'> {
-    tags: string[] | string;
-    reservedDate?: string | null;
+interface SnapshotFields extends PostFields {
+    tags: string[];
+    seriesUrl: string;
     coverImage?: string | null;
     pendingCover?: string;
     imageDeleted?: boolean;
 }
 
 export const editorConflictSnapshot = (fields: SnapshotFields): EditorConflictSnapshot => ({
-    title: fields.title,
-    subtitle: fields.subtitle,
-    url: fields.url,
-    content: fields.content,
-    description: fields.description,
-    tags: (Array.isArray(fields.tags) ? fields.tags : fields.tags.split(','))
+    ...pickPostFields(fields),
+    reservedDate: normalizeDate(fields.reservedDate),
+    tags: fields.tags
         .map((tag) => tag.trim().toLowerCase())
         .filter(Boolean)
         .sort(),
     seriesUrl: fields.seriesUrl,
     coverImage: fields.imageDeleted ? null : (fields.coverImage ?? null),
-    pendingCover: fields.pendingCover ?? '',
-    hide: fields.hide,
-    advertise: fields.advertise,
-    allowComments: fields.allowComments,
-    coverLayout: fields.coverLayout,
-    coverImagePosition: fields.coverImagePosition,
-    coverImageRatio: fields.coverImageRatio,
-    reservedDate: normalizeDate(fields.reservedDate ?? '')
+    pendingCover: fields.pendingCover ?? ''
 });
 
 export const sameEditorSnapshot = (left: EditorConflictSnapshot, right: EditorConflictSnapshot) =>

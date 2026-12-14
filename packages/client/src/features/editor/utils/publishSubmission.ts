@@ -1,3 +1,4 @@
+import type { PostFields } from './postFields.ts';
 import { toReservedDateValue } from './scheduleDate.ts';
 import { EditorRequestError, readEditorRequestError } from './requestError.ts';
 import {
@@ -8,24 +9,12 @@ import {
     type EditorSaveHistory
 } from './saveConflict.ts';
 
-export interface PublishFields {
-    title: string;
-    subtitle: string;
-    url: string;
-    content: string;
-    metaDescription: string;
-    hide: boolean;
-    advertise: boolean;
-    allowComments: boolean;
+export interface PublishFields extends PostFields {
     tags: string[];
     seriesId?: string;
-    coverLayout: string;
-    coverImagePosition: string;
-    coverImageRatio: string;
     imageDeleted?: boolean;
     imageFile?: File | null;
     coverImageUrl?: string;
-    reservedDate?: string;
     expectedUpdatedDate?: string;
     forceDraftRevision?: boolean;
 }

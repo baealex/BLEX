@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { createDraft, getPostForEdit, updateDraft, type SavedDraft } from '~/lib/api/posts';
 import type { Response } from '~/lib/http.module';
 import { EditorRequestError, type EditorFailure } from '../utils/requestError';
+import { buildDraftPayload, type AutoSaveData } from '../utils/draftSubmission';
 import {
     editorConflictSnapshot,
     clearUnknownSaveAttempts,
@@ -20,26 +21,6 @@ import {
 import { versionedPostCopy } from '../utils/editorSaveData';
 import { useEditorError } from './useEditorError';
 
-interface AutoSaveData {
-    title: string;
-    content: string;
-    tags: string;
-    subtitle?: string;
-    description?: string;
-    seriesUrl?: string;
-    customUrl?: string;
-    coverLayout?: string;
-    coverImagePosition?: string;
-    coverImageRatio?: string;
-    hide: boolean;
-    advertise: boolean;
-    blockComment: boolean;
-    reservedDate?: string;
-    imageFile?: File | null;
-    imageDeleted?: boolean;
-    coverImageUrl?: string;
-}
-
 interface UseAutoSaveOptions {
     enabled: boolean;
     username: string;
@@ -50,58 +31,6 @@ interface UseAutoSaveOptions {
     saveHistory?: EditorSaveHistory;
 }
 
-const buildDraftPayload = (
-    data: AutoSaveData,
-    useFormData: boolean,
-    untitledLabel: string,
-    expectedUpdatedDate?: string,
-    forceDraftRevision = false
-) => {
-    if (useFormData) {
-        const formData = new FormData();
-        formData.append('title', data.title || untitledLabel);
-        formData.append('content', data.content);
-        formData.append('tags', data.tags);
-        if (data.subtitle) formData.append('subtitle', data.subtitle);
-        if (data.description) formData.append('description', data.description);
-        if (data.seriesUrl !== undefined) formData.append('seriesUrl', data.seriesUrl);
-        if (data.customUrl) formData.append('customUrl', data.customUrl);
-        if (data.coverLayout) formData.append('coverLayout', data.coverLayout);
-        if (data.coverImagePosition) formData.append('coverImagePosition', data.coverImagePosition);
-        if (data.coverImageRatio) formData.append('coverImageRatio', data.coverImageRatio);
-        formData.append('isHide', String(data.hide));
-        formData.append('isAdvertise', String(data.advertise));
-        formData.append('blockComment', String(data.blockComment));
-        if (data.reservedDate !== undefined) formData.append('reservedDate', data.reservedDate);
-        if (data.imageFile) formData.append('image', data.imageFile);
-        if (data.imageDeleted) formData.append('imageDelete', 'true');
-        if (data.coverImageUrl) formData.append('coverImageUrl', data.coverImageUrl);
-        if (expectedUpdatedDate) formData.append('expectedUpdatedDate', expectedUpdatedDate);
-        if (forceDraftRevision) formData.append('forceDraftRevision', 'true');
-        return formData;
-    }
-
-    return {
-        title: data.title || untitledLabel,
-        content: data.content,
-        tags: data.tags,
-        subtitle: data.subtitle,
-        description: data.description,
-        seriesUrl: data.seriesUrl,
-        customUrl: data.customUrl,
-        coverLayout: data.coverLayout,
-        coverImagePosition: data.coverImagePosition,
-        coverImageRatio: data.coverImageRatio,
-        isHide: data.hide,
-        isAdvertise: data.advertise,
-        blockComment: data.blockComment,
-        reservedDate: data.reservedDate,
-        coverImageUrl: data.coverImageUrl,
-        ...(expectedUpdatedDate ? { expectedUpdatedDate } : {}),
-        ...(forceDraftRevision ? { forceDraftRevision: true } : {})
-    };
-};
-
 const ensureDraftSaved = (response: Response<SavedDraft>) => {
     if (response.status === 'DONE') return response.body;
     throw new EditorRequestError(response);
@@ -109,24 +38,14 @@ const ensureDraftSaved = (response: Response<SavedDraft>) => {
 
 const autoSaveSnapshot = (data: AutoSaveData, draftUrl: string | undefined, untitledLabel: string) =>
     editorConflictSnapshot({
+        ...data,
         title: data.title || untitledLabel,
-        subtitle: data.subtitle ?? '',
-        url: data.customUrl || draftUrl || '',
-        content: data.content,
-        description: data.description ?? '',
-        tags: data.tags,
+        url: data.url || draftUrl || '',
         seriesUrl: data.seriesUrl ?? '',
-        coverImage: data.imageDeleted ? null : (data.coverImageUrl ?? null),
+        coverImage: data.coverImageUrl,
         pendingCover: data.imageFile
             ? `${data.imageFile.name}:${data.imageFile.size}:${data.imageFile.lastModified}`
-            : '',
-        hide: data.hide,
-        advertise: data.advertise,
-        allowComments: !data.blockComment,
-        coverLayout: data.coverLayout ?? 'default',
-        coverImagePosition: data.coverImagePosition ?? 'right',
-        coverImageRatio: data.coverImageRatio ?? 'auto',
-        reservedDate: data.reservedDate ?? ''
+            : ''
     });
 
 const ensurePostCopy = async (username: string, url: string): Promise<VersionedEditorCopy> => {
@@ -159,27 +78,10 @@ export const useAutoSave = (data: AutoSaveData, options: UseAutoSaveOptions) => 
     const saveQueueRef = useRef<SaveQueue>({ current: Promise.resolve() });
     const hasUnsavedEditsRef = useRef(false);
     const [resumeCount, setResumeCount] = useState(0);
-    const getContentSignature = useCallback(
-        (value: AutoSaveData) =>
-            JSON.stringify({
-                title: value.title,
-                content: value.content,
-                tags: value.tags,
-                subtitle: value.subtitle,
-                description: value.description,
-                seriesUrl: value.seriesUrl,
-                customUrl: value.customUrl,
-                coverLayout: value.coverLayout,
-                coverImagePosition: value.coverImagePosition,
-                coverImageRatio: value.coverImageRatio,
-                hide: value.hide,
-                advertise: value.advertise,
-                blockComment: value.blockComment,
-                reservedDate: value.reservedDate,
-                coverImageUrl: value.coverImageUrl
-            }),
-        []
-    );
+    const getContentSignature = useCallback((value: AutoSaveData) => {
+        const { imageFile, imageDeleted, ...content } = value;
+        return JSON.stringify(content);
+    }, []);
     const getDataSignature = useCallback(
         (value: AutoSaveData) =>
             JSON.stringify({
