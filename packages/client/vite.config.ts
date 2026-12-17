@@ -257,7 +257,7 @@ export default defineConfig({
 
     server: {
         port: getDevServerPort(),
-        host: true,
+        host: '127.0.0.1',
         cors: true,
         hmr: true
     },
