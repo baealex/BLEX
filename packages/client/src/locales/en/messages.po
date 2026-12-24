@@ -1966,10 +1966,9 @@ msgid "editor.revisions.confirm_delete_description"
 msgstr "Deleted revisions cannot be recovered. The current post will not change."
 
 #. js-lingui-explicit-id
-#. placeholder {0}: selectedRevision.title || t({ id: 'editor.common.untitled', message: 'Untitled' })
 #: src/features/editor/components/PostRevisionDialog.tsx:593
 msgid "editor.revisions.confirm_delete_title"
-msgstr "Delete the revision “{0}”?"
+msgstr "Delete the revision “{title}”?"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostRevisionDialog.tsx:625
@@ -1977,10 +1976,9 @@ msgid "editor.revisions.confirm_restore_description"
 msgstr "The title, subtitle, description, content, and tags will be restored from this revision. The current content will be saved as a revision, while the cover, series, URL, publication, visibility, and comment settings stay as they are."
 
 #. js-lingui-explicit-id
-#. placeholder {0}: selectedRevision.title || t({ id: 'editor.common.untitled', message: 'Untitled' })
 #: src/features/editor/components/PostRevisionDialog.tsx:614
 msgid "editor.revisions.confirm_restore_title"
-msgstr "Restore the revision “{0}”?"
+msgstr "Restore the revision “{title}”?"
 
 #. js-lingui-explicit-id
 #: src/features/editor/components/PostRevisionDialog.tsx:355

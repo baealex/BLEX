@@ -374,7 +374,7 @@ export interface PostRevisionDetail extends PostRevisionSummary {
     description: string;
 }
 
-interface PostRevisionListBody {
+export interface PostRevisionPage {
     revisions: PostRevisionSummary[];
     pagination: {
         page: number;
@@ -388,13 +388,16 @@ interface PostRevisionListBody {
     };
 }
 
-export const getPostRevisions = async (username: string, postUrl: string, page = 1) => {
-    return http.get<Response<PostRevisionListBody>>(`v1/users/@${username}/posts/${postUrl}/revisions?page=${page}`);
+export const getPostRevisions = async (username: string, postUrl: string, page = 1, signal?: AbortSignal) => {
+    return http.get<Response<PostRevisionPage>>(`v1/users/@${username}/posts/${postUrl}/revisions?page=${page}`, {
+        signal
+    });
 };
 
-export const getPostRevision = async (username: string, postUrl: string, revisionId: number) => {
+export const getPostRevision = async (username: string, postUrl: string, revisionId: number, signal?: AbortSignal) => {
     return http.get<Response<{ revision: PostRevisionDetail }>>(
-        `v1/users/@${username}/posts/${postUrl}/revisions/${revisionId}`
+        `v1/users/@${username}/posts/${postUrl}/revisions/${revisionId}`,
+        { signal }
     );
 };
 

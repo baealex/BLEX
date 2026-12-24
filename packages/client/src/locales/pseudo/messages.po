@@ -1966,7 +1966,6 @@ msgid "editor.revisions.confirm_delete_description"
 msgstr ""
 
 #. js-lingui-explicit-id
-#. placeholder {0}: selectedRevision.title || t({ id: 'editor.common.untitled', message: 'Untitled' })
 #: src/features/editor/components/PostRevisionDialog.tsx:593
 msgid "editor.revisions.confirm_delete_title"
 msgstr ""
@@ -1977,7 +1976,6 @@ msgid "editor.revisions.confirm_restore_description"
 msgstr ""
 
 #. js-lingui-explicit-id
-#. placeholder {0}: selectedRevision.title || t({ id: 'editor.common.untitled', message: 'Untitled' })
 #: src/features/editor/components/PostRevisionDialog.tsx:614
 msgid "editor.revisions.confirm_restore_title"
 msgstr ""

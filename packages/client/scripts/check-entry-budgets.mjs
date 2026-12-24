@@ -83,7 +83,7 @@ const budgets = [
     },
     screenBudget('search screen experience', 'src/features/search/index.tsx', 13, 256, 71),
     screenBudget('settings screen experience', 'src/features/settings/index.tsx', 10, 363, 104),
-    screenBudget('post editor screen experience', 'src/features/editor/index.tsx', 62, 1381, 430),
+    screenBudget('post editor screen experience', 'src/features/editor/index.tsx', 64, 1381, 430),
     {
         entries: ['styles/main.scss'],
         label: 'base page styles',
