@@ -18,7 +18,8 @@ export type Response<T> = DoneResponse<T> | ErrorResponse;
 
 export const http = axios.create({
     baseURL: '/',
-    headers: { 'Content-Type': 'application/json' }
+    headers: { 'Content-Type': 'application/json' },
+    withXSRFToken: false
 });
 
 http.interceptors.request.use((config) => {
