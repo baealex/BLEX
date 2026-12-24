@@ -759,6 +759,54 @@ const warnBeforeLeavingEditor = async () => {
     }
 };
 
+const keepEditBackupWhileThePostLoads = async () => {
+    const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'csrftoken')?.value;
+    expect(csrf).toBeTruthy();
+    const created = await (
+        await page.request.post(`${origin}/v1/posts`, {
+            headers: { origin, 'x-csrftoken': csrf },
+            data: {
+                title: 'Saved title',
+                url: `backup-while-loading-${Date.now()}`,
+                contentHtml: '<p>The saved body.</p>'
+            }
+        })
+    ).json();
+    expect(created.status).toBe('DONE');
+
+    const tab = await browser.newPage({ locale: 'ko-KR', storageState: await page.context().storageState() });
+    tab.on('dialog', (dialog) => dialog.accept());
+    try {
+        const title = tab.getByPlaceholder('제목을 입력하세요');
+        await tab.goto(`${origin}/@${account.username}/${created.body.url}/edit`);
+        await expect(title).toHaveValue('Saved title');
+        await title.fill('Unsaved title');
+        await expect(tab.getByText('이 브라우저에만 보관됨', { exact: true }).first()).toBeAttached();
+
+        await tab.addInitScript(() => {
+            const { send } = XMLHttpRequest.prototype;
+            XMLHttpRequest.prototype.send = function (...body) {
+                this.addEventListener('loadend', () => {
+                    if (!this.responseURL.endsWith('?mode=edit')) return;
+                    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+                    document.dispatchEvent(new Event('visibilitychange'));
+                });
+                return send.apply(this, body);
+            };
+        });
+        await tab.reload();
+        await expect.poll(() => tab.evaluate(() => document.visibilityState)).toBe('hidden');
+        await tab.reload();
+        await tab
+            .getByRole('region', { name: '보관된 수정 내용', exact: true })
+            .getByRole('button', { name: '복구', exact: true })
+            .click();
+        await expect(title).toHaveValue('Unsaved title');
+    } finally {
+        await tab.close();
+    }
+};
+
 const reactRoots = () =>
     page.evaluate(
         () =>
@@ -2464,6 +2512,7 @@ try {
             () => checkEditorBodyImageReuse({ page, open, username: account.username })
         ],
         ['the editor opens in the application and warns before unsaved edits leave it', warnBeforeLeavingEditor],
+        ['hiding the tab while a post loads keeps its earlier edit backup', keepEditBackupWhileThePostLoads],
         ['a toast whose code fails to load leaves typed and unsaved work in place', keepUnsavedWorkWhenToastCodeFails],
         ['a toaster that throws leaves the page and the application working', isolateToasterRenderError],
         ['media keyboard controls keep focus and settings labels activate their controls', keepMediaControlFocus],
