@@ -1,7 +1,7 @@
 import type { PageProps } from '@blex/contracts/pages';
 import type { CardLikes, PageMeta, PostRow } from '@blex/contracts/public';
 import { type PostCardLikes, type PostCardView, postCardView, postPath } from './post-list';
-import { avatarUrl, dateLabel, dateValue, mediaUrl, noticeLink } from './view-helpers';
+import { avatarUrl, dateLabel, dateValue, listCoverUrl, noticeLink } from './view-helpers';
 
 export interface NoticeSlide {
     id: number;
@@ -185,11 +185,10 @@ const matchedFields = [
 ] as const;
 
 function searchResultView(post: PostRow): SearchResultView {
-    const hasImage = Boolean(post.image && post.image !== 'None' && post.image !== 'null');
     return {
         href: postPath(post),
         title: post.title,
-        image: hasImage ? mediaUrl(post.image) : null,
+        image: listCoverUrl(post.image),
         author: { username: post.authorUsername, avatar: avatarUrl(post.authorAvatar, post.authorUsername) },
         date: post.publishedDate ? { iso: dateValue(post.publishedDate), text: dateLabel(post.publishedDate) } : null,
         readTime: post.readTime,

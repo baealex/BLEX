@@ -4,6 +4,7 @@ import { logRequestError } from '../../../platform/error-log.js';
 import { touchPostImages } from '../../media/services/post-images.js';
 import { syncPostPublication } from '../../notifications/model.js';
 import { localDate, timeSince } from '../../../platform/date-format.js';
+import { loadMediaLazily } from '../media-loading.js';
 import { readDraftPreview, readPostPresentation } from '../public-post.js';
 import { renderPublicPostPage } from '../public-post-view.js';
 import { draftPreviewContentSecurityPolicy } from '../../../platform/document.js';
@@ -68,7 +69,10 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
     if (account?.role !== 'EDITOR') return notFound(reply);
     const post = await readDraftPreview(db, account.id, request.params.slug);
     if (!post) return notFound(reply);
-    const presentation = await readPostPresentation(db, post);
+    const [presentation, contentHtml] = await Promise.all([
+      readPostPresentation(db, post),
+      loadMediaLazily(post, options.mediaRoot),
+    ]);
     const csrf = cookieValue(request, 'csrftoken');
     return reply
       .type('text/html; charset=utf-8')
@@ -78,7 +82,7 @@ export function registerEditorRoutes(routes: FastifyInstance, db: PrismaClient, 
       .header('X-Frame-Options', 'SAMEORIGIN')
       .send(
         renderPublicPostPage(
-          post,
+          { ...post, contentHtml },
           presentation,
           options.siteUrl,
           null,

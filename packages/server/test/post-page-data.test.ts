@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
+import sharp from 'sharp';
 import { buildApp } from '../src/app.js';
 import { createMigratedDatabase } from './support/database.js';
 import {
@@ -137,6 +140,65 @@ test('a post hydrates from a public view that leaves its body in the server mark
   }
 });
 
+test('a post loads its media lazily and its cover in a small size without changing the stored content', async () => {
+  const fixture = await createMigratedDatabase();
+  seedEditor(fixture.db, 1, 'writer');
+  const cover = 'images/content/2026/1/1/cover.png';
+  seedPost(fixture.db, 10, 1, 'illustrated', { image: cover });
+  const photo = '/resources/media/images/content/2026/1/1/photo.jpg';
+  const content = [
+    `<figure><img src="${photo}" alt="Photo" style="object-fit:cover" /></figure>`,
+    `<p><img src="${photo}" alt="Sized" width="300" /></p>`,
+    `<p><img src="${photo}" alt="Short" style="height:200px" /></p>`,
+    '<p><img src="https://images.example/remote.png" alt="Remote" /></p>',
+    '<video autoplay muted loop playsinline><source src="/resources/media/clip.mp4" type="video/mp4"></source></video>',
+  ].join('');
+  seedPost(fixture.db, 11, 1, 'without-cover');
+  fixture.db.prepare('UPDATE "PostContent" SET html = ? WHERE postId IN (10, 11)').run(content);
+  await mkdir(join(fixture.mediaRoot, 'images/content/2026/1/1'), { recursive: true });
+  const picture = sharp({ create: { width: 1600, height: 900, channels: 3, background: '#0077ff' } });
+  await writeFile(join(fixture.mediaRoot, cover), await picture.clone().png().toBuffer());
+  const rotated = await picture.clone().withMetadata({ orientation: 6 }).jpeg().toBuffer();
+  await writeFile(join(fixture.mediaRoot, photo.slice('/resources/media/'.length)), rotated);
+  const app = await buildApp(
+    fixture.path,
+    testSiteUrl,
+    { secretKey: testSecretKey, cipherKey: testCipherKey },
+    fixture.mediaRoot,
+  );
+  try {
+    const { body } = await app.inject('/@writer/illustrated');
+    const tag = (alt: string) => new RegExp(`<img[^>]*alt="${alt}"[^>]*>`).exec(body)?.[0] ?? '';
+    assert.match(tag('Photo'), /loading="lazy" width="900" height="1600"/);
+    for (const alt of ['Sized', 'Short', 'Remote']) assert.match(tag(alt), /loading="lazy"/);
+    assert.match(tag('Sized'), /width="300"/);
+    for (const alt of ['Sized', 'Short', 'Remote']) assert.doesNotMatch(tag(alt), /width="900"|height="1600"/);
+    assert.match(body, /<video loading="lazy"/);
+    const withoutCover = await app.inject('/@writer/without-cover');
+    assert.deepEqual(
+      [...withoutCover.body.matchAll(/<img[^>]*alt="(?:Photo|Sized|Short|Remote)"[^>]*>/g)].map(([image]) =>
+        image.includes('loading="lazy"'),
+      ),
+      [false, true, true, true],
+      'an image that opens a post without a cover is not delayed',
+    );
+
+    const editing = await app.inject({
+      url: '/v1/users/@writer/posts/illustrated?mode=edit',
+      headers: signIn(fixture.db, 1),
+    });
+    assert.equal(editing.json().body.contentHtml, content);
+
+    const listed = await app.inject('/@writer/posts');
+    const listedCover = /<img[^>]*src="([^"]*cover\.png[^"]*)"/.exec(listed.body)?.[1] ?? '';
+    const small = await app.inject(listedCover);
+    assert.equal((await sharp(small.rawPayload).metadata()).width, 750);
+  } finally {
+    await app.close();
+    await fixture.cleanup();
+  }
+});
+
 test('post content cannot forge the page data script', async () => {
   const fixture = await createMigratedDatabase();
   seedEditor(fixture.db, 1, 'writer');
@@ -204,7 +266,9 @@ test('stored posts keep their writing classes and drop unrelated classes on ever
       const response = await app.inject('/@writer/classy');
       assert.equal(response.statusCode, 200);
       assert.doesNotMatch(response.body, /class="fixed inset-0 z-50"|language-js fixed/);
-      assert.ok(response.body.includes(expected), 'the post preserves its supported HTML');
+      const [opening, ...others] = expected.split('<img ');
+      const displayed = `${opening}<img ${others.join('<img loading="lazy" ')}`;
+      assert.ok(response.body.includes(displayed), 'the post preserves its supported HTML');
     });
     for (const url of ['/rss', '/rss/@writer']) {
       await t.test(url, async () => {

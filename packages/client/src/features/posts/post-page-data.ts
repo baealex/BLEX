@@ -4,6 +4,7 @@ import type { ViewTicket } from '@blex/contracts/visits';
 import { getDocumentLocale } from '../../i18n/locale.js';
 import { storedDateText } from '../../lib/date-format';
 import { defaultAvatarUrl } from '../../lib/avatar';
+import { coverThumbnail } from '../../lib/cover-thumbnail';
 import type { PostCommentsModel } from '../engagement/ui/comments.js';
 import { publicPostPath } from './paths';
 
@@ -127,11 +128,12 @@ function clientComment(comment: CommentPayload): CommentPayload {
 }
 
 function relatedPostView(post: RelatedPost): RelatedPostView {
+    const image = articleImage(post.image);
     return {
         href: publicPostPath(post.username, post.slug),
         title: post.title,
         description: post.description,
-        image: articleImage(post.image),
+        image: image && coverThumbnail(image),
         avatar: articleImage(post.avatar ?? '') ?? defaultAvatarUrl(post.username),
         date: postDate(storedDateText(post.published)),
         readTime: post.readTime,

@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { Calendar, FileText, Search } from '~/ui/icons';
 import { getSettingsIconClass, SETTINGS_LIST_META, SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
 import SettingsListItem from '../../layout/SettingsListItem';
-import { getMediaPath } from '~/modules/static.module';
+import { getCoverThumbnail } from '~/modules/static.module';
 import type { PinnablePostData, PinnablePostsPaginationData } from '~/lib/api/settings';
 import { PinnablePostsPager } from './PinnablePostsPager';
 import { formatPublishedDate } from '~/i18n/formatters';
@@ -113,7 +113,7 @@ export const PinnablePostInlineList = ({
                                     post.image ? (
                                         <div className={`${getSettingsIconClass('default')} overflow-hidden`}>
                                             <img
-                                                src={getMediaPath(post.image)}
+                                                src={getCoverThumbnail(post.image)}
                                                 alt={post.title}
                                                 className="h-full w-full object-cover"
                                             />

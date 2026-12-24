@@ -5,7 +5,7 @@ import { Calendar, Pin } from '~/ui/icons';
 import { Button } from '~/components/shared';
 import { getSettingsIconClass, SETTINGS_LIST_META, SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
 import { SettingsListItem } from '../../layout';
-import { getMediaPath } from '~/modules/static.module';
+import { getCoverThumbnail } from '~/modules/static.module';
 import type { PinnedPostData } from '~/lib/api/settings';
 import { formatPublishedDate } from '~/i18n/formatters';
 import { normalizeLocale } from '~/i18n/locale';
@@ -59,7 +59,7 @@ export const PinnedPostItem = ({ pinnedPost, username, isSavingOrder, onRemove }
                     pinnedPost.post.image ? (
                         <div className={`${getSettingsIconClass('default')} overflow-hidden`}>
                             <img
-                                src={getMediaPath(pinnedPost.post.image)}
+                                src={getCoverThumbnail(pinnedPost.post.image)}
                                 alt={pinnedPost.post.title}
                                 className="w-full h-full object-cover"
                             />

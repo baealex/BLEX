@@ -13,7 +13,15 @@ import { isLongIntroduction } from './introduction-length';
 import type { PostRowView } from '../discovery/list-rows';
 import { postPath } from '../discovery/post-list';
 import { getDocumentLocale } from '../../i18n/locale.js';
-import { avatarUrl, dateLabel, dateValue, mediaUrl, noticeLink, safeExternalUrl } from '../discovery/view-helpers';
+import {
+    avatarUrl,
+    dateLabel,
+    dateValue,
+    listCoverUrl,
+    mediaUrl,
+    noticeLink,
+    safeExternalUrl
+} from '../discovery/view-helpers';
 
 export interface AuthorSubscriptionView {
     action: string;
@@ -226,17 +234,12 @@ function profileView(
     };
 }
 
-function postImage(post: Pick<PostRow, 'image'>): string | null {
-    const hasImage = Boolean(post.image && post.image !== 'None' && post.image !== 'null');
-    return hasImage ? mediaUrl(post.image) : null;
-}
-
 function postRowView(post: PostRow, summary: string): PostRowView {
     return {
         href: postPath(post),
         title: post.title,
         summary,
-        image: postImage(post),
+        image: listCoverUrl(post.image),
         date: dateView(post.publishedDate),
         readTime: post.readTime
     };
@@ -408,7 +411,7 @@ export function createAuthorSeriesListData({
             summary: series.textMarkdown,
             postCount: series.postCount,
             updated: { iso: dateValue(series.updatedDate), text: dateLabel(series.updatedDate) },
-            image: postImage(series)
+            image: listCoverUrl(series.image)
         })),
         pagination: { path, search: query.toString(), preserve: ['q', 'sort'], page: checkedPage, pages }
     };

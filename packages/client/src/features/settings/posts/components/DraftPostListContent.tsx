@@ -9,7 +9,7 @@ import { getSettingsIconClass, SETTINGS_LIST_META, SETTINGS_LIST_TITLE } from '~
 import { useConfirm } from '~/hooks/useConfirm';
 import { getDraftPosts } from '~/lib/api/settings';
 import { deleteDraft } from '~/lib/api/posts';
-import { getMediaPath } from '~/modules/static.module';
+import { getCoverThumbnail } from '~/modules/static.module';
 import { toast } from '~/utils/toast';
 import { formatDateOnly } from '~/i18n/formatters';
 import { normalizeLocale } from '~/i18n/locale';
@@ -128,7 +128,7 @@ export const DraftPostListContent = ({ onCountChange, emptyAction }: DraftPostLi
                             draftPost.image ? (
                                 <div className={`${getSettingsIconClass('default')} overflow-hidden`}>
                                     <img
-                                        src={getMediaPath(draftPost.image)}
+                                        src={getCoverThumbnail(draftPost.image)}
                                         alt={displayTitle}
                                         loading="lazy"
                                         className="h-full w-full object-cover"

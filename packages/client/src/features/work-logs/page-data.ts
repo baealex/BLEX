@@ -9,7 +9,7 @@ import type {
 } from '@blex/contracts/work-logs';
 import type { VisitStats, ViewTicket } from '@blex/contracts/visits';
 import { koreanDate, koreanDateTime } from '../../lib/date-format';
-import { avatarUrl, mediaUrl } from '../discovery/view-helpers';
+import { avatarUrl, listCoverUrl } from '../discovery/view-helpers';
 import { publicPostPath } from '../posts/paths';
 import { pageFields } from './fields';
 
@@ -301,7 +301,7 @@ export function createSharedData(props: WorkLogSharedProps): WorkLogSharedData {
             posts: props.author.posts.map((post) => ({
                 url: publicPostPath(props.ownerUsername, post.slug),
                 date: dateView(post.publishedAt),
-                image: post.image === 'None' || post.image === 'null' ? null : mediaUrl(post.image),
+                image: listCoverUrl(post.image),
                 readTime: post.readTime,
                 hasSummary: Boolean(post.subtitle)
             }))

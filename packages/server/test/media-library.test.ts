@@ -344,6 +344,7 @@ test('treats every stored reference as a use and refuses to delete those files',
     }
     await mediaFile(mediaRoot, 'images/content/2026/1/1/orphan.png');
     await mediaFile(mediaRoot, 'images/content/2026/1/1/orphan.png.preview.jpg', 'orphan preview');
+    await mediaFile(mediaRoot, 'images/content/2026/1/1/orphan.png.minify.webp', 'orphan thumbnail');
 
     const list = await fixture.list();
     assert.equal(list.status, 'DONE');
@@ -364,7 +365,11 @@ test('treats every stored reference as a use and refuses to delete those files',
     for (const [path] of sources) assert.equal(existsSync(join(mediaRoot, path)), true, `${path} remains`);
     assert.equal(existsSync(join(mediaRoot, 'images/content/2026/1/1/orphan.png')), false);
     assert.equal(existsSync(join(mediaRoot, 'images/content/2026/1/1/orphan.png.preview.jpg')), false);
-    assert.equal(result.body.deletedSize, 'images/content/2026/1/1/orphan.png'.length + 'orphan preview'.length);
+    assert.equal(existsSync(join(mediaRoot, 'images/content/2026/1/1/orphan.png.minify.webp')), false);
+    assert.equal(
+      result.body.deletedSize,
+      ['images/content/2026/1/1/orphan.png', 'orphan preview', 'orphan thumbnail'].join('').length,
+    );
   } finally {
     await fixture.close();
   }

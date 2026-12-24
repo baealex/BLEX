@@ -98,7 +98,7 @@ export async function checkEditorCoverReuse({ page, open, username }) {
         await rejectOversized(picker, '커버로 사용');
         await picker.getByRole('tab', { name: '업로드한 커버', exact: true }).click();
         await picker.getByRole('textbox', { name: '글 제목으로 커버 찾기' }).fill(sourceTitle);
-        await expect(picker.locator(`img[src="${bodyUrl}"]`)).toHaveCount(0);
+        await expect(picker.locator(`img[src="${bodyUrl}.minify.webp"]`)).toHaveCount(0);
         const choice = picker.getByRole('button', { name: `${sourceTitle}의 이미지 선택`, exact: true });
         await choice.click();
         await picker.getByRole('button', { name: '커버로 사용', exact: true }).click();
@@ -281,16 +281,16 @@ export async function checkEditorBodyImageReuse({ page, open, username }) {
         const search = picker.getByRole('textbox', { name: '글 제목으로 이미지 찾기', exact: true });
         await search.fill(draftSourceTitle);
         await expect(picker.locator('ul button')).toHaveCount(1);
-        await expect(picker.locator(`img[src="${bodyUrl}"]`)).toBeVisible();
+        await expect(picker.locator(`img[src="${bodyUrl}.minify.webp"]`)).toBeVisible();
         await search.fill(sourceTitle);
         await expect(picker.locator('ul button')).toHaveCount(2);
         await picker
             .locator('ul button')
-            .filter({ has: page.locator(`img[src="${bodyUrl}"]`) })
+            .filter({ has: page.locator(`img[src="${bodyUrl}.minify.webp"]`) })
             .click();
         await picker
             .locator('ul button')
-            .filter({ has: page.locator(`img[src="${coverUrl}"]`) })
+            .filter({ has: page.locator(`img[src="${coverUrl}.minify.webp"]`) })
             .click();
         await expect(picker.getByText('2장 선택됨', { exact: true })).toBeVisible();
         await picker.getByRole('button', { name: '본문에 넣기', exact: true }).click();

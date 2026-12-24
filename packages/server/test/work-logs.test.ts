@@ -90,7 +90,7 @@ registerWorkLogs(app, prisma, {
     );
   },
 });
-await registerPublicMedia(app, mediaRoot);
+await registerPublicMedia(app, mediaRoot, true);
 await app.ready();
 
 beforeEach(async () => {

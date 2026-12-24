@@ -21,7 +21,7 @@ import {
 } from '~/ui/icons';
 import { Button, Input, Dropdown, Select } from '~/components/shared';
 import { getSettingsIconClass } from '~/styles/settingsStyles';
-import { getMediaPath } from '~/modules/static.module';
+import { getCoverThumbnail } from '~/modules/static.module';
 import type { Post } from '../hooks';
 import type { Series } from '~/lib/api/settings';
 import { formatDateOnly } from '~/i18n/formatters';
@@ -172,7 +172,7 @@ const PostCard = ({
                     <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-line-light bg-surface-subtle">
                         {post.image ? (
                             <img
-                                src={getMediaPath(post.image)}
+                                src={getCoverThumbnail(post.image)}
                                 alt=""
                                 loading="lazy"
                                 className="h-full w-full object-cover"
