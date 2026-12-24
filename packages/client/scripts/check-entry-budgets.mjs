@@ -147,8 +147,7 @@ const budgets = [
         ['forbidden', 'discovery/forbidden-page'],
         ['developer quickstart', 'developer-api/quickstart'],
         ['revision history', 'posts/revisions-page'],
-        ['writing timeline', 'posts/timelapse-page'],
-        ['share links', 'posts/share-links-page']
+        ['writing timeline', 'posts/timelapse-page']
     ].map(([route, module]) => ({
         entries: [...publicPageEntries, `src/features/${module}.tsx`],
         catalogs: publicCatalogs,

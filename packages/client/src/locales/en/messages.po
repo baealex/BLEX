@@ -2689,7 +2689,6 @@ msgid "public.Back to home"
 msgstr "Back to home"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:11
 #: src/routes/@{$username}/{$slug}/related.page.tsx:26
 msgid "public.Back to post"
 msgstr "Back to post"
@@ -3021,11 +3020,6 @@ msgid "public.Create an account on {value0}"
 msgstr "Create an account on {value0}"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:21
-msgid "public.Create link"
-msgstr "Create link"
-
-#. js-lingui-explicit-id
 #: src/features/work-logs/shared-page.tsx:161
 msgid "public.Create share link"
 msgstr "Create share link"
@@ -3344,11 +3338,6 @@ msgid "public.Last 7 days"
 msgstr "Last 7 days"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:31
-msgid "public.Last 7 days: {recent, plural, one{# click} other{# clicks}} · Total: {total, plural, one{# click} other{# clicks}}"
-msgstr "Last 7 days: {recent, plural, one{# click} other{# clicks}} · Total: {total, plural, one{# click} other{# clicks}}"
-
-#. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:353
 msgid "public.Last page"
 msgstr "Last page"
@@ -3414,12 +3403,6 @@ msgstr "Link copied."
 #: src/features/posts/post-page.tsx:737
 msgid "public.Link for agents"
 msgstr "Link for agents"
-
-#. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:19
-#: src/features/posts/share-links-page.tsx:42
-msgid "public.Link name"
-msgstr "Link name"
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:910
@@ -3591,11 +3574,6 @@ msgstr "No introduction yet"
 #: src/features/discovery/discovery-page.tsx:209
 msgid "public.No liked posts yet"
 msgstr "No liked posts yet"
-
-#. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:36
-msgid "public.No one has opened this link yet."
-msgstr "No one has opened this link yet."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:338
@@ -3786,11 +3764,6 @@ msgstr "Page not found"
 #: src/features/auth/ui/signup-form.tsx:318
 msgid "public.Password"
 msgstr "Password"
-
-#. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:52
-msgid "public.Pause"
-msgstr "Pause"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:149
@@ -4025,7 +3998,6 @@ msgstr "Revisions"
 #: src/features/authors/about-editor.tsx:159
 #: src/features/authors/about-editor.tsx:218
 #: src/features/engagement/ui/comments.tsx:330
-#: src/features/posts/share-links-page.tsx:54
 msgid "public.Save"
 msgstr "Save"
 
@@ -4159,15 +4131,9 @@ msgid "public.Share in a feed or message"
 msgstr "Share in a feed or message"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:12
 #: src/features/work-logs/detail-page.tsx:303
 msgid "public.Share links"
 msgstr "Share links"
-
-#. js-lingui-explicit-id
-#: src/routes/@{$username}/{$slug}/share-links.page.tsx:17
-msgid "public.Share links · {title}"
-msgstr "Share links · {title}"
 
 #. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:629

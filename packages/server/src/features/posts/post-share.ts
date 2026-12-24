@@ -1,13 +1,9 @@
 import { systemMessage } from '../../platform/messages.js';
 import { logRequestError } from '../../platform/error-log.js';
-import { renderPage } from '../../platform/views.js';
-import formBody from '@fastify/formbody';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { randomInt } from 'node:crypto';
-import { authCookieOptions, csrfCookie, requestCookies } from '../../platform/cookies.js';
-import { csrfPattern, formInput } from '../../platform/csrf.js';
-import { createToken } from '../auth/session.js';
+import { formInput } from '../../platform/csrf.js';
 import { publicPostWhere } from './data/visibility.js';
 import { publicPostPath } from './public-post.js';
 import { done, messageFailure as failure } from '../../platform/response.js';
@@ -43,10 +39,10 @@ async function managedPost(db: PrismaClient, userId: number, parameters: PostPar
       publishedAt: { not: null },
       deletedAt: null,
     },
-    select: { id: true, title: true, publishedAt: true, isHidden: true },
+    select: { id: true, publishedAt: true, isHidden: true },
   });
   if (!post?.publishedAt) return null;
-  return { id: post.id, title: post.title, canCreate: post.publishedAt <= new Date() && !post.isHidden };
+  return { id: post.id, canCreate: post.publishedAt <= new Date() && !post.isHidden };
 }
 
 async function listLinks(db: PrismaClient, postId: number, siteUrl: URL) {
@@ -109,18 +105,6 @@ async function createLink(db: PrismaClient, postId: number, authorId: number, na
   return null;
 }
 
-function sharePage(
-  postPath: string,
-  title: string,
-  csrf: string,
-  create: boolean,
-  links: Awaited<ReturnType<typeof listLinks>>,
-  error = '',
-) {
-  const action = `${postPath}/share-links`;
-  return renderPage('@{$username}/{$slug}/share-links', { title, postPath, error, create, action, csrf, links });
-}
-
 async function countClick(
   db: PrismaClient,
   linkId: number,
@@ -159,85 +143,73 @@ export function registerPostShare(app: FastifyInstance, db: PrismaClient, option
   });
 
   if (!options.writable) return;
-  app.register(async (routes) => {
-    await routes.register(formBody);
-    const apiPath = '/v1/users/@:username/posts/:slug/share-links';
-    const htmlPath = '/@:username/:slug/share-links';
-    const manage = async (request: FastifyRequest<{ Params: PostParameters }>, reply: FastifyReply) => {
+  type ShareRequest = FastifyRequest<{ Params: PostParameters }>;
+  type ManagedPost = NonNullable<Awaited<ReturnType<typeof managedPost>>> & { authorId: number };
+  const path = '/v1/users/@:username/posts/:slug/share-links';
+
+  const forAuthor =
+    (handle: (post: ManagedPost, request: ShareRequest, reply: FastifyReply) => Promise<unknown>) =>
+    async (request: ShareRequest, reply: FastifyReply) => {
       reply.header('Cache-Control', 'private, no-store');
-      const html = !request.url.startsWith('/v1/');
       const user = await options.currentUser(request);
-      if (!user)
-        return html ? reply.redirect(`/login?${new URLSearchParams({ next: request.url })}`, 302) : failure('NL');
-      if (!user.hasEditorRole) return html ? reply.code(404).send('Not found') : failure('AT');
+      if (!user) return failure('NL');
+      if (!user.hasEditorRole) return failure('AT');
       const post = await managedPost(db, user.id, request.params);
       if (!post) return reply.code(404).send('Not found');
-      const path = publicPostPath(request.params.username, request.params.slug);
-      const sendPage = async (error?: string) => {
-        const stored = requestCookies(request)[csrfCookie] ?? '';
-        const csrf = csrfPattern.test(stored) ? stored : createToken();
-        if (csrf !== stored) reply.setCookie(csrfCookie, csrf, authCookieOptions(options.siteUrl));
-        return reply
-          .type('text/html; charset=utf-8')
-          .send(
-            sharePage(
-              path,
-              post.title,
-              csrf,
-              Boolean(post.canCreate),
-              await listLinks(db, post.id, options.siteUrl),
-              error,
-            ),
-          );
-      };
-      if (request.method === 'GET')
-        return html
-          ? sendPage()
-          : done({ links: await listLinks(db, post.id, options.siteUrl), canCreate: Boolean(post.canCreate) });
-      if (!options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
+      if (request.method !== 'GET' && !options.validateCsrf(request)) return reply.code(403).send(failure('RJ'));
+      return handle({ ...post, authorId: user.id }, request, reply);
+    };
+  const invalidLabel = () =>
+    failure(
+      'VA',
+      systemMessage('Share link names must be {value0} characters or fewer.', { value0: labelLimit }),
+      'post_share_links.invalid_label',
+      { limit: labelLimit },
+    );
+
+  app.get(
+    path,
+    forAuthor(async (post) =>
+      done({ links: await listLinks(db, post.id, options.siteUrl), canCreate: post.canCreate }),
+    ),
+  );
+
+  app.post(
+    path,
+    forAuthor(async (post, request) => {
       const input = formInput(request);
-      const linkId = request.params.linkId ?? (html ? input.id : undefined);
-      const editing = request.method === 'PATCH' || linkId !== undefined;
       const name = label(input.label);
-      const hasLabel = Object.hasOwn(input, 'label');
-      const hasPause = Object.hasOwn(input, 'isPaused');
-      if ((!editing || hasLabel) && !name) {
-        const message = systemMessage('Share link names must be {value0} characters or fewer.', { value0: labelLimit });
-        return html
-          ? sendPage(message)
-          : failure('VA', message, 'post_share_links.invalid_label', { limit: labelLimit });
-      }
+      if (!name) return invalidLabel();
+      if (Object.keys(input).some((key) => key !== 'label')) return failure('VA', systemMessage('Invalid request.'));
+      const id = post.canCreate ? await createLink(db, post.id, post.authorId, name) : null;
+      if (id) return done({ id });
+      return failure(
+        'RJ',
+        systemMessage('Share links can only be created for public posts.'),
+        'post_share_links.public_post_required',
+      );
+    }),
+  );
+
+  app.patch(
+    `${path}/:linkId`,
+    forAuthor(async (post, request, reply) => {
+      const { label: newLabel, isPaused, ...unknown } = formInput(request);
+      const name = label(newLabel);
+      if (newLabel !== undefined && !name) return invalidLabel();
       if (
-        !html &&
-        (Object.keys(input).some((key) => key !== 'label' && !(editing && key === 'isPaused')) ||
-          (editing && !hasLabel && !hasPause) ||
-          (hasPause && typeof input.isPaused !== 'boolean'))
+        Object.keys(unknown).length > 0 ||
+        (newLabel === undefined && isPaused === undefined) ||
+        (isPaused !== undefined && typeof isPaused !== 'boolean')
       )
         return failure('VA', systemMessage('Invalid request.'));
-      if (!editing) {
-        const id = post.canCreate && name ? await createLink(db, post.id, user.id, name) : null;
-        if (!id)
-          return html
-            ? sendPage(systemMessage('Share links can only be created for public posts.'))
-            : failure(
-                'RJ',
-                systemMessage('Share links can only be created for public posts.'),
-                'post_share_links.public_post_required',
-              );
-        return html ? reply.redirect(`${path}/share-links`, 303) : done({ id });
-      }
-      if (typeof linkId !== 'string' || !/^\d+$/.test(linkId) || !Number.isSafeInteger(Number(linkId)))
-        return reply.code(404).send('Not found');
-      const isPaused = html || hasPause ? input.isPaused === true || input.isPaused === 'true' : undefined;
+      const linkId = Number(/^\d+$/.exec(request.params.linkId ?? '')?.[0]);
+      if (!Number.isSafeInteger(linkId)) return reply.code(404).send('Not found');
       const { count } = await db.postShareLink.updateMany({
-        where: { id: Number(linkId), postId: post.id },
-        data: { ...(name ? { label: name } : {}), ...(isPaused === undefined ? {} : { isPaused }) },
+        where: { id: linkId, postId: post.id },
+        data: { label: name ?? undefined, isPaused },
       });
-      if (!count) return reply.code(404).send('Not found');
-      return html ? reply.redirect(`${path}/share-links`, 303) : done();
-    };
-    routes.route<{ Params: PostParameters }>({ method: ['GET', 'POST'], url: apiPath, handler: manage });
-    routes.route<{ Params: PostParameters }>({ method: 'PATCH', url: `${apiPath}/:linkId`, handler: manage });
-    routes.route<{ Params: PostParameters }>({ method: ['GET', 'POST'], url: htmlPath, handler: manage });
-  });
+      return count ? done() : reply.code(404).send('Not found');
+    }),
+  );
 }

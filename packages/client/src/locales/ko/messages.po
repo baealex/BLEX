@@ -2689,7 +2689,6 @@ msgid "public.Back to home"
 msgstr "홈으로 돌아가기"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:11
 #: src/routes/@{$username}/{$slug}/related.page.tsx:26
 msgid "public.Back to post"
 msgstr "글로 돌아가기"
@@ -3021,11 +3020,6 @@ msgid "public.Create an account on {value0}"
 msgstr "{value0}에서 새 계정을 만드세요"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:21
-msgid "public.Create link"
-msgstr "링크 만들기"
-
-#. js-lingui-explicit-id
 #: src/features/work-logs/shared-page.tsx:161
 msgid "public.Create share link"
 msgstr "공유 링크 만들기"
@@ -3344,11 +3338,6 @@ msgid "public.Last 7 days"
 msgstr "최근 7일"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:31
-msgid "public.Last 7 days: {recent, plural, one{# click} other{# clicks}} · Total: {total, plural, one{# click} other{# clicks}}"
-msgstr "최근 7일 {recent}회 · 전체 {total}회"
-
-#. js-lingui-explicit-id
 #: src/features/discovery/post-list.tsx:353
 msgid "public.Last page"
 msgstr "마지막 페이지"
@@ -3414,12 +3403,6 @@ msgstr "링크가 복사되었습니다."
 #: src/features/posts/post-page.tsx:737
 msgid "public.Link for agents"
 msgstr "에이전트용 링크"
-
-#. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:19
-#: src/features/posts/share-links-page.tsx:42
-msgid "public.Link name"
-msgstr "링크 이름"
 
 #. js-lingui-explicit-id
 #: src/features/engagement/ui/comments.tsx:910
@@ -3591,11 +3574,6 @@ msgstr "아직 소개가 없습니다"
 #: src/features/discovery/discovery-page.tsx:209
 msgid "public.No liked posts yet"
 msgstr "아직 좋아요한 포스트가 없어요"
-
-#. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:36
-msgid "public.No one has opened this link yet."
-msgstr "아직 이 링크를 연 사람이 없어요."
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:338
@@ -3786,11 +3764,6 @@ msgstr "페이지를 찾을 수 없습니다"
 #: src/features/auth/ui/signup-form.tsx:318
 msgid "public.Password"
 msgstr "비밀번호"
-
-#. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:52
-msgid "public.Pause"
-msgstr "일시 정지"
 
 #. js-lingui-explicit-id
 #: src/features/work-logs/detail-page.tsx:149
@@ -4025,7 +3998,6 @@ msgstr "수정본 목록"
 #: src/features/authors/about-editor.tsx:159
 #: src/features/authors/about-editor.tsx:218
 #: src/features/engagement/ui/comments.tsx:330
-#: src/features/posts/share-links-page.tsx:54
 msgid "public.Save"
 msgstr "저장"
 
@@ -4159,15 +4131,9 @@ msgid "public.Share in a feed or message"
 msgstr "피드 또는 메시지로 공유"
 
 #. js-lingui-explicit-id
-#: src/features/posts/share-links-page.tsx:12
 #: src/features/work-logs/detail-page.tsx:303
 msgid "public.Share links"
 msgstr "공유 링크"
-
-#. js-lingui-explicit-id
-#: src/routes/@{$username}/{$slug}/share-links.page.tsx:17
-msgid "public.Share links · {title}"
-msgstr "공유 링크 · {title}"
 
 #. js-lingui-explicit-id
 #: src/features/posts/post-page.tsx:629

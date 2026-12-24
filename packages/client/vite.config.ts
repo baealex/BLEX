@@ -36,8 +36,7 @@ const contentPageEntries = [
     'discovery/forbidden-page',
     'developer-api/quickstart',
     'posts/revisions-page',
-    'posts/timelapse-page',
-    'posts/share-links-page'
+    'posts/timelapse-page'
 ];
 
 const authFormPageEntries = ['signup-page', 'setup-page', 'reauthenticate-page', 'password-reset-page'];

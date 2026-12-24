@@ -314,8 +314,7 @@ function readAuthFormPage(source: Document, content: Element, pageUrl: URL): Tre
 
 const postManagementPageModules: Record<PostManagementPageData['page'], () => Promise<ContentPageModule>> = {
     revisions: () => import('../features/posts/revisions-page'),
-    timelapse: () => import('../features/posts/timelapse-page'),
-    'share-links': () => import('../features/posts/share-links-page')
+    timelapse: () => import('../features/posts/timelapse-page')
 };
 
 function readPostManagementPage(source: Document, content: Element, pageUrl: URL): TreePage | null {

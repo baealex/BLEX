@@ -23,7 +23,7 @@ function pageData(html: string): Record<string, unknown> {
 
 const forged =
   '<div class="forms">forged_forms_marker</div><div class="revision-body">revision_html_marker</div>' +
-  '<script type="application/json" id="blex-post-management-page-data">{"page":"share-links"}</script>';
+  '<script type="application/json" id="blex-post-management-page-data">{"page":"unknown"}</script>';
 
 async function managementApp() {
   const fixture = await createMigratedDatabase();
@@ -116,12 +116,13 @@ test('post management pages list their data by hand and leave revision content i
     await app.inject({ url: '/r/abc234', headers: { referer: 'https://news.example.com/item?id=1' } });
     const ownClick = await app.inject({ url: '/r/abc234', headers: author });
     assert.equal(ownClick.statusCode, 302, "the author's own click still opens the post, without counting");
-    const shares = await app.inject({ url: '/@writer/kept/share-links', headers: author });
+    const shareApi = '/v1/users/@writer/posts/kept/share-links';
+    const shares = await app.inject({ url: shareApi, headers: author });
     assert.equal(shares.statusCode, 200);
-    const links = pageData(shares.body);
-    assert.equal(links.page, 'share-links');
-    assert.equal(links.csrfToken, token);
-    const [{ visits, ...link }] = links.links as Array<{ visits: { total: number; sources: unknown[] } }>;
+    assert.equal(shares.headers['cache-control'], 'private, no-store');
+    const { canCreate, links } = shares.json().body;
+    assert.equal(canCreate, true);
+    const [{ visits, ...link }] = links;
     assert.deepEqual(link, {
       id: 5,
       label: 'Newsletter',
@@ -137,7 +138,7 @@ test('post management pages list their data by hand and leave revision content i
       'a click keeps only its referring host',
     );
 
-    for (const body of [revisions.body, timelapse.body, shares.body]) {
+    for (const body of [revisions.body, timelapse.body]) {
       const serialized = scriptPattern.exec(body)?.[1] ?? '';
       assert.doesNotMatch(
         serialized,
@@ -148,13 +149,16 @@ test('post management pages list their data by hand and leave revision content i
     }
 
     const other = signIn(fixture.db, 2);
-    for (const url of ['/@writer/kept/revisions', '/@writer/kept/timelapse', '/@writer/kept/share-links']) {
+    for (const url of ['/@writer/kept/revisions', '/@writer/kept/timelapse']) {
       const denied = await app.inject({ url, headers: other });
       assert.equal(denied.statusCode, 404, url);
       assert.doesNotMatch(denied.body, /blex-post-management-page-data/);
       const visitor = await app.inject({ url });
       assert.equal(visitor.statusCode, 302, url);
     }
+    const otherAuthorShares = await app.inject({ url: shareApi, headers: other });
+    assert.equal(otherAuthorShares.statusCode, 404);
+    assert.equal(otherAuthorShares.body, 'Not found');
   } finally {
     await close();
   }
