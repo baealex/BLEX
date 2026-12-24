@@ -6,12 +6,14 @@ import type { ViewTickets } from '../../platform/view-tickets.js';
 import { createToken, type readSession } from '../auth/session.js';
 import { relatedPosts } from '../authors/public-activity.js';
 import { readReaderPostView } from '../engagement/index.js';
+import { loadMediaLazily } from './media-loading.js';
 import { renderPublicPostPage } from './public-post-view.js';
 import { publicPostPath, readPostPresentation, readPublicPost } from './public-post.js';
 
 type PublicPostRouteOptions = {
   siteUrl: URL;
   writable: boolean;
+  mediaRoot?: string;
   currentUser: (request: FastifyRequest) => ReturnType<typeof readSession>;
   viewTickets?: ViewTickets | null;
 };
@@ -24,7 +26,7 @@ type PublicPostRequest = {
 export function registerPublicPostRoute(
   app: FastifyInstance,
   db: PrismaClient,
-  { siteUrl, writable, currentUser, viewTickets }: PublicPostRouteOptions,
+  { siteUrl, writable, mediaRoot, currentUser, viewTickets }: PublicPostRouteOptions,
 ) {
   app.get<PublicPostRequest>('/@:username/:slug', async (request, reply) => {
     const { username, slug } = request.params;
@@ -39,12 +41,13 @@ export function registerPublicPostRoute(
     const rawComment = request.query.comment;
     const comment = typeof rawComment === 'string' && /^\d{1,10}$/.test(rawComment) ? Number(rawComment) : 0;
     const commentTarget = comment > 0 && comment <= 2_147_483_647 ? comment : null;
-    const [reader, related, history] = await Promise.all([
+    const [reader, related, history, contentHtml] = await Promise.all([
       publicArticle || (writable && canManage && post.visibility !== 'draft')
         ? readReaderPostView(db, post.slug, viewer?.id ?? null, post.visibility !== 'public', commentTarget)
         : null,
       publicArticle && presentation.tags.length ? relatedPosts(db, post.id, post.authorId) : [],
       canManage ? db.postRevision.findFirst({ where: { postId: post.id }, select: { id: true } }) : null,
+      loadMediaLazily(post, mediaRoot),
     ]);
     const viewTicket =
       publicArticle && viewTickets && viewer?.id !== post.authorId
@@ -71,7 +74,7 @@ export function registerPublicPostRoute(
       .header('Vary', 'Cookie')
       .send(
         renderPublicPostPage(
-          post,
+          { ...post, contentHtml },
           presentation,
           siteUrl,
           reader,

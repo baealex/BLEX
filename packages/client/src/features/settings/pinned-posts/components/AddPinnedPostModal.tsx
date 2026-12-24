@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Calendar, Check, FileText, Loader2, Search } from '~/ui/icons';
 import { Input, LoadingState, Modal } from '~/components/shared';
-import { getMediaPath } from '~/modules/static.module';
+import { getCoverThumbnail } from '~/modules/static.module';
 import type { PinnablePostData, PinnablePostsPaginationData } from '~/lib/api/settings';
 import { PinnablePostsPager } from './PinnablePostsPager';
 import { formatPublishedDate } from '~/i18n/formatters';
@@ -174,7 +174,7 @@ export const AddPinnedPostModal = ({
                                     {post.image ? (
                                         <span className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border border-line bg-surface-subtle">
                                             <img
-                                                src={getMediaPath(post.image)}
+                                                src={getCoverThumbnail(post.image)}
                                                 alt={post.title}
                                                 className="h-full w-full object-cover"
                                             />

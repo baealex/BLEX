@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type { PostImage, PostImageLibrary } from '@blex/contracts/post-images';
+import { coverThumbnail } from '~/lib/cover-thumbnail';
 import { http, type Response } from '~/lib/http.module';
 import { Button } from '~/ui/button';
 import { Dialog } from '~/ui/dialog';
@@ -379,7 +380,7 @@ const PostBodyImageDialog = ({ uploadLimit, onFiles, onImages, onDismiss, onClos
                                                             )}
                                                         >
                                                             <img
-                                                                src={image.url}
+                                                                src={coverThumbnail(image.url)}
                                                                 alt={image.title}
                                                                 className="h-full w-full object-cover"
                                                                 loading="lazy"

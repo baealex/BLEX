@@ -5,7 +5,7 @@ import { SiteIcon, type SiteIconName } from '../../appearance/icons';
 import { LoginPromptLink } from '../engagement/ui/login-prompt-link';
 import type { CardLikes, PostRow } from '@blex/contracts/public';
 import type { DiscoveryPagination } from './discovery-page-data';
-import { avatarUrl, dateLabel, dateValue, mediaUrl, pageUrl } from './view-helpers';
+import { avatarUrl, dateLabel, dateValue, listCoverUrl, pageUrl } from './view-helpers';
 
 export function postPath(post: Pick<PostRow, 'authorUsername' | 'slug'>): string {
     return `/@${encodeURIComponent(post.authorUsername)}/${encodeURIComponent(post.slug)}`;
@@ -39,7 +39,6 @@ export function postCardView(
     }: { showAuthor?: boolean; likes?: CardLikes; relativeDate?: boolean } = {}
 ): PostCardView {
     const authorHref = `/@${encodeURIComponent(post.authorUsername)}`;
-    const hasImage = Boolean(post.image && post.image !== 'None' && post.image !== 'null');
     const published = post.publishedDate;
     const iso = dateValue(published);
     return {
@@ -47,7 +46,7 @@ export function postCardView(
         authorUsername: post.authorUsername,
         slug: post.slug,
         title: post.title,
-        image: hasImage ? mediaUrl(post.image) : null,
+        image: listCoverUrl(post.image),
         date: published && iso ? { iso, text: relativeDate ? timeSince(published) : dateLabel(published) } : null,
         readTime: post.readTime,
         summary: post.description || post.subtitle,

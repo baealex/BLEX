@@ -11,7 +11,7 @@ import {
     type TrashedPost,
     type TrashedPostSourceStatus
 } from '~/lib/api/posts';
-import { getMediaPath } from '~/modules/static.module';
+import { getCoverThumbnail } from '~/modules/static.module';
 import { getSettingsIconClass, SETTINGS_LIST_META, SETTINGS_LIST_TITLE } from '~/styles/settingsStyles';
 import { toast } from '~/utils/toast';
 import { SettingsEmptyState, SettingsListItem } from '../../layout';
@@ -224,7 +224,7 @@ export const TrashPostListContent = ({ page, onPageChange, onCountChange }: Tras
                                 post.image ? (
                                     <div className={`${getSettingsIconClass('default')} overflow-hidden`}>
                                         <img
-                                            src={getMediaPath(post.image)}
+                                            src={getCoverThumbnail(post.image)}
                                             alt={displayTitle}
                                             loading="lazy"
                                             className="h-full w-full object-cover"

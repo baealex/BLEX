@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { CoverImage, CoverImageLibrary } from '@blex/contracts/cover-images';
+import { coverThumbnail } from '~/lib/cover-thumbnail';
 import { http, type Response } from '~/lib/http.module';
 import { Button } from '~/ui/button';
 import { Dialog } from '~/ui/dialog';
@@ -328,7 +329,7 @@ const PostCoverDialog = ({ uploadLimit, onFile, onImage, onDismiss, onClose }: P
                                                             )}
                                                         >
                                                             <img
-                                                                src={image.url}
+                                                                src={coverThumbnail(image.url)}
                                                                 alt={image.title}
                                                                 className="h-full w-full object-cover"
                                                                 loading="lazy"

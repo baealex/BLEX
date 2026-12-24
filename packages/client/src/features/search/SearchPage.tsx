@@ -4,7 +4,7 @@ import { formatPublishedDate } from '~/i18n/formatters';
 import { normalizeLocale } from '~/i18n/locale';
 import { searchPosts, type SearchMatchedField, type SearchResult } from '~/lib/api';
 import { scrollBehavior } from '~/lib/motion';
-import { getMediaPath, userResource } from '~/modules/static.module';
+import { getCoverThumbnail, userResource } from '~/modules/static.module';
 import { logger } from '~/utils/logger';
 import { InlineIcon, Search as SearchIcon, X, AlertCircle } from '~/ui/icons';
 
@@ -529,7 +529,7 @@ const SearchPage = ({ username }: SearchPageProps) => {
                                                 <div className="w-full sm:w-44 sm:flex-shrink-0">
                                                     <div className="h-36 sm:h-28 rounded-xl bg-surface-subtle border border-line overflow-hidden">
                                                         <img
-                                                            src={getMediaPath(result.image)}
+                                                            src={getCoverThumbnail(result.image)}
                                                             alt={result.title}
                                                             className="w-full h-full object-cover"
                                                             loading="lazy"

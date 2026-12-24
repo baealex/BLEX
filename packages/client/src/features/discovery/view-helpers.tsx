@@ -1,6 +1,7 @@
 import { getDocumentLocale } from '../../i18n/locale.js';
 import type { StoredDate } from '@blex/contracts/public';
 import { defaultAvatarUrl } from '../../lib/avatar';
+import { coverThumbnail } from '../../lib/cover-thumbnail';
 
 export function pageUrl(path: string, params: URLSearchParams, keys: string[], page: number): string {
     const next = new URLSearchParams();
@@ -17,6 +18,11 @@ export function mediaUrl(path: string | null | undefined): string | null {
     if (!path) return null;
     if (/^https?:\/\//i.test(path)) return path;
     return `/resources/media/${path.replace(/^\/+/, '')}`;
+}
+
+export function listCoverUrl(path: string | null | undefined): string | null {
+    const url = path === 'None' || path === 'null' ? null : mediaUrl(path);
+    return url && coverThumbnail(url);
 }
 
 export function avatarUrl(path: string | null | undefined, username: string): string {

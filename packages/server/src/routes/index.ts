@@ -118,7 +118,7 @@ export async function registerRoutes(
     });
     registerWebhooks(app, db, routeOptions);
   }
-  if (mediaRoot) await registerPublicMedia(app, mediaRoot);
+  if (mediaRoot) await registerPublicMedia(app, mediaRoot, Boolean(auth));
   registerSiteAssets(app);
   registerPublicDiscovery(app, db, siteUrl);
   registerDeveloperApi(app, db, {
@@ -156,5 +156,5 @@ export async function registerRoutes(
     if (!routeOptions.validateCsrf(request)) return reply.code(403).send();
     return reply.code(200).send();
   });
-  registerPublicPostRoute(app, db, { siteUrl, writable: Boolean(auth), currentUser, viewTickets });
+  registerPublicPostRoute(app, db, { siteUrl, writable: Boolean(auth), mediaRoot, currentUser, viewTickets });
 }
